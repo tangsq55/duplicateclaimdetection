@@ -1,0 +1,465 @@
+/* Page 2, Actions: the 3D board, departments and the note details card. */
+
+/* ---------- 2. actions: desks in 3D ---------- */
+.ac-hero {
+  z-index: 3;
+  margin: auto 0 calc(2vh + 100px);
+  pointer-events: none;
+  transition: opacity .4s, transform .4s cubic-bezier(.2, .8, .2, 1)
+}
+
+.acts.detail .ac-hero {
+  opacity: 0;
+  transform: translateX(-2em)
+}
+
+.ac-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 4.6em;
+  line-height: 1.02;
+  letter-spacing: -.025em;
+  color: var(--ink)
+}
+
+/* two lines, like the first page's title, so the board can stand closer */
+.ac-title span {
+  display: block
+}
+
+body.presenting .ac-title span {
+  display: inline
+}
+
+.ac-hero .cc-head em {
+  align-self: center;
+  margin-left: 1em;
+  padding: .3em .9em;
+  border-radius: 999px;
+  background: #e1f2e6;
+  color: #0b6b2e;
+  font-style: normal;
+  font-weight: 600
+}
+
+.ac-hero .cc-head em:empty {
+  display: none
+}
+
+/* back to all departments: top left, the same place as the details card's Back button
+   (.slide.acts > so the general ".slide > *" rule can't make it a full-width row) */
+.slide.acts > .ac-all {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: absolute;
+  left: 5vw;
+  top: calc(var(--bar-end) + 2vh);
+  z-index: 4;
+  display: inline-flex;
+  padding: .45em 1.15em .45em .9em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5);
+  animation: acallin .4s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity .3s, background .15s
+}
+
+@keyframes acallin {
+  from {
+    opacity: 0;
+    transform: translateX(-1em)
+  }
+}
+
+.slide.acts > .ac-all[hidden] {
+  display: none
+}
+
+.slide.acts > .ac-all:hover {
+  background: #f4f4fa
+}
+
+.slide.acts.detail > .ac-all {
+  opacity: 0;
+  pointer-events: none
+}
+
+.slide.acts > .ac-all:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px
+}
+
+.w3d-lbl.hov b {
+  transform: scale(1.15)
+}
+
+/* ---------- action details: looks like the note it came from; the task first, then the project facts ---------- */
+.ad-card {
+  border-top: 7px solid var(--c);
+  padding: 1.2em 1.5em 1.5em;
+  box-sizing: border-box
+}
+
+.ad-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em
+}
+
+.ad-dept {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  font-weight: 600;
+  color: var(--ink)
+}
+
+.ad-dept i,
+.ad-with b i {
+  flex: none;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c)
+}
+
+.ad-dept svg,
+.ad-with b svg {
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.ad-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  padding: .25em .85em;
+  border-radius: 999px;
+  background: #f1f1f6;
+  color: var(--ink2);
+  font-size: .88em;
+  font-weight: 600
+}
+
+.ad-state::before {
+  content: "";
+  width: .55em;
+  height: .55em;
+  border-radius: 50%;
+  background: #b9bbd0
+}
+
+.is-done .ad-state {
+  background: #e1f2e6;
+  color: #0b6b2e
+}
+
+.is-done .ad-state::before {
+  background: #0b8a3a
+}
+
+.ad-task {
+  margin: 1em 0 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.65em;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  text-wrap: pretty
+}
+
+.is-done .ad-task {
+  color: var(--ink2);
+  text-decoration: line-through;
+  text-decoration-color: rgba(11, 138, 58, .55);
+  text-decoration-thickness: 2px
+}
+
+.ad-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .9em 2.2em;
+  margin: 1.4em 0 0;
+  padding-top: 1.15em;
+  border-top: 1px solid #ececf3
+}
+
+.ad-facts dt {
+  margin-bottom: .3em;
+  font-size: .8em;
+  color: var(--ink2)
+}
+
+.ad-facts dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap
+}
+
+.ad-facts dd i {
+  width: .6em;
+  height: .6em;
+  border-radius: 50%;
+  background: var(--c)
+}
+
+.ad-crit {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  padding: .12em .65em;
+  border-radius: 999px;
+  background: var(--crit-soft);
+  color: var(--crit-ink);
+  font-size: .8em;
+  font-weight: 700
+}
+
+.ad-crit::before {
+  content: "";
+  width: .5em;
+  height: .5em;
+  border-radius: 50%;
+  background: var(--crit)
+}
+
+.ad-with {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6em;
+  margin-top: 1.2em;
+  color: var(--ink2);
+  font-size: .92em
+}
+
+.ad-with b {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  padding: .25em .9em .25em .25em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 12%, #fff);
+  color: var(--ink);
+  font-weight: 600
+}
+
+.ad-with b i {
+  width: 1.6em;
+  height: 1.6em
+}
+
+.ad-with b svg {
+  width: .85em;
+  height: .85em
+}
+
+/* mark as done: a soft row in the department's colour with a big round check that pops green */
+.ad-tick {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  max-width: 100%;
+  margin-top: 1.3em;
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  padding: .5em .9em .5em .65em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 7%, #fff);
+  border: 1.5px solid color-mix(in srgb, var(--c) 28%, #fff);
+  color: var(--ink);
+  transition: background .25s, border-color .25s, transform .15s, box-shadow .25s
+}
+
+.ad-tick:hover {
+  background: color-mix(in srgb, var(--c) 12%, #fff);
+  box-shadow: 0 14px 28px -20px rgba(20, 26, 82, .55)
+}
+
+.ad-tick:active {
+  transform: scale(.985)
+}
+
+.ad-tick:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px
+}
+
+.ad-check {
+  position: relative;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid color-mix(in srgb, var(--c) 55%, #fff);
+  transition: background .25s, border-color .25s
+}
+
+/* the tick, drawn with two borders */
+.ad-check::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: .3em;
+  height: .58em;
+  border: solid var(--c);
+  border-width: 0 .14em .14em 0;
+  border-radius: .08em;
+  transform: translate(-50%, -50%) rotate(45deg);
+  opacity: 0;
+  transition: opacity .2s
+}
+
+.ad-tick:hover .ad-check {
+  border-color: #0b8a3a
+}
+
+.ad-tick:hover .ad-check::after {
+  opacity: .35;
+  border-color: #0b8a3a
+}
+
+.ad-tl {
+  display: flex;
+  flex-direction: column;
+  gap: .05em;
+  min-width: 0
+}
+
+.ad-tl b {
+  font-size: .98em;
+  font-weight: 700
+}
+
+.ad-tl small {
+  font-size: .78em;
+  color: var(--ink2)
+}
+
+.ad-tick em {
+  margin-left: .6em;
+  flex: none;
+  padding: .25em .8em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink2);
+  font-style: normal;
+  font-size: .8em;
+  font-weight: 600;
+  box-shadow: 0 6px 14px -10px rgba(20, 26, 82, .5);
+  transition: color .15s
+}
+
+.ad-tick:hover em {
+  color: var(--ink)
+}
+
+/* done: green row, solid green check with a white tick */
+.ad-tick.on {
+  background: #e9f6ee;
+  border-color: #bfe5cb
+}
+
+.ad-tick.on .ad-tl b {
+  color: #0b6b2e
+}
+
+.ad-tick.on .ad-check {
+  background: #0b8a3a;
+  border-color: #0b8a3a
+}
+
+.ad-tick.on .ad-check::after {
+  opacity: 1;
+  border-color: #fff
+}
+
+/* just pressed: the check pops and a ring ripples out */
+.ad-tick.just .ad-check {
+  animation: adpop .5s cubic-bezier(.2, 1.6, .4, 1)
+}
+
+.ad-tick.just .ad-check::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 3px solid #0b8a3a;
+  animation: adring .7s ease-out forwards
+}
+
+.ad-tick.just em {
+  animation: acallin .4s .15s cubic-bezier(.2, .8, .2, 1) backwards
+}
+
+@keyframes adpop {
+  0% {
+    transform: scale(.6)
+  }
+
+  60% {
+    transform: scale(1.15)
+  }
+}
+
+@keyframes adring {
+  from {
+    opacity: .8;
+    transform: scale(1)
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.9)
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ad-tick.just .ad-check,
+  .ad-tick.just .ad-check::before,
+  .ad-tick.just em {
+    animation: none
+  }
+}
+
+.cv-step .ac-nav {
+  all: unset;
+  cursor: pointer;
+  flex: none;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.1em;
+  box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5)
+}
+
+.cv-step .ac-nav:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px
+}
+

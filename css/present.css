@@ -1,0 +1,539 @@
+/* Present mode: full screen, one step per machine, department and period. */
+
+/* ---------- present mode: one key press per machine / department, everything readable at once ---------- */
+.pv-bar {
+  display: none
+}
+
+body.presenting .nav,
+body.presenting .dots,
+body.presenting .hint,
+body.presenting .progress-top,
+body.presenting > .cv-bar,
+body.presenting .slide.cover > .cv-panel,
+body.presenting .ac-all,
+body.presenting .dt-all,
+body.presenting .dt-pnav {
+  display: none !important
+}
+
+/* actions: the title becomes a compact heading at the top left, so the board can fill the screen */
+body.presenting .slide.acts > .ac-hero {
+  position: absolute;
+  left: 5vw;
+  top: 5vh;
+  margin: 0
+}
+
+body.presenting .ac-title {
+  font-size: 2.6em
+}
+
+body.presenting .ac-hero .cv-count {
+  margin: .25em 0 0;
+  padding: 0
+}
+
+body.presenting .ac-hero .cv-count::before {
+  display: none
+}
+
+body.presenting .ac-hero .cc-head b {
+  font-size: 1.6em;
+  font-weight: 600;
+  line-height: 1
+}
+
+body.presenting .ac-hero .cc-head > span {
+  font-size: 1.15em
+}
+
+body.presenting .acts.in-dept .w3d-labels {
+  visibility: hidden
+}
+
+/* the presenter steps with keys; nothing on the page reacts to stray clicks */
+body.presenting .w3d,
+body.presenting .w3d-labels,
+body.presenting .w3d-tags,
+body.presenting .dt-keys {
+  pointer-events: none !important
+}
+
+body.presenting .slide.dates > .dt-top {
+  top: 6.5vh
+}
+
+/* the dates colour key moves up beside the title, clear of the step bar */
+body.presenting .slide.dates > .dt-keys {
+  top: 5.2vh;
+  bottom: auto;
+  left: auto;
+  right: 5vw;
+  justify-content: flex-end;
+  max-width: 52vw
+}
+
+body.presenting .pv-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 2.6vh;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  padding: .4em;
+  border-radius: 999px;
+  background: #ffffffee;
+  box-shadow: 0 14px 34px -20px rgba(20, 26, 82, .45), 0 2px 6px -3px rgba(20, 26, 82, .12);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: #141a52;
+  animation: pvBarIn .6s cubic-bezier(.2, .8, .2, 1) backwards
+}
+
+@keyframes pvBarIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 1.5em)
+  }
+}
+
+.pv-nav,
+.pv-exit,
+.pv-steps button {
+  all: unset;
+  cursor: pointer;
+  box-sizing: border-box
+}
+
+.pv-nav {
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.15em;
+  background: #f1f0f7;
+  transition: background-color .2s
+}
+
+.pv-nav:hover {
+  background: #e4e3ee
+}
+
+.pv-exit {
+  padding: .55em 1.1em;
+  border-radius: 999px;
+  background: #141a52;
+  color: #fff;
+  font-size: .9em
+}
+
+.pv-steps {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  padding: 0 .3em
+}
+
+/* a small gap between the pages */
+.pv-steps i {
+  width: .9em
+}
+
+/* each step is a dot; the current one opens into a pill with its name */
+.pv-steps button {
+  height: 1.9em;
+  min-width: .6em;
+  padding: 0 .3em;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: .85em;
+  white-space: nowrap;
+  color: transparent;
+  transition: background-color .3s, color .3s, padding .4s cubic-bezier(.2, .8, .2, 1)
+}
+
+.pv-steps button::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: .55em;
+  height: .55em;
+  border-radius: 50%;
+  background: var(--c, #c5c4d6);
+  transition: opacity .2s
+}
+
+.pv-steps button span {
+  grid-area: 1 / 1;
+  max-width: 0;
+  overflow: hidden;
+  transition: max-width .45s cubic-bezier(.2, .8, .2, 1)
+}
+
+.pv-steps button.on {
+  background: var(--c, #141a52);
+  color: #fff;
+  padding: 0 1em
+}
+
+.pv-steps button.on::before {
+  opacity: 0
+}
+
+.pv-steps button.on span {
+  max-width: 12em
+}
+
+.pv-steps button.past::before {
+  opacity: .45
+}
+
+.pv-nav:focus-visible,
+.pv-exit:focus-visible,
+.pv-steps button:focus-visible {
+  outline: 2px solid #141a52;
+  outline-offset: 2px
+}
+
+/* the machine's name, top left */
+.slide.cover > .pv-head {
+  position: absolute;
+  left: 5vw;
+  top: 5.5vh;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  pointer-events: none
+}
+
+.pv-head:empty {
+  display: none
+}
+
+.pv-head i {
+  width: 1.1em;
+  height: 2.6em;
+  border-radius: .5em;
+  background: var(--c);
+  box-shadow: 0 6px 16px -8px var(--c)
+}
+
+.pv-head .pv-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2.6em;
+  line-height: 1.05;
+  letter-spacing: -.02em
+}
+
+.pv-head .pv-sub {
+  margin-top: .2em;
+  font-size: 1.15em;
+  color: var(--ink2)
+}
+
+.pv-head .pv-sub b {
+  color: #c62f30;
+  font-weight: 600
+}
+
+/* which page of a busy stage: 1 of 2 */
+.pv-head .pv-page {
+  margin-left: .7em;
+  padding: .1em .65em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: .85em;
+  font-weight: 600;
+  box-shadow: 0 2px 6px -3px rgba(20, 26, 82, .25)
+}
+
+.pv-head.in > * {
+  animation: pvHeadIn .6s cubic-bezier(.2, .8, .2, 1) backwards
+}
+
+.pv-head.in > div {
+  animation-delay: .08s
+}
+
+@keyframes pvHeadIn {
+  from {
+    opacity: 0;
+    transform: translateX(-1.2em)
+  }
+}
+
+/* the cards fill the left of the screen; the machine and its boxes stay on the right */
+.slide.cover > .pv-board {
+  position: absolute;
+  left: 5vw;
+  top: 17vh;
+  bottom: 12vh;
+  width: 70vw;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  /* one fixed 3 x 2 grid: every card the same size, whatever the stage */
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 1.1em;
+  perspective: 1600px;
+  pointer-events: none
+}
+
+.pv-card > * {
+  flex: none
+}
+
+.pv-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .55em;
+  min-height: 0;
+  padding: 1.05em 1.15em 1em;
+  border-radius: 1.1em;
+  /* no edge line: the stage colour is only a soft glow from the top-right corner */
+  background: radial-gradient(120% 90% at 100% 0, color-mix(in srgb, var(--c) 11%, transparent), transparent 60%), #fff;
+  box-shadow: 0 0 0 1px rgba(20, 26, 82, .05), 0 18px 36px -24px rgba(20, 26, 82, .5), 0 2px 6px -3px rgba(20, 26, 82, .12);
+  overflow: hidden;
+  transform-origin: 50% 100%
+}
+
+.pv-card.crit {
+  box-shadow: 0 0 0 2px #e25555, 0 0 0 2px rgba(226, 85, 85, 0), 0 18px 36px -22px rgba(198, 47, 48, .55)
+}
+
+/* once a critical card has landed: one small shake, then a red ring keeps pulsing out like an alarm light */
+.pv-card.crit.alarm {
+  animation: pvShake .65s cubic-bezier(.36, .07, .19, .97), pvPing 2.2s cubic-bezier(.2, .7, .3, 1) .5s infinite
+}
+
+@keyframes pvShake {
+  15% {
+    transform: rotate(-1.8deg) scale(1.02)
+  }
+
+  30% {
+    transform: rotate(1.5deg) scale(1.02)
+  }
+
+  45% {
+    transform: rotate(-1deg)
+  }
+
+  60% {
+    transform: rotate(.6deg)
+  }
+
+  78% {
+    transform: rotate(-.25deg)
+  }
+}
+
+@keyframes pvPing {
+  0% {
+    box-shadow: 0 0 0 2px #e25555, 0 0 0 2px rgba(226, 85, 85, .5), 0 18px 36px -22px rgba(198, 47, 48, .55)
+  }
+
+  18% {
+    box-shadow: 0 0 0 2px #ff6b6b, 0 0 0 5px rgba(226, 85, 85, .32), 0 18px 40px -20px rgba(198, 47, 48, .7)
+  }
+
+  75%,
+  100% {
+    box-shadow: 0 0 0 2px #e25555, 0 0 0 13px rgba(226, 85, 85, 0), 0 18px 36px -22px rgba(198, 47, 48, .55)
+  }
+}
+
+.pv-alert {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  margin-top: .15em;
+  padding: .2em .7em .2em .55em;
+  border-radius: 999px;
+  background: #fdecec;
+  color: #b42a2b;
+  font-size: .82em;
+  font-weight: 600
+}
+
+.pv-alert::before {
+  content: "";
+  width: .55em;
+  height: .55em;
+  border-radius: 50%;
+  background: #dc3c3d;
+  animation: pvBlink 1.6s ease-in-out infinite
+}
+
+@keyframes pvBlink {
+  50% {
+    opacity: .25
+  }
+}
+
+.pv-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3em .6em
+}
+
+/* a small tag in the stage colour before the code, like the coloured sign on the machine */
+.pv-top::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: .5em;
+  height: 1.25em;
+  border-radius: .25em;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 72%, #fff), var(--c) 60%);
+  box-shadow: 0 3px 8px -3px var(--c), inset 0 1px 0 rgba(255, 255, 255, .45)
+}
+
+.pv-top b {
+  margin-right: auto
+}
+
+.pv-top b {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.35em;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  white-space: nowrap
+}
+
+/* several machine codes on one project: wrap instead of cutting them off */
+.pv-top b.long {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+  font-size: 1.1em;
+  line-height: 1.2
+}
+
+.pv-top span {
+  flex: none;
+  padding: .15em .65em;
+  border-radius: 999px;
+  background: #f1f0f7;
+  font-size: .85em;
+  font-weight: 600;
+  color: var(--ink2)
+}
+
+.pv-st {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4em;
+  font-size: .85em
+}
+
+.pv-st span {
+  padding: .15em .65em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 13%, #fff);
+  color: color-mix(in srgb, var(--c) 70%, #141a52);
+  font-weight: 600
+}
+
+.pv-st span.today {
+  background: #e6f4e8;
+  color: #0b6b1e
+}
+
+.pv-rem {
+  margin: 0;
+  font-size: .95em;
+  line-height: 1.38;
+  color: #2c3163;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 4);
+  line-clamp: var(--lines, 4);
+  overflow: hidden
+}
+
+/* the remarks take the room the card has left; the script then ends them on a whole line */
+.pv-card > .pv-rem {
+  flex: 0 1 auto;
+  min-height: 0
+}
+
+.pv-acts {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35em .8em;
+  padding-top: .55em;
+  border-top: 1px solid #eeedf4;
+  font-size: .82em;
+  color: var(--ink2)
+}
+
+.pv-acts span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em
+}
+
+.pv-acts span::before {
+  content: "";
+  width: .55em;
+  height: .55em;
+  border-radius: 50%;
+  background: var(--d)
+}
+
+.pv-acts span.done {
+  text-decoration: line-through;
+  opacity: .6
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important
+  }
+
+  .a,
+  .cv-chip {
+    opacity: 1;
+    transform: none
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .slide {
+    height: auto;
+    min-height: 100vh
+  }
+
+  .cols {
+    grid-template-columns: 1fr
+  }
+
+  .cover h1,
+  .ac-title {
+    font-size: 2.6em
+  }
+
+  .cv-hero {
+    max-width: none
+  }
+}

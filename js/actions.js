@@ -1,0 +1,517 @@
+/* Page 2, Actions: the 3D board of department notes. */
+
+/* ============ 2 · actions: a board of department piles; open a department to see what it needs to do ============ */
+const KEY = 'nsw-actions-2026-12-07';
+let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
+(function () {
+  const sec = $('.slide.acts'), canvas = $('#a3d'), cardEl = $('#acCard'), labels = $('#acLabels'), allBtn = $('#acAll');
+  const STILL = RM || /[?&]still\b/.test(location.search);
+  const DEPT = Object.fromEntries(DEPTS.map(d => [d.name, d]));
+  const OK = '#0b8a3a', N = ACTIONS.length;
+  const icon = d => `<svg viewBox="0 0 24 24">${d.ico}</svg>`;
+  const ofDept = name => ACTIONS.map((a, i) => i).filter(i => ACTIONS[i].owners.includes(name));
+  const isCrit = i => { const p = byId[ACTIONS[i].pid]; return !!(p && p.crit); };
+  labels.innerHTML = DEPTS.map(d => `<button class="w3d-lbl" role="listitem" data-dept="${esc(d.name)}" style="--c:${d.ic}"></button>`).join('');
+  const lbls = [...labels.children];
+  let scene = null, cur = null, dept = null;
+  const scope = () => dept ? ofDept(dept) : ACTIONS.map((a, i) => i);
+
+  // the totals: under the title and on each department label (red bubble: open actions on critical projects)
+  function refresh() {
+    const L = scope(), dn = L.filter(i => done[i]).length;
+    $('#acNum').textContent = L.length;
+    $('#acWhat').textContent = dept ? `${dept} actions` : 'actions';
+    $('#acDone').textContent = dn ? (dn === L.length ? 'all done' : `${dn} done`) : '';
+    lbls.forEach(b => {
+      const name = b.dataset.dept, all = ofDept(name), open = all.filter(i => !done[i]), cr = open.filter(isCrit).length;
+      b.innerHTML = `<b>${open.length || '✓'}</b><span>${esc(name)}</span>${cr ? `<em>${cr}</em>` : ''}`;
+      b.classList.toggle('act', name === dept);
+      b.setAttribute('aria-label', `${name}: ${open.length} of ${all.length} actions to do${cr ? `, ${cr} on critical projects` : ''}`);
+    });
+    labels.classList.toggle('dim', !!dept);
+  }
+
+  // the card for the chosen action
+  function renderCard(flip) {
+    const i = cur, a = ACTIONS[i], p = byId[a.pid], L = scope(), k = L.indexOf(i);
+    const own = dept && a.owners.includes(dept) ? dept : a.owners[0], d0 = DEPT[own], partners = a.owners.filter(o => o !== own);
+    const dn = !!done[i], crit = !!(p && p.crit);
+    $('#acPos').textContent = `${k + 1} / ${L.length}`;
+    cardEl.style.setProperty('--c', d0.ic);
+    cardEl.classList.toggle('is-done', dn);
+    cardEl.setAttribute('aria-label', `${own}, action ${k + 1} of ${L.length}`);
+    cardEl.innerHTML = `
+      <div class="ad-top">
+        <span class="ad-dept"><i>${icon(d0)}</i>${esc(own)}</span>
+        <span class="ad-state">${dn ? 'Done' : 'To do'}</span>
+      </div>
+      <h3 class="ad-task">${esc(a.text)}</h3>
+      <dl class="ad-facts">
+        <div><dt>Project</dt><dd>${esc(a.pid)}${crit ? '<span class="ad-crit">Critical</span>' : ''}</dd></div>
+        ${p ? `<div><dt>Customer</dt><dd>${esc(p.cust)}</dd></div>
+        <div><dt>Stage</dt><dd><i style="--c:${STAGES[p.stage].c}"></i>${STAGES[p.stage].name}</dd></div>` : ''}
+      </dl>
+      ${partners.length ? `<div class="ad-with">Together with ${partners.map(o => `<b style="--c:${DEPT[o].ic}"><i>${icon(DEPT[o])}</i>${esc(o)}</b>`).join('')}</div>` : ''}
+      <button class="ad-tick${dn ? ' on' : ''}" id="acTick" aria-pressed="${dn}">
+        <i class="ad-check" aria-hidden="true"></i>
+        <span class="ad-tl"><b>${dn ? 'Done' : 'Mark as done'}</b><small>${dn ? 'The note is on the done ledge' : 'The note moves to the done ledge'}</small></span>
+        ${dn ? '<em>Undo</em>' : ''}
+      </button>`;
+    if (flip) { cardEl.classList.remove('flip'); void cardEl.offsetWidth; cardEl.classList.add('flip'); }
+  }
+
+  function open(i) {
+    if (i == null || !ACTIONS[i]) return;
+    const same = cur === i;
+    cur = i;
+    sec.classList.add('detail');
+    renderCard(!same);
+    if (scene) scene.focus(i);
+  }
+  function close() { if (cur == null) return; cur = null; sec.classList.remove('detail'); if (scene) scene.focus(null); }
+  function step(dir) { if (cur == null) return; const L = scope(), k = L.indexOf(cur); open(L[(k + dir + L.length) % L.length]); }
+  // a department: its pile fans out into readable notes; the other piles fade away
+  function openDept(name) {
+    if (!DEPT[name]) return;
+    if (dept !== name) { close(); dept = name; sec.classList.add('in-dept'); allBtn.hidden = false; refresh(); }
+    if (!scene) { const L = ofDept(name), i = L.find(j => !done[j]); open(i != null ? i : L[0]); }
+  }
+  function closeDept() { close(); if (!dept) return; dept = null; sec.classList.remove('in-dept'); allBtn.hidden = true; refresh(); }
+  function toggle(i) {
+    done[i] = !done[i];
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { }
+    refresh(); renderCard(false);
+    if (done[i]) $('#acTick').classList.add('just');   // play the tick pop only when it was just pressed
+    if (scene) scene.setDone(i);
+    if (!done[i]) return;
+    // celebrate: a small burst at the button, a big one when the whole week is finished
+    const b = $('#acTick').getBoundingClientRect();
+    confetti(b.left + b.width / 2, b.top + b.height / 2, 26, .8);
+    if (ACTIONS.every((a, j) => done[j])) setTimeout(() => confetti(innerWidth * .5, innerHeight * .35, 90, 1.6), 700);
+  }
+  labels.addEventListener('click', e => { const b = e.target.closest('[data-dept]'); if (b) openDept(b.dataset.dept); });
+  labels.addEventListener('mouseover', e => { const b = e.target.closest('[data-dept]'); if (scene) scene.hover(b ? b.dataset.dept : null); });
+  labels.addEventListener('mouseleave', () => { if (scene) scene.hover(null); });
+  allBtn.addEventListener('click', closeDept);
+  $('#acBack').addEventListener('click', close);
+  $('#acPrev').addEventListener('click', () => step(-1));
+  $('#acNext').addEventListener('click', () => step(1));
+  cardEl.addEventListener('click', e => { if (e.target.closest('#acTick') && cur != null) toggle(cur); });
+  if (!STILL) {
+    cardEl.addEventListener('pointermove', e => {
+      const r = cardEl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      cardEl.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg'); cardEl.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+    });
+    cardEl.addEventListener('pointerleave', () => { cardEl.style.setProperty('--ry', '0deg'); cardEl.style.setProperty('--rx', '0deg'); });
+  }
+  window.actsKey = e => {
+    if (!sec.classList.contains('on')) return false;
+    if (cur != null) {
+      if (e.key === 'Escape' || e.key === 'Backspace') { close(); return true; }
+      if (e.key === 'ArrowRight') { step(1); return true; }
+      if (e.key === 'ArrowLeft') { step(-1); return true; }
+      return false;
+    }
+    if (dept && (e.key === 'Escape' || e.key === 'Backspace')) { closeDept(); return true; }
+    return false;
+  };
+  // present mode: one department per key press (null: all departments)
+  window.actsPresent = { dept(name) { close(); if (name) openDept(name); else closeDept(); } };
+  refresh();
+
+  try { if (window.THREE) scene = build(); } catch (err) { console.warn('Actions 3D not available', err); scene = null; }
+  if (!scene) sec.classList.add('no3d');
+
+  // The scene, in the first page's style: lavender room, rounded floor tiles, warm sun, soft white blocks with coloured signs
+  function build() {
+    const T = THREE;
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    if (renderer.debug) renderer.debug.checkShaderErrors = false;   // checking makes the browser wait for each shader to finish compiling
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    const sc = new T.Scene();
+    sc.background = new T.Color('#e9e8f1');
+    sc.fog = new T.Fog('#e9e8f1', 42, 95);   // the far floor melts into the lavender room
+    const cam = new T.PerspectiveCamera(30, 1, .5, 300);
+
+    sc.add(new T.HemisphereLight('#ffffff', '#d6d2e8', 1.8));
+    const sun = new T.DirectionalLight('#ffe7cc', 2.3);
+    sun.position.set(-12, 22, 16); sun.target.position.set(0, 4, 0);
+    // a soft cool fill from in front, so the board face and the paper read white instead of grey
+    const fill = new T.DirectionalLight('#f3f1ff', .9); fill.position.set(5, 9, 30); fill.target.position.set(0, 5, 0); sc.add(fill, fill.target);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 80 });
+    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+    sc.add(sun, sun.target);
+
+    function rbox(w, h, d, r, seg = 3) {
+      const s = new T.Shape(), e = 1e-5, rr = r - e;
+      s.absarc(e, e, e, -Math.PI / 2, -Math.PI, true);
+      s.absarc(e, h - rr * 2, e, Math.PI, Math.PI / 2, true);
+      s.absarc(w - rr * 2, h - rr * 2, e, Math.PI / 2, 0, true);
+      s.absarc(w - rr * 2, e, e, 0, -Math.PI / 2, true);
+      const g = new T.ExtrudeGeometry(s, { depth: d - r * 2, bevelEnabled: true, bevelSegments: seg * 2, steps: 1, bevelSize: rr, bevelThickness: r, curveSegments: seg });
+      g.center();
+      return g;
+    }
+    const mat = (color, rough = .8, extra = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
+    const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+
+    // Floor of soft rounded tiles, as on the first page
+    const base = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#dcdbe8', 1, { emissive: '#e4e1f4', emissiveIntensity: .25 }));
+    base.rotation.x = -Math.PI / 2; base.position.y = -.28; base.receiveShadow = true; sc.add(base);
+    const STEP = 4, NX = 16, NZ = 12;
+    const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#f4f3fa', .95, { emissive: '#e8e5f6', emissiveIntensity: .28 }), NX * NZ);
+    const m4 = new T.Matrix4(); let ti = 0;
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { m4.makeTranslation((i - NX / 2 + .5) * STEP, -.15, (j - NZ / 2) * STEP); tiles.setMatrixAt(ti++, m4); }
+    tiles.receiveShadow = true; sc.add(tiles);
+
+    // The board: a soft white block standing on a plinth, a ledge along its bottom for finished notes
+    const BW = 12.4, BH = 9.4, BD = .5, PL = .7, NW = 2.3, NH = 2.5, LY = -BH / 2 + .5;
+    let pres = false;   // present mode: the camera frames the board close up and the notes carry larger type
+    const PWX = 1.3;    // present, inside a department: notes this much wider (the text drawn narrower to match, so it keeps its shape)
+    const plinth = shadowy(new T.Mesh(rbox(BW + .6, PL, 1.8, .25), mat('#efeff5', .6))); plinth.position.set(0, PL / 2, 0); sc.add(plinth);
+    const board = new T.Group(); board.position.set(0, PL + BH / 2, 0); board.rotation.x = -.05; sc.add(board);
+    // white enamel: a faint lavender toward the lower right and a soft diagonal sheen from the upper left
+    const enamel = (() => {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 388; const c = cv.getContext('2d');
+      if (!c || !c.createLinearGradient) return null;
+      let g = c.createLinearGradient(0, 0, 512, 388); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eceaf7');
+      c.fillStyle = g; c.fillRect(0, 0, 512, 388);
+      g = c.createLinearGradient(40, 0, 300, 260);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.42, 'rgba(255,255,255,.95)'); g.addColorStop(.58, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 512, 388);
+      const x = tex(cv); x.wrapS = x.wrapT = T.ClampToEdgeWrapping; x.repeat.set(1 / BW, 1 / BH); x.offset.set(.5, .5); return x;
+    })();
+    const slabM = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .38, metalness: 0, clearcoat: .7, clearcoatRoughness: .3, map: enamel, emissive: '#ffffff', emissiveMap: enamel, emissiveIntensity: .1 });
+    const slab = shadowy(new T.Mesh(rbox(BW, BH, BD, .3), slabM)); slab.position.z = -BD / 2; board.add(slab);
+    const ledge = shadowy(new T.Mesh(rbox(BW - 1, .16, .6, .07), mat('#ffffff', .4))); ledge.position.set(0, LY, .3); board.add(ledge);
+
+    // Department signs: coloured rounded blocks across the top, like the machine signs on the first page
+    const D = DEPTS.length, colX = k => (k - (D - 1) / 2) * 3, SY0 = 2.3, SY1 = 3.75, PY0 = 1.6;
+    const signG = rbox(2.5, .8, .3, .14), pick = [];
+    const signs = DEPTS.map((d, k) => {
+      const m = shadowy(new T.Mesh(signG, mat(d.ic, .75, { emissive: d.ic, emissiveIntensity: .1, transparent: true })));
+      m.position.set(colX(k), SY0, .15); m.userData = { dept: d.name }; board.add(m); pick.push(m);
+      // a soft glow of the department's colour on the board, spilling down from the sign
+      const gcv = document.createElement('canvas'); gcv.width = 256; gcv.height = 192; const gc = gcv.getContext('2d');
+      let glowM = null;
+      if (gc && gc.createRadialGradient) {
+        const rg = gc.createRadialGradient(128, 70, 6, 128, 84, 118); rg.addColorStop(0, d.ic + 'aa'); rg.addColorStop(.45, d.ic + '40'); rg.addColorStop(1, d.ic + '00');
+        gc.fillStyle = rg; gc.fillRect(0, 0, 256, 192);
+        glowM = new T.MeshBasicMaterial({ map: tex(gcv), transparent: true, depthWrite: false, toneMapped: false, opacity: .5 });
+        const glow = new T.Mesh(new T.PlaneGeometry(3.5, 2.7), glowM); glow.position.set(0, -.8, -.14); m.add(glow);   // stays inside the board, even with the signs raised
+      }
+      return { m, glowM, name: d.name, x: colX(k), y: SY0, op: 1 };
+    });
+
+    // Notes: paper that hangs from its top edge and curls out a little at the bottom
+    const noteG = new T.PlaneGeometry(NW, NH, 1, 12); noteG.translate(0, -NH / 2, 0);
+    { const pa = noteG.attributes.position; for (let k = 0; k < pa.count; k++) { const u = -pa.getY(k) / NH; pa.setZ(k, .2 * u * u * u); } noteG.computeVertexNormals(); }
+    const CVW = 512, CVH = 556, F = '"Segoe UI Variable Text", "Segoe UI", sans-serif';
+    const code = a => a.pid.split(' / ')[0] + (a.pid.includes(' / ') ? '+' : '');
+    function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+    function lines(c, text, max, n) {
+      const out = []; let line = '';
+      for (const w of text.split(/\s+/)) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; }
+      if (line) out.push(line);
+      if (out.length > n) { out.length = n; let l = out[n - 1]; while (l && c.measureText(l + '…').width > max) l = l.slice(0, -1); out[n - 1] = l.replace(/\s+\S*$/, '') + '…'; }
+      return out;
+    }
+    // front: what needs to be done first, in large type; the project code, Critical and any partner department underneath
+    function drawFront(n) {
+      const c = n.cv.getContext('2d'); if (!c || !c.fillText) return;
+      const k = n.wide ? PWX : 1, a = ACTIONS[n.i], dn = !!done[n.i], W = CVW * k, H = CVH, crit = isCrit(n.i) && !dn;
+      c.setTransform(1 / k, 0, 0, 1, 0, 0);   // a wide note stretches the picture by k: draw k times narrower
+      const partner = a.owners.filter(o => o !== n.d);
+      c.clearRect(0, 0, W, H);
+      c.fillStyle = '#fdfdff'; c.fillRect(0, 0, W, H);
+      const sh = c.createLinearGradient(0, H * .5, 0, H); sh.addColorStop(0, 'rgba(20,26,82,0)'); sh.addColorStop(1, 'rgba(20,26,82,.07)');
+      c.fillStyle = sh; c.fillRect(0, 0, W, H);
+      c.fillStyle = dn ? '#c9ccd9' : DEPT[n.d].ic; c.fillRect(0, 0, W, 18);
+      // B: present mode, read from across the room: larger type, the small labels most of all
+      const B = pres, z = B ? 1.33 : 1;
+      c.font = `600 ${B ? 43 : 38}px ${F}`; c.fillStyle = dn ? '#b4b7cb' : '#141a52';   // 43: 22px on a 1600-wide screen
+      lines(c, a.text, W - 64, B ? 6 : partner.length ? 6 : 7).forEach((l, k) => c.fillText(l, 32, (B ? 88 : 84) + k * (B ? 53 : 50)));
+      const by = partner.length ? H - (B ? 84 : 74) : H - 36;
+      c.font = `700 ${B ? 45 : 40}px ${F}`; c.fillStyle = dn ? '#a3a6bf' : '#3d4270'; c.fillText(code(a), 32, by);
+      if (crit) {
+        const x0 = 32 + c.measureText(code(a)).width + 18;
+        c.font = `700 ${24 * z}px ${F}`; const tw = c.measureText('Critical').width;
+        c.fillStyle = '#fdeeee'; rrect(c, x0, by - 32 * z, tw + 46 * z, 42 * z, 21 * z); c.fill();
+        c.fillStyle = '#dc3c3d'; c.beginPath(); c.arc(x0 + 20 * z, by - 11 * z, 7 * z, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#a8211f'; c.fillText('Critical', x0 + 34 * z, by - 2 * z);
+      }
+      if (partner.length) {
+        const zw = B ? 1.25 : 1;
+        c.font = `600 ${26 * zw}px ${F}`; let x = 32;
+        c.fillStyle = dn ? '#b4b7cb' : '#575c86'; c.fillText('with', x, H - 30); x += c.measureText('with ').width + 4;
+        for (const o of partner) {
+          c.fillStyle = dn ? '#d5d8e4' : DEPT[o].ic; c.beginPath(); c.arc(x + 9 * zw, H - 30 - 9 * zw, 9 * zw, 0, Math.PI * 2); c.fill();
+          c.fillStyle = dn ? '#b4b7cb' : '#3d4270'; c.fillText(o, x + 26 * zw, H - 30); x += 26 * zw + c.measureText(o).width + 18;
+        }
+      }
+      if (dn) {
+        c.save(); c.translate(W - 86, 96); c.rotate(-.18);
+        c.fillStyle = OK; c.beginPath(); c.arc(0, 0, 56, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#ffffff'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(-24, 1); c.lineTo(-7, 18); c.lineTo(25, -17); c.stroke(); c.restore();
+      }
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      n.tex.needsUpdate = true;
+    }
+    // back: green with a white tick, drawn mirrored because this face is seen from behind
+    function drawBack(n) {
+      const c = n.cvB.getContext('2d'); if (!c || !c.fillText) return;
+      const a = ACTIONS[n.i], W = CVW, H = CVH, cy = H * .4;
+      c.save(); c.clearRect(0, 0, W, H); c.translate(W, 0); c.scale(-1, 1);
+      const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2fb35e'); g.addColorStop(1, '#0b8a3a');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.strokeStyle = '#ffffff'; c.lineWidth = 26; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(W / 2 - 70, cy + 4); c.lineTo(W / 2 - 20, cy + 54); c.lineTo(W / 2 + 74, cy - 50); c.stroke();
+      c.fillStyle = '#ffffff'; c.font = `700 66px ${F}`; c.textAlign = 'center'; c.fillText(code(a), W / 2, cy + 190);
+      c.restore();
+      n.texB.needsUpdate = true;
+    }
+    function tex(cv) { const x = new T.CanvasTexture(cv); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 4; return x; }
+
+    // one note per department and action (a shared action sits in both piles; only one copy goes to the ledge when done)
+    const notes = [];
+    DEPTS.forEach(d => ofDept(d.name).forEach(i => {
+      const n = { i, d: d.name, ord: notes.length };
+      n.cv = document.createElement('canvas'); n.cv.width = CVW; n.cv.height = CVH;
+      n.cvB = document.createElement('canvas'); n.cvB.width = CVW; n.cvB.height = CVH;
+      n.tex = tex(n.cv); n.texB = tex(n.cvB);
+      // crisp white paper: the note glows a little with its own picture, so the light can't turn it grey
+      n.fM = new T.MeshStandardMaterial({ map: n.tex, roughness: .85, transparent: true, side: T.FrontSide, emissive: '#ffffff', emissiveMap: n.tex, emissiveIntensity: .3, toneMapped: false }); n.fM.shadowSide = T.DoubleSide;
+      n.bM = new T.MeshStandardMaterial({ map: n.texB, roughness: .85, transparent: true, side: T.BackSide, emissive: '#ffffff', emissiveMap: n.texB, emissiveIntensity: .3, toneMapped: false });
+      const front = new T.Mesh(noteG, n.fM), back = new T.Mesh(noteG, n.bM); front.castShadow = true;
+      n.g = new T.Group(); n.g.add(front, back); board.add(n.g);
+      front.userData = back.userData = { note: n }; pick.push(front, back);
+      Object.assign(n, { p: new T.Vector3(), f: done[i] ? 1 : 0, s: 1, op: 1, rz: 0, hov: 0, sel: 0, gs: 1, go: 1, grz: 0, wx: 1, wide: false });
+      drawFront(n); drawBack(n);
+      notes.push(n);
+    }));
+
+    // where each note belongs right now
+    const LEDGE = LY + .08 + NH * .45 + .02;
+    const READ = new T.Vector3(0, 2.9, 3.2), TILT = [.04, -.03, .025, -.045, .035, -.025, .04];
+    // present grid: up to 4 in one row, then two even rows (6 = 3 + 3); PCX column step, PRY row step
+    const PG = 1.24, PCX = 3.95, PRY = NH * PG + .3;
+    const presGrid = n => { const cols = Math.max(1, n <= 4 ? n : Math.min(4, Math.ceil(n / 2))); return { cols, rows: Math.ceil(n / cols) || 1 }; };
+    function place(n, out) {
+      const a = ACTIONS[n.i], k = DEPTS.findIndex(d => d.name === n.d);
+      // done: shown only inside its own department, standing on the ledge; hidden in the all-departments view
+      if (done[n.i]) {
+        const mine = ofDept(n.d).filter(j => done[j]), q = mine.indexOf(n.i);
+        n.gs = .45; n.grz = 0; n.go = dept === n.d ? 1 : 0;
+        if (dept === n.d) return out.set(-BW / 2 + 1.1 + q * 1.25, LEDGE, .32);
+        return out.set(colX(k) + (q - (mine.length - 1) / 2) * .45, LEDGE, .32 + q * .012);
+      }
+      const open = ofDept(n.d).filter(j => !done[j]), p = open.indexOf(n.i);
+      if (dept === n.d) {
+        n.go = 1;
+        if (cur === n.i) { n.gs = 1.45; n.grz = 0; return out.copy(READ); }
+        n.gs = pres ? PG : 1.15; n.grz = TILT[p % TILT.length];
+        if (pres) {   // present: the notes centred in even rows, so the camera can come as close as they allow
+          const g = presGrid(open.length), r = Math.floor(p / g.cols), inRow = Math.min(g.cols, open.length - r * g.cols);
+          return out.set((p % g.cols - (inRow - 1) / 2) * PCX, 3.0 - r * PRY, .06);
+        }
+        return out.set(colX(p % 4), p < 4 ? 3.0 : -.05, .06);
+      }
+      // in a pile under its sign: the first open action on top, the rest peeking out behind it
+      n.gs = 1; n.go = dept ? 0 : 1; n.grz = p % 2 ? -.05 : .035 * (p ? 1 : 0);
+      return out.set(colX(k) + p * .07, PY0 - p * .06, .06 + (open.length - p) * .03);
+    }
+
+    // Camera: perspective from a little above; the board stands right of the title
+    // home view: HL the point aimed at (left of the board, so it stands right of the title), HD the distance, HY the height above it
+    const HL = new T.Vector3(-3.38, 5.2, 0), HD = 20, HY = 5.5 * HD / 24;
+    const look = HL.clone(), lookTo = look.clone();
+    let W = 1, H = 1, px = 0, py = 0, ox = 0, oy = 0, dist = HD, distTo = HD, lift = HY, liftTo = HY;
+    function resize() {
+      W = sec.clientWidth; H = sec.clientHeight;
+      renderer.setSize(W, H, false);
+      cam.aspect = W / H; cam.updateProjectionMatrix();
+    }
+    function placeCamera() { cam.position.set(look.x + ox * 1.6, look.y + lift + oy, dist); cam.lookAt(look); }
+    // present framing: the board centred and as close as the notes allow, clear of the heading and the step bar
+    function presentFrame() {
+      const t = Math.tan(cam.fov * Math.PI / 360), a = W / H;
+      let y0 = -1.7, y1 = 3.7, wc = 12.2;                              // all departments: signs, labels and piles
+      if (dept) {
+        const g = presGrid(ofDept(dept).filter(j => !done[j]).length);
+        y1 = 3.3; y0 = 3.0 - (g.rows - 1) * PRY - NH * PG - .3; wc = g.cols * PCX + .5;
+      }
+      // every department as close as a two-row one (Purchasing), never closer: the notes keep one size
+      const dMin = dept ? (3.3 - (3.0 - PRY - NH * PG - .3)) / (2 * t * .76) * 1.04 : 0;
+      const d = Math.max(dMin, Math.max((y1 - y0) / (2 * t * .76), wc / (2 * t * a * .95)) * 1.04), vis = 2 * t * d;
+      lookTo.set(0, PL + BH / 2 + (y0 + y1) / 2 + .025 * vis, 0); distTo = d; liftTo = 5.5 * d / 24;
+    }
+    function setPresent(v) {
+      if (v === pres) return;
+      pres = v;
+      notes.forEach(n => { drawFront(n); try { renderer.initTexture(n.tex); } catch (e) { } });
+      if (!pres) { lookTo.copy(HL); distTo = HD; liftTo = HY; }
+    }
+    const v = new T.Vector3();
+    const toScreen = p => { v.copy(p); board.localToWorld(v); v.project(cam); return [((v.x + 1) / 2 * W).toFixed(1), ((1 - v.y) / 2 * H).toFixed(1)]; };
+    const lv = new T.Vector3();
+    function placeOverlays() {
+      let x, y;
+      signs.forEach((s, k) => { [x, y] = toScreen(lv.set(s.x, s.m.position.y + .5, .3)); lbls[k].style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; });
+    }
+
+    // Motion: notes flutter onto the board one by one; a note that moves peels off, lifts out and swings as it goes
+    const ease = u => 1 - Math.pow(1 - u, 3), clamp = u => Math.max(0, Math.min(1, u));
+    let t0 = performance.now(), hoverNote = null, hoverDept = null;
+    const tg = new T.Vector3();
+    let labelsT = 0;
+    // the opening's first picture: empty board, signs not yet up, notes waiting above; play = start the flutter now
+    function restart(play = true) {
+      t0 = performance.now(); labels.classList.remove('show'); clearTimeout(labelsT);
+      if (play) labelsT = setTimeout(() => labels.classList.add('show'), STILL ? 0 : 1100);
+      notes.forEach((n, k) => { place(n, n.p); n.s = n.gs; n.op = n.go; n.rz = n.grz; if (!STILL) n.p.add(v.set((k % 2 ? 1 : -1) * (1 + k * .2), 7 + k * .3, 5)); });
+    }
+    let lastNow = 0;
+    function animate(now) {
+      const t = STILL ? 99 : (now - t0) / 1000, s = now / 1000;
+      // easing per real time, so the motion has the same speed on any screen refresh rate
+      const dt = Math.min(.05, Math.max(0, (now - (lastNow || now)) / 1000)); lastNow = now;
+      const R = r => STILL ? 1 : 1 - Math.pow(1 - r, dt * 60), K = R(.1);
+      signs.forEach((g, k) => {
+        const u = ease(clamp((t - k * .08) / .6));
+        g.y += ((dept ? SY1 : SY0) - g.y) * R(.08);
+        g.op += ((pres && dept ? 0 : dept && dept !== g.name ? .35 : 1) - g.op) * K;
+        g.m.visible = g.op > .02;
+        g.m.position.y = g.y + (1 - u) * 1.2 + (hoverDept === g.name && !dept ? .08 : 0);
+        g.m.scale.setScalar(Math.max(.001, u));
+        g.m.material.opacity = g.op;
+        if (g.glowM) g.glowM.opacity = .75 * g.op * g.op;
+      });
+      for (const n of notes) {
+        place(n, tg);
+        // a note leaving view (another department's) vanishes where it is, quickly, instead of flying across
+        const hiding = n.go === 0 && n.op > .03;
+        if (n.go === 0 && !hiding) n.p.copy(tg);                // out of sight: straight to where it waits
+        else if (!hiding && (STILL || t > .3 + n.ord * .09)) n.p.lerp(tg, R(.085));
+        const away = hiding ? 0 : n.p.distanceTo(tg), sel = cur === n.i && dept === n.d ? 1 : 0;   // a vanishing note stays flat
+        const top = !dept && !done[n.i] && ofDept(n.d).find(j => !done[j]) === n.i;
+        n.hov += (((dept ? hoverNote === n : hoverDept === n.d && top) ? 1 : 0) - n.hov) * R(.2);
+        n.sel += (sel - n.sel) * R(.12);
+        n.f += ((done[n.i] ? 1 : 0) - n.f) * R(.09);
+        n.s += (n.gs - n.s) * K; n.rz += (n.grz - n.rz) * K;
+        const wide = pres && dept === n.d && !done[n.i];
+        if (wide !== n.wide) { n.wide = wide; drawFront(n); }
+        n.wx += ((wide ? PWX : 1) - n.wx) * K;
+        n.op += (n.go - n.op) * (hiding ? R(.55) : K);
+        const lift = Math.min(2.4, away * .35);
+        n.g.position.set(n.p.x, n.p.y, n.p.z + lift + .18 * n.hov);
+        const sway = STILL ? 0 : Math.sin(s * .9 + n.ord) * .01 + Math.sin(s * 7 + n.ord) * Math.min(.35, away * .06);
+        n.g.rotation.set(.22 * n.sel - Math.min(.7, away * .16) - .4 * n.hov, Math.PI * n.f, n.rz + sway);
+        n.g.scale.set(Math.max(.001, n.s * n.wx), Math.max(.001, n.s), Math.max(.001, n.s));
+        n.fM.opacity = n.bM.opacity = n.op;
+        // see-through only while fading, so overlapping notes never flicker in front of each other
+        const see = n.op < .995;
+        if (n.fM.transparent !== see) n.fM.transparent = n.bM.transparent = see;
+        n.g.visible = n.op > .02 && n.s > .01;
+      }
+    }
+
+    // Picking: a pile or sign opens its department; inside a department, a note opens its card
+    const ray = new T.Raycaster(), ndc = new T.Vector2();
+    function pickAt(x, y) {
+      const r = canvas.getBoundingClientRect();
+      ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+      const hit = ray.intersectObjects(pick, false).find(h => { const u = h.object.userData; return u.note ? u.note.g.visible && u.note.op > .3 : true; });
+      return hit ? hit.object.userData : null;
+    }
+    canvas.addEventListener('pointermove', e => {
+      px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5;
+      const u = pickAt(e.clientX, e.clientY);
+      hoverNote = u && u.note || null;
+      hoverDept = u ? (u.dept || (u.note && !dept ? u.note.d : null)) : null;
+      lbls.forEach(b => b.classList.toggle('hov', b.dataset.dept === hoverDept));
+      canvas.style.cursor = u ? 'pointer' : '';
+    });
+    canvas.addEventListener('click', e => {
+      const u = pickAt(e.clientX, e.clientY);
+      if (!u) { if (cur != null) close(); return; }
+      if (u.dept) return openDept(u.dept);
+      const n = u.note;
+      if (dept === n.d || (done[n.i] && dept && ACTIONS[n.i].owners.includes(dept))) open(n.i);
+      else openDept(n.d);
+    });
+    sec.addEventListener('pointerleave', () => { px = py = 0; hoverNote = hoverDept = null; });
+
+    // Render loop: while any of this section is on screen, also while the page turns
+    let wasOn = false;
+    // off screen: go back to the opening's first picture and draw it once, so the next visit scrolls in on an
+    // empty board and the notes flutter in again, the same as after a page refresh (with no jump)
+    function settle() {
+      look.copy(lookTo.copy(HL)); dist = distTo = HD; lift = liftTo = HY; ox = oy = 0;
+      signs.forEach(g => { g.y = SY0; g.op = 1; });
+      notes.forEach(n => { n.f = done[n.i] ? 1 : 0; n.sel = n.hov = 0; });
+      restart(false); placeCamera(); animate(performance.now()); renderer.render(sc, cam); placeOverlays();
+    }
+    function frame(now) {
+      requestAnimationFrame(frame);
+      setPresent(document.body.classList.contains('presenting'));
+      // in view = marked on, or already a tenth of the way onto the screen while the page is still turning
+      const top = sec.offsetTop - scrollY, vh = innerHeight;
+      const inView = sec.classList.contains('on') || (sec.offsetTop > 0 && top < vh * .9 && top > -vh * .9);
+      if (!inView) { if (wasOn) { wasOn = false; closeDept(); settle(); } return; }
+      if (document.hidden) return;
+      // every arrival: the notes start fluttering onto the board while the page is still sliding in
+      if (!wasOn) { wasOn = true; restart(); }
+      const tx = STILL ? 0 : px, ty = STILL ? 0 : -py;
+      ox += (tx - ox) * .05; oy += (ty - oy) * .05;
+      if (pres) presentFrame();
+      // a department: its signs rise to make room for two rows of notes, so the camera steps back a little and lower, clear of the top bar
+      else if (cur == null) { if (dept) { lookTo.set(HL.x - .3, HL.y + .85, 0); distTo = HD + 1.9; } else { lookTo.copy(HL); distTo = HD; } }
+      look.lerp(lookTo, STILL ? 1 : .06); dist += (distTo - dist) * (STILL ? 1 : .06); lift += (liftTo - lift) * (STILL ? 1 : .06);
+      placeCamera();
+      animate(now);
+      renderer.render(sc, cam);
+      placeOverlays();
+    }
+    resize();
+    addEventListener('resize', resize);
+    // before the first visit: prepare the shaders and draw the empty board the notes will flutter onto,
+    // so scrolling here neither stalls nor shows a blank picture
+    restart(false); placeCamera(); animate(performance.now());
+    // the notes are hidden until they flutter in: show them for one hidden draw, so their shaders, shadows and
+    // pictures are ready now and not built in the middle of the first scroll here
+    const hid = [...notes.map(n => n.g), ...signs.map(g => g.m)].filter(o => !o.visible);
+    hid.forEach(o => { o.visible = true; });
+    try { renderer.compile(sc, cam); renderer.render(sc, cam); } catch (e) { }
+    hid.forEach(o => { o.visible = false; });
+    renderer.render(sc, cam);
+    // a dress rehearsal soon after load, while this page is still off screen: the finished opening, drawn twice, so the
+    // graphics card has built every shader, shadow and picture it needs before the first real visit (not mid-scroll)
+    function rehearse() {
+      if (wasOn || document.hidden) { if (!wasOn) setTimeout(rehearse, 1500); return; }
+      const t = performance.now(); restart(false); t0 = t - 4000;
+      for (let k = 0; k < 90; k++) animate(t + k * 50);   // the notes settle onto the board
+      placeCamera();
+      renderer.render(sc, cam); renderer.render(sc, cam);
+      lastNow = 0; settle();
+    }
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(rehearse, { timeout: 1500 }) : rehearse()), 1200);
+    requestAnimationFrame(frame);
+
+    return {
+      focus(i) {
+        if (i == null) { lookTo.copy(HL); distTo = HD; liftTo = HY; return; }
+        lookTo.set(-6.4, 4.9, 0); distTo = 23; liftTo = 5.5;   // the details view (no top bar): as it always was
+      },
+      setDone(i) { notes.forEach(n => { if (n.i === i) drawFront(n); }); },
+      hover(name) { hoverDept = name; }
+    };
+  }
+})();

@@ -35,8 +35,8 @@ http.createServer((req, res) => {
 
 // Tell open tabs to reload when a file changes (debounced: editors save in several steps).
 let timer;
-fs.watch(ROOT, (event, name) => {
-  if (!name || name.startsWith('.')) return;
+fs.watch(ROOT, { recursive: true }, (event, name) => {   // recursive: css/ and js/ too
+  if (!name || name.startsWith('.') || name.startsWith('.git')) return;
   clearTimeout(timer);
   timer = setTimeout(() => { for (const c of clients) c.write('data: reload\n\n'); }, 150);
 });

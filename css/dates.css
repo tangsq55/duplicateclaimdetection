@@ -1,0 +1,423 @@
+/* Page 3, Dates: periods, colour key, tooltip, date details and the list without 3D. */
+
+/* ---------- 3. dates: period lanes in 3D ---------- */
+/* top row: title left, month tabs in the middle, the month's count right */
+.slide.dates > .dt-top {
+  position: absolute;
+  left: 5vw;
+  right: 5vw;
+  top: calc(var(--bar-end) + 1.6vh);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2em;
+  transition: opacity .35s
+}
+
+.dt-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2.5em;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: var(--ink)
+}
+
+.dates.detail > .dt-top,
+.dates.detail > .dt-keys {
+  opacity: 0;
+  pointer-events: none
+}
+
+/* one period zoomed in: back to all periods beside the title, earlier / later periods on the right */
+.dt-head {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  min-width: 0
+}
+
+.dt-title small {
+  margin-left: .7em;
+  font: 500 .4em/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0;
+  color: var(--ink2);
+  white-space: nowrap
+}
+
+.dt-all,
+.dt-pnav button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5);
+  transition: background .15s, opacity .2s
+}
+
+.dt-all {
+  flex: none;
+  padding: .45em 1.15em .45em .9em;
+  border-radius: 999px;
+  font-weight: 600;
+  animation: acallin .4s cubic-bezier(.2, .8, .2, 1)
+}
+
+.dt-pnav {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  color: var(--ink2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  animation: acallin .4s cubic-bezier(.2, .8, .2, 1)
+}
+
+.dt-pnav button {
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.1em
+}
+
+.dt-all[hidden],
+.dt-pnav[hidden] {
+  display: none
+}
+
+.dt-pnav button:disabled {
+  opacity: .35;
+  cursor: default
+}
+
+.dt-all:hover,
+.dt-pnav button:hover:not(:disabled) {
+  background: #f4f4fa
+}
+
+.dt-all:focus-visible,
+.dt-pnav button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px
+}
+
+/* the types of date: a legend that also filters the scene to one type */
+.slide.dates > .dt-keys {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4.5vh;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45em;
+  pointer-events: none;
+  transition: opacity .35s
+}
+
+.slide.dates > .dt-keys > * {
+  pointer-events: auto
+}
+
+.dt-key {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  padding: .32em .8em .32em .6em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: .9em;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -14px rgba(20, 26, 82, .5);
+  transition: opacity .25s, background .15s, color .15s
+}
+
+.dt-key i {
+  width: .75em;
+  height: .75em;
+  border-radius: .22em;
+  background: var(--c)
+}
+
+.dt-key b {
+  font-weight: 500;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums
+}
+
+.dt-key:hover {
+  background: #f4f4fa
+}
+
+.dt-key[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff
+}
+
+.dt-key[aria-pressed="true"] b {
+  color: #c9cbe3
+}
+
+.dt-keys.only .dt-key:not([aria-pressed="true"]) {
+  opacity: .55
+}
+
+.dt-key:focus-visible,
+.dd-open:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px
+}
+
+/* the tooltip of the block under the pointer */
+.slide.dates > .dt-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+  max-width: 19em;
+  padding: .55em .9em .6em;
+  border-radius: .9em;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 16px 34px -16px rgba(20, 26, 82, .5);
+  opacity: 0;
+  transition: opacity .15s
+}
+
+.slide.dates > .dt-tip.show {
+  opacity: 1
+}
+
+.dt-tip .tt-h {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  font-weight: 700;
+  white-space: nowrap
+}
+
+.dt-tip .tt-h i {
+  width: .7em;
+  height: .7em;
+  border-radius: .2em;
+  background: var(--c);
+  flex: none
+}
+
+.dt-tip .tt-h span {
+  font-weight: 500;
+  color: var(--ink2)
+}
+
+.dt-tip p {
+  margin: .25em 0 0;
+  font-size: .9em;
+  line-height: 1.35;
+  color: var(--ink2)
+}
+
+/* details card of a date */
+.dd-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  font-weight: 700;
+  color: var(--ink)
+}
+
+.dd-kind i {
+  width: .85em;
+  height: .85em;
+  border-radius: .25em;
+  background: var(--c)
+}
+
+.dd-when {
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--ink)
+}
+
+.dd-moved {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  margin-top: 1em;
+  padding: .55em .9em;
+  border-radius: .8em;
+  background: #f8eef7;
+  color: #7c2a75;
+  font-weight: 600;
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box
+}
+
+.dd-moved s {
+  font-weight: 500;
+  color: #a5679f;
+  text-decoration-thickness: 1.5px
+}
+
+.dd-open {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  margin-top: 1.4em;
+  padding: .5em 1.1em;
+  border-radius: 999px;
+  background: #f1f1f6;
+  color: var(--ink);
+  font-weight: 600
+}
+
+.dd-open:hover {
+  background: #e7e7f0
+}
+
+.slide.dates > .dt-list {
+  display: none
+}
+
+.dates.no3d .w3d,
+.dates.no3d .dt-keys {
+  display: none
+}
+
+.slide.dates.no3d > .dt-top {
+  position: static
+}
+
+.slide.dates.no3d > .dt-list {
+  display: grid;
+  margin-top: 2vh;
+  overflow: auto
+}
+
+/* ---------- agenda list (dates page without 3D) ---------- */
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3em;
+  align-content: start
+}
+
+.grp {
+  position: relative;
+  padding-left: 1.6em;
+  margin-bottom: 1.1em
+}
+
+.grp::before {
+  content: "";
+  position: absolute;
+  left: .42em;
+  top: .5em;
+  bottom: .2em;
+  width: 2px;
+  background: var(--line2)
+}
+
+.grp-h {
+  font-size: .8em;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-weight: 650;
+  margin-bottom: .35em;
+  position: relative
+}
+
+.grp-h::before {
+  content: "";
+  position: absolute;
+  left: -2.05em;
+  top: .15em;
+  width: .9em;
+  height: .9em;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--line2)
+}
+
+.grp.now .grp-h {
+  color: var(--blue-ink)
+}
+
+.grp.now .grp-h::before {
+  background: var(--brand);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 .3em #4a6cf722
+}
+
+.grp.late .grp-h {
+  color: var(--crit-ink)
+}
+
+.grp.late .grp-h::before {
+  border-color: var(--crit)
+}
+
+.ev {
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  gap: .8em;
+  padding: .5em .7em;
+  border-radius: .8em;
+  cursor: pointer
+}
+
+.ev:hover,
+.ev:focus-visible {
+  background: var(--soft);
+  outline: none
+}
+
+.ev-date {
+  font-weight: 650;
+  color: var(--text2);
+  font-size: .92em;
+  padding-top: .05em
+}
+
+.ev-top {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  flex-wrap: wrap
+}
+
+.ev-top .cu {
+  color: var(--text3);
+  font-size: .88em
+}
+
+.ev p {
+  margin: .1em 0 0;
+  color: var(--text2);
+  font-size: .95em
+}
+
+.sdot {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  white-space: nowrap;
+  color: var(--text)
+}
+
+.sdot i {
+  width: .65em;
+  height: .65em;
+  border-radius: .2em;
+  background: var(--c)
+}

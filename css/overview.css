@@ -1,0 +1,285 @@
+/* Page 1, Overview: the 3D machines, their labels, title and total. */
+
+/* ---------- 1. cover: a soft 3D scene, boxes = projects, stations = stages ---------- */
+.slide.cover,
+.slide.acts,
+.slide.dates {
+  --scene: #e9e8f1;
+  --ink: #141a52;
+  --ink2: #575c86;
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  background: var(--scene);
+  color: var(--ink);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  justify-content: flex-start
+}
+
+.slide.cover > .w3d,
+.slide.acts > .w3d,
+.slide.dates > .w3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0
+}
+
+.cv-top {
+  z-index: 3;
+  font-size: .95em;
+  color: var(--ink2);
+  pointer-events: none
+}
+
+/* title and total sit in the bottom-left corner; a pointed-at machine's projects appear just above the title */
+.cv-hero {
+  z-index: 3;
+  margin: auto 0 calc(2vh + 54px);
+  max-width: min(34em, 40vw);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none
+}
+
+.cover h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 4.6em;
+  line-height: 1.02;
+  letter-spacing: -.025em;
+  margin: 0;
+  color: var(--ink)
+}
+
+/* the total: set apart from the title by space and a short rule; a light numeral so it doesn't compete with the bold title */
+.cv-count {
+  position: relative;
+  margin: 2.4em 0 0;
+  padding-top: 1.5em;
+  pointer-events: auto;
+  width: max-content;
+  max-width: 100%
+}
+
+.cv-count::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3.2em;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink)
+}
+
+.cc-head {
+  display: flex;
+  align-items: baseline;
+  gap: .4em;
+  color: var(--ink);
+  font-family: var(--display)
+}
+
+.cc-head b {
+  font-weight: 300;
+  font-size: 4.6em;
+  line-height: .9;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums
+}
+
+.cc-head > span {
+  font-weight: 500;
+  font-size: 1.4em;
+  color: var(--ink2)
+}
+
+/* labels pinned to the stations in the scene */
+.slide.cover > .w3d-labels,
+.slide.acts > .w3d-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none
+}
+
+.w3d-lbl {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  padding: .35em 1.05em .35em .4em;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 12px 30px -14px rgba(20, 26, 82, .45);
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity .5s
+}
+
+.w3d-lbl b {
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.2em;
+  transition: transform .25s cubic-bezier(.2, 1.4, .4, 1)
+}
+
+.w3d-lbl span {
+  font-weight: 600
+}
+
+/* red count bubble: critical projects at this machine */
+.w3d-lbl em {
+  position: absolute;
+  top: -.55em;
+  right: -.45em;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 .3em;
+  box-sizing: border-box;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--crit);
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+  font-size: .78em;
+  box-shadow: 0 0 0 2px #fff
+}
+
+.w3d-labels.show .w3d-lbl {
+  opacity: 1
+}
+
+.w3d-labels.dim .w3d-lbl:not(.act) {
+  opacity: .45
+}
+
+.w3d-lbl.act b {
+  transform: scale(1.15)
+}
+
+.w3d-lbl:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px
+}
+
+/* without 3D (very old browser): the labels become a plain row */
+.cover.no3d .w3d,
+.acts.no3d .w3d {
+  display: none
+}
+
+.slide.cover.no3d > .w3d-labels,
+.slide.acts.no3d > .w3d-labels {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em
+}
+
+.cover.no3d .w3d-lbl,
+.acts.no3d .w3d-lbl {
+  position: static;
+  transform: none !important;
+  opacity: 1
+}
+
+/* the projects of the stage you point at */
+.cv-detail {
+  order: -1;
+  pointer-events: auto;
+  margin-bottom: 1.6em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: .45em .5em
+}
+
+.cv-detail h3 {
+  flex-basis: 100%;
+  margin: 0 0 .2em;
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--ink)
+}
+
+.cv-chip {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  padding: .35em .85em .35em .6em;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 18px -12px rgba(20, 26, 82, .5);
+  font-size: .95em;
+  opacity: 0;
+  transform: translateY(.5em);
+  animation: in .35s cubic-bezier(.2, .8, .2, 1) forwards;
+  animation-delay: calc(var(--i) * 30ms);
+  transition: background .15s
+}
+
+.cv-chip::before {
+  content: "";
+  width: .6em;
+  height: .6em;
+  border-radius: 50%;
+  background: var(--c)
+}
+
+.cv-chip.crit::before {
+  background: var(--crit)
+}
+
+.cv-chip b {
+  font-weight: 600
+}
+
+.cv-chip small {
+  color: var(--ink2);
+  font-size: .9em
+}
+
+.cv-chip:hover {
+  background: color-mix(in srgb, var(--c) 14%, #fff)
+}
+
+.cv-chip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px
+}
+
+/* ---------- machine details view: the camera flies to a machine, its boxes come forward ---------- */
+.cv-top,
+.cv-hero {
+  transition: opacity .4s, transform .4s cubic-bezier(.2, .8, .2, 1)
+}
+
+.cover.detail .cv-top,
+.cover.detail .cv-hero {
+  opacity: 0;
+  transform: translateX(-2em);
+  pointer-events: none
+}

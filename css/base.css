@@ -1,0 +1,238 @@
+/* Page frame, colours, type and the small tags used on every page. */
+
+:root {
+  --bg: #faf7f2;
+  --card: #ffffff;
+  --line: #eee9e1;
+  --line2: #e2dccf;
+  --soft: #f5f1ea;
+  --text: #2a2723;
+  --text2: #6b655c;
+  --text3: #9a9389;
+  --brand: #4a6cf7;
+  --design: #6a4ce2;
+  --wait: #f2a600;
+  --build: #257de0;
+  --ship: #008a17;
+  --hold: #a0a5b1;
+  --crit: #dc3c3d;
+  --good: #0aac23;
+  --crit-soft: #fdeeee;
+  --crit-ink: #a8211f;
+  --good-soft: #e7f6ea;
+  --good-ink: #0b6b20;
+  --warn-soft: #fdf4de;
+  --warn-ink: #875800;
+  --blue-soft: #eaf0ff;
+  --blue-ink: #2c48c4;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", Consolas, Menlo, monospace;
+  /* one size knob: everything is in em, so slides scale with the screen */
+  --fs: clamp(13px, min(1.08vw, 1.9vh), 26px);
+}
+
+* {
+  box-sizing: border-box
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth
+}
+
+html,
+body {
+  margin: 0
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs);
+  line-height: 1.45
+}
+
+button {
+  font: inherit;
+  color: inherit
+}
+
+/* ---------- slide frame ---------- */
+.slide {
+  height: 100vh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  padding: 4.2vh 5vw 3vh;
+  position: relative;
+  overflow: hidden
+}
+
+/* scroll transition: each section is a card that slides over the one before it */
+.slide {
+  background: var(--bg);
+  transform-origin: 50% 0;
+  box-shadow: 0 -10px 24px -18px #00000026
+}
+
+/* nothing animates in sections that are off screen */
+.slide:not(.on) *,
+.slide:not(.on) *::before,
+.slide:not(.on) *::after {
+  animation-play-state: paused !important
+}
+
+.slide.on h2 {
+  animation: wipe .9s cubic-bezier(.2, .8, .2, 1) .15s backwards
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0)
+  }
+
+  to {
+    clip-path: inset(0 0 0 0)
+  }
+}
+
+.progress-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 45;
+  pointer-events: none
+}
+
+.progress-top span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #4a6cf7, #9b6cf0, #f2a600)
+}
+
+h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.3em;
+  line-height: 1.1;
+  margin: .15em 0 0;
+  letter-spacing: -.01em
+}
+
+h2 em {
+  color: var(--text2)
+}
+
+/* entrance animation: re-plays every time a slide comes on screen */
+.a {
+  opacity: 0;
+  transform: translateY(14px)
+}
+
+.slide.on .a {
+  animation: in .65s cubic-bezier(.2, .8, .2, 1) forwards;
+  animation-delay: var(--d, 0ms)
+}
+
+@keyframes in {
+  to {
+    opacity: 1;
+    transform: none
+  }
+}
+
+/* ---------- tags ---------- */
+.tag {
+  font-size: .7em;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  padding: .1em .65em;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  white-space: nowrap
+}
+
+.t-crit {
+  color: var(--crit-ink);
+  background: var(--crit-soft)
+}
+
+.t-crit::before {
+  content: "!";
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  background: var(--crit);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: .85em
+}
+
+.t-ship {
+  color: var(--good-ink);
+  background: var(--good-soft)
+}
+
+.t-arrive {
+  color: var(--warn-ink);
+  background: var(--warn-soft)
+}
+
+.t-due {
+  color: var(--blue-ink);
+  background: var(--blue-soft)
+}
+
+.t-slip {
+  color: var(--crit-ink);
+  background: var(--crit-soft)
+}
+
+.t-missed {
+  color: #fff;
+  background: var(--crit)
+}
+
+.code {
+  all: unset;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-weight: 700
+}
+
+.code:hover,
+.code:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px
+}
+
+@keyframes beacon {
+  from {
+    transform: scale(1);
+    opacity: .55
+  }
+
+  to {
+    transform: scale(2.6);
+    opacity: 0
+  }
+}
+
+/* the top bar lives outside the pages: it takes the same colours and type as they do */
+body > .cv-bar {
+  --ink: #141a52;
+  --ink2: #575c86;
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+}

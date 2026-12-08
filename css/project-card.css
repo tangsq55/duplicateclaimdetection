@@ -1,0 +1,367 @@
+/* The project details card (page 1), also the base of the Actions and Dates cards. */
+
+/* project card: tilts a little toward the pointer, flips in when the project changes */
+.cv-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  max-height: 100%;
+  overflow: auto;
+  background: #fff;
+  border-radius: 1.4em;
+  box-shadow: 0 30px 60px -30px rgba(20, 26, 82, .45), 0 0 0 1px rgba(20, 26, 82, .04);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-origin: left center;
+  transition: transform .25s ease-out
+}
+
+.cv-card.flip {
+  animation: cardflip .55s cubic-bezier(.2, .8, .2, 1)
+}
+
+@keyframes cardflip {
+  from {
+    opacity: 0;
+    transform: rotateY(-75deg)
+  }
+}
+
+.cv-alert {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  padding: .55em 1.4em;
+  background: var(--crit-soft);
+  color: var(--crit-ink);
+  font-weight: 600;
+  font-size: .92em
+}
+
+.cv-alert i {
+  position: relative;
+  width: .62em;
+  height: .62em;
+  border-radius: 50%;
+  background: var(--crit);
+  flex: none
+}
+
+.cv-alert i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--crit);
+  animation: beacon 1.6s ease-out infinite
+}
+
+.cv-cbody {
+  padding: 1.2em 1.4em 1.35em
+}
+
+.cv-ctop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1em
+}
+
+.cv-cid {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2.2em;
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  color: var(--ink)
+}
+
+.cv-cst {
+  margin-top: .45em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4em
+}
+
+.cv-stat {
+  display: inline-block;
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: .15em .8em;
+  font-size: .9em;
+  font-weight: 600
+}
+
+.cv-cust {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .2em;
+  text-align: right
+}
+
+.cv-cust small {
+  font-size: .78em;
+  color: var(--ink2)
+}
+
+.cv-cust b {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 999px;
+  padding: .2em .85em;
+  font-weight: 600
+}
+
+/* where the project is: four steps, the line fills up to the current one */
+.cv-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 1.3em 0 .2em
+}
+
+.cv-track::before,
+.cv-track::after {
+  content: "";
+  position: absolute;
+  left: 12.5%;
+  top: .6em;
+  height: 3px;
+  border-radius: 3px
+}
+
+.cv-track::before {
+  right: 12.5%;
+  background: #ececf3
+}
+
+.cv-track::after {
+  width: calc(75% * var(--fill));
+  background: var(--c);
+  animation: trackfill .8s cubic-bezier(.2, .8, .2, 1) .2s backwards
+}
+
+@keyframes trackfill {
+  from {
+    width: 0
+  }
+}
+
+.cv-tstep {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4em;
+  font-size: .8em;
+  text-align: center;
+  color: #9a9dba
+}
+
+.cv-tstep i {
+  box-sizing: border-box;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #e2e2ec
+}
+
+.cv-tstep.done,
+.cv-tstep.now {
+  color: var(--ink)
+}
+
+.cv-tstep.done i {
+  background: var(--c);
+  border-color: var(--c)
+}
+
+.cv-tstep.now {
+  font-weight: 700
+}
+
+.cv-tstep.now i {
+  border-color: var(--c);
+  box-shadow: 0 0 0 .4em color-mix(in srgb, var(--c) 22%, transparent);
+  animation: stepglow 2s ease-in-out infinite
+}
+
+@keyframes stepglow {
+  50% {
+    box-shadow: 0 0 0 .7em color-mix(in srgb, var(--c) 8%, transparent)
+  }
+}
+
+.cv-parked {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  margin-top: 1.1em;
+  padding: .35em .9em;
+  border-radius: 999px;
+  background: #f1f1f6;
+  color: var(--ink2);
+  font-size: .9em
+}
+
+.cv-parked::before {
+  content: "";
+  width: .6em;
+  height: .6em;
+  border-radius: 50%;
+  background: #a0a5b1
+}
+
+/* remarks as a soft quote */
+.cv-rem {
+  position: relative;
+  margin: 1.2em 0 0;
+  padding: .85em 1em .9em 2.7em;
+  border-radius: 1em;
+  background: #f5f5fa;
+  line-height: 1.55;
+  color: var(--ink)
+}
+
+.cv-rem::before {
+  content: "\201C";
+  position: absolute;
+  left: .4em;
+  top: .1em;
+  font-family: Georgia, serif;
+  font-size: 2.8em;
+  line-height: 1;
+  color: var(--c)
+}
+
+.cv-sec {
+  margin-top: 1.15em
+}
+
+.cv-sh {
+  margin-bottom: .45em;
+  font-size: .85em;
+  font-weight: 700;
+  color: var(--ink2)
+}
+
+/* action: department badges next to the task */
+.cv-act {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  margin-top: .45em;
+  padding: .6em .75em;
+  border-radius: .9em;
+  background: #fafafd;
+  border: 1px solid #efeff6
+}
+
+.cv-av {
+  display: flex;
+  flex: none
+}
+
+.cv-av span {
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--t);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 10px -6px rgba(20, 26, 82, .5)
+}
+
+.cv-av span + span {
+  margin-left: -.6em
+}
+
+.cv-av svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: var(--ic);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.cv-aw b {
+  display: block;
+  font-size: .82em;
+  color: var(--ink2)
+}
+
+.cv-aw span {
+  line-height: 1.4;
+  color: var(--ink)
+}
+
+/* one dot per project of this machine */
+.cv-step {
+  display: flex;
+  align-items: center;
+  gap: .8em
+}
+
+.cv-step button#cvPrev,
+.cv-step button#cvNext {
+  all: unset;
+  cursor: pointer;
+  flex: none;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.1em;
+  box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5)
+}
+
+.cv-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em
+}
+
+.cv-dots button {
+  all: unset;
+  cursor: pointer;
+  width: .7em;
+  height: .7em;
+  border-radius: 50%;
+  background: #cfd0e0;
+  transition: transform .2s, background .2s
+}
+
+.cv-dots button.crit {
+  background: #f1b3b3
+}
+
+.cv-dots button.on {
+  background: var(--ink);
+  transform: scale(1.4)
+}
+
+.cv-dots button.crit.on {
+  background: var(--crit)
+}
+
+.cv-dots button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px
+}
+
+.cv-step span {
+  margin-left: auto;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums
+}
