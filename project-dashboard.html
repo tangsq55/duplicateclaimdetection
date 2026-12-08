@@ -5,6 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Project Status Dashboard</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <style>
     :root {
       --bg: #faf7f2;
@@ -305,9 +308,18 @@
       }
     }
 
+    /* the top bar lives outside the pages: it takes the same colours and type as they do */
+    body > .cv-bar {
+      --ink: #141a52;
+      --ink2: #575c86;
+      --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+    }
+
     /* ---------- 1. cover: a soft 3D scene, boxes = projects, stations = stages ---------- */
     .slide.cover,
-    .slide.acts {
+    .slide.acts,
+    .slide.dates {
       --scene: #e9e8f1;
       --ink: #141a52;
       --ink2: #575c86;
@@ -319,7 +331,8 @@
     }
 
     .slide.cover > .w3d,
-    .slide.acts > .w3d {
+    .slide.acts > .w3d,
+    .slide.dates > .w3d {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -338,7 +351,7 @@
     /* title and total sit in the bottom-left corner; a pointed-at machine's projects appear just above the title */
     .cv-hero {
       z-index: 3;
-      margin: auto 0 calc(2vh + 100px);
+      margin: auto 0 calc(2vh + 54px);
       max-width: min(34em, 40vw);
       display: flex;
       flex-direction: column;
@@ -587,6 +600,154 @@
       pointer-events: none
     }
 
+    /* ---------- top bar: a white floating pill with the company, the pages and Present; one bar, fixed above all pages ---------- */
+    :root {
+      --bar-end: calc(2.8vh + 4.45em);   /* where the bar ends: page content at the top starts below this */
+    }
+
+    body > .cv-bar {
+      position: fixed;
+      top: 2.8vh;
+      left: 3.8vw;
+      right: 3.8vw;
+      z-index: 35;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1.5em;
+      padding: .82em .85em .82em 2.1em;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 1px 0 #ffffff inset, 0 14px 34px -22px rgba(20, 26, 82, .42), 0 2px 6px -3px rgba(20, 26, 82, .12);
+      color: var(--ink);
+      font-size: 1em;
+      pointer-events: auto;
+      animation: cvBarIn .9s cubic-bezier(.2, .8, .2, 1) .1s backwards
+    }
+
+    @keyframes cvBarIn {
+      from {
+        opacity: 0;
+        transform: translateY(-1.4em) scale(.98)
+      }
+    }
+
+    /* a details view takes the whole screen: the bar slides up out of the way */
+    body > .cv-bar {
+      transition: opacity .4s, transform .4s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    body:has(.slide.on.detail) > .cv-bar {
+      opacity: 0;
+      transform: translateY(-1.4em);
+      pointer-events: none
+    }
+
+    .cv-brand {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      white-space: nowrap
+    }
+
+    /* the company logo (images/NSW Logo.png, empty margin trimmed), scaled to fit the bar */
+    .cv-brand img {
+      display: block;
+      height: 2.6em;
+      width: auto
+    }
+
+    .cv-links {
+      display: flex;
+      gap: .3em
+    }
+
+    .cv-links button,
+    .cv-present {
+      all: unset;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: .6em 1.15em;
+      font-size: 1.05em;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background-color .2s, color .2s, transform .2s
+    }
+
+    .cv-links button {
+      color: var(--ink)
+    }
+
+    .cv-links button:hover {
+      background: #f1f0f7
+    }
+
+    .cv-links button[aria-current] {
+      font-weight: 600
+    }
+
+    .cv-acts {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: .6em
+    }
+
+    .cv-loginbtn {
+      all: unset;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: .72em 1.35em;
+      font-size: 1.05em;
+      line-height: 1.2;
+      background: #f4f4f8;
+      color: var(--ink);
+      transition: background-color .2s, transform .15s
+    }
+
+    .cv-loginbtn:hover {
+      background: #e9e8f2
+    }
+
+    .cv-loginbtn:active {
+      transform: scale(.96)
+    }
+
+    .cv-loginbtn:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px
+    }
+
+
+    .cv-present {
+      background: var(--ink);
+      color: #fff;
+      font-weight: 500;
+      padding: .72em 1.5em
+    }
+
+    .cv-present:hover {
+      background: #262d6e;
+      transform: translateY(-1px)
+    }
+
+    .cv-links button:focus-visible,
+    .cv-present:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px
+    }
+
+    @media (max-width: 900px) {
+      body > .cv-bar {
+        grid-template-columns: 1fr auto;
+        padding-left: 1.3em
+      }
+
+      .cv-links {
+        display: none
+      }
+    }
+
     .cover.detail .w3d-lbl,
     .acts.detail .w3d-lbl {
       opacity: 0 !important;
@@ -645,7 +806,8 @@
     }
 
     .slide.cover > .cv-panel,
-    .slide.acts > .cv-panel {
+    .slide.acts > .cv-panel,
+    .slide.dates > .cv-panel {
       position: absolute;
       left: 5vw;
       top: 8vh;
@@ -662,7 +824,8 @@
     }
 
     .cover.detail > .cv-panel,
-    .acts.detail > .cv-panel {
+    .acts.detail > .cv-panel,
+    .dates.detail > .cv-panel {
       opacity: 1;
       transform: none;
       pointer-events: auto;
@@ -1113,6 +1276,15 @@
       color: var(--ink)
     }
 
+    /* two lines, like the first page's title, so the board can stand closer */
+    .ac-title span {
+      display: block
+    }
+
+    body.presenting .ac-title span {
+      display: inline
+    }
+
     .ac-hero .cc-head em {
       align-self: center;
       margin-left: 1em;
@@ -1128,32 +1300,48 @@
       display: none
     }
 
-    /* back to all departments, under the total */
-    .ac-all {
+    /* back to all departments: top left, the same place as the details card's Back button
+       (.slide.acts > so the general ".slide > *" rule can't make it a full-width row) */
+    .slide.acts > .ac-all {
       all: unset;
       box-sizing: border-box;
       cursor: pointer;
-      pointer-events: auto;
-      margin-top: 1.6em;
+      position: absolute;
+      left: 5vw;
+      top: calc(var(--bar-end) + 2vh);
+      z-index: 4;
       display: inline-flex;
-      padding: .55em 1.15em;
+      padding: .45em 1.15em .45em .9em;
       border-radius: 999px;
       background: #fff;
       color: var(--ink);
       font-weight: 600;
-      box-shadow: 0 12px 30px -14px rgba(20, 26, 82, .45);
-      transition: transform .2s
+      box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5);
+      animation: acallin .4s cubic-bezier(.2, .8, .2, 1);
+      transition: opacity .3s, background .15s
     }
 
-    .ac-all[hidden] {
+    @keyframes acallin {
+      from {
+        opacity: 0;
+        transform: translateX(-1em)
+      }
+    }
+
+    .slide.acts > .ac-all[hidden] {
       display: none
     }
 
-    .ac-all:hover {
-      transform: translateY(-2px)
+    .slide.acts > .ac-all:hover {
+      background: #f4f4fa
     }
 
-    .ac-all:focus-visible {
+    .slide.acts.detail > .ac-all {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    .slide.acts > .ac-all:focus-visible {
       outline: 2px solid var(--ink);
       outline-offset: 3px
     }
@@ -1599,8 +1787,177 @@
       height: .85em
     }
 
+    /* mark as done: a soft row in the department's colour with a big round check that pops green */
     .ad-tick {
-      margin-top: 1.5em
+      all: unset;
+      box-sizing: border-box;
+      cursor: pointer;
+      max-width: 100%;
+      margin-top: 1.3em;
+      display: inline-flex;
+      align-items: center;
+      gap: .6em;
+      padding: .5em .9em .5em .65em;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--c) 7%, #fff);
+      border: 1.5px solid color-mix(in srgb, var(--c) 28%, #fff);
+      color: var(--ink);
+      transition: background .25s, border-color .25s, transform .15s, box-shadow .25s
+    }
+
+    .ad-tick:hover {
+      background: color-mix(in srgb, var(--c) 12%, #fff);
+      box-shadow: 0 14px 28px -20px rgba(20, 26, 82, .55)
+    }
+
+    .ad-tick:active {
+      transform: scale(.985)
+    }
+
+    .ad-tick:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px
+    }
+
+    .ad-check {
+      position: relative;
+      flex: none;
+      width: 1.35em;
+      height: 1.35em;
+      box-sizing: border-box;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid color-mix(in srgb, var(--c) 55%, #fff);
+      transition: background .25s, border-color .25s
+    }
+
+    /* the tick, drawn with two borders */
+    .ad-check::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      width: .3em;
+      height: .58em;
+      border: solid var(--c);
+      border-width: 0 .14em .14em 0;
+      border-radius: .08em;
+      transform: translate(-50%, -50%) rotate(45deg);
+      opacity: 0;
+      transition: opacity .2s
+    }
+
+    .ad-tick:hover .ad-check {
+      border-color: #0b8a3a
+    }
+
+    .ad-tick:hover .ad-check::after {
+      opacity: .35;
+      border-color: #0b8a3a
+    }
+
+    .ad-tl {
+      display: flex;
+      flex-direction: column;
+      gap: .05em;
+      min-width: 0
+    }
+
+    .ad-tl b {
+      font-size: .98em;
+      font-weight: 700
+    }
+
+    .ad-tl small {
+      font-size: .78em;
+      color: var(--ink2)
+    }
+
+    .ad-tick em {
+      margin-left: .6em;
+      flex: none;
+      padding: .25em .8em;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink2);
+      font-style: normal;
+      font-size: .8em;
+      font-weight: 600;
+      box-shadow: 0 6px 14px -10px rgba(20, 26, 82, .5);
+      transition: color .15s
+    }
+
+    .ad-tick:hover em {
+      color: var(--ink)
+    }
+
+    /* done: green row, solid green check with a white tick */
+    .ad-tick.on {
+      background: #e9f6ee;
+      border-color: #bfe5cb
+    }
+
+    .ad-tick.on .ad-tl b {
+      color: #0b6b2e
+    }
+
+    .ad-tick.on .ad-check {
+      background: #0b8a3a;
+      border-color: #0b8a3a
+    }
+
+    .ad-tick.on .ad-check::after {
+      opacity: 1;
+      border-color: #fff
+    }
+
+    /* just pressed: the check pops and a ring ripples out */
+    .ad-tick.just .ad-check {
+      animation: adpop .5s cubic-bezier(.2, 1.6, .4, 1)
+    }
+
+    .ad-tick.just .ad-check::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 3px solid #0b8a3a;
+      animation: adring .7s ease-out forwards
+    }
+
+    .ad-tick.just em {
+      animation: acallin .4s .15s cubic-bezier(.2, .8, .2, 1) backwards
+    }
+
+    @keyframes adpop {
+      0% {
+        transform: scale(.6)
+      }
+
+      60% {
+        transform: scale(1.15)
+      }
+    }
+
+    @keyframes adring {
+      from {
+        opacity: .8;
+        transform: scale(1)
+      }
+
+      to {
+        opacity: 0;
+        transform: scale(1.9)
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .ad-tick.just .ad-check,
+      .ad-tick.just .ad-check::before,
+      .ad-tick.just em {
+        animation: none
+      }
     }
 
     .cv-step .ac-nav {
@@ -1793,7 +2150,311 @@
       color: var(--text3)
     }
 
-    /* ---------- 5/6. agenda ---------- */
+
+    /* ---------- 3. dates: period lanes in 3D ---------- */
+    /* top row: title left, month tabs in the middle, the month's count right */
+    .slide.dates > .dt-top {
+      position: absolute;
+      left: 5vw;
+      right: 5vw;
+      top: calc(var(--bar-end) + 1.6vh);
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 2em;
+      transition: opacity .35s
+    }
+
+    .dt-title {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 2.5em;
+      line-height: 1.05;
+      letter-spacing: -.02em;
+      color: var(--ink)
+    }
+
+    .dates.detail > .dt-top,
+    .dates.detail > .dt-keys {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    /* one period zoomed in: back to all periods beside the title, earlier / later periods on the right */
+    .dt-head {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      min-width: 0
+    }
+
+    .dt-title small {
+      margin-left: .7em;
+      font: 500 .4em/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      letter-spacing: 0;
+      color: var(--ink2);
+      white-space: nowrap
+    }
+
+    .dt-all,
+    .dt-pnav button {
+      all: unset;
+      box-sizing: border-box;
+      cursor: pointer;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5);
+      transition: background .15s, opacity .2s
+    }
+
+    .dt-all {
+      flex: none;
+      padding: .45em 1.15em .45em .9em;
+      border-radius: 999px;
+      font-weight: 600;
+      animation: acallin .4s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .dt-pnav {
+      display: flex;
+      align-items: center;
+      gap: .7em;
+      color: var(--ink2);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      animation: acallin .4s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .dt-pnav button {
+      width: 2.4em;
+      height: 2.4em;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.1em
+    }
+
+    .dt-all[hidden],
+    .dt-pnav[hidden] {
+      display: none
+    }
+
+    .dt-pnav button:disabled {
+      opacity: .35;
+      cursor: default
+    }
+
+    .dt-all:hover,
+    .dt-pnav button:hover:not(:disabled) {
+      background: #f4f4fa
+    }
+
+    .dt-all:focus-visible,
+    .dt-pnav button:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px
+    }
+
+    /* the types of date: a legend that also filters the scene to one type */
+    .slide.dates > .dt-keys {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4.5vh;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .45em;
+      pointer-events: none;
+      transition: opacity .35s
+    }
+
+    .slide.dates > .dt-keys > * {
+      pointer-events: auto
+    }
+
+    .dt-key {
+      all: unset;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: .5em;
+      padding: .32em .8em .32em .6em;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font-size: .9em;
+      font-weight: 600;
+      box-shadow: 0 8px 20px -14px rgba(20, 26, 82, .5);
+      transition: opacity .25s, background .15s, color .15s
+    }
+
+    .dt-key i {
+      width: .75em;
+      height: .75em;
+      border-radius: .22em;
+      background: var(--c)
+    }
+
+    .dt-key b {
+      font-weight: 500;
+      color: var(--ink2);
+      font-variant-numeric: tabular-nums
+    }
+
+    .dt-key:hover {
+      background: #f4f4fa
+    }
+
+    .dt-key[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff
+    }
+
+    .dt-key[aria-pressed="true"] b {
+      color: #c9cbe3
+    }
+
+    .dt-keys.only .dt-key:not([aria-pressed="true"]) {
+      opacity: .55
+    }
+
+    .dt-key:focus-visible,
+    .dd-open:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px
+    }
+
+    /* the tooltip of the block under the pointer */
+    .slide.dates > .dt-tip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 3;
+      pointer-events: none;
+      max-width: 19em;
+      padding: .55em .9em .6em;
+      border-radius: .9em;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 16px 34px -16px rgba(20, 26, 82, .5);
+      opacity: 0;
+      transition: opacity .15s
+    }
+
+    .slide.dates > .dt-tip.show {
+      opacity: 1
+    }
+
+    .dt-tip .tt-h {
+      display: flex;
+      align-items: center;
+      gap: .5em;
+      font-weight: 700;
+      white-space: nowrap
+    }
+
+    .dt-tip .tt-h i {
+      width: .7em;
+      height: .7em;
+      border-radius: .2em;
+      background: var(--c);
+      flex: none
+    }
+
+    .dt-tip .tt-h span {
+      font-weight: 500;
+      color: var(--ink2)
+    }
+
+    .dt-tip p {
+      margin: .25em 0 0;
+      font-size: .9em;
+      line-height: 1.35;
+      color: var(--ink2)
+    }
+
+    /* details card of a date */
+    .dd-kind {
+      display: inline-flex;
+      align-items: center;
+      gap: .5em;
+      font-weight: 700;
+      color: var(--ink)
+    }
+
+    .dd-kind i {
+      width: .85em;
+      height: .85em;
+      border-radius: .25em;
+      background: var(--c)
+    }
+
+    .dd-when {
+      font-family: var(--display);
+      font-weight: 600;
+      color: var(--ink)
+    }
+
+    .dd-moved {
+      display: flex;
+      align-items: center;
+      gap: .7em;
+      margin-top: 1em;
+      padding: .55em .9em;
+      border-radius: .8em;
+      background: #f8eef7;
+      color: #7c2a75;
+      font-weight: 600;
+      width: max-content;
+      max-width: 100%;
+      box-sizing: border-box
+    }
+
+    .dd-moved s {
+      font-weight: 500;
+      color: #a5679f;
+      text-decoration-thickness: 1.5px
+    }
+
+    .dd-open {
+      all: unset;
+      cursor: pointer;
+      display: inline-flex;
+      margin-top: 1.4em;
+      padding: .5em 1.1em;
+      border-radius: 999px;
+      background: #f1f1f6;
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    .dd-open:hover {
+      background: #e7e7f0
+    }
+
+    .slide.dates > .dt-list {
+      display: none
+    }
+
+    .dates.no3d .w3d,
+    .dates.no3d .dt-keys {
+      display: none
+    }
+
+    .slide.dates.no3d > .dt-top {
+      position: static
+    }
+
+    .slide.dates.no3d > .dt-list {
+      display: grid;
+      margin-top: 2vh;
+      overflow: auto
+    }
+
+    /* ---------- agenda list (dates page without 3D) ---------- */
     .cols {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2264,6 +2925,505 @@
       z-index: 80
     }
 
+    /* ---------- present mode: one key press per machine / department, everything readable at once ---------- */
+    .pv-bar {
+      display: none
+    }
+
+    body.presenting .nav,
+    body.presenting .dots,
+    body.presenting .hint,
+    body.presenting .progress-top,
+    body.presenting > .cv-bar,
+    body.presenting .slide.cover > .cv-panel,
+    body.presenting .ac-all,
+    body.presenting .dt-all,
+    body.presenting .dt-pnav {
+      display: none !important
+    }
+
+    /* actions: the title becomes a compact heading at the top left, so the board can fill the screen */
+    body.presenting .slide.acts > .ac-hero {
+      position: absolute;
+      left: 5vw;
+      top: 5vh;
+      margin: 0
+    }
+
+    body.presenting .ac-title {
+      font-size: 2.6em
+    }
+
+    body.presenting .ac-hero .cv-count {
+      margin: .25em 0 0;
+      padding: 0
+    }
+
+    body.presenting .ac-hero .cv-count::before {
+      display: none
+    }
+
+    body.presenting .ac-hero .cc-head b {
+      font-size: 1.6em;
+      font-weight: 600;
+      line-height: 1
+    }
+
+    body.presenting .ac-hero .cc-head > span {
+      font-size: 1.15em
+    }
+
+    body.presenting .acts.in-dept .w3d-labels {
+      visibility: hidden
+    }
+
+    /* the presenter steps with keys; nothing on the page reacts to stray clicks */
+    body.presenting .w3d,
+    body.presenting .w3d-labels,
+    body.presenting .w3d-tags,
+    body.presenting .dt-keys {
+      pointer-events: none !important
+    }
+
+    body.presenting .slide.dates > .dt-top {
+      top: 6.5vh
+    }
+
+    /* the dates colour key moves up beside the title, clear of the step bar */
+    body.presenting .slide.dates > .dt-keys {
+      top: 5.2vh;
+      bottom: auto;
+      left: auto;
+      right: 5vw;
+      justify-content: flex-end;
+      max-width: 52vw
+    }
+
+    body.presenting .pv-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 2.6vh;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: .5em;
+      padding: .4em;
+      border-radius: 999px;
+      background: #ffffffee;
+      box-shadow: 0 14px 34px -20px rgba(20, 26, 82, .45), 0 2px 6px -3px rgba(20, 26, 82, .12);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      color: #141a52;
+      animation: pvBarIn .6s cubic-bezier(.2, .8, .2, 1) backwards
+    }
+
+    @keyframes pvBarIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 1.5em)
+      }
+    }
+
+    .pv-nav,
+    .pv-exit,
+    .pv-steps button {
+      all: unset;
+      cursor: pointer;
+      box-sizing: border-box
+    }
+
+    .pv-nav {
+      width: 2.3em;
+      height: 2.3em;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.15em;
+      background: #f1f0f7;
+      transition: background-color .2s
+    }
+
+    .pv-nav:hover {
+      background: #e4e3ee
+    }
+
+    .pv-exit {
+      padding: .55em 1.1em;
+      border-radius: 999px;
+      background: #141a52;
+      color: #fff;
+      font-size: .9em
+    }
+
+    .pv-steps {
+      display: flex;
+      align-items: center;
+      gap: .3em;
+      padding: 0 .3em
+    }
+
+    /* a small gap between the pages */
+    .pv-steps i {
+      width: .9em
+    }
+
+    /* each step is a dot; the current one opens into a pill with its name */
+    .pv-steps button {
+      height: 1.9em;
+      min-width: .6em;
+      padding: 0 .3em;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: .85em;
+      white-space: nowrap;
+      color: transparent;
+      transition: background-color .3s, color .3s, padding .4s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .pv-steps button::before {
+      content: "";
+      grid-area: 1 / 1;
+      width: .55em;
+      height: .55em;
+      border-radius: 50%;
+      background: var(--c, #c5c4d6);
+      transition: opacity .2s
+    }
+
+    .pv-steps button span {
+      grid-area: 1 / 1;
+      max-width: 0;
+      overflow: hidden;
+      transition: max-width .45s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    .pv-steps button.on {
+      background: var(--c, #141a52);
+      color: #fff;
+      padding: 0 1em
+    }
+
+    .pv-steps button.on::before {
+      opacity: 0
+    }
+
+    .pv-steps button.on span {
+      max-width: 12em
+    }
+
+    .pv-steps button.past::before {
+      opacity: .45
+    }
+
+    .pv-nav:focus-visible,
+    .pv-exit:focus-visible,
+    .pv-steps button:focus-visible {
+      outline: 2px solid #141a52;
+      outline-offset: 2px
+    }
+
+    /* the machine's name, top left */
+    .slide.cover > .pv-head {
+      position: absolute;
+      left: 5vw;
+      top: 5.5vh;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      pointer-events: none
+    }
+
+    .pv-head:empty {
+      display: none
+    }
+
+    .pv-head i {
+      width: 1.1em;
+      height: 2.6em;
+      border-radius: .5em;
+      background: var(--c);
+      box-shadow: 0 6px 16px -8px var(--c)
+    }
+
+    .pv-head .pv-name {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 2.6em;
+      line-height: 1.05;
+      letter-spacing: -.02em
+    }
+
+    .pv-head .pv-sub {
+      margin-top: .2em;
+      font-size: 1.15em;
+      color: var(--ink2)
+    }
+
+    .pv-head .pv-sub b {
+      color: #c62f30;
+      font-weight: 600
+    }
+
+    /* which page of a busy stage: 1 of 2 */
+    .pv-head .pv-page {
+      margin-left: .7em;
+      padding: .1em .65em;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      font-size: .85em;
+      font-weight: 600;
+      box-shadow: 0 2px 6px -3px rgba(20, 26, 82, .25)
+    }
+
+    .pv-head.in > * {
+      animation: pvHeadIn .6s cubic-bezier(.2, .8, .2, 1) backwards
+    }
+
+    .pv-head.in > div {
+      animation-delay: .08s
+    }
+
+    @keyframes pvHeadIn {
+      from {
+        opacity: 0;
+        transform: translateX(-1.2em)
+      }
+    }
+
+    /* the cards fill the left of the screen; the machine and its boxes stay on the right */
+    .slide.cover > .pv-board {
+      position: absolute;
+      left: 5vw;
+      top: 17vh;
+      bottom: 12vh;
+      width: 70vw;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+      /* one fixed 3 x 2 grid: every card the same size, whatever the stage */
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      gap: 1.1em;
+      perspective: 1600px;
+      pointer-events: none
+    }
+
+    .pv-card > * {
+      flex: none
+    }
+
+    .pv-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: .55em;
+      min-height: 0;
+      padding: 1.05em 1.15em 1em;
+      border-radius: 1.1em;
+      /* no edge line: the stage colour is only a soft glow from the top-right corner */
+      background: radial-gradient(120% 90% at 100% 0, color-mix(in srgb, var(--c) 11%, transparent), transparent 60%), #fff;
+      box-shadow: 0 0 0 1px rgba(20, 26, 82, .05), 0 18px 36px -24px rgba(20, 26, 82, .5), 0 2px 6px -3px rgba(20, 26, 82, .12);
+      overflow: hidden;
+      transform-origin: 50% 100%
+    }
+
+    .pv-card.crit {
+      box-shadow: 0 0 0 2px #e25555, 0 0 0 2px rgba(226, 85, 85, 0), 0 18px 36px -22px rgba(198, 47, 48, .55)
+    }
+
+    /* once a critical card has landed: one small shake, then a red ring keeps pulsing out like an alarm light */
+    .pv-card.crit.alarm {
+      animation: pvShake .65s cubic-bezier(.36, .07, .19, .97), pvPing 2.2s cubic-bezier(.2, .7, .3, 1) .5s infinite
+    }
+
+    @keyframes pvShake {
+      15% {
+        transform: rotate(-1.8deg) scale(1.02)
+      }
+
+      30% {
+        transform: rotate(1.5deg) scale(1.02)
+      }
+
+      45% {
+        transform: rotate(-1deg)
+      }
+
+      60% {
+        transform: rotate(.6deg)
+      }
+
+      78% {
+        transform: rotate(-.25deg)
+      }
+    }
+
+    @keyframes pvPing {
+      0% {
+        box-shadow: 0 0 0 2px #e25555, 0 0 0 2px rgba(226, 85, 85, .5), 0 18px 36px -22px rgba(198, 47, 48, .55)
+      }
+
+      18% {
+        box-shadow: 0 0 0 2px #ff6b6b, 0 0 0 5px rgba(226, 85, 85, .32), 0 18px 40px -20px rgba(198, 47, 48, .7)
+      }
+
+      75%,
+      100% {
+        box-shadow: 0 0 0 2px #e25555, 0 0 0 13px rgba(226, 85, 85, 0), 0 18px 36px -22px rgba(198, 47, 48, .55)
+      }
+    }
+
+    .pv-alert {
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: .45em;
+      margin-top: .15em;
+      padding: .2em .7em .2em .55em;
+      border-radius: 999px;
+      background: #fdecec;
+      color: #b42a2b;
+      font-size: .82em;
+      font-weight: 600
+    }
+
+    .pv-alert::before {
+      content: "";
+      width: .55em;
+      height: .55em;
+      border-radius: 50%;
+      background: #dc3c3d;
+      animation: pvBlink 1.6s ease-in-out infinite
+    }
+
+    @keyframes pvBlink {
+      50% {
+        opacity: .25
+      }
+    }
+
+    .pv-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: .3em .6em
+    }
+
+    /* a small tag in the stage colour before the code, like the coloured sign on the machine */
+    .pv-top::before {
+      content: "";
+      flex: none;
+      align-self: center;
+      width: .5em;
+      height: 1.25em;
+      border-radius: .25em;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--c) 72%, #fff), var(--c) 60%);
+      box-shadow: 0 3px 8px -3px var(--c), inset 0 1px 0 rgba(255, 255, 255, .45)
+    }
+
+    .pv-top b {
+      margin-right: auto
+    }
+
+    .pv-top b {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.35em;
+      letter-spacing: -.01em;
+      color: var(--ink);
+      white-space: nowrap
+    }
+
+    /* several machine codes on one project: wrap instead of cutting them off */
+    .pv-top b.long {
+      flex: 1 1 0;
+      min-width: 0;
+      white-space: normal;
+      font-size: 1.1em;
+      line-height: 1.2
+    }
+
+    .pv-top span {
+      flex: none;
+      padding: .15em .65em;
+      border-radius: 999px;
+      background: #f1f0f7;
+      font-size: .85em;
+      font-weight: 600;
+      color: var(--ink2)
+    }
+
+    .pv-st {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4em;
+      font-size: .85em
+    }
+
+    .pv-st span {
+      padding: .15em .65em;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--c) 13%, #fff);
+      color: color-mix(in srgb, var(--c) 70%, #141a52);
+      font-weight: 600
+    }
+
+    .pv-st span.today {
+      background: #e6f4e8;
+      color: #0b6b1e
+    }
+
+    .pv-rem {
+      margin: 0;
+      font-size: .95em;
+      line-height: 1.38;
+      color: #2c3163;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--lines, 4);
+      line-clamp: var(--lines, 4);
+      overflow: hidden
+    }
+
+    /* the remarks take the room the card has left; the script then ends them on a whole line */
+    .pv-card > .pv-rem {
+      flex: 0 1 auto;
+      min-height: 0
+    }
+
+    .pv-acts {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35em .8em;
+      padding-top: .55em;
+      border-top: 1px solid #eeedf4;
+      font-size: .82em;
+      color: var(--ink2)
+    }
+
+    .pv-acts span {
+      display: inline-flex;
+      align-items: center;
+      gap: .4em
+    }
+
+    .pv-acts span::before {
+      content: "";
+      width: .55em;
+      height: .55em;
+      border-radius: 50%;
+      background: var(--d)
+    }
+
+    .pv-acts span.done {
+      text-decoration: line-through;
+      opacity: .6
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto
@@ -2313,12 +3473,25 @@
 
 <body>
 
+  <!-- the top bar: one for all pages, fixed above them -->
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" id="cvLinks" aria-label="Pages">
+      <button data-go="0" aria-current="page">Overview</button>
+      <button data-go="1">Actions</button>
+      <button data-go="2">Dates</button>
+    </nav>
+    <div class="cv-acts">
+      <button class="cv-loginbtn" id="cvLoginBtn" type="button">Login</button>
+      <button class="cv-present" id="cvPresent" title="Full screen (F)">Present</button>
+    </div>
+  </header>
+
   <!-- 1 · COVER -->
   <section class="slide cover" data-title="Overview">
     <canvas class="w3d" id="w3d" aria-hidden="true"></canvas>
     <div class="w3d-labels" id="w3dLabels" role="list" aria-label="Projects at each stage"></div>
     <div class="w3d-tags" id="w3dTags"></div>
-    <div class="cv-top"><span>NSW Automation, Dispensing Solutions</span></div>
     <div class="cv-hero">
       <h1>Project Status Dashboard</h1>
       <div class="cv-count" id="cvCount"></div>
@@ -2330,19 +3503,21 @@
       <div class="cv-cardwrap"><article class="cv-card" id="cvCard"></article></div>
       <div class="cv-step"><button id="cvPrev" aria-label="Previous project">‹</button><div class="cv-dots" id="cvDots"></div><span id="cvPos"></span><button id="cvNext" aria-label="Next project">›</button></div>
     </div>
+    <!-- present mode: every project at the chosen machine, as cards -->
+    <div class="pv-head" id="pvHead" aria-live="polite"></div>
+    <div class="pv-board" id="pvBoard"></div>
   </section>
 
   <!-- 3 · CRITICAL -->
 
-  <!-- 4 · ACTIONS -->
+  <!-- 2 · ACTIONS -->
   <section class="slide acts" data-title="Actions this week">
     <canvas class="w3d" id="a3d" aria-hidden="true"></canvas>
     <div class="w3d-labels" id="acLabels" role="list" aria-label="Departments"></div>
-    <div class="ac-hub" id="acHub" aria-live="polite"></div>
+    <button class="ac-all" id="acAll" hidden>‹ All departments</button>
     <div class="ac-hero">
-      <div class="ac-title">Actions this week</div>
+      <div class="ac-title">Actions <span>this week</span></div>
       <div class="cv-count"><div class="cc-head"><b id="acNum"></b><span id="acWhat">actions</span><em id="acDone"></em></div></div>
-      <button class="ac-all" id="acAll" hidden>‹ All departments</button>
     </div>
     <div class="cv-panel" id="acPanel" aria-live="polite">
       <button class="cv-back" id="acBack">‹ Back</button>
@@ -2351,43 +3526,27 @@
     </div>
   </section>
 
-  <!-- 5 · DECEMBER -->
-  <section class="slide" data-title="December dates">
-    <div class="s-head a">
-      <div>
-        <div class="kicker">Coming up</div>
-        <h2>December: <em>dates &amp; shipments</em></h2>
-      </div>
-      <div class="buddy" data-say="X2318 and X2320 are packed and shipping today. Off they go!"></div>
+  <!-- 3 · DATES: the six periods as lanes, each date a card -->
+  <section class="slide dates" data-title="Dates & shipments">
+    <canvas class="w3d" id="d3d" aria-hidden="true"></canvas>
+    <div class="dt-tip" id="dtTip" aria-hidden="true"></div>
+    <header class="dt-top">
+      <div class="dt-head"><button class="dt-all" id="dtAll" hidden>‹ All periods</button><div class="dt-title" id="dtTitle">Dates &amp; shipments</div></div>
+      <div class="dt-pnav" id="dtPnav" hidden><button id="dtPPrev" aria-label="Earlier period">‹</button><span id="dtPPos"></span><button id="dtPNext" aria-label="Later period">›</button></div>
+    </header>
+    <div class="dt-keys" id="dtKeys" role="group" aria-label="Show one type of date"></div>
+    <div class="cv-panel" id="dtPanel" aria-live="polite">
+      <button class="cv-back" id="dtBack">‹ Back</button>
+      <div class="cv-cardwrap"><article class="cv-card ad-card dd-card" id="dtCard"></article></div>
+      <div class="cv-step"><button class="ac-nav" id="dtPrev" aria-label="Earlier date">‹</button><span id="dtPos"></span><button class="ac-nav" id="dtNext" aria-label="Later date">›</button></div>
     </div>
-    <div class="s-body">
-      <div class="cols" id="agDec"></div>
-    </div>
-    <div class="s-foot"><span>Ship · Arrival · Deadline · Slipped · Missed</span><span class="conf">CONFIDENTIAL</span>
-    </div>
-  </section>
-
-  <!-- 6 · JAN–FEB -->
-  <section class="slide" data-title="January & February">
-    <div class="s-head a">
-      <div>
-        <div class="kicker">Coming up</div>
-        <h2>January &amp; February 2027</h2>
-      </div>
-      <div class="buddy" data-mood="think"
-        data-say="X2317 slips about 5 weeks, from end Dec to early Feb, while it waits for the gantry actuator."></div>
-    </div>
-    <div class="s-body">
-      <div class="cols" id="agJan"></div>
-    </div>
-    <div class="s-foot"><span>Source: Communication Meeting – Project Updates, 07/12/2026, Rev R00</span><span
-        class="conf">CONFIDENTIAL</span></div>
+    <div class="cols dt-list" id="dtList"></div>
   </section>
 
   <div class="progress-top" aria-hidden="true"><span id="ptop"></span></div>
   <nav class="nav" aria-label="Slides">
     <button id="prev" aria-label="Previous slide">‹</button>
-    <span class="count" id="count">1 / 6</span>
+    <span class="count" id="count">1 / 3</span>
     <button id="next" aria-label="Next slide">›</button>
     <button id="fs" aria-label="Full screen" title="Full screen (F)"><svg width="16" height="16" viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -2395,6 +3554,12 @@
       </svg></button>
   </nav>
   <div class="dots" id="dots"></div>
+  <div class="pv-bar" id="pvBar" role="toolbar" aria-label="Presentation">
+    <button class="pv-nav" id="pvPrev" aria-label="Back">‹</button>
+    <div class="pv-steps" id="pvSteps"></div>
+    <button class="pv-nav" id="pvNext" aria-label="Next">›</button>
+    <button class="pv-exit" id="pvExit" title="Esc">Exit</button>
+  </div>
   <div class="hint" id="hint">Use → / ← or a clicker to move between slides · press F for full screen</div>
 
   <div class="backdrop" id="backdrop"></div>
@@ -2472,7 +3637,7 @@
       },
       {
         g: 'January 2027', slide: 'jan', col: 0, items: [
-          { when: '04 Jan', pid: 'X2327 / X2328 / X2329', k: 'slip', text: 'Revised ETD for all three machines (was 10 Dec)' },
+          { wasT: '10 Dec', wasG: 1, wasPos: 2, when: '04 Jan', pid: 'X2327 / X2328 / X2329', k: 'slip', text: 'Revised ETD for all three machines (was 10 Dec)' },
           { when: '08 Jan', pid: 'X2337', k: 'due', text: 'Machine delayed to this date (motor design improvement)' },
           { when: '15 Jan', pid: 'X2332', k: 'arrive', text: 'Other 5 machines arrive at NSW' },
           { when: '3rd week', pid: 'X2342', k: 'arrive', text: 'Machine must be at NSW' },
@@ -2482,7 +3647,7 @@
       },
       {
         g: 'February 2027', slide: 'jan', col: 1, items: [
-          { when: 'Early Feb', pid: 'X2317', k: 'slip', text: 'Shipment (was end Dec, held up by the actuator)' },
+          { wasT: 'End Dec', wasG: 2, wasPos: 99, when: 'Early Feb', pid: 'X2317', k: 'slip', text: 'Shipment (was end Dec, held up by the actuator)' },
         ]
       },
       {
@@ -2581,9 +3746,77 @@
       try { if (window.THREE) scene = build3D(); } catch (err) { console.warn('3D scene not available', err); scene = null; }
       if (!scene) { cover.classList.add('no3d'); lblLayer.classList.add('show'); }
 
+      // Present mode: one machine per key press. Its boxes land in front of it and every project
+      // flies out of them as a readable card, so nothing has to be clicked one by one.
+      const pvHead = $('#pvHead'), pvBoard = $('#pvBoard');
+      let pvTok = 0, pvStage = null;
+      function pvCard(p) {
+        const crit = p.crit ? (/critical/i.test(p.status) ? p.status : 'Critical, ' + p.status.toLowerCase()) : '';
+        const owners = new Map();
+        ACTIONS.forEach((a, k) => { if (a.pid === p.id) a.owners.forEach(o => owners.set(o, (owners.get(o) ?? true) && !!done[k])); });
+        const ac = [...owners].map(([o, dn]) => { const d = DEPTS.find(d => d.name === o); return `<span class="${dn ? 'done' : ''}" style="--d:${d ? d.ic : '#a0a5b1'}">${esc(o)}</span>`; }).join('');
+        return `<article class="pv-card${p.crit ? ' crit' : ''}" style="--c:${HEX[p.stage]}">
+          <div class="pv-top"><b${p.id.length > 9 ? ' class="long"' : ''}>${esc(p.id)}</b><span>${esc(p.cust)}</span></div>
+          ${crit ? `<div class="pv-alert">${esc(crit)}</div>` : ''}
+          ${!crit || p.today ? `<div class="pv-st">${crit ? '' : `<span>${esc(p.status)}</span>`}${p.today ? '<span class="today">Ships today</span>' : ''}</div>` : ''}
+          <p class="pv-rem">${esc(p.remarks)}</p>
+          ${ac ? `<div class="pv-acts" title="Actions this week">${ac}</div>` : ''}
+        </article>`;
+      }
+      // the cards on screen leave quickly, then the next ones come
+      function pvLeave(done_) {
+        const old = [...pvBoard.children];
+        if (!old.length || STILL) { done_(); return; }
+        old.forEach((c, i) => c.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(1.2em) scale(.96)' }], { duration: 220, delay: i * 12, easing: 'ease-in', fill: 'forwards' }));
+        setTimeout(done_, 230 + old.length * 12);
+      }
+      window.coverPresent = {
+        // s: the stage; part of parts: which six of its projects (critical first)
+        show(s, part = 0, parts = 1) {
+          const tok = ++pvTok, same = s && s === pvStage;
+          pvStage = s || null;
+          if (scene) scene.setPresent(true);
+          if (!s) { pvHead.innerHTML = ''; pvLeave(() => { if (tok === pvTok) pvBoard.innerHTML = ''; }); if (scene) scene.exit(false); return; }
+          if (scene && !same) scene.enter(s);   // the next page of the same machine: the camera stays
+          const L = list(s), n = L.length, nc = L.filter(p => p.crit).length, M = L.slice(part * 6, part * 6 + 6), m = M.length;
+          pvHead.style.setProperty('--c', HEX[s]);
+          pvHead.innerHTML = `<i></i><div><div class="pv-name">${LABEL[s]}</div><div class="pv-sub">${n} project${n === 1 ? '' : 's'}${nc ? `, <b>${nc} critical</b>` : ''}${parts > 1 ? `<span class="pv-page">${part + 1} of ${parts}</span>` : ''}</div></div>`;
+          if (!same) { pvHead.classList.remove('in'); void pvHead.offsetWidth; pvHead.classList.add('in'); }
+          pvLeave(() => {
+            if (tok !== pvTok) return;
+            pvBoard.style.setProperty('--cols', 3);
+            pvBoard.style.setProperty('--lines', 12);
+            pvBoard.style.fontSize = '1.357em';   // remarks 22px on a 1600-wide screen
+            pvBoard.innerHTML = M.map(pvCard).join('');
+            // end each remark on the last whole line that fits its card (with "…" when cut)
+            pvBoard.querySelectorAll('.pv-rem').forEach(r => {
+              const lh = parseFloat(getComputedStyle(r).lineHeight) || 1, k = Math.max(1, Math.floor((r.clientHeight + 1) / lh));
+              r.style.setProperty('-webkit-line-clamp', k); r.style.setProperty('line-clamp', k);
+            });
+            if (STILL) return;
+            // each card opens out of the boxes landing on the right, turning up to face the room
+            const ox = innerWidth * .8, oy = innerHeight * .6;
+            [...pvBoard.children].forEach((c, i) => {
+              const r = c.getBoundingClientRect(), dx = ox - (r.left + r.width / 2), dy = oy - (r.top + r.height / 2);
+              c.animate([
+                { transform: `translate(${dx.toFixed(0)}px, ${dy.toFixed(0)}px) scale(.1) rotateX(70deg) rotateZ(${i % 2 ? 9 : -9}deg)`, opacity: 0 },
+                { opacity: 1, offset: .3 },
+                { transform: 'none', opacity: 1 }
+              ], { duration: 900, delay: 380 + i * 70, easing: 'cubic-bezier(.2, .85, .25, 1)', fill: 'backwards' })
+                .finished.then(() => { if (c.isConnected) c.classList.add('alarm'); }, () => { });
+            });
+          });
+        },
+        end() {
+          pvTok++; pvStage = null; pvHead.innerHTML = ''; pvBoard.innerHTML = '';
+          if (scene) { scene.exit(false); scene.setPresent(false); }
+        }
+      };
+
       function build3D() {
         const T = THREE;
         const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        if (renderer.debug) renderer.debug.checkShaderErrors = false;   // checking makes the browser wait for each shader to finish compiling
         renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
         renderer.outputColorSpace = T.SRGBColorSpace;
         renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -2776,7 +4009,7 @@
           renderer.setSize(W, H, false);
           const a = W / H, vh = VIEW_H, vw = vh * a, wide = a > 1.25;
           cam.left = -vw * (wide ? .575 : .5); cam.right = vw * (wide ? .425 : .5);
-          cam.top = vh * .55; cam.bottom = -vh * .45;
+          cam.top = vh * .6; cam.bottom = -vh * .4;   // a little low, leaving room for the top bar
           cam.updateProjectionMatrix();
           placePole();
           dirty = true;
@@ -2953,7 +4186,7 @@
 
         // Details view: fly to a machine, bring its boxes forward, show one project at a time
         const tagLayer = $('#w3dTags'), cardEl = $('#cvCard');
-        let mode = null, sel = null, order = [], tagEls = [], tagT;
+        let mode = null, sel = null, order = [], tagEls = [], tagT, pres = false;
         function placeTags() {
           for (const t of tagEls) {
             v.copy(t.b.g.position); v.y += .95; v.project(cam);
@@ -2980,8 +4213,9 @@
           $('#cvDots').innerHTML = L.map(b => `<button class="${b.p.crit ? 'crit' : ''}" data-pid="${esc(b.p.id)}" aria-label="${esc(b.p.id)}"></button>`).join('');
           const zEnd = z0 + (rows - 1) * SP, span = Math.max(cols * SP + 3, zEnd - zBack + 4.5);
           // aim a little left of the boxes so they sit clear of the details card on wide screens
-          const zoom = Math.min(2.4, Math.max(1.25, VIEW_H * .78 / span)), aim = new T.Vector3(cx, 1, (zBack + zEnd) / 2 - (crit ? 1.6 : 0));
-          if (W / H > 1.25) aim.addScaledVector(new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), camDir).normalize(), -(VIEW_H * W / H / zoom) * .13);
+          // presenting: the cards take the left of the screen, so the machine sits smaller, further right
+          const zoom = Math.min(2.4, Math.max(pres ? .8 : 1.25, VIEW_H * (pres ? .5 : .78) / span)), aim = new T.Vector3(cx, 1, (zBack + zEnd) / 2 - (crit ? 1.6 : 0));
+          if (W / H > 1.25) aim.addScaledVector(new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), camDir).normalize(), -(VIEW_H * W / H / zoom) * (pres ? .33 : .13));
           flyTo(aim, zoom);
           const nc = L.filter(b => b.p.crit).length, nm = new Set(L.map(b => b.s)).size;
           $('.cv-phead').style.setProperty('--c', crit ? '#dc3c3d' : HEX[s]);
@@ -2992,7 +4226,8 @@
           tagEls = [...tagLayer.children].map((el, i) => ({ el, b: L[i] }));
           tagLayer.classList.remove('show');
           clearTimeout(tagT); tagT = setTimeout(() => tagLayer.classList.add('show'), STILL ? 0 : (crit ? 1250 : 1000) + n * 80);
-          select(pid && order.includes(pid) ? pid : order[0]);
+          if (pres) { sel = null; for (const t of tagEls) t.el.classList.remove('sel'); }   // every card is shown, so no single box is singled out
+          else select(pid && order.includes(pid) ? pid : order[0]);
           dirty = true;
         }
         function exit(instant) {
@@ -3055,14 +4290,21 @@
         };
 
         // Render loop: full speed while something moves, slow while only the sunlight drifts
-        // Nothing is drawn while the page scrolls: the scene keeps its last picture so scrolling stays smooth
-        let lastRender = 0, wasOn = false, scrollingUntil = 0;
-        addEventListener('scroll', () => { scrollingUntil = performance.now() + 200; }, { passive: true });
+        // Render loop: the scene keeps moving whenever any of it is on screen, also while the page turns
+        let lastRender = 0, wasOn = false, played = false;
         function frame(now) {
           requestAnimationFrame(frame);
-          if (!cover.classList.contains('on')) { wasOn = false; if (mode) exit(true); return; }
-          if (document.hidden || now < scrollingUntil) return;
-          if (!wasOn) { wasOn = true; restart(); }   // the opening plays once scrolling has settled here
+          // keeps moving while the page turns: drawn whenever any of it shows, not only once scrolling stops
+          const top = cover.offsetTop - scrollY, vh = innerHeight;
+          const inView = cover.classList.contains('on') || (cover.offsetHeight > 0 && top > -vh + 2 && top < vh - 2);
+          if (!inView) {
+            // fully covered: close any open view at once and draw that one picture, so coming back shows no jump
+            if (wasOn) { wasOn = false; if (mode) { exit(true); animate(now); placeCamera(); renderer.render(sc, cam); } }
+            return;
+          }
+          if (document.hidden) return;
+          // the opening plays the first time only; coming back, the scene simply carries on
+          if (!wasOn) { wasOn = true; if (!played) { played = true; restart(); } }
           const tx = STILL ? 0 : px * 2.2, ty = STILL ? 0 : -py * 1.4;
           const moving = Math.abs(tx - ox) + Math.abs(ty - oy) > .002;
           ox += (tx - ox) * .06; oy += (ty - oy) * .06;
@@ -3087,6 +4329,8 @@
 
         return {
           enter,
+          exit,
+          setPresent(v) { pres = v; },
           onActive(s) {
             const now = performance.now();
             if (!s) return;
@@ -3102,7 +4346,7 @@
     const KEY = 'nsw-actions-2026-12-07';
     let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
     (function () {
-      const sec = $('.slide.acts'), canvas = $('#a3d'), cardEl = $('#acCard'), hub = $('#acHub'), labels = $('#acLabels'), allBtn = $('#acAll');
+      const sec = $('.slide.acts'), canvas = $('#a3d'), cardEl = $('#acCard'), labels = $('#acLabels'), allBtn = $('#acAll');
       const STILL = RM || /[?&]still\b/.test(location.search);
       const DEPT = Object.fromEntries(DEPTS.map(d => [d.name, d]));
       const OK = '#0b8a3a', N = ACTIONS.length;
@@ -3114,13 +4358,12 @@
       let scene = null, cur = null, dept = null;
       const scope = () => dept ? ofDept(dept) : ACTIONS.map((a, i) => i);
 
-      // the totals: under the title, at the end of the ledge, and on each department label (red bubble: open actions on critical projects)
+      // the totals: under the title and on each department label (red bubble: open actions on critical projects)
       function refresh() {
         const L = scope(), dn = L.filter(i => done[i]).length;
         $('#acNum').textContent = L.length;
         $('#acWhat').textContent = dept ? `${dept} actions` : 'actions';
         $('#acDone').textContent = dn ? (dn === L.length ? 'all done' : `${dn} done`) : '';
-        hub.innerHTML = `<b>${ACTIONS.filter((a, i) => done[i]).length}</b><span>of ${N} done</span>`;
         lbls.forEach(b => {
           const name = b.dataset.dept, all = ofDept(name), open = all.filter(i => !done[i]), cr = open.filter(isCrit).length;
           b.innerHTML = `<b>${open.length || '✓'}</b><span>${esc(name)}</span>${cr ? `<em>${cr}</em>` : ''}`;
@@ -3151,7 +4394,11 @@
             <div><dt>Stage</dt><dd><i style="--c:${STAGES[p.stage].c}"></i>${STAGES[p.stage].name}</dd></div>` : ''}
           </dl>
           ${partners.length ? `<div class="ad-with">Together with ${partners.map(o => `<b style="--c:${DEPT[o].ic}"><i>${icon(DEPT[o])}</i>${esc(o)}</b>`).join('')}</div>` : ''}
-          <button class="ac-tick ad-tick${dn ? ' on' : ''}" id="acTick" aria-pressed="${dn}"><i></i><span>${dn ? 'Done' : 'Mark as done'}</span><small>${dn ? 'Click to undo' : ''}</small></button>`;
+          <button class="ad-tick${dn ? ' on' : ''}" id="acTick" aria-pressed="${dn}">
+            <i class="ad-check" aria-hidden="true"></i>
+            <span class="ad-tl"><b>${dn ? 'Done' : 'Mark as done'}</b><small>${dn ? 'The note is on the done ledge' : 'The note moves to the done ledge'}</small></span>
+            ${dn ? '<em>Undo</em>' : ''}
+          </button>`;
         if (flip) { cardEl.classList.remove('flip'); void cardEl.offsetWidth; cardEl.classList.add('flip'); }
       }
 
@@ -3168,14 +4415,15 @@
       // a department: its pile fans out into readable notes; the other piles fade away
       function openDept(name) {
         if (!DEPT[name]) return;
-        if (dept !== name) { close(); dept = name; sec.classList.add('dept'); allBtn.hidden = false; refresh(); }
+        if (dept !== name) { close(); dept = name; sec.classList.add('in-dept'); allBtn.hidden = false; refresh(); }
         if (!scene) { const L = ofDept(name), i = L.find(j => !done[j]); open(i != null ? i : L[0]); }
       }
-      function closeDept() { close(); if (!dept) return; dept = null; sec.classList.remove('dept'); allBtn.hidden = true; refresh(); }
+      function closeDept() { close(); if (!dept) return; dept = null; sec.classList.remove('in-dept'); allBtn.hidden = true; refresh(); }
       function toggle(i) {
         done[i] = !done[i];
         try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { }
         refresh(); renderCard(false);
+        if (done[i]) $('#acTick').classList.add('just');   // play the tick pop only when it was just pressed
         if (scene) scene.setDone(i);
         if (!done[i]) return;
         // celebrate: a small burst at the button, a big one when the whole week is finished
@@ -3209,6 +4457,8 @@
         if (dept && (e.key === 'Escape' || e.key === 'Backspace')) { closeDept(); return true; }
         return false;
       };
+      // present mode: one department per key press (null: all departments)
+      window.actsPresent = { dept(name) { close(); if (name) openDept(name); else closeDept(); } };
       refresh();
 
       try { if (window.THREE) scene = build(); } catch (err) { console.warn('Actions 3D not available', err); scene = null; }
@@ -3218,6 +4468,7 @@
       function build() {
         const T = THREE;
         const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        if (renderer.debug) renderer.debug.checkShaderErrors = false;   // checking makes the browser wait for each shader to finish compiling
         renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
         renderer.outputColorSpace = T.SRGBColorSpace;
         renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -3226,11 +4477,14 @@
         renderer.shadowMap.type = T.PCFSoftShadowMap;
         const sc = new T.Scene();
         sc.background = new T.Color('#e9e8f1');
+        sc.fog = new T.Fog('#e9e8f1', 42, 95);   // the far floor melts into the lavender room
         const cam = new T.PerspectiveCamera(30, 1, .5, 300);
 
         sc.add(new T.HemisphereLight('#ffffff', '#d6d2e8', 1.8));
         const sun = new T.DirectionalLight('#ffe7cc', 2.3);
         sun.position.set(-12, 22, 16); sun.target.position.set(0, 4, 0);
+        // a soft cool fill from in front, so the board face and the paper read white instead of grey
+        const fill = new T.DirectionalLight('#f3f1ff', .9); fill.position.set(5, 9, 30); fill.target.position.set(0, 5, 0); sc.add(fill, fill.target);
         sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
         Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 80 });
         sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
@@ -3250,28 +4504,51 @@
         const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
 
         // Floor of soft rounded tiles, as on the first page
-        const base = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#dcdbe8', 1));
+        const base = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#dcdbe8', 1, { emissive: '#e4e1f4', emissiveIntensity: .25 }));
         base.rotation.x = -Math.PI / 2; base.position.y = -.28; base.receiveShadow = true; sc.add(base);
         const STEP = 4, NX = 16, NZ = 12;
-        const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#f1f0f7', .95), NX * NZ);
+        const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#f4f3fa', .95, { emissive: '#e8e5f6', emissiveIntensity: .28 }), NX * NZ);
         const m4 = new T.Matrix4(); let ti = 0;
         for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { m4.makeTranslation((i - NX / 2 + .5) * STEP, -.15, (j - NZ / 2) * STEP); tiles.setMatrixAt(ti++, m4); }
         tiles.receiveShadow = true; sc.add(tiles);
 
         // The board: a soft white block standing on a plinth, a ledge along its bottom for finished notes
         const BW = 12.4, BH = 9.4, BD = .5, PL = .7, NW = 2.3, NH = 2.5, LY = -BH / 2 + .5;
+        let pres = false;   // present mode: the camera frames the board close up and the notes carry larger type
+        const PWX = 1.3;    // present, inside a department: notes this much wider (the text drawn narrower to match, so it keeps its shape)
         const plinth = shadowy(new T.Mesh(rbox(BW + .6, PL, 1.8, .25), mat('#efeff5', .6))); plinth.position.set(0, PL / 2, 0); sc.add(plinth);
         const board = new T.Group(); board.position.set(0, PL + BH / 2, 0); board.rotation.x = -.05; sc.add(board);
-        const slab = shadowy(new T.Mesh(rbox(BW, BH, BD, .3), mat('#fbfbfe', .5))); slab.position.z = -BD / 2; board.add(slab);
+        // white enamel: a faint lavender toward the lower right and a soft diagonal sheen from the upper left
+        const enamel = (() => {
+          const cv = document.createElement('canvas'); cv.width = 512; cv.height = 388; const c = cv.getContext('2d');
+          if (!c || !c.createLinearGradient) return null;
+          let g = c.createLinearGradient(0, 0, 512, 388); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eceaf7');
+          c.fillStyle = g; c.fillRect(0, 0, 512, 388);
+          g = c.createLinearGradient(40, 0, 300, 260);
+          g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.42, 'rgba(255,255,255,.95)'); g.addColorStop(.58, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = g; c.fillRect(0, 0, 512, 388);
+          const x = tex(cv); x.wrapS = x.wrapT = T.ClampToEdgeWrapping; x.repeat.set(1 / BW, 1 / BH); x.offset.set(.5, .5); return x;
+        })();
+        const slabM = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .38, metalness: 0, clearcoat: .7, clearcoatRoughness: .3, map: enamel, emissive: '#ffffff', emissiveMap: enamel, emissiveIntensity: .1 });
+        const slab = shadowy(new T.Mesh(rbox(BW, BH, BD, .3), slabM)); slab.position.z = -BD / 2; board.add(slab);
         const ledge = shadowy(new T.Mesh(rbox(BW - 1, .16, .6, .07), mat('#ffffff', .4))); ledge.position.set(0, LY, .3); board.add(ledge);
 
         // Department signs: coloured rounded blocks across the top, like the machine signs on the first page
         const D = DEPTS.length, colX = k => (k - (D - 1) / 2) * 3, SY0 = 2.3, SY1 = 3.75, PY0 = 1.6;
         const signG = rbox(2.5, .8, .3, .14), pick = [];
         const signs = DEPTS.map((d, k) => {
-          const m = shadowy(new T.Mesh(signG, mat(d.ic, .45, { emissive: d.ic, emissiveIntensity: .12, transparent: true })));
+          const m = shadowy(new T.Mesh(signG, mat(d.ic, .75, { emissive: d.ic, emissiveIntensity: .1, transparent: true })));
           m.position.set(colX(k), SY0, .15); m.userData = { dept: d.name }; board.add(m); pick.push(m);
-          return { m, name: d.name, x: colX(k), y: SY0, op: 1 };
+          // a soft glow of the department's colour on the board, spilling down from the sign
+          const gcv = document.createElement('canvas'); gcv.width = 256; gcv.height = 192; const gc = gcv.getContext('2d');
+          let glowM = null;
+          if (gc && gc.createRadialGradient) {
+            const rg = gc.createRadialGradient(128, 70, 6, 128, 84, 118); rg.addColorStop(0, d.ic + 'aa'); rg.addColorStop(.45, d.ic + '40'); rg.addColorStop(1, d.ic + '00');
+            gc.fillStyle = rg; gc.fillRect(0, 0, 256, 192);
+            glowM = new T.MeshBasicMaterial({ map: tex(gcv), transparent: true, depthWrite: false, toneMapped: false, opacity: .5 });
+            const glow = new T.Mesh(new T.PlaneGeometry(3.5, 2.7), glowM); glow.position.set(0, -.8, -.14); m.add(glow);   // stays inside the board, even with the signs raised
+          }
+          return { m, glowM, name: d.name, x: colX(k), y: SY0, op: 1 };
         });
 
         // Notes: paper that hangs from its top edge and curls out a little at the bottom
@@ -3290,30 +4567,34 @@
         // front: what needs to be done first, in large type; the project code, Critical and any partner department underneath
         function drawFront(n) {
           const c = n.cv.getContext('2d'); if (!c || !c.fillText) return;
-          const a = ACTIONS[n.i], dn = !!done[n.i], W = CVW, H = CVH, crit = isCrit(n.i) && !dn;
+          const k = n.wide ? PWX : 1, a = ACTIONS[n.i], dn = !!done[n.i], W = CVW * k, H = CVH, crit = isCrit(n.i) && !dn;
+          c.setTransform(1 / k, 0, 0, 1, 0, 0);   // a wide note stretches the picture by k: draw k times narrower
           const partner = a.owners.filter(o => o !== n.d);
           c.clearRect(0, 0, W, H);
           c.fillStyle = '#fdfdff'; c.fillRect(0, 0, W, H);
           const sh = c.createLinearGradient(0, H * .5, 0, H); sh.addColorStop(0, 'rgba(20,26,82,0)'); sh.addColorStop(1, 'rgba(20,26,82,.07)');
           c.fillStyle = sh; c.fillRect(0, 0, W, H);
           c.fillStyle = dn ? '#c9ccd9' : DEPT[n.d].ic; c.fillRect(0, 0, W, 18);
-          c.font = `600 38px ${F}`; c.fillStyle = dn ? '#b4b7cb' : '#141a52';
-          lines(c, a.text, W - 64, partner.length ? 6 : 7).forEach((l, k) => c.fillText(l, 32, 84 + k * 50));
-          const by = partner.length ? H - 74 : H - 36;
-          c.font = `700 40px ${F}`; c.fillStyle = dn ? '#a3a6bf' : '#3d4270'; c.fillText(code(a), 32, by);
+          // B: present mode, read from across the room: larger type, the small labels most of all
+          const B = pres, z = B ? 1.33 : 1;
+          c.font = `600 ${B ? 43 : 38}px ${F}`; c.fillStyle = dn ? '#b4b7cb' : '#141a52';   // 43: 22px on a 1600-wide screen
+          lines(c, a.text, W - 64, B ? 6 : partner.length ? 6 : 7).forEach((l, k) => c.fillText(l, 32, (B ? 88 : 84) + k * (B ? 53 : 50)));
+          const by = partner.length ? H - (B ? 84 : 74) : H - 36;
+          c.font = `700 ${B ? 45 : 40}px ${F}`; c.fillStyle = dn ? '#a3a6bf' : '#3d4270'; c.fillText(code(a), 32, by);
           if (crit) {
             const x0 = 32 + c.measureText(code(a)).width + 18;
-            c.font = `700 24px ${F}`; const tw = c.measureText('Critical').width;
-            c.fillStyle = '#fdeeee'; rrect(c, x0, by - 32, tw + 46, 42, 21); c.fill();
-            c.fillStyle = '#dc3c3d'; c.beginPath(); c.arc(x0 + 20, by - 11, 7, 0, Math.PI * 2); c.fill();
-            c.fillStyle = '#a8211f'; c.fillText('Critical', x0 + 34, by - 2);
+            c.font = `700 ${24 * z}px ${F}`; const tw = c.measureText('Critical').width;
+            c.fillStyle = '#fdeeee'; rrect(c, x0, by - 32 * z, tw + 46 * z, 42 * z, 21 * z); c.fill();
+            c.fillStyle = '#dc3c3d'; c.beginPath(); c.arc(x0 + 20 * z, by - 11 * z, 7 * z, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#a8211f'; c.fillText('Critical', x0 + 34 * z, by - 2 * z);
           }
           if (partner.length) {
-            c.font = `600 26px ${F}`; let x = 32;
+            const zw = B ? 1.25 : 1;
+            c.font = `600 ${26 * zw}px ${F}`; let x = 32;
             c.fillStyle = dn ? '#b4b7cb' : '#575c86'; c.fillText('with', x, H - 30); x += c.measureText('with ').width + 4;
             for (const o of partner) {
-              c.fillStyle = dn ? '#d5d8e4' : DEPT[o].ic; c.beginPath(); c.arc(x + 9, H - 39, 9, 0, Math.PI * 2); c.fill();
-              c.fillStyle = dn ? '#b4b7cb' : '#3d4270'; c.fillText(o, x + 26, H - 30); x += 26 + c.measureText(o).width + 18;
+              c.fillStyle = dn ? '#d5d8e4' : DEPT[o].ic; c.beginPath(); c.arc(x + 9 * zw, H - 30 - 9 * zw, 9 * zw, 0, Math.PI * 2); c.fill();
+              c.fillStyle = dn ? '#b4b7cb' : '#3d4270'; c.fillText(o, x + 26 * zw, H - 30); x += 26 * zw + c.measureText(o).width + 18;
             }
           }
           if (dn) {
@@ -3322,6 +4603,7 @@
             c.strokeStyle = '#ffffff'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round';
             c.beginPath(); c.moveTo(-24, 1); c.lineTo(-7, 18); c.lineTo(25, -17); c.stroke(); c.restore();
           }
+          c.setTransform(1, 0, 0, 1, 0, 0);
           n.tex.needsUpdate = true;
         }
         // back: green with a white tick, drawn mirrored because this face is seen from behind
@@ -3342,35 +4624,45 @@
         // one note per department and action (a shared action sits in both piles; only one copy goes to the ledge when done)
         const notes = [];
         DEPTS.forEach(d => ofDept(d.name).forEach(i => {
-          const n = { i, d: d.name, primary: ACTIONS[i].owners[0] === d.name, ord: notes.length };
+          const n = { i, d: d.name, ord: notes.length };
           n.cv = document.createElement('canvas'); n.cv.width = CVW; n.cv.height = CVH;
           n.cvB = document.createElement('canvas'); n.cvB.width = CVW; n.cvB.height = CVH;
           n.tex = tex(n.cv); n.texB = tex(n.cvB);
-          n.fM = new T.MeshStandardMaterial({ map: n.tex, roughness: .85, transparent: true, side: T.FrontSide }); n.fM.shadowSide = T.DoubleSide;
-          n.bM = new T.MeshStandardMaterial({ map: n.texB, roughness: .85, transparent: true, side: T.BackSide });
+          // crisp white paper: the note glows a little with its own picture, so the light can't turn it grey
+          n.fM = new T.MeshStandardMaterial({ map: n.tex, roughness: .85, transparent: true, side: T.FrontSide, emissive: '#ffffff', emissiveMap: n.tex, emissiveIntensity: .3, toneMapped: false }); n.fM.shadowSide = T.DoubleSide;
+          n.bM = new T.MeshStandardMaterial({ map: n.texB, roughness: .85, transparent: true, side: T.BackSide, emissive: '#ffffff', emissiveMap: n.texB, emissiveIntensity: .3, toneMapped: false });
           const front = new T.Mesh(noteG, n.fM), back = new T.Mesh(noteG, n.bM); front.castShadow = true;
           n.g = new T.Group(); n.g.add(front, back); board.add(n.g);
           front.userData = back.userData = { note: n }; pick.push(front, back);
-          Object.assign(n, { p: new T.Vector3(), f: done[i] ? 1 : 0, s: 1, op: 1, rz: 0, hov: 0, sel: 0, gs: 1, go: 1, grz: 0 });
+          Object.assign(n, { p: new T.Vector3(), f: done[i] ? 1 : 0, s: 1, op: 1, rz: 0, hov: 0, sel: 0, gs: 1, go: 1, grz: 0, wx: 1, wide: false });
           drawFront(n); drawBack(n);
           notes.push(n);
         }));
 
         // where each note belongs right now
-        const ledgeAt = i => new T.Vector3(-BW / 2 + 1.1 + ACTIONS.slice(0, i).filter((a, j) => done[j]).length * 1.25, LY + .08 + NH * .45 + .02, .32);
+        const LEDGE = LY + .08 + NH * .45 + .02;
         const READ = new T.Vector3(0, 2.9, 3.2), TILT = [.04, -.03, .025, -.045, .035, -.025, .04];
+        // present grid: up to 4 in one row, then two even rows (6 = 3 + 3); PCX column step, PRY row step
+        const PG = 1.24, PCX = 3.95, PRY = NH * PG + .3;
+        const presGrid = n => { const cols = Math.max(1, n <= 4 ? n : Math.min(4, Math.ceil(n / 2))); return { cols, rows: Math.ceil(n / cols) || 1 }; };
         function place(n, out) {
           const a = ACTIONS[n.i], k = DEPTS.findIndex(d => d.name === n.d);
+          // done: shown only inside its own department, standing on the ledge; hidden in the all-departments view
           if (done[n.i]) {
-            n.gs = n.primary ? .45 : .001; n.grz = 0;
-            n.go = !n.primary ? 0 : dept && !a.owners.includes(dept) ? .35 : 1;
-            return n.primary ? out.copy(ledgeAt(n.i)) : out.set(colX(k), PY0, .06);
+            const mine = ofDept(n.d).filter(j => done[j]), q = mine.indexOf(n.i);
+            n.gs = .45; n.grz = 0; n.go = dept === n.d ? 1 : 0;
+            if (dept === n.d) return out.set(-BW / 2 + 1.1 + q * 1.25, LEDGE, .32);
+            return out.set(colX(k) + (q - (mine.length - 1) / 2) * .45, LEDGE, .32 + q * .012);
           }
           const open = ofDept(n.d).filter(j => !done[j]), p = open.indexOf(n.i);
           if (dept === n.d) {
             n.go = 1;
             if (cur === n.i) { n.gs = 1.45; n.grz = 0; return out.copy(READ); }
-            n.gs = 1.15; n.grz = TILT[p % TILT.length];
+            n.gs = pres ? PG : 1.15; n.grz = TILT[p % TILT.length];
+            if (pres) {   // present: the notes centred in even rows, so the camera can come as close as they allow
+              const g = presGrid(open.length), r = Math.floor(p / g.cols), inRow = Math.min(g.cols, open.length - r * g.cols);
+              return out.set((p % g.cols - (inRow - 1) / 2) * PCX, 3.0 - r * PRY, .06);
+            }
             return out.set(colX(p % 4), p < 4 ? 3.0 : -.05, .06);
           }
           // in a pile under its sign: the first open action on top, the rest peeking out behind it
@@ -3379,19 +4671,40 @@
         }
 
         // Camera: perspective from a little above; the board stands right of the title
-        const look = new T.Vector3(-4.9, 4.6, 0), lookTo = look.clone();
-        let W = 1, H = 1, px = 0, py = 0, ox = 0, oy = 0, dist = 24, distTo = 24;
+        // home view: HL the point aimed at (left of the board, so it stands right of the title), HD the distance, HY the height above it
+        const HL = new T.Vector3(-3.38, 5.2, 0), HD = 20, HY = 5.5 * HD / 24;
+        const look = HL.clone(), lookTo = look.clone();
+        let W = 1, H = 1, px = 0, py = 0, ox = 0, oy = 0, dist = HD, distTo = HD, lift = HY, liftTo = HY;
         function resize() {
           W = sec.clientWidth; H = sec.clientHeight;
           renderer.setSize(W, H, false);
           cam.aspect = W / H; cam.updateProjectionMatrix();
         }
-        function placeCamera() { cam.position.set(look.x + ox * 1.6, look.y + 5.5 + oy, dist); cam.lookAt(look); }
-        const v = new T.Vector3(), HUB = new T.Vector3(BW / 2 - 1.25, LY + .8, .35);
+        function placeCamera() { cam.position.set(look.x + ox * 1.6, look.y + lift + oy, dist); cam.lookAt(look); }
+        // present framing: the board centred and as close as the notes allow, clear of the heading and the step bar
+        function presentFrame() {
+          const t = Math.tan(cam.fov * Math.PI / 360), a = W / H;
+          let y0 = -1.7, y1 = 3.7, wc = 12.2;                              // all departments: signs, labels and piles
+          if (dept) {
+            const g = presGrid(ofDept(dept).filter(j => !done[j]).length);
+            y1 = 3.3; y0 = 3.0 - (g.rows - 1) * PRY - NH * PG - .3; wc = g.cols * PCX + .5;
+          }
+          // every department as close as a two-row one (Purchasing), never closer: the notes keep one size
+          const dMin = dept ? (3.3 - (3.0 - PRY - NH * PG - .3)) / (2 * t * .76) * 1.04 : 0;
+          const d = Math.max(dMin, Math.max((y1 - y0) / (2 * t * .76), wc / (2 * t * a * .95)) * 1.04), vis = 2 * t * d;
+          lookTo.set(0, PL + BH / 2 + (y0 + y1) / 2 + .025 * vis, 0); distTo = d; liftTo = 5.5 * d / 24;
+        }
+        function setPresent(v) {
+          if (v === pres) return;
+          pres = v;
+          notes.forEach(n => { drawFront(n); try { renderer.initTexture(n.tex); } catch (e) { } });
+          if (!pres) { lookTo.copy(HL); distTo = HD; liftTo = HY; }
+        }
+        const v = new T.Vector3();
         const toScreen = p => { v.copy(p); board.localToWorld(v); v.project(cam); return [((v.x + 1) / 2 * W).toFixed(1), ((1 - v.y) / 2 * H).toFixed(1)]; };
         const lv = new T.Vector3();
         function placeOverlays() {
-          let [x, y] = toScreen(HUB); hub.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+          let x, y;
           signs.forEach((s, k) => { [x, y] = toScreen(lv.set(s.x, s.m.position.y + .5, .3)); lbls[k].style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; });
         }
 
@@ -3399,36 +4712,54 @@
         const ease = u => 1 - Math.pow(1 - u, 3), clamp = u => Math.max(0, Math.min(1, u));
         let t0 = performance.now(), hoverNote = null, hoverDept = null;
         const tg = new T.Vector3();
-        function restart() {
-          t0 = performance.now(); hub.classList.remove('show'); labels.classList.remove('show');
-          setTimeout(() => { hub.classList.add('show'); labels.classList.add('show'); }, STILL ? 0 : 1100);
+        let labelsT = 0;
+        // the opening's first picture: empty board, signs not yet up, notes waiting above; play = start the flutter now
+        function restart(play = true) {
+          t0 = performance.now(); labels.classList.remove('show'); clearTimeout(labelsT);
+          if (play) labelsT = setTimeout(() => labels.classList.add('show'), STILL ? 0 : 1100);
           notes.forEach((n, k) => { place(n, n.p); n.s = n.gs; n.op = n.go; n.rz = n.grz; if (!STILL) n.p.add(v.set((k % 2 ? 1 : -1) * (1 + k * .2), 7 + k * .3, 5)); });
         }
+        let lastNow = 0;
         function animate(now) {
-          const t = STILL ? 99 : (now - t0) / 1000, s = now / 1000, K = STILL ? 1 : .1;
+          const t = STILL ? 99 : (now - t0) / 1000, s = now / 1000;
+          // easing per real time, so the motion has the same speed on any screen refresh rate
+          const dt = Math.min(.05, Math.max(0, (now - (lastNow || now)) / 1000)); lastNow = now;
+          const R = r => STILL ? 1 : 1 - Math.pow(1 - r, dt * 60), K = R(.1);
           signs.forEach((g, k) => {
             const u = ease(clamp((t - k * .08) / .6));
-            g.y += ((dept ? SY1 : SY0) - g.y) * (STILL ? 1 : .08);
-            g.op += ((dept && dept !== g.name ? .35 : 1) - g.op) * K;
+            g.y += ((dept ? SY1 : SY0) - g.y) * R(.08);
+            g.op += ((pres && dept ? 0 : dept && dept !== g.name ? .35 : 1) - g.op) * K;
+            g.m.visible = g.op > .02;
             g.m.position.y = g.y + (1 - u) * 1.2 + (hoverDept === g.name && !dept ? .08 : 0);
             g.m.scale.setScalar(Math.max(.001, u));
             g.m.material.opacity = g.op;
+            if (g.glowM) g.glowM.opacity = .75 * g.op * g.op;
           });
           for (const n of notes) {
             place(n, tg);
-            if (STILL || t > .3 + n.ord * .09) n.p.lerp(tg, STILL ? 1 : .085);
-            const away = n.p.distanceTo(tg), sel = cur === n.i && dept === n.d ? 1 : 0;
+            // a note leaving view (another department's) vanishes where it is, quickly, instead of flying across
+            const hiding = n.go === 0 && n.op > .03;
+            if (n.go === 0 && !hiding) n.p.copy(tg);                // out of sight: straight to where it waits
+            else if (!hiding && (STILL || t > .3 + n.ord * .09)) n.p.lerp(tg, R(.085));
+            const away = hiding ? 0 : n.p.distanceTo(tg), sel = cur === n.i && dept === n.d ? 1 : 0;   // a vanishing note stays flat
             const top = !dept && !done[n.i] && ofDept(n.d).find(j => !done[j]) === n.i;
-            n.hov += (((dept ? hoverNote === n : hoverDept === n.d && top) ? 1 : 0) - n.hov) * .2;
-            n.sel += (sel - n.sel) * .12;
-            n.f += ((done[n.i] ? 1 : 0) - n.f) * (STILL ? 1 : .09);
-            n.s += (n.gs - n.s) * K; n.op += (n.go - n.op) * K; n.rz += (n.grz - n.rz) * K;
+            n.hov += (((dept ? hoverNote === n : hoverDept === n.d && top) ? 1 : 0) - n.hov) * R(.2);
+            n.sel += (sel - n.sel) * R(.12);
+            n.f += ((done[n.i] ? 1 : 0) - n.f) * R(.09);
+            n.s += (n.gs - n.s) * K; n.rz += (n.grz - n.rz) * K;
+            const wide = pres && dept === n.d && !done[n.i];
+            if (wide !== n.wide) { n.wide = wide; drawFront(n); }
+            n.wx += ((wide ? PWX : 1) - n.wx) * K;
+            n.op += (n.go - n.op) * (hiding ? R(.55) : K);
             const lift = Math.min(2.4, away * .35);
             n.g.position.set(n.p.x, n.p.y, n.p.z + lift + .18 * n.hov);
             const sway = STILL ? 0 : Math.sin(s * .9 + n.ord) * .01 + Math.sin(s * 7 + n.ord) * Math.min(.35, away * .06);
             n.g.rotation.set(.22 * n.sel - Math.min(.7, away * .16) - .4 * n.hov, Math.PI * n.f, n.rz + sway);
-            n.g.scale.setScalar(Math.max(.001, n.s));
+            n.g.scale.set(Math.max(.001, n.s * n.wx), Math.max(.001, n.s), Math.max(.001, n.s));
             n.fM.opacity = n.bM.opacity = n.op;
+            // see-through only while fading, so overlapping notes never flicker in front of each other
+            const see = n.op < .995;
+            if (n.fM.transparent !== see) n.fM.transparent = n.bM.transparent = see;
             n.g.visible = n.op > .02 && n.s > .01;
           }
         }
@@ -3460,17 +4791,32 @@
         });
         sec.addEventListener('pointerleave', () => { px = py = 0; hoverNote = hoverDept = null; });
 
-        // Render loop: only while this section is on screen and the page is not scrolling
-        let wasOn = false, scrollingUntil = 0;
-        addEventListener('scroll', () => { scrollingUntil = performance.now() + 200; }, { passive: true });
+        // Render loop: while any of this section is on screen, also while the page turns
+        let wasOn = false;
+        // off screen: go back to the opening's first picture and draw it once, so the next visit scrolls in on an
+        // empty board and the notes flutter in again, the same as after a page refresh (with no jump)
+        function settle() {
+          look.copy(lookTo.copy(HL)); dist = distTo = HD; lift = liftTo = HY; ox = oy = 0;
+          signs.forEach(g => { g.y = SY0; g.op = 1; });
+          notes.forEach(n => { n.f = done[n.i] ? 1 : 0; n.sel = n.hov = 0; });
+          restart(false); placeCamera(); animate(performance.now()); renderer.render(sc, cam); placeOverlays();
+        }
         function frame(now) {
           requestAnimationFrame(frame);
-          if (!sec.classList.contains('on')) { if (wasOn) { wasOn = false; closeDept(); lookTo.set(-4.9, 4.6, 0); distTo = 24; } return; }
-          if (document.hidden || now < scrollingUntil) return;
+          setPresent(document.body.classList.contains('presenting'));
+          // in view = marked on, or already a tenth of the way onto the screen while the page is still turning
+          const top = sec.offsetTop - scrollY, vh = innerHeight;
+          const inView = sec.classList.contains('on') || (sec.offsetTop > 0 && top < vh * .9 && top > -vh * .9);
+          if (!inView) { if (wasOn) { wasOn = false; closeDept(); settle(); } return; }
+          if (document.hidden) return;
+          // every arrival: the notes start fluttering onto the board while the page is still sliding in
           if (!wasOn) { wasOn = true; restart(); }
           const tx = STILL ? 0 : px, ty = STILL ? 0 : -py;
           ox += (tx - ox) * .05; oy += (ty - oy) * .05;
-          look.lerp(lookTo, STILL ? 1 : .06); dist += (distTo - dist) * (STILL ? 1 : .06);
+          if (pres) presentFrame();
+          // a department: its signs rise to make room for two rows of notes, so the camera steps back a little and lower, clear of the top bar
+          else if (cur == null) { if (dept) { lookTo.set(HL.x - .3, HL.y + .85, 0); distTo = HD + 1.9; } else { lookTo.copy(HL); distTo = HD; } }
+          look.lerp(lookTo, STILL ? 1 : .06); dist += (distTo - dist) * (STILL ? 1 : .06); lift += (liftTo - lift) * (STILL ? 1 : .06);
           placeCamera();
           animate(now);
           renderer.render(sc, cam);
@@ -3478,12 +4824,33 @@
         }
         resize();
         addEventListener('resize', resize);
+        // before the first visit: prepare the shaders and draw the empty board the notes will flutter onto,
+        // so scrolling here neither stalls nor shows a blank picture
+        restart(false); placeCamera(); animate(performance.now());
+        // the notes are hidden until they flutter in: show them for one hidden draw, so their shaders, shadows and
+        // pictures are ready now and not built in the middle of the first scroll here
+        const hid = [...notes.map(n => n.g), ...signs.map(g => g.m)].filter(o => !o.visible);
+        hid.forEach(o => { o.visible = true; });
+        try { renderer.compile(sc, cam); renderer.render(sc, cam); } catch (e) { }
+        hid.forEach(o => { o.visible = false; });
+        renderer.render(sc, cam);
+        // a dress rehearsal soon after load, while this page is still off screen: the finished opening, drawn twice, so the
+        // graphics card has built every shader, shadow and picture it needs before the first real visit (not mid-scroll)
+        function rehearse() {
+          if (wasOn || document.hidden) { if (!wasOn) setTimeout(rehearse, 1500); return; }
+          const t = performance.now(); restart(false); t0 = t - 4000;
+          for (let k = 0; k < 90; k++) animate(t + k * 50);   // the notes settle onto the board
+          placeCamera();
+          renderer.render(sc, cam); renderer.render(sc, cam);
+          lastNow = 0; settle();
+        }
+        setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(rehearse, { timeout: 1500 }) : rehearse()), 1200);
         requestAnimationFrame(frame);
 
         return {
           focus(i) {
-            if (i == null) { lookTo.set(-4.9, 4.6, 0); distTo = 24; return; }
-            lookTo.set(-6.4, 4.9, 0); distTo = 23;
+            if (i == null) { lookTo.copy(HL); distTo = HD; liftTo = HY; return; }
+            lookTo.set(-6.4, 4.9, 0); distTo = 23; liftTo = 5.5;   // the details view (no top bar): as it always was
           },
           setDone(i) { notes.forEach(n => { if (n.i === i) drawFront(n); }); },
           hover(name) { hoverDept = name; }
@@ -3491,22 +4858,631 @@
       }
     })();
 
-    /* ============ 5/6 · agenda ============ */
-    function agenda(slide) {
+    /* ============ 3 · dates: the deck's six periods as lanes on the floor; each date is a card in its period ============ */
+    // Many dates have no exact day ("Late Dec", "3rd week"), so a period is the finest place a date is shown,
+    // and each card says the date exactly as the deck does.
+    (function () {
+      const sec = $('.slide.dates'), canvas = $('#d3d'), cardEl = $('#dtCard'), tip = $('#dtTip'), keysEl = $('#dtKeys');
+      const STILL = RM || /[?&]still\b/.test(location.search);
+      const KINDS = {
+        ship: { n: 'Ship', c: '#008a17', many: 'shipments', one: 'shipment' },
+        arrive: { n: 'Arrival', c: '#f2a600', many: 'arrivals', one: 'arrival' },
+        due: { n: 'Deadline', c: '#257de0', many: 'deadlines', one: 'deadline' },
+        slip: { n: 'Slipped', c: '#c04ab8', many: 'slipped dates', one: 'slipped date' },
+        missed: { n: 'Missed', c: '#dc3c3d', many: 'missed dates', one: 'missed date' },
+        hold: { n: 'On hold', c: '#a0a5b1', many: 'on hold', one: 'on hold' },
+      };
+      const EV = AGENDA.flatMap((g, gi) => g.items.map(e => ({ ...e, g: g.g, gi, k: g.g === 'On hold' ? 'hold' : e.k })));
+      EV.forEach((e, i) => { e.i = i; });
+      const code = e => e.pid.split(' / ')[0] + (e.pid.includes(' / ') ? '+' : '');
+      const whenLong = e => e.k === 'hold' ? 'On hold for 3 months' : e.when === 'Today' ? 'Today' : e.when === 'By Fri' ? 'By Friday, 11 Dec' : e.when;
+      let scene = null, cur = null, only = null, per = null;
+      const shown = () => EV.filter(e => (!only || e.k === only) && (per == null || e.gi === per)).map(e => e.i);
+
+      keysEl.innerHTML = Object.entries(KINDS).map(([k, v]) => `<button class="dt-key" data-k="${k}" style="--c:${v.c}" aria-pressed="false"><i></i>${v.n}<b>${EV.filter(e => e.k === k).length}</b></button>`).join('');
+      function refresh() {
+        keysEl.classList.toggle('only', !!only);
+        [...keysEl.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === only)));
+        if (scene) scene.counts();
+      }
+
+      function renderCard(flip) {
+        const e = EV[cur], p = byId[e.pid], K = KINDS[e.k], L = shown(), k = L.indexOf(cur);
+        $('#dtPos').textContent = `${k + 1} / ${L.length}`;
+        cardEl.style.setProperty('--c', K.c);
+        cardEl.setAttribute('aria-label', `${K.n}, ${whenLong(e)}, ${e.pid}`);
+        cardEl.innerHTML = `
+          <div class="ad-top"><span class="dd-kind"><i></i>${K.n}</span><span class="dd-when">${esc(whenLong(e))}</span></div>
+          <h3 class="ad-task">${esc(e.text)}</h3>
+          ${e.wasT ? `<div class="dd-moved"><s>${esc(e.wasT)}</s><span aria-hidden="true">→</span><b>${esc(e.when)}</b></div>` : ''}
+          <dl class="ad-facts">
+            <div><dt>Project</dt><dd>${esc(e.pid)}${p && p.crit ? '<span class="ad-crit">Critical</span>' : ''}</dd></div>
+            ${p ? `<div><dt>Customer</dt><dd>${esc(p.cust)}</dd></div>
+            <div><dt>Stage</dt><dd><i style="--c:${STAGES[p.stage].c}"></i>${STAGES[p.stage].name}</dd></div>` : ''}
+          </dl>
+          <button class="dd-open" data-open="${esc(e.pid)}">Project details</button>`;
+        if (flip) { cardEl.classList.remove('flip'); void cardEl.offsetWidth; cardEl.classList.add('flip'); }
+      }
+      function open(i) {
+        if (i == null || !EV[i]) return;
+        const same = cur === i; cur = i;
+        sec.classList.add('detail'); renderCard(!same);
+        if (scene) scene.focus(i);
+      }
+      function close() { if (cur == null) return; cur = null; sec.classList.remove('detail'); if (scene) scene.focus(null); }
+      function step(dir) { if (cur == null) return; const L = shown(), k = L.indexOf(cur); open(L[(k + dir + L.length) % L.length]); }
+      function setOnly(k) { only = only === k ? null : k; if (cur != null && only && EV[cur].k !== only) close(); refresh(); if (cur != null) renderCard(false); }
+      // one period, zoomed in: its cards rise into a grid big enough to read; the title says which period
+      const allBtn = $('#dtAll'), titleEl = $('#dtTitle'), pnav = $('#dtPnav'), TITLE = titleEl.innerHTML;
+      function periodHead() {
+        const on = per != null;
+        allBtn.hidden = pnav.hidden = !on;
+        sec.classList.toggle('in-period', on);
+        if (!on) { titleEl.innerHTML = TITLE; return; }
+        const [nm, sub] = AGENDA[per].g.split(' · '), n = EV.filter(e => e.gi === per).length;
+        titleEl.innerHTML = `${esc(nm)}<small>${sub ? esc(sub) + ', ' : ''}${n} ${n === 1 ? 'date' : 'dates'}</small>`;
+        $('#dtPPos').textContent = `${per + 1} / ${AGENDA.length}`;
+        $('#dtPPrev').disabled = per === 0; $('#dtPNext').disabled = per === AGENDA.length - 1;
+      }
+      function openPeriod(k) {
+        if (!scene || !AGENDA[k]) return;
+        close();
+        if (per === k) return;
+        per = k; periodHead(); scene.period(k);
+      }
+      function closePeriod() { close(); if (per == null) return; per = null; periodHead(); if (scene) scene.period(null); }
+      function stepPeriod(d) { if (per != null && AGENDA[per + d]) openPeriod(per + d); }
+      allBtn.addEventListener('click', closePeriod);
+      $('#dtPPrev').addEventListener('click', () => stepPeriod(-1));
+      $('#dtPNext').addEventListener('click', () => stepPeriod(1));
+
+      keysEl.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) setOnly(b.dataset.k); });
+      $('#dtBack').addEventListener('click', close);
+      $('#dtPrev').addEventListener('click', () => step(-1));
+      $('#dtNext').addEventListener('click', () => step(1));
+      if (!STILL) {
+        cardEl.addEventListener('pointermove', e => {
+          const r = cardEl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+          cardEl.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg'); cardEl.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+        });
+        cardEl.addEventListener('pointerleave', () => { cardEl.style.setProperty('--ry', '0deg'); cardEl.style.setProperty('--rx', '0deg'); });
+      }
+      window.datesKey = e => {
+        if (!sec.classList.contains('on')) return false;
+        if (cur != null) {
+          if (e.key === 'Escape' || e.key === 'Backspace') { close(); return true; }
+          if (e.key === 'ArrowRight') { step(1); return true; }
+          if (e.key === 'ArrowLeft') { step(-1); return true; }
+          return false;
+        }
+        if (per != null) {
+          if (e.key === 'Escape' || e.key === 'Backspace') { closePeriod(); return true; }
+          if (e.key === 'ArrowRight') { stepPeriod(1); return true; }
+          if (e.key === 'ArrowLeft') { stepPeriod(-1); return true; }
+        }
+        // 1-6: straight to a period
+        if (scene && /^[1-9]$/.test(e.key) && AGENDA[+e.key - 1] && !document.body.classList.contains('presenting')) { openPeriod(+e.key - 1); return true; }
+        return false;
+      };
+      // present mode: one period per key press (null: all periods)
+      window.datesPresent = { period(k) { close(); if (k != null) openPeriod(k); else closePeriod(); } };
+      refresh();
+
+      try { if (window.THREE) scene = build(); } catch (err) { console.warn('Dates 3D not available', err); scene = null; }
+      if (!scene) sec.classList.add('no3d');
+      refresh();
+
+      // The scene, in the first page's style: lavender room, rounded floor tiles, warm sun.
+      // Six lanes, one per period, left to right in time; a lane is as long as its list of dates.
+      function build() {
+        const T = THREE;
+        const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        if (renderer.debug) renderer.debug.checkShaderErrors = false;   // checking makes the browser wait for each shader to finish compiling
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+        renderer.outputColorSpace = T.SRGBColorSpace;
+        renderer.toneMapping = T.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.0;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = T.PCFSoftShadowMap;
+        const sc = new T.Scene();
+        sc.background = new T.Color('#e9e8f1');
+        sc.fog = new T.Fog('#e9e8f1', 45, 110);
+        const cam = new T.PerspectiveCamera(30, 1, .5, 400);
+
+        sc.add(new T.HemisphereLight('#ffffff', '#d6d2e8', 1.8));
+        const sun = new T.DirectionalLight('#ffe7cc', 2.3);
+        sun.position.set(-12, 24, 14); sun.target.position.set(0, 0, 0);
+        sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+        Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 14, bottom: -14, near: 1, far: 80 });
+        sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+        sc.add(sun, sun.target);
+
+        function rbox(w, h, d, r, seg = 3) {
+          const s = new T.Shape(), e = 1e-5, rr = r - e;
+          s.absarc(e, e, e, -Math.PI / 2, -Math.PI, true);
+          s.absarc(e, h - rr * 2, e, Math.PI, Math.PI / 2, true);
+          s.absarc(w - rr * 2, h - rr * 2, e, Math.PI / 2, 0, true);
+          s.absarc(w - rr * 2, e, e, 0, -Math.PI / 2, true);
+          const g = new T.ExtrudeGeometry(s, { depth: d - r * 2, bevelEnabled: true, bevelSegments: seg * 2, steps: 1, bevelSize: rr, bevelThickness: r, curveSegments: seg });
+          g.center();
+          return g;
+        }
+        function pillGeo(w, h, d) {
+          const r = h / 2, s = new T.Shape();
+          s.absarc(-w / 2 + r, 0, r, Math.PI / 2, Math.PI * 1.5); s.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2);
+          const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2, curveSegments: 18 });
+          g.translate(0, 0, -d / 2); return g;
+        }
+        const mat = (color, rough = .8, extra = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
+        const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+        const F = '"Segoe UI Variable Text", "Segoe UI", sans-serif', FD = '"Segoe UI Variable Display", "Segoe UI", sans-serif';
+        function tex(cv) { const x = new T.CanvasTexture(cv); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; return x; }
+        function canvas2d(w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); return [cv, c && c.fillText ? c : null]; }
+        function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+        const fit = (c, text, max, size, weight, face = F) => { let s = size; do { c.font = `${weight} ${s}px ${face}`; } while (c.measureText(text).width > max && --s > 10); return s; };
+        function wrap(c, text, max, lines) {
+          const out = []; let ln = '';
+          for (const w of text.split(' ')) { const t = ln ? ln + ' ' + w : w; if (c.measureText(t).width > max && ln) { out.push(ln); ln = w; } else ln = t; }
+          if (ln) out.push(ln);
+          if (out.length > lines) { out.length = lines; let l = out[lines - 1]; while (l && c.measureText(l + '…').width > max) l = l.slice(0, -1); out[lines - 1] = l.trimEnd() + '…'; }
+          return out;
+        }
+
+        // Floor of soft rounded tiles, as on the first page
+        const base = new T.Mesh(new T.PlaneGeometry(240, 240), mat('#dcdbe8', 1));
+        base.rotation.x = -Math.PI / 2; base.position.y = -.28; base.receiveShadow = true; sc.add(base);
+        const STEP = 4, NX = 16, NZ = 12;
+        const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#f1f0f7', .95), NX * NZ);
+        const m4 = new T.Matrix4(); let ti = 0;
+        for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { m4.makeTranslation((i - NX / 2 + .5) * STEP, -.15, (j - NZ / 2) * STEP - 2); tiles.setMatrixAt(ti++, m4); }
+        tiles.receiveShadow = true; sc.add(tiles);
+
+        /* ---- the lanes ---- */
+        const LW = 2.7, LP = 3.15, CWd = 2.3, CDp = 1.0, CT = .16, GAP = .12, ZB = -4.4, LH = .22;
+        const laneX = k => (k - (AGENDA.length - 1) / 2) * LP;
+        // a lane's places: its dates, plus a dashed "was here" mark for a date that slipped out of it
+        const lanes = AGENDA.map((g, k) => ({ g, k, slots: EV.filter(e => e.gi === k).map(e => ({ e })), bump: -1e9 }));
+        EV.filter(e => e.wasG != null).forEach(e => { const S = lanes[e.wasG].slots; S.splice(Math.min(e.wasPos, S.length), 0, { e, ghost: true }); });
+        const slotZ = j => ZB + .5 + j * (CDp + GAP) + CDp / 2;
+        const DEPTH = n => .5 + n * (CDp + GAP) + .32;
+        const maxD = Math.max(...lanes.map(L => DEPTH(L.slots.length)));
+        const signGeo = pillGeo(2.4, .64, .07), postGeo = new T.CylinderGeometry(.035, .035, 1, 10), signFace = new T.PlaneGeometry(2.4, .64);
+        const postM = mat('#ffffff', .5);
+        function drawSign(L) {
+          const c = L.c; if (!c) return;
+          const n = L.slots.filter(s => !s.ghost && (!only || s.e.k === only)).length;
+          let [nm, sub] = L.g.g.split(' · '); const y = /^(\w+) (\d{4})$/.exec(nm); if (y) { nm = y[1]; sub = y[2]; }
+          c.clearRect(0, 0, 640, 172);
+          c.fillStyle = '#ffffff'; rrect(c, 0, 0, 640, 172, 86); c.fill();
+          c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#141a52';
+          fit(c, nm, 400, 58, 700, FD); c.fillText(nm, 56, sub ? 68 : 88);
+          if (sub) { c.font = `500 38px ${F}`; c.fillStyle = '#6f739a'; c.fillText(sub, 56, 120); }
+          c.fillStyle = L.k === 0 && n ? '#dc3c3d' : n ? '#141a52' : '#c9cbd9'; c.beginPath(); c.arc(552, 86, 58, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = `700 62px ${FD}`; c.fillText(String(n), 552, 90);
+          if (L.tex) L.tex.needsUpdate = true;
+        }
+        lanes.forEach((L, k) => {
+          const d = DEPTH(L.slots.length), geo = rbox(LW, LH, d, .1); geo.translate(0, 0, d / 2);
+          const top = k === 0 ? '#fff0ef' : L.g.g === 'On hold' ? '#ecebf3' : '#ffffff';
+          L.mesh = shadowy(new T.Mesh(geo, mat(top, .7, { emissive: '#ffffff', emissiveIntensity: .1, transparent: true })));
+          L.mesh.userData = { L };
+          L.mesh.position.set(laneX(k), LH / 2, ZB); sc.add(L.mesh);
+          // the sign at the back of the lane: the period and how many dates are in it
+          L.sg = new T.Group(); L.sg.position.set(laneX(k), LH, ZB - .05); sc.add(L.sg);
+          const post = shadowy(new T.Mesh(postGeo, postM)); post.scale.y = .95; post.position.y = .95 / 2; L.sg.add(post);
+          const board = new T.Group(); board.position.y = 1.15; board.rotation.x = -.42; L.sg.add(board);
+          board.add(shadowy(new T.Mesh(signGeo, mat('#ffffff', .5, { emissive: '#ffffff', emissiveIntensity: .25 }))));
+          [L.cv, L.c] = canvas2d(640, 172); L.tex = tex(L.cv); drawSign(L);
+          const face = new T.Mesh(signFace, new T.MeshBasicMaterial({ map: L.tex, transparent: true, toneMapped: false }));
+          face.position.z = .057; board.add(face);
+          board.children.forEach(m => { m.userData = { L }; });
+          L.board = board;
+          L.t = { v: 0 }; L.s = { v: 0 }; L.f = 0; L.h = 0;
+        });
+
+        // today: a thin line on the floor between the overdue lane and this week, with its own small sign
+        const nowG = new T.Group(); nowG.position.set((laneX(0) + laneX(1)) / 2, 0, 0); sc.add(nowG);
+        const nowLineM = new T.MeshBasicMaterial({ color: '#141a52', transparent: true, opacity: .7 });
+        const nowLine = new T.Mesh(new T.BoxGeometry(.05, .02, maxD + .3), nowLineM); nowLine.position.set(0, .02, ZB + (maxD + .3) / 2 - .3); nowG.add(nowLine);
+        const [ncv, nc] = canvas2d(240, 120);
+        if (nc) { nc.fillStyle = '#141a52'; rrect(nc, 0, 0, 240, 120, 60); nc.fill(); nc.fillStyle = '#fff'; nc.textAlign = 'center'; nc.textBaseline = 'middle'; nc.font = `700 52px ${FD}`; nc.fillText('Today', 120, 62); }
+        const nowSign = new T.Mesh(new T.PlaneGeometry(.75, .375), new T.MeshBasicMaterial({ map: tex(ncv), transparent: true, toneMapped: false }));
+        nowSign.position.set(0, 1.85, ZB - .35); nowSign.rotation.x = -.42; nowG.add(nowSign);
+        const nowPost = new T.Mesh(postGeo, mat('#141a52', .5)); nowPost.scale.y = 1.66; nowPost.position.set(0, .83, ZB - .3); nowPost.castShadow = true; nowG.add(nowPost);
+        const nowT = { v: 0 };
+
+        /* ---- the date cards: a coloured slab (the type) with a white face saying when, which project and what ---- */
+        const unit = rbox(1, 1, 1, .08, 2), topGeo = new T.PlaneGeometry(1, 1); topGeo.rotateX(-Math.PI / 2);
+        function drawCard(e) {
+          const [cv, c] = canvas2d(512, Math.round(512 * (CDp * .88) / (CWd * .95))); if (!c) return cv;
+          const W = cv.width, H = cv.height;
+          c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+          c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = '#141a52';
+          fit(c, e.when, 260, 58, 700, FD); c.fillText(e.when, 24, 62);
+          c.textAlign = 'right'; c.fillStyle = '#5d6189'; fit(c, code(e), 200, 38, 700, F); c.fillText(code(e), W - 22, 60);
+          c.textAlign = 'left'; c.fillStyle = '#3b4070'; c.font = `500 37px ${F}`;
+          wrap(c, e.text, W - 44, 2).forEach((ln, k) => c.fillText(ln, 24, 114 + k * 44));
+          return cv;
+        }
+        // the same date, zoomed in: when, what type, the whole description, project and customer
+        const PW = 3.4, PDp = 1.9, PG = .34;
+        function drawBig(e) {
+          const [cv, c] = canvas2d(768, Math.round(768 * (PDp * .9) / (PW * .95))); if (!c) return cv;
+          const W = cv.width, H = cv.height, K = KINDS[e.k], p = byId[e.pid] || byId[e.pid.split(' / ')[0]];
+          c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+          c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+          // the type, top right: a tinted pill with the type's colour
+          c.font = `600 32px ${F}`; const kw = c.measureText(K.n).width, kx = W - 34 - kw - 66;
+          c.fillStyle = K.c + '1f'; rrect(c, kx, 34, kw + 66, 54, 27); c.fill();
+          c.fillStyle = K.c; c.beginPath(); c.arc(kx + 28, 61, 10, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#141a52'; c.fillText(K.n, kx + 48, 72);
+          c.fillStyle = '#141a52'; fit(c, e.when, kx - 60, 66, 700, FD); c.fillText(e.when, 34, 84);
+          if (e.wasT) {   // a slipped date keeps its old date beside the new one, struck through
+            const x = 34 + c.measureText(e.when).width + 22;
+            c.font = `500 32px ${F}`; c.fillStyle = '#8b8fae'; c.fillText(e.wasT, x, 80);
+            c.fillRect(x - 2, 68, c.measureText(e.wasT).width + 4, 3);
+          }
+          c.fillStyle = '#3b4070'; c.font = `500 41px ${F}`;
+          wrap(c, e.text, W - 68, 3).forEach((ln, k) => c.fillText(ln, 34, 152 + k * 51));
+          c.fillStyle = '#e7e7f1'; c.fillRect(34, H - 104, W - 68, 2);
+          let x = 34;
+          c.fillStyle = '#141a52'; fit(c, e.pid, 400, 38, 700, F); c.fillText(e.pid, x, H - 42); x += c.measureText(e.pid).width + 18;
+          if (p) { c.fillStyle = '#5d6189'; c.font = `500 38px ${F}`; c.fillText(p.cust, x, H - 42); }
+          if (p && p.crit) {
+            c.font = `700 27px ${F}`; const cw = c.measureText('Critical').width + 36;
+            c.fillStyle = '#dc3c3d'; rrect(c, W - 34 - cw, H - 80, cw, 46, 23); c.fill();
+            c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.fillText('Critical', W - 34 - cw / 2, H - 47);
+          }
+          return cv;
+        }
+        function drawGhost(e) {
+          const [cv, c] = canvas2d(512, Math.round(512 * CDp / CWd)); if (!c) return cv;
+          const W = cv.width, H = cv.height;
+          c.clearRect(0, 0, W, H); c.fillStyle = 'rgba(192, 74, 184, .07)'; rrect(c, 6, 6, W - 12, H - 12, 26); c.fill();
+          c.fillStyle = KINDS.slip.c; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+          fit(c, e.wasT, 220, 56, 700, FD); c.fillText(e.wasT, 34, 86);
+          const tw = c.measureText(e.wasT).width; c.fillRect(30, 66, tw + 8, 5);   // struck through: the old date
+          c.font = `600 36px ${F}`; c.fillText(`${code(e)} moved to ${e.when}`, 34, 160);
+          return cv;
+        }
+        const blocks = EV.map(e => ({ e }));
+        const GREY = new T.Color('#b8bbcd');
+        // rounded-rectangle path, for the moving dashed outline of a "was here" mark
+        function rrPath(w, h, r) {
+          const a = w - 2 * r, b = h - 2 * r, q = Math.PI * r / 2, hw = w / 2, hh = h / 2;
+          return { L: 2 * a + 2 * b + 4 * q, r, S: [
+            [0, -hw + r, hh, 0, a], [1, hw - r, hh - r, Math.PI / 2, q], [0, hw, hh - r, -Math.PI / 2, b], [1, hw - r, -hh + r, 0, q],
+            [0, hw - r, -hh, Math.PI, a], [1, -hw + r, -hh + r, -Math.PI / 2, q], [0, -hw, -hh + r, Math.PI / 2, b], [1, -hw + r, hh - r, Math.PI, q]] };
+        }
+        function rrAt(P, t) {
+          let d = t * P.L;
+          for (const [arc, x0, y0, g, len] of P.S) {
+            if (d <= len) {
+              if (!arc) return [x0 + Math.cos(g) * d, y0 + Math.sin(g) * d, g];
+              const th = g - d / P.r; return [x0 + P.r * Math.cos(th), y0 + P.r * Math.sin(th), th - Math.PI / 2];
+            }
+            d -= len;
+          }
+          return [P.S[0][1], P.S[0][2], 0];
+        }
+        const dashGeo = new T.BoxGeometry(1, 1, .01), antPath = rrPath(CWd - .04, CDp - .04, .1);
+        const q4 = new T.Matrix4(), qp = new T.Vector3(), qq = new T.Quaternion(), qs = new T.Vector3(.11, .035, 1), zAx = new T.Vector3(0, 0, 1);
+        function placeAnts(im, n, t) {
+          for (let i = 0; i < n; i++) { const [x, y, g] = rrAt(antPath, ((i / n + t) % 1 + 1) % 1); qq.setFromAxisAngle(zAx, g); qp.set(x, y, 0); q4.compose(qp, qq, qs); im.setMatrixAt(i, q4); }
+          im.instanceMatrix.needsUpdate = true;
+        }
+        const ghosts = [], dotGeo = new T.SphereGeometry(.05, 10, 8);
+        lanes.forEach(L => L.slots.forEach((S, j) => {
+          const x = laneX(L.k), z = slotZ(j);
+          if (S.ghost) {
+            const b = blocks[S.e.i], g = new T.Group(); g.position.set(x, LH + .012, z); g.rotation.x = -Math.PI / 2; sc.add(g);
+            const pm = new T.MeshBasicMaterial({ map: tex(drawGhost(S.e)), transparent: true, depthWrite: false });
+            const plane = new T.Mesh(new T.PlaneGeometry(CWd, CDp), pm); g.add(plane);
+            const am = new T.MeshBasicMaterial({ color: KINDS.slip.c, transparent: true, depthWrite: false });
+            const N = 30, ants = new T.InstancedMesh(dashGeo, am, N); g.add(ants); placeAnts(ants, N, 0);
+            plane.userData = { b };
+            ghosts.push({ g, pm, am, ants, N, L, plane });
+            b.from = new T.Vector3(x, LH + CT / 2, z); b.ghost = g;
+          } else {
+            const b = blocks[S.e.i]; b.L = L; b.home = new T.Vector3(x, LH + CT / 2, z);
+          }
+        }));
+        blocks.forEach((b, n) => {
+          const K = KINDS[b.e.k];
+          b.c0 = new T.Color(K.c);
+          b.bodyM = mat(K.c, .5, { emissive: K.c, emissiveIntensity: .06, transparent: true });
+          b.cM = new T.MeshStandardMaterial({ map: tex(drawCard(b.e)), roughness: .6, emissive: '#ffffff', emissiveIntensity: .15, transparent: true });
+          b.cM.emissiveMap = b.cM.map;
+          b.dM = new T.MeshBasicMaterial({ map: tex(drawBig(b.e)), transparent: true, opacity: 0, toneMapped: false });   // unlit: white paper, true colours
+          b.body = shadowy(new T.Mesh(unit, b.bodyM));
+          const face = new T.Mesh(topGeo, b.cM); face.position.y = .505; face.scale.set(.95, 1, .88);
+          const face2 = new T.Mesh(topGeo, b.dM); face2.position.y = .507; face2.scale.set(.95, 1, .9); face2.renderOrder = 1;
+          b.body.add(face, face2); sc.add(b.body);
+          b.body.userData = face.userData = face2.userData = { b };
+          b.face = face; b.face2 = face2;
+          Object.assign(b, { ord: n, op: 1, vis: 1, hov: 0, sel: 0, start: Infinity, hop: Infinity, fl: 0, flT: { v: 0 }, pT: { v: 0 }, pp: new T.Vector3() });
+          if (b.from) {
+            // the slipped date's way from its old period to its new one: a dotted arc that draws as it travels
+            const mid = b.from.clone().add(b.home).multiplyScalar(.5); mid.y = 3.4;
+            b.curve = new T.QuadraticBezierCurve3(b.from, mid, b.home);
+            b.dotM = new T.MeshBasicMaterial({ color: KINDS.slip.c, transparent: true, depthWrite: false });
+            b.dots = new T.InstancedMesh(dotGeo, b.dotM, 34);
+            for (let i = 0; i < 34; i++) { m4.makeTranslation(...b.curve.getPoint((i + .5) / 34).toArray()); b.dots.setMatrixAt(i, m4); }
+            b.dots.count = 0; sc.add(b.dots);
+          }
+        });
+
+        /* ---- motion ---- */
+        const clamp = u => Math.max(0, Math.min(1, u));
+        const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        const easeOut = u => 1 - Math.pow(1 - u, 3), backOut = u => 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
+        const tween = (o, to, now, delay, dur, fn) => { o.from = val(o, now); o.to = to; o.start = now + delay * 1000; o.dur = dur * 1000; o.fn = fn; };
+        function val(o, now) { if (o.to == null) return o.v; const u = clamp((now - o.start) / o.dur); return o.from + (o.to - o.from) * o.fn(u); }
+        let hover = null, lastOnly = null;
+        // filtering: the other dates turn over one after another, face down and grey
+        function flipAll(now, instant) {
+          lastOnly = only;
+          blocks.forEach(b => {
+            const to = only && b.e.k !== only ? 1 : 0;
+            if (instant || STILL) { b.flT.to = null; b.flT.v = to; }
+            else if (b.flT.to !== to && !(b.flT.to == null && b.flT.v === to)) tween(b.flT, to, now, b.ord * .03, .55, ease);
+          });
+        }
+        // the opening: the lanes slide out from their signs' side, the signs pop up, the cards drop in one by one,
+        // and last the slipped dates hop from where they were to where they are now
+        function restart(play = true) {
+          const now = performance.now(), fin = STILL ? 1 : 0;
+          lanes.forEach(L => { L.t.to = L.s.to = null; L.t.v = L.s.v = fin; L.bump = -1e9; });
+          nowT.to = null; nowT.v = fin;
+          blocks.forEach(b => { b.hov = b.sel = 0; b.start = b.hop = STILL ? -1e9 : Infinity; });
+          flipAll(now, true);
+          if (STILL || !play) return;
+          off.d = .84;   // the camera starts a little closer and settles back
+          lanes.forEach((L, k) => { tween(L.t, 1, now, .1 + k * .09, .75, easeOut); tween(L.s, 1, now, .4 + k * .09, .6, backOut); });
+          tween(nowT, 1, now, .25, .7, easeOut);
+          blocks.forEach((b, n) => { b.start = now + 950 + n * 60; });
+          let h = now + 950 + blocks.length * 60 + 300;
+          blocks.filter(b => b.from).forEach(b => { b.hop = h; h += 500; });
+        }
+
+        // Camera: in front and well above, so the cards read like a list; the lanes fill the space between the title row and the type chips
+        let W = 1, H = 1, px = 0, py = 0, ox = 0, oy = 0;
+        const HOME = new T.Vector3(0, 0, ZB + maxD / 2 - .25), look = HOME.clone(), lookTo = HOME.clone(), off = { x: 0, b: 1, d: 1 }, offTo = { x: 0, b: 1, d: 1 };
+        let focusB = null, per = null, lastPer = null, pc = 0, pf = 0, hoverL = null;
+        const gridC = new T.Vector3(), PU = new T.Vector3(), topEl = sec.querySelector('.dt-top');
+        let gridW = 1, gridH = 1, y0 = 0, y1 = 1;
+        function resize() { W = sec.clientWidth; H = sec.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+        const th = Math.tan(15 * Math.PI / 180), EL = 54 * Math.PI / 180;
+        PU.set(0, Math.cos(EL), -Math.sin(EL));   // "up" on screen: the zoomed-in grid stands square to the camera
+        // a period's cards in reading order, three to a row at most, a short last row centred
+        function layout(k) {
+          const B = blocks.filter(b => b.L && b.L.k === k).sort((a, c) => a.home.z - c.home.z);
+          const n = B.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols);
+          gridW = cols * PW + (cols - 1) * PG; gridH = rows * PDp + (rows - 1) * PG;
+          gridC.set(laneX(k), .65 + Math.cos(EL) * gridH / 2, ZB + maxD * .5);
+          B.forEach((b, j) => {
+            const r = Math.floor(j / cols), inRow = r === rows - 1 ? n - r * cols : cols, c = j - r * cols;
+            b.pp.copy(gridC).addScaledVector(PU, ((rows - 1) / 2 - r) * (PDp + PG)); b.pp.x += (c - (inRow - 1) / 2) * (PW + PG);
+          });
+          return B;
+        }
+        // the free band between the title row and the type chips (or the present bar), for framing the grid
+        function room() {
+          const s = sec.getBoundingClientRect(), t = topEl.getBoundingClientRect(), kt = keysEl.getBoundingClientRect().top - s.top;
+          y0 = t.bottom - s.top + 18; y1 = kt > H / 2 ? kt - 18 : H * .88;
+        }
+        function placeCamera(k) {
+          const fitW = (LP * (AGENDA.length - 1) + LW + .8) / (2 * th * (W / H) * .92);
+          const fitH = (maxD * Math.sin(EL) + 1.5) / (2 * th * .75);
+          const bar = !document.body.classList.contains('presenting');   // the top bar is on screen: leave room under it
+          let D = Math.max(fitW, fitH) * (bar ? 1.08 : 1), dy = -(bar ? .063 : .03) * H;
+          if (pc > .001) {
+            const band = Math.max(.3, (y1 - y0) / H);
+            const DP = Math.max((Math.max(gridW, 3 * PW + 2 * PG) + .9) / (2 * th * (W / H) * .9), (Math.max(gridH, 2 * PDp + PG) + .55) / (2 * th * band));
+            D += (DP - D) * pc; dy += (H / 2 - (y0 + y1) / 2 - dy) * pc;
+          }
+          if (focusB) { focusB.body.getWorldPosition(lookTo); if (per != null) lookTo.set(lookTo.x, gridC.y, gridC.z); }   // in a period: slide sideways, rows stay put
+          else if (per != null) lookTo.copy(gridC); else lookTo.copy(HOME);
+          look.lerp(lookTo, k);
+          D *= off.d;
+          const sway = 1 - .7 * pc;
+          cam.position.set(look.x + ox * 1.6 * sway, look.y + Math.sin(EL) * D + oy * .8 * sway, look.z + Math.cos(EL) * D);
+          cam.lookAt(look);
+          cam.setViewOffset(W, H, off.x * W, dy * off.b, W, H);
+        }
+        const v3 = new T.Vector3(), tg = new T.Vector3();
+        const toScreen = p => { v3.copy(p).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
+        function placeTip() {
+          if (!hover || cur != null || per != null) return;
+          hover.body.getWorldPosition(tg); tg.y += .3; tg.z -= CDp * .45;
+          const [x, y] = toScreen(tg);
+          tip.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,calc(-100% - 10px))`;
+        }
+        function showTip(b) {
+          if (b === hover) return;
+          hover = b;
+          if (!b || per != null) { tip.classList.remove('show'); return; }
+          const e = b.e, K = KINDS[e.k];
+          tip.style.setProperty('--c', K.c);
+          tip.innerHTML = `<div class="tt-h"><i></i>${esc(e.pid)}<span>${K.n}, ${esc(whenLong(e))}${e.wasT ? ` (was ${esc(e.wasT)})` : ''}</span></div><p>${esc(e.text)}</p>`;
+          tip.classList.add('show');
+        }
+
+        let lastNow = 0;
+        function animate(now) {
+          const s = now / 1000;
+          const dt = Math.min(.05, Math.max(0, (now - (lastNow || now)) / 1000)); lastNow = now;
+          const R = r => STILL ? 1 : 1 - Math.pow(1 - r, dt * 60);
+          if (only !== lastOnly) flipAll(now, false);
+          pf += ((per != null ? 1 : 0) - pf) * R(.08);
+          for (const L of lanes) {
+            // a period zoomed in: the other lanes fade back and their signs sink away
+            L.f += ((per != null && per !== L.k ? 1 : 0) - L.f) * R(.08);
+            L.h += ((hoverL === L ? 1 : 0) - L.h) * R(.2);
+            const t = val(L.t, now), sg = val(L.s, now) * (1 - pf), bump = STILL ? 0 : clamp((now - L.bump) / 450);
+            L.mesh.scale.z = Math.max(.001, t); L.mesh.visible = t > .002;
+            L.mesh.material.opacity = 1 - .82 * L.f; L.mesh.material.emissiveIntensity = .1 + .28 * L.h;
+            L.sg.scale.setScalar(Math.max(.001, sg) * (1 + .14 * Math.sin(Math.PI * bump))); L.sg.visible = sg > .002;
+          }
+          const nt = val(nowT, now) * (1 - pf);
+          nowG.visible = nt > .002; nowG.scale.set(1, Math.max(.001, nt), 1);
+          nowLine.scale.z = Math.max(.001, nt); nowLineM.opacity = STILL ? .7 : .55 + .25 * Math.sin(s * 2.4);
+          for (const G of ghosts) {
+            const o = clamp((val(G.L.t, now) - .7) / .3) * (1 - pf);
+            G.g.visible = o > .01; G.pm.opacity = o; G.am.opacity = o;
+            if (G.g.visible && !STILL) placeAnts(G.ants, G.N, s * .03);
+          }
+          for (const b of blocks) {
+            // drop in, still moving a little when they land, with a soft squash
+            const u = clamp((now - b.start) / 650), fly = 1 - (.35 * u + .65 * easeOut(u));
+            const hp = b.from ? ease(clamp((now - b.hop) / 950)) : 1;
+            if (b.from && hp < 1) b.curve.getPoint(hp, tg); else tg.copy(b.home);
+            if (b.from && hp <= 0) tg.copy(b.from);
+            // zoomed in: the card rises out of its lane into the grid, turning to face the camera
+            const pm = b.pm = val(b.pT, now);
+            if (pm > 0) { tg.lerp(b.pp, pm); tg.y += Math.sin(Math.PI * pm) * .7; }
+            tg.y += fly * 4.5;
+            const land = b.from && hp > 0 ? b.hop + 950 : b.start + 650, tl = STILL ? 1 : (now - land) / 380;
+            const q = tl > 0 && tl < 1 ? Math.sin(Math.PI * tl) * (1 - tl) * 1.5 : 0;
+            const fl = b.fl = val(b.flT, now);
+            b.sel += ((cur === b.e.i ? 1 : 0) - b.sel) * R(.14); b.hov += ((hover === b && cur == null ? 1 : 0) - b.hov) * R(.22);
+            tg.y += .22 * b.hov + .45 * b.sel + .4 * Math.sin(Math.PI * fl) - CT * .2 * q;
+            b.body.position.copy(tg);
+            const g = 1 + .05 * b.hov + .06 * b.sel, cw = CWd + (PW - CWd) * pm, cd = CDp + (PDp - CDp) * pm;
+            b.body.scale.set(cw * g * (1 + .08 * q), CT * g * (1 - .4 * q), cd * g * (1 + .08 * q));
+            const wob = STILL ? 0 : fly * Math.sin(s * 5 + b.ord) * .35, spin = b.from ? Math.sin(Math.PI * hp) * .5 : 0;
+            const rx = (-fly * .5 + .28 * (b.hov + b.sel)) * (1 - pm) + (Math.PI / 2 - EL + .06 * b.hov) * pm;
+            b.body.rotation.set(rx, (wob + spin) * (1 - pm), wob * .5 + Math.PI * fl);
+            b.op = (1 - .3 * fl) * clamp(u * 4);
+            b.vis = b.op * (1 - .9 * b.L.f);
+            const xf = clamp((pm - .3) / .45);   // the short face gives way to the full one on the way up
+            b.bodyM.opacity = b.vis; b.cM.opacity = b.vis * (1 - xf); b.dM.opacity = b.vis * xf;
+            b.face.visible = xf < .99; b.face2.visible = xf > .01;
+            b.bodyM.color.copy(b.c0).lerp(GREY, fl);
+            // the missed date keeps glowing softly
+            const pulse = b.e.k === 'missed' && !STILL ? .35 * (.5 + .5 * Math.sin(s * 3.4)) : 0;
+            b.bodyM.emissiveIntensity = (.06 + .12 * b.hov + .1 * b.sel + pulse) * (1 - fl);
+            b.body.visible = b.vis > .02;
+            b.body.castShadow = b.vis > .5 && fl < .5;
+            if (b.dots) {
+              b.dots.count = Math.round(34 * clamp(hp)); b.dots.visible = b.dots.count > 0 && pf < .98;
+              b.dotM.opacity = (.3 + .65 * Math.max(b.hov, b.sel)) * (1 - .8 * fl) * (1 - pf);
+            }
+          }
+        }
+
+        // Picking: a card (or the mark where a slipped date used to be) shows its date on hover and opens its card on click
+        // a lane or its sign zooms into that period
+        const ray = new T.Raycaster(), ndc = new T.Vector2(), picks = [...blocks.map(b => b.body), ...ghosts.map(G => G.plane), ...lanes.flatMap(L => [L.mesh, ...L.board.children])];
+        function pickAt(x, y) {
+          const r = canvas.getBoundingClientRect();
+          ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+          ray.setFromCamera(ndc, cam);
+          const hit = ray.intersectObjects(picks, true).find(h => {
+            const { b, L } = h.object.userData;
+            if (L) return per == null && cur == null && L.mesh.visible && L.sg.visible;
+            return b && b.body.visible && b.vis > .5 && b.fl < .5 && (h.object.parent !== b.ghost || b.ghost.visible);
+          });
+          return hit ? hit.object.userData : {};
+        }
+        canvas.addEventListener('pointermove', e => {
+          px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5;
+          const { b, L } = pickAt(e.clientX, e.clientY);
+          showTip(cur == null && b ? b : null);
+          if ((L || null) !== hoverL) { hoverL = L || null; if (L && !STILL) L.bump = performance.now(); }
+          canvas.style.cursor = b || L ? 'pointer' : '';
+        });
+        canvas.addEventListener('click', e => {
+          const { b, L } = pickAt(e.clientX, e.clientY);
+          if (L) { hoverL = null; showTip(null); openPeriod(L.k); return; }
+          if (!b) { if (cur != null) close(); return; }
+          showTip(null); open(b.e.i);
+        });
+        sec.addEventListener('pointerleave', () => { px = py = 0; showTip(null); hoverL = null; });
+
+        // Render loop: only while this section is on screen; off screen it goes back to the opening's first picture
+        let wasOn = false;
+        function settle() {
+          focusB = null; Object.assign(offTo, { x: 0, b: 1, d: 1 }); Object.assign(off, offTo); ox = oy = 0; look.copy(HOME);
+          per = null; pc = pf = 0; hoverL = null; blocks.forEach(b => { b.pT.to = null; b.pT.v = 0; }); lanes.forEach(L => { L.f = L.h = 0; });
+          restart(false); placeCamera(1); animate(performance.now()); renderer.render(sc, cam);
+        }
+        function frame(now) {
+          requestAnimationFrame(frame);
+          const top = sec.offsetTop - scrollY, vh = innerHeight;
+          const inView = sec.classList.contains('on') || (sec.offsetTop > 0 && top < vh * .9 && top > -vh * .9);
+          if (!inView) { if (wasOn) { wasOn = false; closePeriod(); showTip(null); settle(); } return; }
+          if (document.hidden) return;
+          if (!wasOn) { wasOn = true; restart(); }
+          const tx = STILL ? 0 : px, ty = STILL ? 0 : -py;
+          ox += (tx - ox) * .05; oy += (ty - oy) * .05;
+          const k = STILL ? 1 : .07, kd = STILL ? 1 : .035;
+          off.x += (offTo.x - off.x) * k; off.b += (offTo.b - off.b) * k; off.d += (offTo.d - off.d) * (focusB ? k : kd);
+          pc += ((per != null ? 1 : 0) - pc) * (STILL ? 1 : .06);
+          if (pc > .001) room();
+          animate(now);
+          placeCamera(k);
+          renderer.render(sc, cam);
+          placeTip();
+        }
+        resize();
+        addEventListener('resize', resize);
+        restart(false); placeCamera(1); animate(performance.now());
+        // prepare every shader and texture now (everything is hidden at first), so the first visit doesn't stall
+        const hidden = [...lanes.flatMap(L => [L.mesh, L.sg]), nowG, ...ghosts.map(G => G.g), ...blocks.flatMap(b => b.dots ? [b.body, b.face2, b.dots] : [b.body, b.face2])].filter(o => !o.visible);
+        const counts = blocks.filter(b => b.dots).map(b => b.dots.count);
+        hidden.forEach(o => { o.visible = true; }); blocks.filter(b => b.dots).forEach(b => { b.dots.count = 34; });
+        try { renderer.compile(sc, cam); renderer.render(sc, cam); } catch (e) { }
+        hidden.forEach(o => { o.visible = false; }); blocks.filter(b => b.dots).forEach((b, k) => { b.dots.count = counts[k]; });
+        renderer.render(sc, cam);
+        // a dress rehearsal soon after load, while this page is still off screen: the finished opening, drawn twice, so the
+        // graphics card has built every shader, shadow and picture it needs before the first real visit (not mid-scroll)
+        function rehearse() {
+          if (wasOn || document.hidden) { if (!wasOn) setTimeout(rehearse, 1500); return; }
+          restart(true); animate(performance.now() + 9000);   // lanes out, cards landed, slipped dates moved
+          placeCamera(1);
+          renderer.render(sc, cam); renderer.render(sc, cam);
+          lastNow = 0; settle();
+        }
+        setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(rehearse, { timeout: 1500 }) : rehearse()), 2200);
+        requestAnimationFrame(frame);
+
+        return {
+          // a chosen date: the camera moves in on its card, to the right of the detail card
+          focus(i) {
+            focusB = i == null ? null : blocks[i];
+            if (focusB) { Object.assign(offTo, per != null ? { x: -.17, b: 1, d: 1.04 } : { x: -.17, b: 0, d: .62 }); showTip(null); }
+            else Object.assign(offTo, { x: 0, b: 1, d: 1 });
+          },
+          // a period zoomed in (null: all periods): its cards rise into a grid in reading order, the camera follows
+          period(k) {
+            const now = performance.now(), was = per;
+            per = k; hoverL = null; showTip(null);
+            if (k != null) { lastPer = k; layout(k).forEach((b, j) => { if (!STILL) tween(b.pT, 1, now, .1 + j * .06, .85, ease); }); room(); }
+            if (was != null && was !== k) blocks.filter(b => b.L.k === was).forEach((b, j) => { if (!STILL) tween(b.pT, 0, now, j * .03, .65, ease); });
+            if (STILL) blocks.forEach(b => { b.pT.to = null; b.pT.v = per != null && b.L.k === per ? 1 : 0; });
+          },
+          // the type filter changed: the signs show the new counts with a little bounce
+          counts() { const now = performance.now(); lanes.forEach(L => { drawSign(L); if (!STILL) L.bump = now; }); },
+        };
+      }
+    })();
+
+    /* ============ agenda list: the dates page without 3D ============ */
+    function agenda() {
       let m = 0;
-      return [0, 1].map(col => `<div>${AGENDA.filter(g => g.slide === slide && g.col === col).map(g => `<div class="grp ${g.cls || ''}"><div class="grp-h a" style="--d:${150 + m * 60}ms">${g.g}</div>
+      return ['dec', 'jan'].map(sl => `<div>${AGENDA.filter(g => g.slide === sl).map(g => `<div class="grp ${g.cls || ''}"><div class="grp-h a" style="--d:${150 + m * 60}ms">${g.g}</div>
     ${g.items.map(e => `<div class="ev a" data-open="${esc(e.pid)}" tabindex="0" style="--d:${200 + (m++) * 70}ms">
       <div class="ev-date">${e.when}</div>
       <div><div class="ev-top"><span class="code">${esc(e.pid)}</span><span class="cu">${esc(byId[e.pid].cust)}</span><span class="tag t-${e.k}">${KIND[e.k]}</span></div><p>${esc(e.text)}</p></div>
     </div>`).join('')}</div>`).join('')}</div>`).join('');
     }
-    $('#agDec').innerHTML = agenda('dec');
-    $('#agJan').innerHTML = agenda('jan');
+    $('#dtList').innerHTML = agenda();
 
     /* ============ slide navigation ============ */
     let cur = 0;
     $('#dots').innerHTML = slides.map((s, i) => `<button aria-label="Slide ${i + 1}: ${s.dataset.title}" title="${s.dataset.title}" data-go="${i}"></button>`).join('');
-    function go(i) { i = Math.max(0, Math.min(slides.length - 1, i)); window.scrollTo({ top: offs[i] ?? slides[i].offsetTop, behavior: RM ? 'auto' : 'smooth' }); }
+    function go(i) { i = Math.max(0, Math.min(slides.length - 1, i)); turnTo(offs[i] ?? slides[i].offsetTop); }
     slides.forEach((s, i) => s.style.zIndex = i + 1);   // later sections sit on top of earlier ones
 
     // Runs on every scroll frame. Uses layout positions (offsetTop), not the
@@ -3514,8 +5490,60 @@
     let ticking = false;
     // Positions are measured once (and on resize), never inside the scroll frame.
     let offs = [], hts = [], lastFx = [];
-    function measure() { offs = slides.map(s => s.offsetTop); hts = slides.map(s => s.offsetHeight); }
-    const countEl = $('#count'), ptop = $('#ptop'), dotBtns = [...document.querySelectorAll('#dots button')];
+    function measure() {
+      offs = slides.map(s => s.offsetTop); hts = slides.map(s => s.offsetHeight);
+      // with a mouse and pages that fit the window, page turns below replace the browser's snapping
+      document.documentElement.style.scrollSnapType = paged() ? 'none' : '';
+    }
+
+    /* ---- page turns: one wheel gesture or key press turns exactly one page, smoothly ----
+       (with the browser's own snapping, a wheel notch moved the page a little and then pulled it back) */
+    const finePointer = matchMedia('(pointer: fine)').matches;
+    const paged = () => finePointer && hts.length > 0 && hts.every(h => h <= innerHeight + 2);
+    let turn = null, lastWheel = 0, wheelSum = 0, needQuiet = false;
+    const easeTurn = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    function turnTo(y) {
+      y = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(y)));
+      if (turn) { cancelAnimationFrame(turn.raf); turn = null; }
+      if (RM || !paged()) { window.scrollTo({ top: y, behavior: RM ? 'instant' : 'smooth' }); return; }
+      const from = scrollY, t0 = performance.now(), dur = Math.min(1100, 760 + Math.abs(y - from) / innerHeight * 120);
+      if (Math.abs(y - from) < 1) return;
+      turn = { to: y };
+      const step = now => {
+        const u = Math.min(1, (now - t0) / dur);
+        window.scrollTo({ top: from + (y - from) * easeTurn(u), behavior: 'instant' });
+        if (u < 1) turn.raf = requestAnimationFrame(step); else turn = null;
+      };
+      turn.raf = requestAnimationFrame(step);
+    }
+    const nearest = () => { let b = 0; offs.forEach((o, i) => { if (Math.abs(o - scrollY) < Math.abs(offs[b] - scrollY)) b = i; }); return b; };
+    // a wheel over something that scrolls by itself (a long card, the drawer) scrolls that instead
+    function scrollsItself(el, dy) {
+      for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        if (el.scrollHeight > el.clientHeight + 1) {
+          const oy = getComputedStyle(el).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0)) return true;
+        }
+      }
+      return false;
+    }
+    addEventListener('wheel', e => {
+      if (!paged() || e.ctrlKey || $('#drawer').classList.contains('open') || scrollsItself(e.target, e.deltaY)) return;
+      e.preventDefault();
+      const now = performance.now(), quiet = now - lastWheel > 200; lastWheel = now;
+      if (turn) return;                                   // wheel events during a turn are absorbed
+      if (needQuiet) { if (!quiet) return; needQuiet = false; }   // trackpad momentum after a turn can't start another
+      if (quiet) wheelSum = 0;
+      wheelSum += e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+      if (Math.abs(wheelSum) < 25) return;
+      const dir = Math.sign(wheelSum); wheelSum = 0; needQuiet = true;
+      go(nearest() + dir);
+    }, { passive: false });
+    // dragging the scrollbar: when it stops between two pages, finish the turn to the nearer one
+    addEventListener('scrollend', () => { if (!turn && paged()) { const i = nearest(); if (Math.abs(scrollY - offs[i]) > 2) turnTo(offs[i]); } });
+    // the parts of a 3D page that move on their own while it slides in
+    const arrive = slides.map(s => ({ cv: s.querySelector(':scope > .w3d'), hero: s.querySelector(':scope > .ac-hero, :scope > .cv-hero, :scope > .dt-top'), last: '' }));
+    const countEl = $('#count'), ptop = $('#ptop'), dotBtns = [...document.querySelectorAll('#dots button')], linkBtns = [...document.querySelectorAll('#cvLinks button')];
     function onScroll() {
       ticking = false;
       const y = scrollY, vh = innerHeight, last = slides.length - 1;
@@ -3534,6 +5562,17 @@
           const [t, o] = fx ? fx.split('|') : ['', ''];
           s.style.transform = t; s.style.opacity = o;
         }
+        // the section coming up from below: its 3D view settles from a slight zoom, its title glides up into place
+        const A = arrive[i];
+        if (A.cv || A.hero) {
+          const e = !RM && top > 0 && top < vh ? top / vh : 0, k = e ? e.toFixed(4) : '';
+          if (k !== A.last) {
+            A.last = k;
+            const u = e * e * (3 - 2 * e);   // eased: moves most while far, settles gently at the end
+            if (A.cv) A.cv.style.scale = e ? (1 + .1 * u).toFixed(4) : '';
+            if (A.hero) A.hero.style.translate = e ? `0 ${(u * vh * .22).toFixed(1)}px` : '';
+          }
+        }
         // replay a section's entrance each time it comes back on screen
         if (top < vh * .55 && bottom > vh * .45) {
           if (!s.classList.contains('on')) { s.classList.add('on'); }
@@ -3543,6 +5582,7 @@
         cur = now; countEl.dataset.init = 1;
         countEl.textContent = `${cur + 1} / ${slides.length}`;
         dotBtns.forEach((b, i) => b.setAttribute('aria-current', String(i === cur)));
+        linkBtns.forEach((b, i) => { if (i === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       }
       const max = document.documentElement.scrollHeight - vh;
       ptop.style.transform = `scaleX(${max > 0 ? (y / max).toFixed(4) : 0})`;
@@ -3555,11 +5595,94 @@
     function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
     $('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1); $('#fs').onclick = toggleFS;
     $('#dots').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
+    // the top bar: page links, and Present
+    $('#cvLinks').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
+
+    /* ---- present mode: full screen, one key press per machine, then per department, then the dates ---- */
+    const PSTEPS = [
+      { page: 0, name: 'Overview' },
+      ...['design', 'wait', 'build', 'ship', 'hold'].filter(s => P.some(p => p.stage === s))
+        .flatMap(s => {   // at most 6 cards a screen, so the type can stay large: a busy stage takes two key presses
+          const name = { design: 'Design & quote', wait: 'Waiting', build: 'Build & QC', ship: 'Ready to ship', hold: 'Parked' }[s];
+          const parts = Math.ceil(P.filter(p => p.stage === s).length / 6);
+          return Array.from({ length: parts }, (_, part) => ({ page: 0, stage: s, part, parts, name: parts > 1 ? `${name} ${part + 1}/${parts}` : name, c: `var(--${s})` }));
+        }),
+      { page: 1, name: 'All actions' },
+      ...DEPTS.filter(d => ACTIONS.some(a => a.owners.includes(d.name))).map(d => ({ page: 1, dept: d.name, name: d.name, c: d.ic })),
+      { page: 2, name: 'All dates' },
+      ...AGENDA.map((g, k) => ({ page: 2, period: k, name: g.g.split(' · ')[0], c: k === 0 ? '#dc3c3d' : '' }))
+    ];
+    let presenting = false, pAt = 0, pPage = 0, pApplyT = 0, pClearT = 0, pFsSeen = false, pLastWheel = 0;
+    const pvSteps = $('#pvSteps');
+    pvSteps.innerHTML = PSTEPS.map((st, i) => `${i && st.page !== PSTEPS[i - 1].page ? '<i></i>' : ''}<button data-step="${i}"${st.c ? ` style="--c:${st.c}"` : ''} aria-label="${esc(st.name)}" title="${esc(st.name)}"><span>${esc(st.name)}</span></button>`).join('');
+    const pvBtns = [...pvSteps.querySelectorAll('button')];
+    function presentShow(i) {
+      i = Math.max(0, Math.min(PSTEPS.length - 1, i));
+      const st = PSTEPS[i]; pAt = i;
+      pvBtns.forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('past', k < i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      const apply = () => {
+        if (st.page === 0) window.coverPresent?.show(st.stage || null, st.part || 0, st.parts || 1);
+        if (st.page === 1) window.actsPresent?.dept(st.dept || null);
+        if (st.page === 2) window.datesPresent?.period(st.period ?? null);
+      };
+      clearTimeout(pApplyT); clearTimeout(pClearT);
+      if (st.page !== pPage) {
+        pPage = st.page; go(st.page);
+        pApplyT = setTimeout(apply, 650);        // while the page is still settling in
+        // the page left behind goes back to its overview once it is covered
+        pClearT = setTimeout(() => { if (st.page !== 0) window.coverPresent?.show(null); if (st.page !== 1) window.actsPresent?.dept(null); if (st.page !== 2) window.datesPresent?.period(null); }, 1200);
+      } else apply();
+    }
+    function presentStart() {
+      if (presenting) return;
+      presenting = true; pFsSeen = false;
+      document.body.classList.add('presenting');
+      const fs = document.documentElement.requestFullscreen?.(); if (fs && fs.catch) fs.catch(() => { });
+      pPage = cur; presentShow(Math.max(0, PSTEPS.findIndex(st => st.page === cur)));   // from the page on screen
+    }
+    function presentStop() {
+      if (!presenting) return;
+      presenting = false;
+      clearTimeout(pApplyT); clearTimeout(pClearT);
+      document.body.classList.remove('presenting');
+      window.coverPresent?.end(); window.actsPresent?.dept(null); window.datesPresent?.period(null);
+      if (document.fullscreenElement) document.exitFullscreen?.();
+    }
+    // → Space PageDown (and clickers) go on, ← PageUp go back, Esc ends
+    function presentKey(e) {
+      if (!presenting) return false;
+      const k = e.key;
+      if ((k === ' ' || k === 'Enter') && e.target.closest && e.target.closest('.pv-bar button')) return false;
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) presentShow(pAt + 1);
+      else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) presentShow(pAt - 1);
+      else if (k === 'Home') presentShow(0);
+      else if (k === 'End') presentShow(PSTEPS.length - 1);
+      else if (k === 'Escape') presentStop();
+      else return false;
+      return true;
+    }
+    // one wheel or trackpad gesture is one step
+    addEventListener('wheel', e => {
+      if (!presenting) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const now = performance.now(), fresh = now - pLastWheel > 450;
+      pLastWheel = now;
+      if (fresh && Math.abs(e.deltaY) > 2) presentShow(pAt + (e.deltaY > 0 ? 1 : -1));
+    }, { capture: true, passive: false });
+    document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) pFsSeen = true; else if (presenting && pFsSeen) presentStop(); });
+    $('#cvPresent').onclick = presentStart;
+    $('#pvPrev').onclick = () => presentShow(pAt - 1);
+    $('#pvNext').onclick = () => presentShow(pAt + 1);
+    $('#pvExit').onclick = presentStop;
+    pvSteps.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) presentShow(+b.dataset.step); });
+    window.presentMode = { start: presentStart, stop: presentStop, show: presentShow, steps: PSTEPS };
     document.addEventListener('keydown', e => {
       if (e.target.matches('input')) { if (e.key === ' ') return; }
       if ($('#drawer').classList.contains('open')) { if (e.key === 'Escape') closeDrawer(); return; }
+      if (presentKey(e)) { e.preventDefault(); return; }
       if (window.coverKey && window.coverKey(e)) { e.preventDefault(); return; }
       if (window.actsKey && window.actsKey(e)) { e.preventDefault(); return; }
+      if (window.datesKey && window.datesKey(e)) { e.preventDefault(); return; }
       if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('button')) return;
       const nextKeys = ['ArrowRight', 'ArrowDown', 'PageDown', ' '], prevKeys = ['ArrowLeft', 'ArrowUp', 'PageUp'];
       if (nextKeys.includes(e.key)) { e.preventDefault(); go(cur + 1); }
