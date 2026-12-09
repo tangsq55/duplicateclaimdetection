@@ -246,12 +246,20 @@
     const card = mat('#d8b57c', .85), tape = mat('#c9a467', .6), redTape = mat('#dc3c3d', .55);
     const cardCrit = card.clone();   // critical boxes keep full colour when the others fade
     card.transparent = tape.transparent = true;
+    // the company logo printed in the bottom-right corner of each carton's front, like a shipping stamp
+    const logoTex = new T.TextureLoader().load(LOGO_ICON, () => { dirty = true; });
+    logoTex.colorSpace = T.SRGBColorSpace; logoTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const logoM = mat('#ffffff', .85, { map: logoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const logoCrit = logoM.clone();   // like the carton: critical boxes keep their stamp when the others fade
+    const LW = .4, logoG = new T.PlaneGeometry(LW, LW * 154 / 256);
+    logoG.translate(.55 - .12 - LW / 2, -.45 + .1 + LW * 77 / 256, .5 + .002);
     const boxes = [];
     function box(p, s, k, fx, fy, fz) {
       const g = new T.Group();
       const b = shadowy(new T.Mesh(boxG, p.crit ? cardCrit : card)); b.userData = { stage: s, pid: p.id };
       const t = new T.Mesh(tapeG, p.crit ? redTape : tape); t.position.y = .46; t.userData = b.userData;
-      g.add(b, t); sc.add(g); pick.push(b, t);
+      const lg = new T.Mesh(logoG, p.crit ? logoCrit : logoM); lg.receiveShadow = true; lg.renderOrder = 1;
+      g.add(b, t, lg); sc.add(g); pick.push(b, t);
       const o = { g, s, k, p, fx, fy, fz, hop: 0, pv: 0, pFrom: 0, pTo: 0, pT0: 0, dest: null };
       boxes.push(o); return o;
     }
@@ -405,7 +413,7 @@
       const cTo = mode === 'crit' ? 1 : 0;
       critFade = STILL ? cTo : critFade + (cTo - critFade) * .09;
       if (Math.abs(cTo - critFade) < .002) critFade = cTo; else flying++;
-      card.opacity = tape.opacity = 1 - .72 * critFade;
+      card.opacity = tape.opacity = logoM.opacity = 1 - .72 * critFade;
       hemi.intensity = 1.8 - .5 * critFade; sun.intensity = 2.3 - .6 * critFade;
       lane.visible = critFade > .01; lane.scale.setScalar(Math.max(.001, back(critFade)));
       const PER = 1.6, ph = STILL ? 0 : (now / 1000 / PER) % 1, pulse = STILL ? .5 : .5 + .5 * Math.cos(ph * Math.PI * 2);   // one flash per 1.6 s
