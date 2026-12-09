@@ -62,7 +62,7 @@ body.presenting .ac-title span {
   background: #fff;
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5);
+  box-shadow: 0 10px 24px -14px rgba(15, 44, 94, .5);
   animation: acallin .4s cubic-bezier(.2, .8, .2, 1);
   transition: opacity .3s, background .15s
 }
@@ -79,7 +79,7 @@ body.presenting .ac-title span {
 }
 
 .slide.acts > .ac-all:hover {
-  background: #f4f4fa
+  background: #f1f4f9
 }
 
 .slide.acts.detail > .ac-all {
@@ -146,7 +146,7 @@ body.presenting .ac-title span {
   gap: .45em;
   padding: .25em .85em;
   border-radius: 999px;
-  background: #f1f1f6;
+  background: #eff2f7;
   color: var(--ink2);
   font-size: .88em;
   font-weight: 600
@@ -157,7 +157,7 @@ body.presenting .ac-title span {
   width: .55em;
   height: .55em;
   border-radius: 50%;
-  background: #b9bbd0
+  background: #b7c0cf
 }
 
 .is-done .ad-state {
@@ -193,7 +193,7 @@ body.presenting .ac-title span {
   gap: .9em 2.2em;
   margin: 1.4em 0 0;
   padding-top: 1.15em;
-  border-top: 1px solid #ececf3
+  border-top: 1px solid #e9eef4
 }
 
 .ad-facts dt {
@@ -290,7 +290,7 @@ body.presenting .ac-title span {
 
 .ad-tick:hover {
   background: color-mix(in srgb, var(--c) 12%, #fff);
-  box-shadow: 0 14px 28px -20px rgba(20, 26, 82, .55)
+  box-shadow: 0 14px 28px -20px rgba(15, 44, 94, .55)
 }
 
 .ad-tick:active {
@@ -366,7 +366,7 @@ body.presenting .ac-title span {
   font-style: normal;
   font-size: .8em;
   font-weight: 600;
-  box-shadow: 0 6px 14px -10px rgba(20, 26, 82, .5);
+  box-shadow: 0 6px 14px -10px rgba(15, 44, 94, .5);
   transition: color .15s
 }
 
@@ -455,7 +455,7 @@ body.presenting .ac-title span {
   background: #fff;
   color: var(--ink);
   font-size: 1.1em;
-  box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5)
+  box-shadow: 0 10px 24px -14px rgba(15, 44, 94, .5)
 }
 
 .cv-step .ac-nav:focus-visible {

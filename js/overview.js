@@ -5,7 +5,7 @@
   const cover = $('.cover'), canvas = $('#w3d'), lblLayer = $('#w3dLabels'), detail = $('#cvDetail');
   const FLOW = ['design', 'wait', 'build', 'ship'], ALL = [...FLOW, 'hold'];
   const LABEL = { design: 'Design & quote', wait: 'Waiting for parts or machine', build: 'Build & QC', ship: 'Ready to ship', hold: 'Parked' };
-  const HEX = { design: '#6a4ce2', wait: '#f2a600', build: '#257de0', ship: '#008a17', hold: '#a0a5b1' };
+  const HEX = { design: '#13a0a8', wait: '#f69320', build: '#1f5bbd', ship: '#008a17', hold: '#9ea8b8' };
   const list = s => P.filter(p => p.stage === s).sort((a, b) => (!!b.crit - !!a.crit) || (!!b.today - !!a.today));
   const STILL = RM || /[?&]still\b/.test(location.search);   // no motion: reduced motion, or ?still for testing
   let scene = null;
@@ -55,7 +55,7 @@
     const crit = p.crit ? (/critical/i.test(p.status) ? p.status : 'Critical, ' + p.status.toLowerCase()) : '';
     const owners = new Map();
     ACTIONS.forEach((a, k) => { if (a.pid === p.id) a.owners.forEach(o => owners.set(o, (owners.get(o) ?? true) && !!done[k])); });
-    const ac = [...owners].map(([o, dn]) => { const d = DEPTS.find(d => d.name === o); return `<span class="${dn ? 'done' : ''}" style="--d:${d ? d.ic : '#a0a5b1'}">${esc(o)}</span>`; }).join('');
+    const ac = [...owners].map(([o, dn]) => { const d = DEPTS.find(d => d.name === o); return `<span class="${dn ? 'done' : ''}" style="--d:${d ? d.ic : '#9ea8b8'}">${esc(o)}</span>`; }).join('');
     return `<article class="pv-card${p.crit ? ' crit' : ''}" style="--c:${HEX[p.stage]}">
       <div class="pv-top"><b${p.id.length > 9 ? ' class="long"' : ''}>${esc(p.id)}</b><span>${esc(p.cust)}</span></div>
       ${crit ? `<div class="pv-alert">${esc(crit)}</div>` : ''}
@@ -126,12 +126,12 @@
     renderer.shadowMap.type = T.PCFSoftShadowMap;
 
     const sc = new T.Scene();
-    sc.background = new T.Color('#e9e8f1');
+    sc.background = new T.Color('#e8edf4');
     const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 200);
     const camDir = new T.Vector3(1, 1.05, 1.25).normalize();
 
     // Soft daylight: bright sky fill plus a warm sun that comes in through a window
-    const hemi = new T.HemisphereLight('#ffffff', '#d6d2e8', 1.8); sc.add(hemi);
+    const hemi = new T.HemisphereLight('#ffffff', '#d2dbe9', 1.8); sc.add(hemi);
     const sun = new T.DirectionalLight('#ffe7cc', 2.3);
     sun.position.set(-14, 26, 12);
     sun.castShadow = true;
@@ -173,21 +173,21 @@
     function flyTo(c, zoom) { vFrom = { c: view.c.clone(), zoom: view.zoom }; vTo = { c: c.clone(), zoom }; vT0 = performance.now(); dirty = true; }
 
     // Floor of soft rounded tiles
-    const base = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#dcdbe8', 1));
+    const base = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#d8e0eb', 1));
     base.rotation.x = -Math.PI / 2; base.position.y = -.28; base.receiveShadow = true; sc.add(base);
     const tileG = rbox(3.72, .3, 3.72, .12, 2), STEP = 4, NX = 18, NZ = 14;
-    const tiles = new T.InstancedMesh(tileG, mat('#f1f0f7', .95), NX * NZ);
+    const tiles = new T.InstancedMesh(tileG, mat('#eef2f8', .95), NX * NZ);
     const m4 = new T.Matrix4(); let ti = 0;
     for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { m4.makeTranslation((i - NX / 2) * STEP + target.x, -.15, (j - NZ / 2) * STEP); tiles.setMatrixAt(ti++, m4); }
     tiles.receiveShadow = true; sc.add(tiles);
 
     // Conveyor: white body, rails, and a belt whose lines move
     const BL = flowLen + 30, bx = shift + flowLen / 2 - 6;
-    const body = shadowy(new T.Mesh(rbox(BL, .8, 3.3, .3), mat('#f7f7fb', .55)));
+    const body = shadowy(new T.Mesh(rbox(BL, .8, 3.3, .3), mat('#f5f7fb', .55)));
     body.position.set(bx, .4, 0); sc.add(body);
     for (const z of [-1.62, 1.62]) { const r = shadowy(new T.Mesh(rbox(BL, .26, .26, .12), mat('#ffffff', .4))); r.position.set(bx, .95, z); sc.add(r); }
     const cv = document.createElement('canvas'); cv.width = 64; cv.height = 8;
-    const cx2 = cv.getContext('2d'); cx2.fillStyle = '#d9d8e4'; cx2.fillRect(0, 0, 64, 8); cx2.fillStyle = '#c6c4d6'; cx2.fillRect(0, 0, 6, 8);
+    const cx2 = cv.getContext('2d'); cx2.fillStyle = '#d6dde8'; cx2.fillRect(0, 0, 64, 8); cx2.fillStyle = '#c4ccd9'; cx2.fillRect(0, 0, 6, 8);
     const beltTex = new T.CanvasTexture(cv); beltTex.colorSpace = T.SRGBColorSpace; beltTex.wrapS = T.RepeatWrapping; beltTex.repeat.set(BL / .9, 1);
     const belt = new T.Mesh(new T.PlaneGeometry(BL - .5, 2.9), mat('#ffffff', .9, { map: beltTex }));
     belt.rotation.x = -Math.PI / 2; belt.position.set(bx, .81, 0); belt.receiveShadow = true; sc.add(belt);
@@ -201,7 +201,7 @@
       const body = shadowy(new T.Mesh(stG, mat('#fbfbfe', .5)));
       const sign = shadowy(new T.Mesh(signG, mat(HEX[s], .45, { emissive: HEX[s], emissiveIntensity: .12 })));
       sign.position.set(0, 2.15, 1.55);
-      const lid = new T.Mesh(lidG, mat('#efeff5', .6)); lid.position.y = 3.07; lid.receiveShadow = true; g.add(lid);
+      const lid = new T.Mesh(lidG, mat('#edf1f6', .6)); lid.position.y = 3.07; lid.receiveShadow = true; g.add(lid);
       body.userData.stage = sign.userData.stage = s;
       g.add(body, sign); sc.add(g); pick.push(body, sign);
       stations[s] = { g, sign };
@@ -549,7 +549,7 @@
       const acts = ACTIONS.map((a, k) => ({ ...a, k })).filter(a => a.pid === pid);
       const STEPS = ['design', 'wait', 'build', 'ship'], SHORT = { design: 'Design', wait: 'Waiting', build: 'Build & QC', ship: 'Ship' }, si = STEPS.indexOf(p.stage);
       const critLabel = /critical/i.test(p.status) ? p.status : 'Critical, ' + p.status.toLowerCase();
-      const badge = o => { const d = DEPTS.find(d => d.name === o) || { tint: '#eef0f6', ic: '#575c86', ico: '<circle cx="12" cy="12" r="4"/>' }; return `<span style="--t:${d.tint};--ic:${d.ic}" title="${esc(o)}"><svg viewBox="0 0 24 24">${d.ico}</svg></span>`; };
+      const badge = o => { const d = DEPTS.find(d => d.name === o) || { tint: '#ebf0f7', ic: '#55637d', ico: '<circle cx="12" cy="12" r="4"/>' }; return `<span style="--t:${d.tint};--ic:${d.ic}" title="${esc(o)}"><svg viewBox="0 0 24 24">${d.ico}</svg></span>`; };
       cardEl.className = 'cv-card';
       cardEl.style.setProperty('--c', HEX[p.stage]);
       cardEl.innerHTML = `${p.crit ? `<div class="cv-alert"><i></i>${esc(critLabel)}</div>` : ''}
@@ -603,7 +603,7 @@
         if (wasOn) { wasOn = false; if (mode) { exit(true); animate(now); placeCamera(); renderer.render(sc, cam); } }
         return;
       }
-      if (document.hidden) return;
+      if (document.hidden || !ready) return;
       // the opening plays the first time only; coming back, the scene simply carries on
       if (!wasOn) { wasOn = true; if (!played) { played = true; restart(); } }
       const tx = STILL ? 0 : px * 2.2, ty = STILL ? 0 : -py * 1.4;
@@ -622,6 +622,11 @@
     }
     resize();
     addEventListener('resize', resize);
+    // the shaders are prepared in the background first (the graphics driver builds them on its own threads),
+    // so the opening starts on a ready scene instead of stuttering through its first frames
+    let ready = false;
+    const go = () => { ready = true; };
+    if (renderer.compileAsync && !STILL) { renderer.compileAsync(sc, cam).then(go, go); setTimeout(go, 1500); } else go();
     requestAnimationFrame(frame);
 
     // for testing: ?stage=wait opens that machine straight away

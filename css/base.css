@@ -1,20 +1,20 @@
 /* Page frame, colours, type and the small tags used on every page. */
 
 :root {
-  --bg: #faf7f2;
+  --bg: #f6f8fb;
   --card: #ffffff;
-  --line: #eee9e1;
-  --line2: #e2dccf;
-  --soft: #f5f1ea;
-  --text: #2a2723;
-  --text2: #6b655c;
-  --text3: #9a9389;
-  --brand: #4a6cf7;
-  --design: #6a4ce2;
-  --wait: #f2a600;
-  --build: #257de0;
+  --line: #e4e9f0;
+  --line2: #d5dce6;
+  --soft: #eff3f8;
+  --text: #1c2a40;
+  --text2: #5a6679;
+  --text3: #8d98a8;
+  --brand: #19499d;
+  --design: #13a0a8;
+  --wait: #f69320;
+  --build: #1f5bbd;
   --ship: #008a17;
-  --hold: #a0a5b1;
+  --hold: #9ea8b8;
   --crit: #dc3c3d;
   --good: #0aac23;
   --crit-soft: #fdeeee;
@@ -23,8 +23,8 @@
   --good-ink: #0b6b20;
   --warn-soft: #fdf4de;
   --warn-ink: #875800;
-  --blue-soft: #eaf0ff;
-  --blue-ink: #2c48c4;
+  --blue-soft: #e8effa;
+  --blue-ink: #19499d;
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
   --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "Cascadia Mono", Consolas, Menlo, monospace;
@@ -114,7 +114,7 @@ button {
   width: 100%;
   transform: scaleX(0);
   transform-origin: left;
-  background: linear-gradient(90deg, #4a6cf7, #9b6cf0, #f2a600)
+  background: linear-gradient(90deg, #19499d, #3f6fc0, #f69320)
 }
 
 h2 {
@@ -231,8 +231,8 @@ h2 em {
 
 /* the top bar lives outside the pages: it takes the same colours and type as they do */
 body > .cv-bar {
-  --ink: #141a52;
-  --ink2: #575c86;
+  --ink: #0f2c5e;
+  --ink2: #55637d;
   --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
 }

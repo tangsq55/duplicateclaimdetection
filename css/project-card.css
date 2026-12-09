@@ -9,7 +9,7 @@
   overflow: auto;
   background: #fff;
   border-radius: 1.4em;
-  box-shadow: 0 30px 60px -30px rgba(20, 26, 82, .45), 0 0 0 1px rgba(20, 26, 82, .04);
+  box-shadow: 0 30px 60px -30px rgba(15, 44, 94, .45), 0 0 0 1px rgba(15, 44, 94, .04);
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transform-origin: left center;
   transition: transform .25s ease-out
@@ -134,7 +134,7 @@
 
 .cv-track::before {
   right: 12.5%;
-  background: #ececf3
+  background: #e9eef4
 }
 
 .cv-track::after {
@@ -158,7 +158,7 @@
   gap: .4em;
   font-size: .8em;
   text-align: center;
-  color: #9a9dba
+  color: #98a3b8
 }
 
 .cv-tstep i {
@@ -167,7 +167,7 @@
   height: 1.5em;
   border-radius: 50%;
   background: #fff;
-  border: 3px solid #e2e2ec
+  border: 3px solid #dfe5ee
 }
 
 .cv-tstep.done,
@@ -203,7 +203,7 @@
   margin-top: 1.1em;
   padding: .35em .9em;
   border-radius: 999px;
-  background: #f1f1f6;
+  background: #eff2f7;
   color: var(--ink2);
   font-size: .9em
 }
@@ -213,7 +213,7 @@
   width: .6em;
   height: .6em;
   border-radius: 50%;
-  background: #a0a5b1
+  background: #9ea8b8
 }
 
 /* remarks as a soft quote */
@@ -222,7 +222,7 @@
   margin: 1.2em 0 0;
   padding: .85em 1em .9em 2.7em;
   border-radius: 1em;
-  background: #f5f5fa;
+  background: #f3f5fa;
   line-height: 1.55;
   color: var(--ink)
 }
@@ -257,8 +257,8 @@
   margin-top: .45em;
   padding: .6em .75em;
   border-radius: .9em;
-  background: #fafafd;
-  border: 1px solid #efeff6
+  background: #f9fafd;
+  border: 1px solid #edf1f7
 }
 
 .cv-av {
@@ -274,7 +274,7 @@
   place-items: center;
   background: var(--t);
   border: 2px solid #fff;
-  box-shadow: 0 4px 10px -6px rgba(20, 26, 82, .5)
+  box-shadow: 0 4px 10px -6px rgba(15, 44, 94, .5)
 }
 
 .cv-av span + span {
@@ -322,7 +322,7 @@
   background: #fff;
   color: var(--ink);
   font-size: 1.1em;
-  box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5)
+  box-shadow: 0 10px 24px -14px rgba(15, 44, 94, .5)
 }
 
 .cv-dots {
@@ -338,7 +338,7 @@
   width: .7em;
   height: .7em;
   border-radius: 50%;
-  background: #cfd0e0;
+  background: #ccd5e2;
   transition: transform .2s, background .2s
 }
 

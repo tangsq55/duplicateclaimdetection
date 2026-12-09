@@ -8,11 +8,11 @@
   const STILL = RM || /[?&]still\b/.test(location.search);
   const KINDS = {
     ship: { n: 'Ship', c: '#008a17', many: 'shipments', one: 'shipment' },
-    arrive: { n: 'Arrival', c: '#f2a600', many: 'arrivals', one: 'arrival' },
-    due: { n: 'Deadline', c: '#257de0', many: 'deadlines', one: 'deadline' },
-    slip: { n: 'Slipped', c: '#c04ab8', many: 'slipped dates', one: 'slipped date' },
+    arrive: { n: 'Arrival', c: '#f69320', many: 'arrivals', one: 'arrival' },
+    due: { n: 'Deadline', c: '#1f5bbd', many: 'deadlines', one: 'deadline' },
+    slip: { n: 'Slipped', c: '#13a0a8', many: 'slipped dates', one: 'slipped date' },
     missed: { n: 'Missed', c: '#dc3c3d', many: 'missed dates', one: 'missed date' },
-    hold: { n: 'On hold', c: '#a0a5b1', many: 'on hold', one: 'on hold' },
+    hold: { n: 'On hold', c: '#9ea8b8', many: 'on hold', one: 'on hold' },
   };
   const EV = AGENDA.flatMap((g, gi) => g.items.map(e => ({ ...e, g: g.g, gi, k: g.g === 'On hold' ? 'hold' : e.k })));
   EV.forEach((e, i) => { e.i = i; });
@@ -107,12 +107,17 @@
     return false;
   };
   // present mode: one period per key press (null: all periods)
-  window.datesPresent = { period(k) { close(); if (k != null) openPeriod(k); else closePeriod(); } };
+  window.datesPresent = { period(k) { ensure3D(); close(); if (k != null) openPeriod(k); else closePeriod(); } };
   refresh();
 
-  try { if (window.THREE) scene = build(); } catch (err) { console.warn('Dates 3D not available', err); scene = null; }
-  if (!scene) sec.classList.add('no3d');
-  refresh();
+  // the 3D scene is built once the first page's opening has played (or sooner, as soon as anyone heads this way)
+  const build3D = () => {
+    try { if (window.THREE) scene = build(); } catch (err) { console.warn('Dates 3D not available', err); scene = null; }
+    if (!scene) sec.classList.add('no3d');
+    refresh();
+  };
+  const ensure3D = window.THREE ? afterOpening(build3D, 3300) : build3D;
+  if (!window.THREE) ensure3D();
 
   // The scene, in the first page's style: lavender room, rounded floor tiles, warm sun.
   // Six lanes, one per period, left to right in time; a lane is as long as its list of dates.
@@ -127,11 +132,11 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     const sc = new T.Scene();
-    sc.background = new T.Color('#e9e8f1');
-    sc.fog = new T.Fog('#e9e8f1', 45, 110);
+    sc.background = new T.Color('#e8edf4');
+    sc.fog = new T.Fog('#e8edf4', 45, 110);
     const cam = new T.PerspectiveCamera(30, 1, .5, 400);
 
-    sc.add(new T.HemisphereLight('#ffffff', '#d6d2e8', 1.8));
+    sc.add(new T.HemisphereLight('#ffffff', '#d2dbe9', 1.8));
     const sun = new T.DirectionalLight('#ffe7cc', 2.3);
     sun.position.set(-12, 24, 14); sun.target.position.set(0, 0, 0);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -171,10 +176,10 @@
     }
 
     // Floor of soft rounded tiles, as on the first page
-    const base = new T.Mesh(new T.PlaneGeometry(240, 240), mat('#dcdbe8', 1));
+    const base = new T.Mesh(new T.PlaneGeometry(240, 240), mat('#d8e0eb', 1));
     base.rotation.x = -Math.PI / 2; base.position.y = -.28; base.receiveShadow = true; sc.add(base);
     const STEP = 4, NX = 16, NZ = 12;
-    const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#f1f0f7', .95), NX * NZ);
+    const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#eef2f8', .95), NX * NZ);
     const m4 = new T.Matrix4(); let ti = 0;
     for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { m4.makeTranslation((i - NX / 2 + .5) * STEP, -.15, (j - NZ / 2) * STEP - 2); tiles.setMatrixAt(ti++, m4); }
     tiles.receiveShadow = true; sc.add(tiles);
@@ -196,16 +201,16 @@
       let [nm, sub] = L.g.g.split(' · '); const y = /^(\w+) (\d{4})$/.exec(nm); if (y) { nm = y[1]; sub = y[2]; }
       c.clearRect(0, 0, 640, 172);
       c.fillStyle = '#ffffff'; rrect(c, 0, 0, 640, 172, 86); c.fill();
-      c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#141a52';
+      c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#0f2c5e';
       fit(c, nm, 400, 58, 700, FD); c.fillText(nm, 56, sub ? 68 : 88);
-      if (sub) { c.font = `500 38px ${F}`; c.fillStyle = '#6f739a'; c.fillText(sub, 56, 120); }
-      c.fillStyle = L.k === 0 && n ? '#dc3c3d' : n ? '#141a52' : '#c9cbd9'; c.beginPath(); c.arc(552, 86, 58, 0, Math.PI * 2); c.fill();
+      if (sub) { c.font = `500 38px ${F}`; c.fillStyle = '#6a7891'; c.fillText(sub, 56, 120); }
+      c.fillStyle = L.k === 0 && n ? '#dc3c3d' : n ? '#0f2c5e' : '#c7cfdb'; c.beginPath(); c.arc(552, 86, 58, 0, Math.PI * 2); c.fill();
       c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = `700 62px ${FD}`; c.fillText(String(n), 552, 90);
       if (L.tex) L.tex.needsUpdate = true;
     }
     lanes.forEach((L, k) => {
       const d = DEPTH(L.slots.length), geo = rbox(LW, LH, d, .1); geo.translate(0, 0, d / 2);
-      const top = k === 0 ? '#fff0ef' : L.g.g === 'On hold' ? '#ecebf3' : '#ffffff';
+      const top = k === 0 ? '#fff0ef' : L.g.g === 'On hold' ? '#e9eef5' : '#ffffff';
       L.mesh = shadowy(new T.Mesh(geo, mat(top, .7, { emissive: '#ffffff', emissiveIntensity: .1, transparent: true })));
       L.mesh.userData = { L };
       L.mesh.position.set(laneX(k), LH / 2, ZB); sc.add(L.mesh);
@@ -224,13 +229,13 @@
 
     // today: a thin line on the floor between the overdue lane and this week, with its own small sign
     const nowG = new T.Group(); nowG.position.set((laneX(0) + laneX(1)) / 2, 0, 0); sc.add(nowG);
-    const nowLineM = new T.MeshBasicMaterial({ color: '#141a52', transparent: true, opacity: .7 });
+    const nowLineM = new T.MeshBasicMaterial({ color: '#0f2c5e', transparent: true, opacity: .7 });
     const nowLine = new T.Mesh(new T.BoxGeometry(.05, .02, maxD + .3), nowLineM); nowLine.position.set(0, .02, ZB + (maxD + .3) / 2 - .3); nowG.add(nowLine);
     const [ncv, nc] = canvas2d(240, 120);
-    if (nc) { nc.fillStyle = '#141a52'; rrect(nc, 0, 0, 240, 120, 60); nc.fill(); nc.fillStyle = '#fff'; nc.textAlign = 'center'; nc.textBaseline = 'middle'; nc.font = `700 52px ${FD}`; nc.fillText('Today', 120, 62); }
+    if (nc) { nc.fillStyle = '#0f2c5e'; rrect(nc, 0, 0, 240, 120, 60); nc.fill(); nc.fillStyle = '#fff'; nc.textAlign = 'center'; nc.textBaseline = 'middle'; nc.font = `700 52px ${FD}`; nc.fillText('Today', 120, 62); }
     const nowSign = new T.Mesh(new T.PlaneGeometry(.75, .375), new T.MeshBasicMaterial({ map: tex(ncv), transparent: true, toneMapped: false }));
     nowSign.position.set(0, 1.85, ZB - .35); nowSign.rotation.x = -.42; nowG.add(nowSign);
-    const nowPost = new T.Mesh(postGeo, mat('#141a52', .5)); nowPost.scale.y = 1.66; nowPost.position.set(0, .83, ZB - .3); nowPost.castShadow = true; nowG.add(nowPost);
+    const nowPost = new T.Mesh(postGeo, mat('#0f2c5e', .5)); nowPost.scale.y = 1.66; nowPost.position.set(0, .83, ZB - .3); nowPost.castShadow = true; nowG.add(nowPost);
     const nowT = { v: 0 };
 
     /* ---- the date cards: a coloured slab (the type) with a white face saying when, which project and what ---- */
@@ -239,10 +244,10 @@
       const [cv, c] = canvas2d(512, Math.round(512 * (CDp * .88) / (CWd * .95))); if (!c) return cv;
       const W = cv.width, H = cv.height;
       c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
-      c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = '#141a52';
+      c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = '#0f2c5e';
       fit(c, e.when, 260, 58, 700, FD); c.fillText(e.when, 24, 62);
-      c.textAlign = 'right'; c.fillStyle = '#5d6189'; fit(c, code(e), 200, 38, 700, F); c.fillText(code(e), W - 22, 60);
-      c.textAlign = 'left'; c.fillStyle = '#3b4070'; c.font = `500 37px ${F}`;
+      c.textAlign = 'right'; c.fillStyle = '#566683'; fit(c, code(e), 200, 38, 700, F); c.fillText(code(e), W - 22, 60);
+      c.textAlign = 'left'; c.fillStyle = '#2f4466'; c.font = `500 37px ${F}`;
       wrap(c, e.text, W - 44, 2).forEach((ln, k) => c.fillText(ln, 24, 114 + k * 44));
       return cv;
     }
@@ -257,19 +262,19 @@
       c.font = `600 32px ${F}`; const kw = c.measureText(K.n).width, kx = W - 34 - kw - 66;
       c.fillStyle = K.c + '1f'; rrect(c, kx, 34, kw + 66, 54, 27); c.fill();
       c.fillStyle = K.c; c.beginPath(); c.arc(kx + 28, 61, 10, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#141a52'; c.fillText(K.n, kx + 48, 72);
-      c.fillStyle = '#141a52'; fit(c, e.when, kx - 60, 66, 700, FD); c.fillText(e.when, 34, 84);
+      c.fillStyle = '#0f2c5e'; c.fillText(K.n, kx + 48, 72);
+      c.fillStyle = '#0f2c5e'; fit(c, e.when, kx - 60, 66, 700, FD); c.fillText(e.when, 34, 84);
       if (e.wasT) {   // a slipped date keeps its old date beside the new one, struck through
         const x = 34 + c.measureText(e.when).width + 22;
-        c.font = `500 32px ${F}`; c.fillStyle = '#8b8fae'; c.fillText(e.wasT, x, 80);
+        c.font = `500 32px ${F}`; c.fillStyle = '#8794aa'; c.fillText(e.wasT, x, 80);
         c.fillRect(x - 2, 68, c.measureText(e.wasT).width + 4, 3);
       }
-      c.fillStyle = '#3b4070'; c.font = `500 41px ${F}`;
+      c.fillStyle = '#2f4466'; c.font = `500 41px ${F}`;
       wrap(c, e.text, W - 68, 3).forEach((ln, k) => c.fillText(ln, 34, 152 + k * 51));
-      c.fillStyle = '#e7e7f1'; c.fillRect(34, H - 104, W - 68, 2);
+      c.fillStyle = '#e4e9f1'; c.fillRect(34, H - 104, W - 68, 2);
       let x = 34;
-      c.fillStyle = '#141a52'; fit(c, e.pid, 400, 38, 700, F); c.fillText(e.pid, x, H - 42); x += c.measureText(e.pid).width + 18;
-      if (p) { c.fillStyle = '#5d6189'; c.font = `500 38px ${F}`; c.fillText(p.cust, x, H - 42); }
+      c.fillStyle = '#0f2c5e'; fit(c, e.pid, 400, 38, 700, F); c.fillText(e.pid, x, H - 42); x += c.measureText(e.pid).width + 18;
+      if (p) { c.fillStyle = '#566683'; c.font = `500 38px ${F}`; c.fillText(p.cust, x, H - 42); }
       if (p && p.crit) {
         c.font = `700 27px ${F}`; const cw = c.measureText('Critical').width + 36;
         c.fillStyle = '#dc3c3d'; rrect(c, W - 34 - cw, H - 80, cw, 46, 23); c.fill();
@@ -280,7 +285,7 @@
     function drawGhost(e) {
       const [cv, c] = canvas2d(512, Math.round(512 * CDp / CWd)); if (!c) return cv;
       const W = cv.width, H = cv.height;
-      c.clearRect(0, 0, W, H); c.fillStyle = 'rgba(192, 74, 184, .07)'; rrect(c, 6, 6, W - 12, H - 12, 26); c.fill();
+      c.clearRect(0, 0, W, H); c.fillStyle = 'rgba(19, 160, 168, .07)'; rrect(c, 6, 6, W - 12, H - 12, 26); c.fill();
       c.fillStyle = KINDS.slip.c; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
       fit(c, e.wasT, 220, 56, 700, FD); c.fillText(e.wasT, 34, 86);
       const tw = c.measureText(e.wasT).width; c.fillRect(30, 66, tw + 8, 5);   // struck through: the old date
@@ -288,7 +293,7 @@
       return cv;
     }
     const blocks = EV.map(e => ({ e }));
-    const GREY = new T.Color('#b8bbcd');
+    const GREY = new T.Color('#b6bfcd');
     // rounded-rectangle path, for the moving dashed outline of a "was here" mark
     function rrPath(w, h, r) {
       const a = w - 2 * r, b = h - 2 * r, q = Math.PI * r / 2, hw = w / 2, hh = h / 2;
@@ -322,6 +327,8 @@
         const plane = new T.Mesh(new T.PlaneGeometry(CWd, CDp), pm); g.add(plane);
         const am = new T.MeshBasicMaterial({ color: KINDS.slip.c, transparent: true, depthWrite: false });
         const N = 30, ants = new T.InstancedMesh(dashGeo, am, N); g.add(ants); placeAnts(ants, N, 0);
+        // drawn after the lanes: both are see-through, and a lane drawn later would paint over the mark lying on it
+        plane.renderOrder = ants.renderOrder = 2;
         plane.userData = { b };
         ghosts.push({ g, pm, am, ants, N, L, plane });
         b.from = new T.Vector3(x, LH + CT / 2, z); b.ghost = g;
@@ -349,7 +356,8 @@
         b.curve = new T.QuadraticBezierCurve3(b.from, mid, b.home);
         b.dotM = new T.MeshBasicMaterial({ color: KINDS.slip.c, transparent: true, depthWrite: false });
         b.dots = new T.InstancedMesh(dotGeo, b.dotM, 34);
-        for (let i = 0; i < 34; i++) { m4.makeTranslation(...b.curve.getPoint((i + .5) / 34).toArray()); b.dots.setMatrixAt(i, m4); }
+        // from the old mark's edge to the card's edge, so no dot sits on either one's writing
+        for (let i = 0; i < 34; i++) { m4.makeTranslation(...b.curve.getPoint(.12 + .76 * (i + .5) / 34).toArray()); b.dots.setMatrixAt(i, m4); }
         b.dots.count = 0; sc.add(b.dots);
       }
     });
@@ -573,10 +581,20 @@
     // prepare every shader and texture now (everything is hidden at first), so the first visit doesn't stall
     const hidden = [...lanes.flatMap(L => [L.mesh, L.sg]), nowG, ...ghosts.map(G => G.g), ...blocks.flatMap(b => b.dots ? [b.body, b.face2, b.dots] : [b.body, b.face2])].filter(o => !o.visible);
     const counts = blocks.filter(b => b.dots).map(b => b.dots.count);
-    hidden.forEach(o => { o.visible = true; }); blocks.filter(b => b.dots).forEach(b => { b.dots.count = 34; });
-    try { renderer.compile(sc, cam); renderer.render(sc, cam); } catch (e) { }
-    hidden.forEach(o => { o.visible = false; }); blocks.filter(b => b.dots).forEach((b, k) => { b.dots.count = counts[k]; });
-    renderer.render(sc, cam);
+    const show = v => { hidden.forEach(o => { o.visible = v; }); blocks.filter(b => b.dots).forEach((b, k) => { b.dots.count = v ? 34 : counts[k]; }); };
+    // the graphics driver builds the shaders on its own threads first (no stall); then one hidden draw uploads the
+    // pictures and shadows. compileAsync takes what is visible when it is called, so they can hide again at once
+    const draw = () => { if (wasOn) return; show(true); try { renderer.render(sc, cam); } catch (e) { } show(false); renderer.render(sc, cam); };
+    // the pictures go to the graphics card two per frame, so no single frame of the page on screen has to wait for them all
+    const warm = () => {
+      const tex = new Set(); sc.traverse(o => [].concat(o.material || []).forEach(m => ['map', 'emissiveMap', 'alphaMap'].forEach(k => m[k] && tex.add(m[k]))));
+      const list = [...tex];
+      const up = () => { if (wasOn) return; for (let k = 0; k < 2 && list.length; k++) try { renderer.initTexture(list.shift()); } catch (e) { } if (list.length) requestAnimationFrame(up); else requestAnimationFrame(draw); };
+      if (renderer.initTexture) requestAnimationFrame(up); else draw();
+    };
+    show(true);
+    if (renderer.compileAsync) { let pr; try { pr = renderer.compileAsync(sc, cam); } catch (e) { } show(false); (pr || Promise.resolve()).then(warm, warm); }
+    else { try { renderer.compile(sc, cam); } catch (e) { } show(false); warm(); }
     // a dress rehearsal soon after load, while this page is still off screen: the finished opening, drawn twice, so the
     // graphics card has built every shader, shadow and picture it needs before the first real visit (not mid-scroll)
     function rehearse() {
@@ -586,7 +604,7 @@
       renderer.render(sc, cam); renderer.render(sc, cam);
       lastNow = 0; settle();
     }
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(rehearse, { timeout: 1500 }) : rehearse()), 2200);
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(rehearse, { timeout: 1500 }) : rehearse()), 1400);
     requestAnimationFrame(frame);
 
     return {

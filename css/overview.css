@@ -4,9 +4,9 @@
 .slide.cover,
 .slide.acts,
 .slide.dates {
-  --scene: #e9e8f1;
-  --ink: #141a52;
-  --ink2: #575c86;
+  --scene: #e8edf4;
+  --ink: #0f2c5e;
+  --ink2: #55637d;
   --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   background: var(--scene);
   color: var(--ink);
@@ -119,7 +119,7 @@
   padding: .35em 1.05em .35em .4em;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 12px 30px -14px rgba(20, 26, 82, .45);
+  box-shadow: 0 12px 30px -14px rgba(15, 44, 94, .45);
   white-space: nowrap;
   color: var(--ink);
   opacity: 0;
@@ -232,7 +232,7 @@
   padding: .35em .85em .35em .6em;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 6px 18px -12px rgba(20, 26, 82, .5);
+  box-shadow: 0 6px 18px -12px rgba(15, 44, 94, .5);
   font-size: .95em;
   opacity: 0;
   transform: translateY(.5em);

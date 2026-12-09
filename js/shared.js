@@ -7,8 +7,20 @@ const byId = Object.fromEntries(P.map(p => [p.id, p]));
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slides = [...document.querySelectorAll('.slide')];
 
+// Heavy work that can wait until the first page's opening has played, so a refresh animates smoothly.
+// It runs after `ms` (when the browser is free), or straight away once anyone heads for another page:
+// a wheel, a key, a scroll, a touch, or a press on the page links, arrows, dots or Present.
+function afterOpening(fn, ms) {
+  let done = false;
+  const run = () => { if (done) return; done = true; fn(); };
+  setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(run, { timeout: 800 }) : run()), ms);
+  ['wheel', 'keydown', 'scroll', 'touchstart'].forEach(t => addEventListener(t, run, { once: true, passive: true, capture: true }));
+  addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-go], .nav, .dots, .cv-present, .pv-bar')) run(); }, { passive: true, capture: true });
+  return run;
+}
+
 // Confetti burst from a screen point
-const CONF = ['#4a6cf7', '#6a4ce2', '#f2a600', '#0aac23', '#ff9db5', '#257de0', '#ffd34d'];
+const CONF = ['#1f5bbd', '#13a0a8', '#f69320', '#0aac23', '#ff9db5', '#1f5bbd', '#ffd34d'];
 function confetti(x, y, count = 30, power = 1) {
   if (RM) return;
   for (let i = 0; i < count; i++) {

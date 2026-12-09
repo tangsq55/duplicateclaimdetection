@@ -15,6 +15,25 @@ function measure() {
   offs = slides.map(s => s.offsetTop); hts = slides.map(s => s.offsetHeight);
   // with a mouse and pages that fit the window, page turns below replace the browser's snapping
   document.documentElement.style.scrollSnapType = paged() ? 'none' : '';
+  links = linkBtns.map(b => [b.offsetLeft, b.offsetLeft + b.offsetWidth]);
+}
+// the top bar's pill: follows the scroll between the page links. The edge in front moves first and the
+// one behind catches up, so the pill stretches on the way and settles back to one link's size
+let links = [], lastInd = '';
+function moveInd(y) {
+  if (!links.length || !links[0][1]) return;
+  const f = pageAt(y);
+  const i = Math.min(links.length - 2, Math.floor(f)), t = Math.max(0, Math.min(1, f - i)), [a, b] = [links[i], links[i + 1]];
+  const lead = RM ? t : 1 - (1 - t) * (1 - t), lag = RM ? t : t * t;
+  const L = a[0] + (b[0] - a[0]) * lag, R = a[1] + (b[1] - a[1]) * lead;
+  // the stroke glides from the middle of one name to the next, shrinking a little on the way
+  const e = RM ? t : t * t * (3 - 2 * t), cx = (a[0] + a[1]) / 2 + ((b[0] + b[1]) / 2 - (a[0] + a[1]) / 2) * e;
+  const sk = 1 - .45 * Math.sin(Math.PI * t);
+  const k = L.toFixed(1) + ',' + (R - L).toFixed(1) + ',' + cx.toFixed(1);
+  if (k === lastInd) return;
+  lastInd = k; indEl.style.transform = `translateX(${L.toFixed(1)}px)`; indEl.style.width = (R - L).toFixed(1) + 'px';
+  indEl.style.setProperty('--sx', (cx - L).toFixed(1) + 'px'); indEl.style.setProperty('--sk', sk.toFixed(3));
+  indEl.classList.add('ready');
 }
 
 /* ---- page turns: one wheel gesture or key press turns exactly one page, smoothly ----
@@ -33,7 +52,7 @@ function turnTo(y) {
   const step = now => {
     const u = Math.min(1, (now - t0) / dur);
     window.scrollTo({ top: from + (y - from) * easeTurn(u), behavior: 'instant' });
-    if (u < 1) turn.raf = requestAnimationFrame(step); else turn = null;
+    if (u < 1) turn.raf = requestAnimationFrame(step); else { turn = null; restI = nearest(); }
   };
   turn.raf = requestAnimationFrame(step);
 }
@@ -50,6 +69,9 @@ function scrollsItself(el, dy) {
 }
 addEventListener('wheel', e => {
   if (!paged() || e.ctrlKey || $('#drawer').classList.contains('open') || scrollsItself(e.target, e.deltaY)) return;
+  // over the scrollbar the browser scrolls by itself and won't let the page stop it; starting a turn
+  // as well made the two fight, so the browser's scroll is left alone and finished by 'scrollend' below
+  if (!e.cancelable) return;
   e.preventDefault();
   const now = performance.now(), quiet = now - lastWheel > 200; lastWheel = now;
   if (turn) return;                                   // wheel events during a turn are absorbed
@@ -60,11 +82,26 @@ addEventListener('wheel', e => {
   const dir = Math.sign(wheelSum); wheelSum = 0; needQuiet = true;
   go(nearest() + dir);
 }, { passive: false });
-// dragging the scrollbar: when it stops between two pages, finish the turn to the nearer one
-addEventListener('scrollend', () => { if (!turn && paged()) { const i = nearest(); if (Math.abs(scrollY - offs[i]) > 2) turnTo(offs[i]); } });
+// where the page stands as a number of pages: 1.3 = a third of the way from the second page to the third
+function pageAt(y) {
+  let f = 0;
+  for (let i = 0; i < offs.length - 1; i++) if (y >= offs[i]) f = i + Math.min(1, (y - offs[i]) / Math.max(1, offs[i + 1] - offs[i]));
+  return f;
+}
+// the scrollbar (dragged, clicked, or the wheel over it): when the browser's own scroll stops between two pages,
+// the turn goes on to the next page in the direction it went (a page is only a third of the bar,
+// so "the nearer page" pulled small moves back to where they started)
+let restI = 0;
+addEventListener('scrollend', () => {
+  if (turn || !paged()) return;
+  const near = nearest();
+  if (Math.abs(scrollY - offs[near]) <= 2) { restI = near; return; }
+  const f = pageAt(scrollY), i = Math.max(0, Math.min(offs.length - 1, f > restI ? Math.ceil(f) : Math.floor(f)));
+  restI = i; turnTo(offs[i]);
+});
 // the parts of a 3D page that move on their own while it slides in
 const arrive = slides.map(s => ({ cv: s.querySelector(':scope > .w3d'), hero: s.querySelector(':scope > .ac-hero, :scope > .cv-hero, :scope > .dt-top'), last: '' }));
-const countEl = $('#count'), ptop = $('#ptop'), dotBtns = [...document.querySelectorAll('#dots button')], linkBtns = [...document.querySelectorAll('#cvLinks button')];
+const countEl = $('#count'), ptop = $('#ptop'), dotBtns = [...document.querySelectorAll('#dots button')], linkBtns = [...document.querySelectorAll('#cvLinks button')], indEl = $('#cvInd');
 function onScroll() {
   ticking = false;
   const y = scrollY, vh = innerHeight, last = slides.length - 1;
@@ -107,11 +144,13 @@ function onScroll() {
   }
   const max = document.documentElement.scrollHeight - vh;
   ptop.style.transform = `scaleX(${max > 0 ? (y / max).toFixed(4) : 0})`;
+  moveInd(y);
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener('resize', () => { measure(); onScroll(); });
 addEventListener('load', () => { measure(); onScroll(); });
 measure(); onScroll();
+if (document.fonts) document.fonts.ready.then(() => { measure(); lastInd = ''; onScroll(); });
 
 function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
 $('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1); $('#fs').onclick = toggleFS;

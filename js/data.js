@@ -95,8 +95,8 @@ const STAGES = {
   hold: { name: 'Parked', c: 'var(--hold)' },
 };
 const DEPTS = [
-  { name: 'Purchasing', tint: '#eef1ff', ic: '#4a6cf7', ico: '<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>' },
-  { name: 'Engineering', tint: '#f4effe', ic: '#6a4ce2', ico: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>' },
-  { name: 'PMO', tint: '#eaf4fe', ic: '#257de0', ico: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>' },
+  { name: 'Purchasing', tint: '#e8eef9', ic: '#1f5bbd', ico: '<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>' },
+  { name: 'Engineering', tint: '#e3f4f5', ic: '#13a0a8', ico: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>' },
+  { name: 'PMO', tint: '#fef1e2', ic: '#f69320', ico: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>' },
   { name: 'Production', tint: '#eaf6ed', ic: '#008a17', ico: '<path d="M3 20V10l5 3V10l5 3V7l8 4v9z"/><path d="M3 20h18"/>' },
 ];

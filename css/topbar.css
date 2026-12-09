@@ -18,7 +18,7 @@ body > .cv-bar {
   padding: .82em .85em .82em 2.1em;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 1px 0 #ffffff inset, 0 14px 34px -22px rgba(20, 26, 82, .42), 0 2px 6px -3px rgba(20, 26, 82, .12);
+  box-shadow: 0 1px 0 #ffffff inset, 0 14px 34px -22px rgba(15, 44, 94, .42), 0 2px 6px -3px rgba(15, 44, 94, .12);
   color: var(--ink);
   font-size: 1em;
   pointer-events: auto;
@@ -58,8 +58,43 @@ body:has(.slide.on.detail) > .cv-bar {
 }
 
 .cv-links {
+  position: relative;
   display: flex;
   gap: .3em
+}
+
+/* the current page: a soft pill that slides with the scroll, stretching from one link to the next */
+.cv-ind {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: #e8eef9;
+  box-shadow: 0 0 0 1px rgba(15, 44, 94, .05) inset, 0 6px 14px -10px rgba(15, 44, 94, .35);
+  opacity: 0;
+  transition: opacity .3s;
+  will-change: transform, width;
+  pointer-events: none
+}
+
+.cv-ind.ready {
+  opacity: 1
+}
+
+/* a short stroke of the logo's orange under the current page's name. It travels from name to name on its own
+   (the script sets --sx, its centre, and --sk, how much it has shrunk), so it never sits in the gap of the stretched pill */
+.cv-ind::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: .32em;
+  width: calc(1.1em * var(--sk, 1));
+  height: 3px;
+  border-radius: 3px;
+  background: #f69320;
+  transform: translateX(calc(var(--sx, 50px) - 50%))
 }
 
 .cv-links button,
@@ -75,15 +110,33 @@ body:has(.slide.on.detail) > .cv-bar {
 }
 
 .cv-links button {
-  color: var(--ink)
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+  color: var(--ink2);
+  transition: background-color .2s, color .35s, transform .2s   /* not font-weight: animating it re-measures text every frame */
+}
+
+/* the bold name takes room even when not bold, so the links never shift as the current one changes */
+.cv-links button::after {
+  content: attr(data-t);
+  font-weight: 600;
+  height: 0;
+  visibility: hidden;
+  overflow: hidden
 }
 
 .cv-links button:hover {
-  background: #f1f0f7
+  background: #eef2f8
 }
 
 .cv-links button[aria-current] {
-  font-weight: 600
+  font-weight: 600;
+  color: var(--ink)
+}
+
+.cv-links button[aria-current]:hover {
+  background: transparent
 }
 
 .cv-acts {
@@ -100,13 +153,13 @@ body:has(.slide.on.detail) > .cv-bar {
   padding: .72em 1.35em;
   font-size: 1.05em;
   line-height: 1.2;
-  background: #f4f4f8;
+  background: #f2f4f8;
   color: var(--ink);
   transition: background-color .2s, transform .15s
 }
 
 .cv-loginbtn:hover {
-  background: #e9e8f2
+  background: #e6ebf3
 }
 
 .cv-loginbtn:active {
@@ -119,14 +172,14 @@ body:has(.slide.on.detail) > .cv-bar {
 }
 
 .cv-present {
-  background: var(--ink);
+  background: #19499d;   /* the logo's blue */
   color: #fff;
   font-weight: 500;
   padding: .72em 1.5em
 }
 
 .cv-present:hover {
-  background: #262d6e;
+  background: #133c84;
   transform: translateY(-1px)
 }
 
@@ -174,7 +227,7 @@ body:has(.slide.on.detail) > .cv-bar {
   font-size: .82em;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 8px 20px -10px rgba(20, 26, 82, .5);
+  box-shadow: 0 8px 20px -10px rgba(15, 44, 94, .5);
   opacity: 0;
   transition: opacity .35s, background .2s, color .2s
 }
@@ -240,11 +293,11 @@ body:has(.slide.on.detail) > .cv-bar {
   font-weight: 600;
   border-radius: 999px;
   padding: .45em 1.15em .45em .9em;
-  box-shadow: 0 10px 24px -14px rgba(20, 26, 82, .5)
+  box-shadow: 0 10px 24px -14px rgba(15, 44, 94, .5)
 }
 
 .cv-back:hover {
-  background: #f4f4fa
+  background: #f1f4f9
 }
 
 .cv-back:focus-visible,

@@ -116,11 +116,16 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     return false;
   };
   // present mode: one department per key press (null: all departments)
-  window.actsPresent = { dept(name) { close(); if (name) openDept(name); else closeDept(); } };
+  window.actsPresent = { dept(name) { ensure3D(); close(); if (name) openDept(name); else closeDept(); } };
   refresh();
 
-  try { if (window.THREE) scene = build(); } catch (err) { console.warn('Actions 3D not available', err); scene = null; }
-  if (!scene) sec.classList.add('no3d');
+  // the 3D scene is built once the first page's opening has played (or sooner, as soon as anyone heads this way)
+  const build3D = () => {
+    try { if (window.THREE) scene = build(); } catch (err) { console.warn('Actions 3D not available', err); scene = null; }
+    if (!scene) sec.classList.add('no3d');
+  };
+  const ensure3D = window.THREE ? afterOpening(build3D, 2600) : build3D;
+  if (!window.THREE) ensure3D();
 
   // The scene, in the first page's style: lavender room, rounded floor tiles, warm sun, soft white blocks with coloured signs
   function build() {
@@ -134,15 +139,15 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     const sc = new T.Scene();
-    sc.background = new T.Color('#e9e8f1');
-    sc.fog = new T.Fog('#e9e8f1', 42, 95);   // the far floor melts into the lavender room
+    sc.background = new T.Color('#e8edf4');
+    sc.fog = new T.Fog('#e8edf4', 42, 95);   // the far floor melts into the lavender room
     const cam = new T.PerspectiveCamera(30, 1, .5, 300);
 
-    sc.add(new T.HemisphereLight('#ffffff', '#d6d2e8', 1.8));
+    sc.add(new T.HemisphereLight('#ffffff', '#d2dbe9', 1.8));
     const sun = new T.DirectionalLight('#ffe7cc', 2.3);
     sun.position.set(-12, 22, 16); sun.target.position.set(0, 4, 0);
     // a soft cool fill from in front, so the board face and the paper read white instead of grey
-    const fill = new T.DirectionalLight('#f3f1ff', .9); fill.position.set(5, 9, 30); fill.target.position.set(0, 5, 0); sc.add(fill, fill.target);
+    const fill = new T.DirectionalLight('#f0f4ff', .9); fill.position.set(5, 9, 30); fill.target.position.set(0, 5, 0); sc.add(fill, fill.target);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 80 });
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
@@ -162,10 +167,10 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
 
     // Floor of soft rounded tiles, as on the first page
-    const base = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#dcdbe8', 1, { emissive: '#e4e1f4', emissiveIntensity: .25 }));
+    const base = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#d8e0eb', 1, { emissive: '#dfe7f4', emissiveIntensity: .25 }));
     base.rotation.x = -Math.PI / 2; base.position.y = -.28; base.receiveShadow = true; sc.add(base);
     const STEP = 4, NX = 16, NZ = 12;
-    const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#f4f3fa', .95, { emissive: '#e8e5f6', emissiveIntensity: .28 }), NX * NZ);
+    const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#f1f4f9', .95, { emissive: '#e2eaf6', emissiveIntensity: .28 }), NX * NZ);
     const m4 = new T.Matrix4(); let ti = 0;
     for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { m4.makeTranslation((i - NX / 2 + .5) * STEP, -.15, (j - NZ / 2) * STEP); tiles.setMatrixAt(ti++, m4); }
     tiles.receiveShadow = true; sc.add(tiles);
@@ -174,13 +179,13 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     const BW = 12.4, BH = 9.4, BD = .5, PL = .7, NW = 2.3, NH = 2.5, LY = -BH / 2 + .5;
     let pres = false;   // present mode: the camera frames the board close up and the notes carry larger type
     const PWX = 1.3;    // present, inside a department: notes this much wider (the text drawn narrower to match, so it keeps its shape)
-    const plinth = shadowy(new T.Mesh(rbox(BW + .6, PL, 1.8, .25), mat('#efeff5', .6))); plinth.position.set(0, PL / 2, 0); sc.add(plinth);
+    const plinth = shadowy(new T.Mesh(rbox(BW + .6, PL, 1.8, .25), mat('#edf1f6', .6))); plinth.position.set(0, PL / 2, 0); sc.add(plinth);
     const board = new T.Group(); board.position.set(0, PL + BH / 2, 0); board.rotation.x = -.05; sc.add(board);
     // white enamel: a faint lavender toward the lower right and a soft diagonal sheen from the upper left
     const enamel = (() => {
       const cv = document.createElement('canvas'); cv.width = 512; cv.height = 388; const c = cv.getContext('2d');
       if (!c || !c.createLinearGradient) return null;
-      let g = c.createLinearGradient(0, 0, 512, 388); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eceaf7');
+      let g = c.createLinearGradient(0, 0, 512, 388); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#e7eef8');
       c.fillStyle = g; c.fillRect(0, 0, 512, 388);
       g = c.createLinearGradient(40, 0, 300, 260);
       g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.42, 'rgba(255,255,255,.95)'); g.addColorStop(.58, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -230,15 +235,15 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
       const partner = a.owners.filter(o => o !== n.d);
       c.clearRect(0, 0, W, H);
       c.fillStyle = '#fdfdff'; c.fillRect(0, 0, W, H);
-      const sh = c.createLinearGradient(0, H * .5, 0, H); sh.addColorStop(0, 'rgba(20,26,82,0)'); sh.addColorStop(1, 'rgba(20,26,82,.07)');
+      const sh = c.createLinearGradient(0, H * .5, 0, H); sh.addColorStop(0, 'rgba(15,44,94,0)'); sh.addColorStop(1, 'rgba(15,44,94,.07)');
       c.fillStyle = sh; c.fillRect(0, 0, W, H);
-      c.fillStyle = dn ? '#c9ccd9' : DEPT[n.d].ic; c.fillRect(0, 0, W, 18);
+      c.fillStyle = dn ? '#c7cfdb' : DEPT[n.d].ic; c.fillRect(0, 0, W, 18);
       // B: present mode, read from across the room: larger type, the small labels most of all
       const B = pres, z = B ? 1.33 : 1;
-      c.font = `600 ${B ? 43 : 38}px ${F}`; c.fillStyle = dn ? '#b4b7cb' : '#141a52';   // 43: 22px on a 1600-wide screen
+      c.font = `600 ${B ? 43 : 38}px ${F}`; c.fillStyle = dn ? '#b2bccb' : '#0f2c5e';   // 43: 22px on a 1600-wide screen
       lines(c, a.text, W - 64, B ? 6 : partner.length ? 6 : 7).forEach((l, k) => c.fillText(l, 32, (B ? 88 : 84) + k * (B ? 53 : 50)));
       const by = partner.length ? H - (B ? 84 : 74) : H - 36;
-      c.font = `700 ${B ? 45 : 40}px ${F}`; c.fillStyle = dn ? '#a3a6bf' : '#3d4270'; c.fillText(code(a), 32, by);
+      c.font = `700 ${B ? 45 : 40}px ${F}`; c.fillStyle = dn ? '#a1abbd' : '#2f4466'; c.fillText(code(a), 32, by);
       if (crit) {
         const x0 = 32 + c.measureText(code(a)).width + 18;
         c.font = `700 ${24 * z}px ${F}`; const tw = c.measureText('Critical').width;
@@ -249,10 +254,10 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
       if (partner.length) {
         const zw = B ? 1.25 : 1;
         c.font = `600 ${26 * zw}px ${F}`; let x = 32;
-        c.fillStyle = dn ? '#b4b7cb' : '#575c86'; c.fillText('with', x, H - 30); x += c.measureText('with ').width + 4;
+        c.fillStyle = dn ? '#b2bccb' : '#55637d'; c.fillText('with', x, H - 30); x += c.measureText('with ').width + 4;
         for (const o of partner) {
-          c.fillStyle = dn ? '#d5d8e4' : DEPT[o].ic; c.beginPath(); c.arc(x + 9 * zw, H - 30 - 9 * zw, 9 * zw, 0, Math.PI * 2); c.fill();
-          c.fillStyle = dn ? '#b4b7cb' : '#3d4270'; c.fillText(o, x + 26 * zw, H - 30); x += 26 * zw + c.measureText(o).width + 18;
+          c.fillStyle = dn ? '#d3dae5' : DEPT[o].ic; c.beginPath(); c.arc(x + 9 * zw, H - 30 - 9 * zw, 9 * zw, 0, Math.PI * 2); c.fill();
+          c.fillStyle = dn ? '#b2bccb' : '#2f4466'; c.fillText(o, x + 26 * zw, H - 30); x += 26 * zw + c.measureText(o).width + 18;
         }
       }
       if (dn) {
@@ -488,10 +493,20 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     // the notes are hidden until they flutter in: show them for one hidden draw, so their shaders, shadows and
     // pictures are ready now and not built in the middle of the first scroll here
     const hid = [...notes.map(n => n.g), ...signs.map(g => g.m)].filter(o => !o.visible);
-    hid.forEach(o => { o.visible = true; });
-    try { renderer.compile(sc, cam); renderer.render(sc, cam); } catch (e) { }
-    hid.forEach(o => { o.visible = false; });
-    renderer.render(sc, cam);
+    const show = v => hid.forEach(o => { o.visible = v; });
+    // the graphics driver builds the shaders on its own threads first (no stall); then one hidden draw uploads the
+    // pictures and shadows. compileAsync takes what is visible when it is called, so they can hide again at once
+    const draw = () => { if (wasOn) return; show(true); try { renderer.render(sc, cam); } catch (e) { } show(false); renderer.render(sc, cam); };
+    // the pictures go to the graphics card two per frame, so no single frame of the page on screen has to wait for them all
+    const warm = () => {
+      const tex = new Set(); sc.traverse(o => [].concat(o.material || []).forEach(m => ['map', 'emissiveMap', 'alphaMap'].forEach(k => m[k] && tex.add(m[k]))));
+      const list = [...tex];
+      const up = () => { if (wasOn) return; for (let k = 0; k < 2 && list.length; k++) try { renderer.initTexture(list.shift()); } catch (e) { } if (list.length) requestAnimationFrame(up); else requestAnimationFrame(draw); };
+      if (renderer.initTexture) requestAnimationFrame(up); else draw();
+    };
+    show(true);
+    if (renderer.compileAsync) { let pr; try { pr = renderer.compileAsync(sc, cam); } catch (e) { } show(false); (pr || Promise.resolve()).then(warm, warm); }
+    else { try { renderer.compile(sc, cam); } catch (e) { } show(false); warm(); }
     // a dress rehearsal soon after load, while this page is still off screen: the finished opening, drawn twice, so the
     // graphics card has built every shader, shadow and picture it needs before the first real visit (not mid-scroll)
     function rehearse() {
@@ -502,7 +517,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
       renderer.render(sc, cam); renderer.render(sc, cam);
       lastNow = 0; settle();
     }
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(rehearse, { timeout: 1500 }) : rehearse()), 1200);
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(rehearse, { timeout: 1500 }) : rehearse()), 900);
     requestAnimationFrame(frame);
 
     return {
