@@ -127,7 +127,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   const ensure3D = window.THREE ? afterOpening(build3D, 2600) : build3D;
   if (!window.THREE) ensure3D();
 
-  // The scene, in the first page's style: lavender room, rounded floor tiles, warm sun, soft white blocks with coloured signs
+  // The scene: a pale sky, the departments on floating plinths, warm sun, soft white blocks with coloured signs
   function build() {
     const T = THREE;
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -140,7 +140,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     const sc = new T.Scene();
     sc.background = new T.Color('#e8edf4');
-    sc.fog = new T.Fog('#e8edf4', 42, 95);   // the far floor melts into the lavender room
+    sc.fog = new T.Fog('#e8edf4', 42, 95);   // the far clouds melt into the pale sky
     const cam = new T.PerspectiveCamera(30, 1, .5, 300);
 
     sc.add(new T.HemisphereLight('#ffffff', '#d2dbe9', 1.8));
@@ -166,14 +166,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     const mat = (color, rough = .8, extra = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
     const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
 
-    // Floor of soft rounded tiles, as on the first page
-    const base = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#d8e0eb', 1, { emissive: '#dfe7f4', emissiveIntensity: .25 }));
-    base.rotation.x = -Math.PI / 2; base.position.y = -.28; base.receiveShadow = true; sc.add(base);
-    const STEP = 4, NX = 16, NZ = 12;
-    const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#f1f4f9', .95, { emissive: '#e2eaf6', emissiveIntensity: .28 }), NX * NZ);
-    const m4 = new T.Matrix4(); let ti = 0;
-    for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { m4.makeTranslation((i - NX / 2 + .5) * STEP, -.15, (j - NZ / 2) * STEP); tiles.setMatrixAt(ti++, m4); }
-    tiles.receiveShadow = true; sc.add(tiles);
+    const m4 = new T.Matrix4();   // shared scratch matrix
 
     // The board: a soft white block standing on a plinth, a ledge along its bottom for finished notes
     const BW = 12.4, BH = 9.4, BD = .5, PL = .7, NW = 2.3, NH = 2.5, LY = -BH / 2 + .5;
@@ -209,7 +202,8 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     const D = DEPTS.length, colX = k => (k - (D - 1) / 2) * 3, SY0 = 2.3, SY1 = 3.75, PY0 = 1.6;
     const signG = rbox(2.5, .8, .3, .14), pick = [];
     const signs = DEPTS.map((d, k) => {
-      const m = shadowy(new T.Mesh(signG, mat(d.ic, .75, { emissive: d.ic, emissiveIntensity: .1, transparent: true })));
+      const c3 = d.ic === ORANGE ? orange3D(1) : d.ic;   // the orange painted to show as the logo orange
+      const m = shadowy(new T.Mesh(signG, mat(c3, .75, { emissive: c3, emissiveIntensity: .1, transparent: true })));
       m.position.set(colX(k), SY0, .15); m.userData = { dept: d.name, sign: true }; board.add(m); pick.push(m);
       // a soft glow of the department's colour on the board, spilling down from the sign
       const gcv = document.createElement('canvas'); gcv.width = 256; gcv.height = 192; const gc = gcv.getContext('2d');
@@ -373,14 +367,21 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
       },
     };
     const PLH = .6, TT = .08, SYX = k => (k - (D - 1) / 2) * 4.1, SYZ = 1.2;
-    const plinthG = rbox(2.7, PLH, 2.7, .22), discG = new T.CylinderGeometry(1.12, 1.12, TT, 64), critG = new T.TorusGeometry(1.2, .045, 12, 96);
+    // a round cushion: a low drum with softly rounded edges, turned on a lathe from its profile
+    const plinthG = (() => {
+      const R = 1.45, r = .22, pts = [new T.Vector2(0, -PLH / 2)];
+      for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + i / 8 * Math.PI / 2; pts.push(new T.Vector2(R - r + Math.cos(a) * r, -PLH / 2 + r + Math.sin(a) * r)); }
+      for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; pts.push(new T.Vector2(R - r + Math.cos(a) * r, PLH / 2 - r + Math.sin(a) * r)); }
+      pts.push(new T.Vector2(0, PLH / 2));
+      return new T.LatheGeometry(pts, 96);
+    })(), discG = new T.CylinderGeometry(1.12, 1.12, TT, 64), critG = new T.TorusGeometry(1.2, .045, 12, 96);
     critG.rotateX(Math.PI / 2);
     const plinthM = mat('#f4f6fa', .5), discM = mat('#ffffff', .4);
     const syms = DEPTS.map((d, k) => {
       const g = new T.Group(), pl = part(plinthG, plinthM, 0, PLH / 2, 0), disc = part(discG, discM, 0, PLH + TT / 2, 0);
       const critM = mat('#e23b3b', .4, { emissive: '#ff2a2a', emissiveIntensity: .5 });
       const ring = new T.Mesh(critG, critM); ring.position.y = PLH + .04;
-      const icon = (SYM[d.name] || SYM.PMO)(d.ic);
+      const icon = (SYM[d.name] || SYM.PMO)(d.ic === ORANGE ? orange3D(1.05) : d.ic);   // the orange painted to show as the logo orange
       // stand it on the turntable, centred, about 2.9 high or wide
       const box = new T.Box3().setFromObject(icon), size = box.getSize(new T.Vector3()), sc2 = 2.9 / Math.max(size.x, size.y);
       icon.scale.setScalar(sc2); icon.position.set(-(box.min.x + size.x / 2) * sc2, -box.min.y * sc2, -(box.min.z + size.z / 2) * sc2);
@@ -394,6 +395,23 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     const PB = new T.Vector3(-9, 4, .9), PBS = .85;
     // where the chosen department's symbol waits beside the board
     const SIDE = new T.Vector3(-8.4, 0, -1.6);
+    /* ---- no floor: each department's plinth floats, bobbing gently, over clouds drifting far below;
+       the board rises from under the clouds ---- */
+    // far below: a pale sky floor and soft clouds drifting past
+    const sky = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshBasicMaterial({ color: '#dfe7f2' })); sky.rotation.x = -Math.PI / 2; sky.position.y = -16; sc.add(sky);
+    const puffM = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, emissive: '#eef3fa', emissiveIntensity: .35, transparent: true, opacity: .8 });
+    const puffG = new T.SphereGeometry(1, 24, 16);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const clouds = Array.from({ length: 9 }, (_, i) => {
+      const g = new T.Group(), n = 4 + Math.floor(rnd() * 3);
+      for (let j = 0; j < n; j++) { const p = new T.Mesh(puffG, puffM), r = .6 + rnd() * .7; p.scale.set(r * 1.6, r * .45, r); p.position.set((j - n / 2) * 1.2 + rnd() * .4, rnd() * .4, (rnd() - .5) * 1.2); g.add(p); }
+      g.position.set(-24 + i * 6 + rnd() * 3, -8 - rnd() * 4, -10 + rnd() * 16); sc.add(g); return { g, x0: g.position.x, v: .15 + rnd() * .15 };
+    });
+    const skyTick = s => {
+      syms.forEach((m, k) => { m.y0 = STILL ? 0 : .12 * Math.sin(s * .7 + k * 1.3); });   // each plinth bobs gently
+      clouds.forEach(C => { C.g.position.x = C.x0 + (STILL ? 0 : ((s * C.v + 30) % 60) - 30); });
+    };
+
     const critOpen = name => ofDept(name).filter(i => !done[i] && isCrit(i)).length;
 
     // where each note belongs right now
@@ -510,6 +528,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
       // easing per real time, so the motion has the same speed on any screen refresh rate
       const dt = Math.min(.05, Math.max(0, (now - (lastNow || now)) / 1000)); lastNow = now;
       const R = r => STILL ? 1 : 1 - Math.pow(1 - r, dt * 60), K = R(.1);
+      skyTick(s);
       signs.forEach((g, k) => {
         const u = ease(clamp((t - k * .08) / .6));
         g.y += ((dept ? SY1 : SY0) - g.y) * R(.08);
@@ -534,7 +553,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
         const mine = solo || side || (dept === name && !pres), gone = !!dept && !mine;
         const tx = solo ? 0 : side ? PB.x : mine ? SIDE.x : gone && pres ? m.cx : m.x;
         const tz = solo ? SYZ : side ? PB.z : mine ? SIDE.z : gone && pres ? m.cz : m.z;
-        const ts = solo ? 1.25 : side ? PBS : mine ? .78 : 1, ty = side ? PB.y : (gone ? -4.4 : 0) - (1 - u) * 4.4;
+        const ts = solo ? 1.25 : side ? PBS : mine ? .78 : 1, ty = side ? PB.y : (gone ? -4.4 : mine ? 0 : m.y0 || 0) - (1 - u) * 4.4;   // y0: its plinth's gentle bob
         const Q = R(solo || side ? .09 : mine || gone ? .07 : .12);
         // floating, it leaves its plinth behind and keeps only the turntable and the critical ring
         m.fl += ((side ? 1 : 0) - m.fl) * R(.1);

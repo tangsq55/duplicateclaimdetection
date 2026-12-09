@@ -217,7 +217,9 @@
     function station(s, px, pz) {
       const g = new T.Group(); g.position.set(px, 0, pz);
       const body = shadowy(new T.Mesh(stG, mat('#fbfbfe', .5)));
-      const sign = shadowy(new T.Mesh(signG, mat(HEX[s], .45, { emissive: HEX[s], emissiveIntensity: .12 })));
+      // the sign faces the camera in the station's shade: the orange is painted to show as the logo orange there
+      const sc3 = HEX[s] === ORANGE ? orange3D(.82) : HEX[s];
+      const sign = shadowy(new T.Mesh(signG, mat(sc3, .45, { emissive: sc3, emissiveIntensity: .12 })));
       sign.position.set(0, 2.15, 1.55);
       const lid = new T.Mesh(lidG, mat('#edf1f6', .6)); lid.position.y = 3.07; lid.receiveShadow = true; g.add(lid);
       body.userData.stage = sign.userData.stage = s;
@@ -465,7 +467,7 @@
       const sb = sel && boxes.find(b => b.p.id === sel);
       if (sb && sb.pv > .99) {
         ring.position.set(sb.dest.x, .03, sb.dest.z);
-        ring.material.color.set(sb.p.crit ? '#dc3c3d' : HEX[sb.s]);
+        ring.material.color.set(sb.p.crit ? '#dc3c3d' : HEX[sb.s] === ORANGE ? orange3D(1) : HEX[sb.s]);
         ring.material.opacity += (.9 - ring.material.opacity) * .15;
         ring.scale.setScalar(1 + (STILL ? 0 : Math.sin(now / 1000 * 3) * .06));
       } else ring.material.opacity += (0 - ring.material.opacity) * .25;

@@ -185,10 +185,14 @@
       return out;
     }
 
-    // the floor all round: pale polished concrete (the bays below are painted on the same concrete)
-    const CONCRETE = '#e9edf3', FLOOR_ROUGH = .42;
-    const base = new T.Mesh(new T.PlaneGeometry(240, 240), mat(CONCRETE, FLOOR_ROUGH));
-    base.rotation.x = -Math.PI / 2; base.position.y = -.01; base.receiveShadow = true; sc.add(base);
+    /* ---- the floor's surface: pale terrazzo, small chips of grey, blue, white and a few of the logo orange ---- */
+    const FL = { c: '#eef0f3', rough: .3, tu: 4, px: 1024, env: .35 };
+    const tileTex = (cv, srgb) => { const t = new T.CanvasTexture(cv); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 16; t.repeat.set(240 / FL.tu, 240 / FL.tu); return t; };
+    const baseM = mat('#ffffff', FL.rough, { map: tileTex(terrazzoTile(FL.px, FL.c), true) });
+    const base = new T.Mesh(new T.PlaneGeometry(240, 240), baseM);
+    base.rotation.x = -Math.PI / 2; base.receiveShadow = true; sc.add(base);
+    // the polished floor mirrors a soft, bright room (see softRoomEnv)
+    baseM.envMap = softRoomEnv(renderer); baseM.envMapIntensity = FL.env;
     const m4 = new T.Matrix4();   // shared scratch matrix
 
     /* ---- the lanes ---- */
@@ -201,30 +205,22 @@
     const DEPTH = n => .5 + n * (CDp + GAP) + .32;
     const maxD = Math.max(...lanes.map(L => DEPTH(L.slots.length)));
 
-    /* ---- the floor: a clean dispatch area, like a loading bay ----
-       pale polished concrete; painted lines mark out one bay per period, a striped strip runs along the dock edge
-       behind the signs, and a dashed walkway crosses in front. The overdue bay is tinted red, on hold grey. */
+    /* ---- the paint on the floor: a clean dispatch area, like a loading bay ----
+       painted lines mark out one bay per period, a striped strip runs along the dock edge behind the signs,
+       and a dashed walkway crosses in front. The overdue bay is tinted red, on hold grey. */
     {
       const COLS = 10, SW = COLS * LP, Z0 = ZB - 4.5, SD = 30, U = 56;     // U: canvas pixels per unit
       const [fcv, fc] = canvas2d(Math.round(SW * U), Math.round(SD * U));
       if (fc) {
         const X = x => (x + SW / 2) * U, Z = z => (z - Z0) * U, Wc = SW * U, Hc = SD * U;
-        fc.fillStyle = CONCRETE; fc.fillRect(0, 0, Wc, Hc);
-        // a faint cloudiness in the concrete, kept off the edges so the sheet meets the floor around it unseen
-        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-        for (let n = 0; n < 260; n++) {
-          const x = Wc * (.12 + .76 * rnd()), y = Hc * (.12 + .76 * rnd()), r = U * (.6 + 2.2 * rnd());
-          const g = fc.createRadialGradient(x, y, 0, x, y, r), a = .018 + .02 * rnd();
-          g.addColorStop(0, rnd() < .5 ? `rgba(255,255,255,${a})` : `rgba(15,44,94,${a * .6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-          fc.fillStyle = g; fc.fillRect(x - r, y - r, r * 2, r * 2);
-        }
+        fc.clearRect(0, 0, Wc, Hc);   // the paint only: the surface shows through everywhere else
         const bay0 = ZB - .35, bay1 = ZB + maxD + .45, L0 = laneX(0) - LP / 2, L1 = laneX(AGENDA.length - 1) + LP / 2;
         // the overdue and on-hold bays carry their colour on the floor
         AGENDA.forEach((g, k) => {
-          const tint = k === 0 ? 'rgba(220,60,61,.10)' : g.g === 'On hold' ? 'rgba(110,125,150,.12)' : null;
+          const tint = k === 0 ? 'rgba(220,60,61,.06)' : g.g === 'On hold' ? 'rgba(110,125,150,.07)' : null;
           if (tint) { fc.fillStyle = tint; fc.fillRect(X(laneX(k) - LP / 2), Z(bay0), LP * U, Z(bay1) - Z(bay0)); }
         });
-        const PAINT = 'rgba(246,147,32,.9)', LINE = .075 * U;
+        const PAINT = orange3D(1.1), LINE = .075 * U;   // the logo orange, as it shows on the lit floor
         fc.fillStyle = PAINT;
         // the bay lines: one between each pair of periods and one at each end, with a short foot at the front
         for (let k = 0; k <= AGENDA.length; k++) {
@@ -236,7 +232,7 @@
         const d0 = Z(ZB - 1.55), d1 = Z(ZB - .7);
         fc.save(); fc.beginPath(); fc.rect(X(L0 - .6), d0, X(L1 + .6) - X(L0 - .6), d1 - d0); fc.clip();
         fc.fillStyle = 'rgba(255,255,255,.75)'; fc.fillRect(X(L0 - .6), d0, X(L1 + .6) - X(L0 - .6), d1 - d0);
-        fc.fillStyle = 'rgba(246,147,32,.8)';
+        fc.fillStyle = PAINT;
         for (let x = X(L0 - 2); x < X(L1 + 2); x += .5 * U) { fc.beginPath(); fc.moveTo(x, d1); fc.lineTo(x + .25 * U, d1); fc.lineTo(x + .25 * U + (d1 - d0), d0); fc.lineTo(x + (d1 - d0), d0); fc.closePath(); fc.fill(); }
         fc.restore();
         fc.fillStyle = 'rgba(15,44,94,.18)'; fc.fillRect(X(L0 - .6), d1, X(L1 + .6) - X(L0 - .6), 2);
@@ -245,8 +241,9 @@
         [bay1 + .7, bay1 + 2.1].forEach(z => { for (let x = L0 - 2.5; x < L1 + 2.5; x += .9) fc.fillRect(X(x), Z(z) - LINE / 2, .5 * U, LINE); });
       }
       const ftex = tex(fcv); ftex.anisotropy = 16;
-      const face = new T.Mesh(new T.PlaneGeometry(SW, SD), mat('#ffffff', FLOOR_ROUGH, { map: ftex }));
-      face.rotation.x = -Math.PI / 2; face.position.set(0, .001, Z0 + SD / 2); face.receiveShadow = true; sc.add(face);
+      // a see-through layer just above the surface; drawn first of the see-through things, so trails and marks show over it
+      const face = new T.Mesh(new T.PlaneGeometry(SW, SD), mat('#ffffff', FL.rough, { map: ftex, transparent: true, depthWrite: false }));
+      face.rotation.x = -Math.PI / 2; face.position.set(0, .004, Z0 + SD / 2); face.receiveShadow = true; face.renderOrder = -1; sc.add(face);
     }
     const signGeo = pillGeo(2.4, .64, .07), postGeo = new T.CylinderGeometry(.035, .035, 1, 10), signFace = new T.PlaneGeometry(2.4, .64);
     const postM = mat('#ffffff', .5);
@@ -294,9 +291,9 @@
     const nowPost = new T.Mesh(postGeo, mat('#0f2c5e', .5)); nowPost.scale.y = 1.66; nowPost.position.set(0, .83, ZB - .3); nowPost.castShadow = true; nowG.add(nowPost);
     const nowT = { v: 0 };
 
-    /* ---- the date cards: a sheet of paper floating a little above its bay, its soft shadow on the floor below;
-       the paper is white with its type's colour round the edge and a round badge with the type's icon ---- */
-    // the paper: white, with a touch of shade toward the foot, and a thin line of the type's colour all round
+    /* ---- the dates: standing tags. Each is a stiff white tag standing in its bay on a small foot of its type's colour,
+       leaning back a little so it faces you; the face has its type's colour round the edge and a round badge with the type's icon ---- */
+    // the tag's face: white, with a touch of shade toward the foot, and a line of the type's colour all round
     function paper(c, W, H, col, lw) {
       c.fillStyle = '#fdfdff'; c.fillRect(0, 0, W, H);
       const sh = c.createLinearGradient(0, H * .5, 0, H); sh.addColorStop(0, 'rgba(15,44,94,0)'); sh.addColorStop(1, 'rgba(15,44,94,.06)');
@@ -314,10 +311,12 @@
       c.stroke(new Path2D(ICON[k])); c.restore();
     }
     const unit = rbox(1, 1, 1, .08, 2), topGeo = new T.PlaneGeometry(1, 1); topGeo.rotateX(-Math.PI / 2);
-    // the sheet: its printed face covers nearly all of it; FLOAT: how high it hovers over the floor
-    const PAPER = '#fdfdff', PX = .97, PZ = .95, FLOAT = .24;
+    // the tag: its printed face covers nearly all of it. TAGH: its height; TILT: how far it stands up from the floor
+    // (90° is upright; at 65° it leans back toward the camera's line of sight, so it reads without hiding the tag behind);
+    // FOOT: the height of its coloured foot; TT: its thickness
+    const PAPER = '#fdfdff', PX = .97, PZ = .95, TAGH = .9, TILT = 65 * Math.PI / 180, FOOT = .1, TT = .05;
     function drawCard(e) {
-      const [cv, c] = canvas2d(512, Math.round(512 * (CDp * PZ) / (CWd * PX))); if (!c) return cv;
+      const [cv, c] = canvas2d(512, Math.round(512 * (TAGH * PZ) / (CWd * PX))); if (!c) return cv;
       const W = cv.width, H = cv.height;
       paper(c, W, H, KINDS[e.k].c, 11); drawBadge(c, e.k, 50, 46, 28);
       c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = '#0f2c5e';
@@ -410,20 +409,26 @@
         plane.renderOrder = ants.renderOrder = 2;
         plane.userData = { b };
         ghosts.push({ g, pm, am, ants, N, L, plane });
-        b.from = new T.Vector3(x, CT / 2 + FLOAT, z); b.ghost = g;
+        b.from = new T.Vector3(x, FOOT * .6, z + .2); b.ghost = g;
       } else {
-        const b = blocks[S.e.i]; b.L = L; b.home = new T.Vector3(x, CT / 2 + FLOAT, z);
+        // home: the middle of the tag's bottom edge, sitting in its foot
+        const b = blocks[S.e.i]; b.L = L; b.home = new T.Vector3(x, FOOT * .6, z + .2);
       }
     }));
     blocks.forEach((b, n) => {
       const K = KINDS[b.e.k];
       b.c0 = new T.Color(PAPER);
-      // the sheet itself: thin white paper
-      b.bodyM = mat(PAPER, .8, { emissive: '#ffffff', emissiveIntensity: .15, transparent: true });
-      b.cM = new T.MeshStandardMaterial({ map: tex(drawCard(b.e)), roughness: .6, emissive: '#ffffff', emissiveIntensity: .15, transparent: true });
-      b.cM.emissiveMap = b.cM.map;
+      // the tag itself: stiff white, a little glossy, like acrylic
+      b.bodyM = mat(PAPER, .35, { emissive: '#ffffff', emissiveIntensity: .15, transparent: true });
+      // the printed face is unlit, so its colours show exactly as in the key and the details card
+      b.cM = new T.MeshBasicMaterial({ map: tex(drawCard(b.e)), transparent: true, toneMapped: false });
       b.dM = new T.MeshBasicMaterial({ map: tex(drawBig(b.e)), transparent: true, opacity: 0, toneMapped: false });   // unlit: white paper, true colours
       b.body = shadowy(new T.Mesh(unit, b.bodyM));
+      b.body.rotation.order = 'YXZ';   // turn about the upright last, so a tag can spin round where it stands
+      // the foot it stands in, in its type's colour
+      const fc = K.c === ORANGE ? orange3D(1.1) : K.c;
+      b.f0 = new T.Color(fc); b.footM = mat(fc, .45, { transparent: true });
+      b.foot = shadowy(new T.Mesh(unit, b.footM)); b.foot.scale.set(CWd * .46, FOOT, .3); sc.add(b.foot);
       const face = new T.Mesh(topGeo, b.cM); face.position.y = .52; face.scale.set(PX, 1, PZ);
       const face2 = new T.Mesh(topGeo, b.dM); face2.position.y = .53; face2.scale.set(PX, 1, PZ); face2.renderOrder = 1;
       b.body.add(face, face2); sc.add(b.body);
@@ -524,7 +529,7 @@
     const toScreen = p => { v3.copy(p).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
     function placeTip() {
       if (!hover || cur != null || per != null) return;
-      hover.body.getWorldPosition(tg); tg.y += .3; tg.z -= CDp * .45;
+      hover.body.getWorldPosition(tg); tg.y += TAGH / 2 * Math.sin(TILT) + .12; tg.z -= TAGH / 2 * Math.cos(TILT);
       const [x, y] = toScreen(tg);
       tip.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,calc(-100% - 10px))`;
     }
@@ -567,21 +572,28 @@
         const hp = b.from ? ease(clamp((now - b.hop) / 950)) : 1;
         if (b.from && hp < 1) b.curve.getPoint(hp, tg); else tg.copy(b.home);
         if (b.from && hp <= 0) tg.copy(b.from);
-        // zoomed in: the card rises out of its lane into the grid, turning to face the camera
+        b.foot.position.copy(tg);   // the foot stays on the floor when the tag rises into the zoomed-in grid
+        // zoomed in: the tag rises out of its bay into the grid, turning square to the camera
         const pm = b.pm = val(b.pT, now);
         if (pm > 0) { tg.lerp(b.pp, pm); tg.y += Math.sin(Math.PI * pm) * .7; }
-        tg.y += fly * 4.5;
+        tg.y += fly * 4.5; b.foot.position.y += fly * 4.5 + FOOT * (.5 - .6);
         const land = b.from && hp > 0 ? b.hop + 950 : b.start + 650, tl = STILL ? 1 : (now - land) / 380;
         const q = tl > 0 && tl < 1 ? Math.sin(Math.PI * tl) * (1 - tl) * 1.5 : 0;
         const fl = b.fl = val(b.flT, now);
         b.sel += ((cur === b.e.i ? 1 : 0) - b.sel) * R(.14); b.hov += ((hover === b && cur == null ? 1 : 0) - b.hov) * R(.22);
-        tg.y += .22 * b.hov + .45 * b.sel + .4 * Math.sin(Math.PI * fl) - CT * .2 * q;
-        b.body.position.copy(tg);
-        const g = 1 + .05 * b.hov + .06 * b.sel, cw = CWd + (PW - CWd) * pm, cd = CDp + (PDp - CDp) * pm;
-        b.body.scale.set(cw * g * (1 + .08 * q), CT * g * (1 - .4 * q), cd * g * (1 + .08 * q));
+        // chosen, it rises a little out of its foot; filtered out, it hops as it spins round
+        tg.y += (.12 * b.sel + .25 * Math.sin(Math.PI * fl)) * (1 - pm);
+        const g = 1 + .05 * b.hov + .06 * b.sel, cw = CWd + (PW - CWd) * pm, cd = TAGH + (PDp - TAGH) * pm;
+        b.body.scale.set(cw * g * (1 + .05 * q), TT * g, cd * g * (1 - .1 * q));
         const wob = STILL ? 0 : fly * Math.sin(s * 5 + b.ord) * .35, spin = b.from ? Math.sin(Math.PI * hp) * .5 : 0;
-        const rx = (-fly * .5 + .28 * (b.hov + b.sel)) * (1 - pm) + (Math.PI / 2 - EL + .06 * b.hov) * pm;
-        b.body.rotation.set(rx, (wob + spin) * (1 - pm), wob * .5 + Math.PI * fl);
+        // standing, it leans toward you when pointed at or chosen; in the grid it faces the camera square on
+        // turned round (filtered out), it stands up straight mid-spin and leans back again, so its blank back faces you
+        const rx = (TILT + (Math.PI - 2 * TILT) * fl - fly * .5 - .22 * (b.hov + b.sel)) * (1 - pm) + (Math.PI / 2 - EL + .06 * b.hov) * pm;
+        const yaw = (wob + spin) * (1 - pm) + Math.PI * fl;   // filtered out: turned round, its blank back to you
+        b.body.rotation.set(rx, yaw, wob * .5 * (1 - pm));
+        // it stands on its bottom edge: its middle is half its height up and back along its lean (in the grid, the middle is the place)
+        const hh = cd * g / 2 * (1 - pm);
+        b.body.position.set(tg.x - hh * Math.cos(rx) * Math.sin(yaw), tg.y + hh * Math.sin(rx), tg.z - hh * Math.cos(rx) * Math.cos(yaw));
         b.op = (1 - .3 * fl) * clamp(u * 4);
         b.vis = b.op * (1 - .9 * b.L.f);
         const xf = clamp((pm - .3) / .45);   // the short face gives way to the full one on the way up
@@ -593,6 +605,8 @@
         b.bodyM.emissiveIntensity = .15 + (.12 * b.hov + .1 * b.sel + pulse) * (1 - fl);
         b.body.visible = b.vis > .02;
         b.body.castShadow = b.vis > .5 && fl < .5;
+        b.footM.opacity = b.vis * (1 - pm); b.foot.visible = b.body.visible && pm < .98; b.foot.castShadow = b.body.castShadow;
+        b.footM.color.copy(b.f0).lerp(GREY, fl);
         if (b.dots) {
           b.dots.count = Math.round(34 * clamp(hp)); b.dots.visible = b.dots.count > 0 && pf < .98;
           b.dotM.opacity = (.3 + .65 * Math.max(b.hov, b.sel)) * (1 - .8 * fl) * (1 - pf);
@@ -658,7 +672,7 @@
     addEventListener('resize', resize);
     restart(false); placeCamera(1); animate(performance.now());
     // prepare every shader and texture now (everything is hidden at first), so the first visit doesn't stall
-    const hidden = [...lanes.flatMap(L => [L.mesh, L.sg]), nowG, ...ghosts.map(G => G.g), ...blocks.flatMap(b => b.dots ? [b.body, b.face2, b.dots] : [b.body, b.face2])].filter(o => !o.visible);
+    const hidden = [...lanes.flatMap(L => [L.mesh, L.sg]), nowG, ...ghosts.map(G => G.g), ...blocks.flatMap(b => b.dots ? [b.body, b.face2, b.foot, b.dots] : [b.body, b.face2, b.foot])].filter(o => !o.visible);
     const counts = blocks.filter(b => b.dots).map(b => b.dots.count);
     const show = v => { hidden.forEach(o => { o.visible = v; }); blocks.filter(b => b.dots).forEach((b, k) => { b.dots.count = v ? 34 : counts[k]; }); };
     // the graphics driver builds the shaders on its own threads first (no stall); then one hidden draw uploads the
