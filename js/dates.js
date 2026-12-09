@@ -129,7 +129,7 @@
   const ensure3D = window.THREE ? afterOpening(build3D, 3300) : build3D;
   if (!window.THREE) ensure3D();
 
-  // The scene, in the first page's style: lavender room, rounded floor tiles, warm sun.
+  // The scene, in the first page's style: lavender room and warm sun, over a clean loading-bay floor.
   // Six lanes, one per period, left to right in time; a lane is as long as its list of dates.
   function build() {
     const T = THREE;
@@ -185,14 +185,11 @@
       return out;
     }
 
-    // Floor of soft rounded tiles, as on the first page
-    const base = new T.Mesh(new T.PlaneGeometry(240, 240), mat('#d8e0eb', 1));
-    base.rotation.x = -Math.PI / 2; base.position.y = -.28; base.receiveShadow = true; sc.add(base);
-    const STEP = 4, NX = 16, NZ = 12;
-    const tiles = new T.InstancedMesh(rbox(3.72, .3, 3.72, .12, 2), mat('#eef2f8', .95), NX * NZ);
-    const m4 = new T.Matrix4(); let ti = 0;
-    for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { m4.makeTranslation((i - NX / 2 + .5) * STEP, -.15, (j - NZ / 2) * STEP - 2); tiles.setMatrixAt(ti++, m4); }
-    tiles.receiveShadow = true; sc.add(tiles);
+    // the floor all round: pale polished concrete (the bays below are painted on the same concrete)
+    const CONCRETE = '#e9edf3', FLOOR_ROUGH = .42;
+    const base = new T.Mesh(new T.PlaneGeometry(240, 240), mat(CONCRETE, FLOOR_ROUGH));
+    base.rotation.x = -Math.PI / 2; base.position.y = -.01; base.receiveShadow = true; sc.add(base);
+    const m4 = new T.Matrix4();   // shared scratch matrix
 
     /* ---- the lanes ---- */
     const LW = 2.7, LP = 3.15, CWd = 2.3, CDp = 1.0, CT = .03, GAP = .12, ZB = -4.4, LH = .22;
@@ -203,6 +200,54 @@
     const slotZ = j => ZB + .5 + j * (CDp + GAP) + CDp / 2;
     const DEPTH = n => .5 + n * (CDp + GAP) + .32;
     const maxD = Math.max(...lanes.map(L => DEPTH(L.slots.length)));
+
+    /* ---- the floor: a clean dispatch area, like a loading bay ----
+       pale polished concrete; painted lines mark out one bay per period, a striped strip runs along the dock edge
+       behind the signs, and a dashed walkway crosses in front. The overdue bay is tinted red, on hold grey. */
+    {
+      const COLS = 10, SW = COLS * LP, Z0 = ZB - 4.5, SD = 30, U = 56;     // U: canvas pixels per unit
+      const [fcv, fc] = canvas2d(Math.round(SW * U), Math.round(SD * U));
+      if (fc) {
+        const X = x => (x + SW / 2) * U, Z = z => (z - Z0) * U, Wc = SW * U, Hc = SD * U;
+        fc.fillStyle = CONCRETE; fc.fillRect(0, 0, Wc, Hc);
+        // a faint cloudiness in the concrete, kept off the edges so the sheet meets the floor around it unseen
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let n = 0; n < 260; n++) {
+          const x = Wc * (.12 + .76 * rnd()), y = Hc * (.12 + .76 * rnd()), r = U * (.6 + 2.2 * rnd());
+          const g = fc.createRadialGradient(x, y, 0, x, y, r), a = .018 + .02 * rnd();
+          g.addColorStop(0, rnd() < .5 ? `rgba(255,255,255,${a})` : `rgba(15,44,94,${a * .6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+          fc.fillStyle = g; fc.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        const bay0 = ZB - .35, bay1 = ZB + maxD + .45, L0 = laneX(0) - LP / 2, L1 = laneX(AGENDA.length - 1) + LP / 2;
+        // the overdue and on-hold bays carry their colour on the floor
+        AGENDA.forEach((g, k) => {
+          const tint = k === 0 ? 'rgba(220,60,61,.10)' : g.g === 'On hold' ? 'rgba(110,125,150,.12)' : null;
+          if (tint) { fc.fillStyle = tint; fc.fillRect(X(laneX(k) - LP / 2), Z(bay0), LP * U, Z(bay1) - Z(bay0)); }
+        });
+        const PAINT = 'rgba(246,147,32,.9)', LINE = .075 * U;
+        fc.fillStyle = PAINT;
+        // the bay lines: one between each pair of periods and one at each end, with a short foot at the front
+        for (let k = 0; k <= AGENDA.length; k++) {
+          const x = X(laneX(k) - LP / 2);
+          fc.fillRect(x - LINE / 2, Z(bay0), LINE, Z(bay1) - Z(bay0));
+          fc.fillRect(x - .35 * U, Z(bay1) - LINE, .7 * U, LINE);
+        }
+        // the dock edge behind the signs: diagonal stripes, softly painted
+        const d0 = Z(ZB - 1.55), d1 = Z(ZB - .7);
+        fc.save(); fc.beginPath(); fc.rect(X(L0 - .6), d0, X(L1 + .6) - X(L0 - .6), d1 - d0); fc.clip();
+        fc.fillStyle = 'rgba(255,255,255,.75)'; fc.fillRect(X(L0 - .6), d0, X(L1 + .6) - X(L0 - .6), d1 - d0);
+        fc.fillStyle = 'rgba(246,147,32,.8)';
+        for (let x = X(L0 - 2); x < X(L1 + 2); x += .5 * U) { fc.beginPath(); fc.moveTo(x, d1); fc.lineTo(x + .25 * U, d1); fc.lineTo(x + .25 * U + (d1 - d0), d0); fc.lineTo(x + (d1 - d0), d0); fc.closePath(); fc.fill(); }
+        fc.restore();
+        fc.fillStyle = 'rgba(15,44,94,.18)'; fc.fillRect(X(L0 - .6), d1, X(L1 + .6) - X(L0 - .6), 2);
+        // the walkway in front of the bays: two dashed lines
+        fc.fillStyle = PAINT;
+        [bay1 + .7, bay1 + 2.1].forEach(z => { for (let x = L0 - 2.5; x < L1 + 2.5; x += .9) fc.fillRect(X(x), Z(z) - LINE / 2, .5 * U, LINE); });
+      }
+      const ftex = tex(fcv); ftex.anisotropy = 16;
+      const face = new T.Mesh(new T.PlaneGeometry(SW, SD), mat('#ffffff', FLOOR_ROUGH, { map: ftex }));
+      face.rotation.x = -Math.PI / 2; face.position.set(0, .001, Z0 + SD / 2); face.receiveShadow = true; sc.add(face);
+    }
     const signGeo = pillGeo(2.4, .64, .07), postGeo = new T.CylinderGeometry(.035, .035, 1, 10), signFace = new T.PlaneGeometry(2.4, .64);
     const postM = mat('#ffffff', .5);
     function drawSign(L) {
@@ -220,14 +265,15 @@
     }
     lanes.forEach((L, k) => {
       const d = DEPTH(L.slots.length), geo = rbox(LW, LH, d, .1); geo.translate(0, 0, d / 2);
-      const top = k === 0 ? '#fff0ef' : L.g.g === 'On hold' ? '#e9eef5' : '#ffffff';
-      L.mesh = shadowy(new T.Mesh(geo, mat(top, .7, { emissive: '#ffffff', emissiveIntensity: .1, transparent: true })));
+      // the lane itself is not drawn: the cards lie straight on its painted bay; this unseen box is only
+      // what the mouse finds when it points at the bay (hover lifts the sign, a click opens the period)
+      L.mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 }));
       L.mesh.userData = { L };
       L.mesh.position.set(laneX(k), LH / 2, ZB); sc.add(L.mesh);
       // the sign at the back of the lane: the period and how many dates are in it
-      L.sg = new T.Group(); L.sg.position.set(laneX(k), LH, ZB - .05); sc.add(L.sg);
-      const post = shadowy(new T.Mesh(postGeo, postM)); post.scale.y = .95; post.position.y = .95 / 2; L.sg.add(post);
-      const board = new T.Group(); board.position.y = 1.15; board.rotation.x = -.42; L.sg.add(board);
+      L.sg = new T.Group(); L.sg.position.set(laneX(k), 0, ZB - .05); sc.add(L.sg);
+      const post = shadowy(new T.Mesh(postGeo, postM)); post.scale.y = 1.17; post.position.y = 1.17 / 2; L.sg.add(post);
+      const board = new T.Group(); board.position.y = 1.37; board.rotation.x = -.42; L.sg.add(board);
       board.add(shadowy(new T.Mesh(signGeo, mat('#ffffff', .5, { emissive: '#ffffff', emissiveIntensity: .25 }))));
       [L.cv, L.c] = canvas2d(640, 172); L.tex = tex(L.cv); drawSign(L);
       const face = new T.Mesh(signFace, new T.MeshBasicMaterial({ map: L.tex, transparent: true, toneMapped: false }));
@@ -248,7 +294,7 @@
     const nowPost = new T.Mesh(postGeo, mat('#0f2c5e', .5)); nowPost.scale.y = 1.66; nowPost.position.set(0, .83, ZB - .3); nowPost.castShadow = true; nowG.add(nowPost);
     const nowT = { v: 0 };
 
-    /* ---- the date cards: a sheet of paper floating a little above its lane, its soft shadow on the lane below;
+    /* ---- the date cards: a sheet of paper floating a little above its bay, its soft shadow on the floor below;
        the paper is white with its type's colour round the edge and a round badge with the type's icon ---- */
     // the paper: white, with a touch of shade toward the foot, and a thin line of the type's colour all round
     function paper(c, W, H, col, lw) {
@@ -268,7 +314,7 @@
       c.stroke(new Path2D(ICON[k])); c.restore();
     }
     const unit = rbox(1, 1, 1, .08, 2), topGeo = new T.PlaneGeometry(1, 1); topGeo.rotateX(-Math.PI / 2);
-    // the sheet: its printed face covers nearly all of it; FLOAT: how high it hovers over the lane
+    // the sheet: its printed face covers nearly all of it; FLOAT: how high it hovers over the floor
     const PAPER = '#fdfdff', PX = .97, PZ = .95, FLOAT = .24;
     function drawCard(e) {
       const [cv, c] = canvas2d(512, Math.round(512 * (CDp * PZ) / (CWd * PX))); if (!c) return cv;
@@ -355,7 +401,7 @@
     lanes.forEach(L => L.slots.forEach((S, j) => {
       const x = laneX(L.k), z = slotZ(j);
       if (S.ghost) {
-        const b = blocks[S.e.i], g = new T.Group(); g.position.set(x, LH + .012, z); g.rotation.x = -Math.PI / 2; sc.add(g);
+        const b = blocks[S.e.i], g = new T.Group(); g.position.set(x, .012, z); g.rotation.x = -Math.PI / 2; sc.add(g);
         const pm = new T.MeshBasicMaterial({ map: tex(drawGhost(S.e)), transparent: true, depthWrite: false });
         const plane = new T.Mesh(new T.PlaneGeometry(CWd, CDp), pm); g.add(plane);
         const am = new T.MeshBasicMaterial({ color: KINDS.slip.c, transparent: true, depthWrite: false });
@@ -364,9 +410,9 @@
         plane.renderOrder = ants.renderOrder = 2;
         plane.userData = { b };
         ghosts.push({ g, pm, am, ants, N, L, plane });
-        b.from = new T.Vector3(x, LH + CT / 2 + FLOAT, z); b.ghost = g;
+        b.from = new T.Vector3(x, CT / 2 + FLOAT, z); b.ghost = g;
       } else {
-        const b = blocks[S.e.i]; b.L = L; b.home = new T.Vector3(x, LH + CT / 2 + FLOAT, z);
+        const b = blocks[S.e.i]; b.L = L; b.home = new T.Vector3(x, CT / 2 + FLOAT, z);
       }
     }));
     blocks.forEach((b, n) => {
@@ -505,7 +551,6 @@
         L.h += ((hoverL === L ? 1 : 0) - L.h) * R(.2);
         const t = val(L.t, now), sg = val(L.s, now) * (1 - pf), bump = STILL ? 0 : clamp((now - L.bump) / 450);
         L.mesh.scale.z = Math.max(.001, t); L.mesh.visible = t > .002;
-        L.mesh.material.opacity = 1 - .82 * L.f; L.mesh.material.emissiveIntensity = .1 + .28 * L.h;
         L.sg.scale.setScalar(Math.max(.001, sg) * (1 + .14 * Math.sin(Math.PI * bump))); L.sg.visible = sg > .002;
       }
       const nt = val(nowT, now) * (1 - pf);
