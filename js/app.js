@@ -21,7 +21,10 @@ function measure() {
 // one behind catches up, so the pill stretches on the way and settles back to one link's size
 let links = [], lastInd = '';
 function moveInd(y) {
-  if (!links.length || !links[0][1]) return;
+  if (!links.length || !links[0][1]) {   // measured while the bar was hidden: measure it again once it shows
+    links = linkBtns.map(b => [b.offsetLeft, b.offsetLeft + b.offsetWidth]);
+    if (!links[0][1]) return;
+  }
   const f = pageAt(y);
   const i = Math.min(links.length - 2, Math.floor(f)), t = Math.max(0, Math.min(1, f - i)), [a, b] = [links[i], links[i + 1]];
   const lead = RM ? t : 1 - (1 - t) * (1 - t), lag = RM ? t : t * t;
@@ -147,7 +150,12 @@ function onScroll() {
   moveInd(y);
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-addEventListener('resize', () => { measure(); onScroll(); });
+// a new window height (entering or leaving full screen) moves every page; stay on the page that was showing
+addEventListener('resize', () => {
+  const i = cur; measure();
+  if (paged() && !turn && Math.abs(scrollY - offs[i]) > 2) { window.scrollTo({ top: offs[i], behavior: 'instant' }); restI = i; }
+  onScroll();
+});
 addEventListener('load', () => { measure(); onScroll(); });
 measure(); onScroll();
 if (document.fonts) document.fonts.ready.then(() => { measure(); lastInd = ''; onScroll(); });
@@ -207,6 +215,9 @@ function presentStop() {
   document.body.classList.remove('presenting');
   window.coverPresent?.end(); window.actsPresent?.dept(null); window.datesPresent?.period(null);
   if (document.fullscreenElement) document.exitFullscreen?.();
+  // the top bar was hidden while presenting, and leaving full screen (Esc) resizes the window before this runs,
+  // so the bar was measured while hidden (every name 0 wide) and its pill stopped following the pages
+  requestAnimationFrame(() => { measure(); lastInd = ''; onScroll(); });
 }
 // → Space PageDown (and clickers) go on, ← PageUp go back, Esc ends
 function presentKey(e) {
