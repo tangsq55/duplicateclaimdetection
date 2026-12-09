@@ -3,9 +3,29 @@
 /* ---------- 2. actions: desks in 3D ---------- */
 .ac-hero {
   z-index: 3;
-  margin: auto 0 calc(2vh + 100px);
+  /* just under the top bar (the slide's own top padding is 4.2vh) */
+  margin: calc(var(--bar-end) - 2vh) 0 auto;
   pointer-events: none;
+  /* the count stands beside the title, level with its last line */
+  display: flex;
+  align-items: flex-end;
   transition: opacity .4s, transform .4s cubic-bezier(.2, .8, .2, 1)
+}
+
+/* beside the title, with no rule between the two */
+.ac-hero .cv-count {
+  margin: 0 0 .45em 2em
+}
+
+/* a department's name with "actions" goes on two lines, so it stays clear of the board */
+.ac-hero .cc-head > span {
+  max-width: 6.5em;
+  line-height: 1.15
+}
+
+/* inside a department: below the "All departments" button */
+.acts.in-dept .ac-hero {
+  transform: translateY(3.4em)
 }
 
 .acts.detail .ac-hero {

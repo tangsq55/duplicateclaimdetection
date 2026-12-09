@@ -22,7 +22,9 @@ body.presenting .slide.acts > .ac-hero {
   position: absolute;
   left: 5vw;
   top: 5vh;
-  margin: 0
+  margin: 0;
+  transform: none;
+  display: block
 }
 
 body.presenting .ac-title {
@@ -34,10 +36,6 @@ body.presenting .ac-hero .cv-count {
   padding: 0
 }
 
-body.presenting .ac-hero .cv-count::before {
-  display: none
-}
-
 body.presenting .ac-hero .cc-head b {
   font-size: 1.6em;
   font-weight: 600;
@@ -45,11 +43,22 @@ body.presenting .ac-hero .cc-head b {
 }
 
 body.presenting .ac-hero .cc-head > span {
-  font-size: 1.15em
+  font-size: 1.15em;
+  max-width: none
 }
 
-body.presenting .acts.in-dept .w3d-labels {
-  visibility: hidden
+/* inside a department: only its name shows, over its symbol; larger while the symbol stands alone */
+body.presenting .acts.in-dept .w3d-lbl:not(.act) {
+  opacity: 0
+}
+
+body.presenting .acts.in-dept .w3d-lbl.act {
+  font-size: 1.25em;
+  transition: opacity .5s, font-size .5s
+}
+
+body.presenting .acts.pv-intro .w3d-lbl.act {
+  font-size: 1.5em
 }
 
 /* the presenter steps with keys; nothing on the page reacts to stray clicks */
@@ -467,6 +476,24 @@ body.presenting .pv-bar {
 .pv-card > .pv-rem {
   flex: 0 1 auto;
   min-height: 0
+}
+
+/* a remark too long for its card scrolls slowly up through it; the bottom edge fades, so it reads as more to come,
+   and lines leaving at the top fade out in a thin strip above the text (padding up, margin back: the text stays put) */
+.pv-card > .pv-rem.roll {
+  display: block;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  margin-top: -.5em;
+  padding-top: .5em;
+  -webkit-mask-image: linear-gradient(transparent, #000 .5em, #000 calc(100% - 1.4em), transparent);
+  mask-image: linear-gradient(transparent, #000 .5em, #000 calc(100% - 1.4em), transparent)
+}
+
+/* room under the last line, so it ends clear of the fade */
+.pv-rem.roll > span {
+  display: block;
+  padding-bottom: 1.2em
 }
 
 .pv-acts {

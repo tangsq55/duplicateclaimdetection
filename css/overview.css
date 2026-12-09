@@ -53,25 +53,13 @@
   color: var(--ink)
 }
 
-/* the total: set apart from the title by space and a short rule; a light numeral so it doesn't compete with the bold title */
+/* the total: set apart from the title by space; a light numeral so it doesn't compete with the bold title */
 .cv-count {
   position: relative;
   margin: 2.4em 0 0;
-  padding-top: 1.5em;
   pointer-events: auto;
   width: max-content;
   max-width: 100%
-}
-
-.cv-count::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 3.2em;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--ink)
 }
 
 .cc-head {

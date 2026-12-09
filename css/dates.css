@@ -140,11 +140,25 @@
   transition: opacity .25s, background .15s, color .15s
 }
 
-.dt-key i {
-  width: .75em;
-  height: .75em;
-  border-radius: .22em;
+/* the type's round badge with its icon, the same as on the 3D cards */
+.dt-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
   background: var(--c)
+}
+
+.dt-ico svg {
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round
 }
 
 .dt-key b {
@@ -226,6 +240,11 @@
 }
 
 /* details card of a date */
+/* a date's details card: white with a thin line of its type's colour all round, like its 3D card */
+.dd-card {
+  border: 4px solid var(--c)
+}
+
 .dd-kind {
   display: inline-flex;
   align-items: center;
@@ -234,11 +253,9 @@
   color: var(--ink)
 }
 
-.dd-kind i {
-  width: .85em;
-  height: .85em;
-  border-radius: .25em;
-  background: var(--c)
+.dd-kind .dt-ico {
+  width: 1.6em;
+  height: 1.6em
 }
 
 .dd-when {

@@ -14,6 +14,16 @@
     missed: { n: 'Missed', c: '#dc3c3d', many: 'missed dates', one: 'missed date' },
     hold: { n: 'On hold', c: '#9ea8b8', many: 'on hold', one: 'on hold' },
   };
+  // each type's icon: simple white line drawings on a 24-unit grid, shown in a round badge of the type's colour
+  const ICON = {
+    ship: 'M3 6h10v10H3z M13 9h4l3 3.5V16h-7 M8.8 17.5a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0 M18.3 17.5a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0',
+    arrive: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9',
+    due: 'M6 21V4 M6 4h11l-2.5 4 2.5 4H6',
+    slip: 'M4 18c0-6 4-10 10-10h5 M15 4l4 4-4 4',
+    missed: 'M12 5v9 M12 19v.01',
+    hold: 'M9 6v12 M15 6v12',
+  };
+  const badge = (k, c) => `<i class="dt-ico" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg></i>`;
   const EV = AGENDA.flatMap((g, gi) => g.items.map(e => ({ ...e, g: g.g, gi, k: g.g === 'On hold' ? 'hold' : e.k })));
   EV.forEach((e, i) => { e.i = i; });
   const code = e => e.pid.split(' / ')[0] + (e.pid.includes(' / ') ? '+' : '');
@@ -21,7 +31,7 @@
   let scene = null, cur = null, only = null, per = null;
   const shown = () => EV.filter(e => (!only || e.k === only) && (per == null || e.gi === per)).map(e => e.i);
 
-  keysEl.innerHTML = Object.entries(KINDS).map(([k, v]) => `<button class="dt-key" data-k="${k}" style="--c:${v.c}" aria-pressed="false"><i></i>${v.n}<b>${EV.filter(e => e.k === k).length}</b></button>`).join('');
+  keysEl.innerHTML = Object.entries(KINDS).map(([k, v]) => `<button class="dt-key" data-k="${k}" style="--c:${v.c}" aria-pressed="false">${badge(k, v.c)}${v.n}<b>${EV.filter(e => e.k === k).length}</b></button>`).join('');
   function refresh() {
     keysEl.classList.toggle('only', !!only);
     [...keysEl.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === only)));
@@ -34,7 +44,7 @@
     cardEl.style.setProperty('--c', K.c);
     cardEl.setAttribute('aria-label', `${K.n}, ${whenLong(e)}, ${e.pid}`);
     cardEl.innerHTML = `
-      <div class="ad-top"><span class="dd-kind"><i></i>${K.n}</span><span class="dd-when">${esc(whenLong(e))}</span></div>
+      <div class="ad-top"><span class="dd-kind">${badge(e.k, K.c)}${K.n}</span><span class="dd-when">${esc(whenLong(e))}</span></div>
       <h3 class="ad-task">${esc(e.text)}</h3>
       ${e.wasT ? `<div class="dd-moved"><s>${esc(e.wasT)}</s><span aria-hidden="true">→</span><b>${esc(e.when)}</b></div>` : ''}
       <dl class="ad-facts">
@@ -185,7 +195,7 @@
     tiles.receiveShadow = true; sc.add(tiles);
 
     /* ---- the lanes ---- */
-    const LW = 2.7, LP = 3.15, CWd = 2.3, CDp = 1.0, CT = .16, GAP = .12, ZB = -4.4, LH = .22;
+    const LW = 2.7, LP = 3.15, CWd = 2.3, CDp = 1.0, CT = .03, GAP = .12, ZB = -4.4, LH = .22;
     const laneX = k => (k - (AGENDA.length - 1) / 2) * LP;
     // a lane's places: its dates, plus a dashed "was here" mark for a date that slipped out of it
     const lanes = AGENDA.map((g, k) => ({ g, k, slots: EV.filter(e => e.gi === k).map(e => ({ e })), bump: -1e9 }));
@@ -238,47 +248,70 @@
     const nowPost = new T.Mesh(postGeo, mat('#0f2c5e', .5)); nowPost.scale.y = 1.66; nowPost.position.set(0, .83, ZB - .3); nowPost.castShadow = true; nowG.add(nowPost);
     const nowT = { v: 0 };
 
-    /* ---- the date cards: a coloured slab (the type) with a white face saying when, which project and what ---- */
+    /* ---- the date cards: a sheet of paper floating a little above its lane, its soft shadow on the lane below;
+       the paper is white with its type's colour round the edge and a round badge with the type's icon ---- */
+    // the paper: white, with a touch of shade toward the foot, and a thin line of the type's colour all round
+    function paper(c, W, H, col, lw) {
+      c.fillStyle = '#fdfdff'; c.fillRect(0, 0, W, H);
+      const sh = c.createLinearGradient(0, H * .5, 0, H); sh.addColorStop(0, 'rgba(15,44,94,0)'); sh.addColorStop(1, 'rgba(15,44,94,.06)');
+      c.fillStyle = sh; c.fillRect(0, 0, W, H);
+      if (!c.stroke) return;
+      c.strokeStyle = col; c.lineWidth = lw; rrect(c, lw / 2 + 2, lw / 2 + 2, W - lw - 4, H - lw - 4, lw * 3); c.stroke();
+    }
+    // the type's badge: a circle of its colour with the white icon inside
+    function drawBadge(c, k, cx, cy, r) {
+      c.fillStyle = KINDS[k].c; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+      if (typeof Path2D === 'undefined' || !c.stroke) return;
+      const s = r * 1.2 / 24;
+      c.save(); c.translate(cx - 12 * s, cy - 12 * s); c.scale(s, s);
+      c.strokeStyle = '#ffffff'; c.lineWidth = k === 'missed' ? 3 : 2.2; c.lineCap = c.lineJoin = 'round';
+      c.stroke(new Path2D(ICON[k])); c.restore();
+    }
     const unit = rbox(1, 1, 1, .08, 2), topGeo = new T.PlaneGeometry(1, 1); topGeo.rotateX(-Math.PI / 2);
+    // the sheet: its printed face covers nearly all of it; FLOAT: how high it hovers over the lane
+    const PAPER = '#fdfdff', PX = .97, PZ = .95, FLOAT = .24;
     function drawCard(e) {
-      const [cv, c] = canvas2d(512, Math.round(512 * (CDp * .88) / (CWd * .95))); if (!c) return cv;
+      const [cv, c] = canvas2d(512, Math.round(512 * (CDp * PZ) / (CWd * PX))); if (!c) return cv;
       const W = cv.width, H = cv.height;
-      c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+      paper(c, W, H, KINDS[e.k].c, 11); drawBadge(c, e.k, 50, 46, 28);
       c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = '#0f2c5e';
-      fit(c, e.when, 260, 58, 700, FD); c.fillText(e.when, 24, 62);
-      c.textAlign = 'right'; c.fillStyle = '#566683'; fit(c, code(e), 200, 38, 700, F); c.fillText(code(e), W - 22, 60);
+      fit(c, e.when, 220, 58, 700, FD); c.fillText(e.when, 92, 66);
+      c.textAlign = 'right'; c.fillStyle = '#566683'; fit(c, code(e), 160, 38, 700, F); c.fillText(code(e), W - 22, 64);
       c.textAlign = 'left'; c.fillStyle = '#2f4466'; c.font = `500 37px ${F}`;
-      wrap(c, e.text, W - 44, 2).forEach((ln, k) => c.fillText(ln, 24, 114 + k * 44));
+      wrap(c, e.text, W - 44, 2).forEach((ln, k) => c.fillText(ln, 24, 120 + k * 44));
       return cv;
     }
     // the same date, zoomed in: when, what type, the whole description, project and customer
     const PW = 3.4, PDp = 1.9, PG = .34;
     function drawBig(e) {
-      const [cv, c] = canvas2d(768, Math.round(768 * (PDp * .9) / (PW * .95))); if (!c) return cv;
+      const [cv, c] = canvas2d(768, Math.round(768 * (PDp * PZ) / (PW * PX))); if (!c) return cv;
       const W = cv.width, H = cv.height, K = KINDS[e.k], p = byId[e.pid] || byId[e.pid.split(' / ')[0]];
-      c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+      paper(c, W, H, K.c, 11);
       c.textBaseline = 'alphabetic'; c.textAlign = 'left';
       // the type, top right: a tinted pill with the type's colour
       c.font = `600 32px ${F}`; const kw = c.measureText(K.n).width, kx = W - 34 - kw - 66;
-      c.fillStyle = K.c + '1f'; rrect(c, kx, 34, kw + 66, 54, 27); c.fill();
-      c.fillStyle = K.c; c.beginPath(); c.arc(kx + 28, 61, 10, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#0f2c5e'; c.fillText(K.n, kx + 48, 72);
-      c.fillStyle = '#0f2c5e'; fit(c, e.when, kx - 60, 66, 700, FD); c.fillText(e.when, 34, 84);
+      c.fillStyle = K.c + '1f'; rrect(c, kx, 40, kw + 66, 54, 27); c.fill();
+      c.fillStyle = K.c; c.beginPath(); c.arc(kx + 28, 67, 10, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#0f2c5e'; c.fillText(K.n, kx + 48, 78);
+      drawBadge(c, e.k, 72, 66, 38);
+      c.fillStyle = '#0f2c5e'; fit(c, e.when, kx - 150, 66, 700, FD); c.fillText(e.when, 128, 90);
       if (e.wasT) {   // a slipped date keeps its old date beside the new one, struck through
-        const x = 34 + c.measureText(e.when).width + 22;
-        c.font = `500 32px ${F}`; c.fillStyle = '#8794aa'; c.fillText(e.wasT, x, 80);
-        c.fillRect(x - 2, 68, c.measureText(e.wasT).width + 4, 3);
+        const x = 128 + c.measureText(e.when).width + 22;
+        c.font = `500 32px ${F}`; c.fillStyle = '#8794aa'; c.fillText(e.wasT, x, 86);
+        c.fillRect(x - 2, 74, c.measureText(e.wasT).width + 4, 3);
       }
       c.fillStyle = '#2f4466'; c.font = `500 41px ${F}`;
-      wrap(c, e.text, W - 68, 3).forEach((ln, k) => c.fillText(ln, 34, 152 + k * 51));
+      wrap(c, e.text, W - 68, 3).forEach((ln, k) => c.fillText(ln, 34, 156 + k * 51));
       c.fillStyle = '#e4e9f1'; c.fillRect(34, H - 104, W - 68, 2);
       let x = 34;
       c.fillStyle = '#0f2c5e'; fit(c, e.pid, 400, 38, 700, F); c.fillText(e.pid, x, H - 42); x += c.measureText(e.pid).width + 18;
       if (p) { c.fillStyle = '#566683'; c.font = `500 38px ${F}`; c.fillText(p.cust, x, H - 42); }
       if (p && p.crit) {
-        c.font = `700 27px ${F}`; const cw = c.measureText('Critical').width + 36;
-        c.fillStyle = '#dc3c3d'; rrect(c, W - 34 - cw, H - 80, cw, 46, 23); c.fill();
-        c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.fillText('Critical', W - 34 - cw / 2, H - 47);
+        // the same "Critical" mark as the Actions notes: a pale red pill with a red dot
+        c.font = `700 27px ${F}`; const cw = c.measureText('Critical').width + 56;
+        c.fillStyle = '#fdeeee'; rrect(c, W - 34 - cw, H - 80, cw, 46, 23); c.fill();
+        c.fillStyle = '#dc3c3d'; c.beginPath(); c.arc(W - 34 - cw + 22, H - 57, 8, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#a8211f'; c.textAlign = 'left'; c.fillText('Critical', W - 34 - cw + 38, H - 47);
       }
       return cv;
     }
@@ -331,21 +364,22 @@
         plane.renderOrder = ants.renderOrder = 2;
         plane.userData = { b };
         ghosts.push({ g, pm, am, ants, N, L, plane });
-        b.from = new T.Vector3(x, LH + CT / 2, z); b.ghost = g;
+        b.from = new T.Vector3(x, LH + CT / 2 + FLOAT, z); b.ghost = g;
       } else {
-        const b = blocks[S.e.i]; b.L = L; b.home = new T.Vector3(x, LH + CT / 2, z);
+        const b = blocks[S.e.i]; b.L = L; b.home = new T.Vector3(x, LH + CT / 2 + FLOAT, z);
       }
     }));
     blocks.forEach((b, n) => {
       const K = KINDS[b.e.k];
-      b.c0 = new T.Color(K.c);
-      b.bodyM = mat(K.c, .5, { emissive: K.c, emissiveIntensity: .06, transparent: true });
+      b.c0 = new T.Color(PAPER);
+      // the sheet itself: thin white paper
+      b.bodyM = mat(PAPER, .8, { emissive: '#ffffff', emissiveIntensity: .15, transparent: true });
       b.cM = new T.MeshStandardMaterial({ map: tex(drawCard(b.e)), roughness: .6, emissive: '#ffffff', emissiveIntensity: .15, transparent: true });
       b.cM.emissiveMap = b.cM.map;
       b.dM = new T.MeshBasicMaterial({ map: tex(drawBig(b.e)), transparent: true, opacity: 0, toneMapped: false });   // unlit: white paper, true colours
       b.body = shadowy(new T.Mesh(unit, b.bodyM));
-      const face = new T.Mesh(topGeo, b.cM); face.position.y = .505; face.scale.set(.95, 1, .88);
-      const face2 = new T.Mesh(topGeo, b.dM); face2.position.y = .507; face2.scale.set(.95, 1, .9); face2.renderOrder = 1;
+      const face = new T.Mesh(topGeo, b.cM); face.position.y = .52; face.scale.set(PX, 1, PZ);
+      const face2 = new T.Mesh(topGeo, b.dM); face2.position.y = .53; face2.scale.set(PX, 1, PZ); face2.renderOrder = 1;
       b.body.add(face, face2); sc.add(b.body);
       b.body.userData = face.userData = face2.userData = { b };
       b.face = face; b.face2 = face2;
@@ -511,7 +545,7 @@
         b.bodyM.color.copy(b.c0).lerp(GREY, fl);
         // the missed date keeps glowing softly
         const pulse = b.e.k === 'missed' && !STILL ? .35 * (.5 + .5 * Math.sin(s * 3.4)) : 0;
-        b.bodyM.emissiveIntensity = (.06 + .12 * b.hov + .1 * b.sel + pulse) * (1 - fl);
+        b.bodyM.emissiveIntensity = .15 + (.12 * b.hov + .1 * b.sel + pulse) * (1 - fl);
         b.body.visible = b.vis > .02;
         b.body.castShadow = b.vis > .5 && fl < .5;
         if (b.dots) {

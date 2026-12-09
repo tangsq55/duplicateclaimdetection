@@ -87,12 +87,30 @@
         if (tok !== pvTok) return;
         pvBoard.style.setProperty('--cols', 3);
         pvBoard.style.setProperty('--lines', 12);
-        pvBoard.style.fontSize = '1.357em';   // remarks 22px on a 1600-wide screen
+        pvBoard.style.fontSize = '1.218em';   // remarks 20px on a 1600-wide screen
         pvBoard.innerHTML = M.map(pvCard).join('');
         // end each remark on the last whole line that fits its card (with "…" when cut)
-        pvBoard.querySelectorAll('.pv-rem').forEach(r => {
-          const lh = parseFloat(getComputedStyle(r).lineHeight) || 1, k = Math.max(1, Math.floor((r.clientHeight + 1) / lh));
+        pvBoard.querySelectorAll('.pv-rem').forEach((r, i) => {
+          const cs = getComputedStyle(r), lh = parseFloat(cs.lineHeight) || 1, k = Math.max(1, Math.floor((r.clientHeight + 1) / lh));
           r.style.setProperty('-webkit-line-clamp', k); r.style.setProperty('line-clamp', k);
+          if (STILL || RM || r.scrollHeight <= r.clientHeight + 2) return;
+          // too long for its card: the whole remark scrolls slowly up through it instead, holds at the end,
+          // then fades back to the top and starts again (at reading pace: about a line every 1.6 s)
+          r.style.removeProperty('-webkit-line-clamp'); r.style.removeProperty('line-clamp');
+          r.innerHTML = `<span>${r.innerHTML}</span>`; r.classList.add('roll');
+          const sp = r.firstChild, dist = r.scrollHeight - r.clientHeight;
+          if (dist < 2) return;
+          const run = dist / (lh / 1.6) * 1000, hold = 2600, back = 700, T = hold + run + hold + back, at = x => x / T;
+          const up = `translateY(${-dist}px)`;
+          sp.animate([
+            { transform: 'none', offset: 0 },
+            { transform: 'none', offset: at(hold), easing: 'ease-in-out' },
+            { transform: up, offset: at(hold + run) },
+            { transform: up, opacity: 1, offset: at(2 * hold + run) },
+            { transform: up, opacity: 0, offset: at(2 * hold + run + back * .45) },
+            { transform: 'none', opacity: 0, offset: at(2 * hold + run + back * .5) },
+            { transform: 'none', opacity: 1, offset: 1 }
+          ], { duration: T, delay: 1300 + i * 70, iterations: Infinity });
         });
         if (STILL) return;
         // each card opens out of the boxes landing on the right, turning up to face the room
@@ -248,7 +266,7 @@
     card.transparent = tape.transparent = true;
     // the company logo printed in the bottom-right corner of each carton's front, like a shipping stamp
     const logoTex = new T.TextureLoader().load(LOGO_ICON, () => { dirty = true; });
-    logoTex.colorSpace = T.SRGBColorSpace; logoTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    logoTex.colorSpace = T.SRGBColorSpace; logoTex.anisotropy = Math.min(8, renderer.capabilities?.getMaxAnisotropy?.() || 1);
     const logoM = mat('#ffffff', .85, { map: logoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const logoCrit = logoM.clone();   // like the carton: critical boxes keep their stamp when the others fade
     const LW = .4, logoG = new T.PlaneGeometry(LW, LW * 154 / 256);
