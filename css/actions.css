@@ -51,21 +51,6 @@ body.presenting .ac-title span {
   display: inline
 }
 
-.ac-hero .cc-head em {
-  align-self: center;
-  margin-left: 1em;
-  padding: .3em .9em;
-  border-radius: 999px;
-  background: #e1f2e6;
-  color: #0b6b2e;
-  font-style: normal;
-  font-weight: 600
-}
-
-.ac-hero .cc-head em:empty {
-  display: none
-}
-
 /* back to all departments: top left, the same place as the details card's Back button
    (.slide.acts > so the general ".slide > *" rule can't make it a full-width row) */
 .slide.acts > .ac-all {

@@ -18,10 +18,9 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
 
   // the totals: under the title and on each department label (red bubble: open actions on critical projects)
   function refresh() {
-    const L = scope(), dn = L.filter(i => done[i]).length;
+    const L = scope();
     $('#acNum').textContent = L.length;
     $('#acWhat').textContent = dept ? `${dept} actions` : 'actions';
-    $('#acDone').textContent = dn ? (dn === L.length ? 'all done' : `${dn} done`) : '';
     lbls.forEach(b => {
       const name = b.dataset.dept, all = ofDept(name), open = all.filter(i => !done[i]), cr = open.filter(isCrit).length;
       b.innerHTML = `<b>${open.length || '✓'}</b><span>${esc(name)}</span>${cr ? `<em>${cr}</em>` : ''}`;
@@ -54,7 +53,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
       ${partners.length ? `<div class="ad-with">Together with ${partners.map(o => `<b style="--c:${DEPT[o].ic}"><i>${icon(DEPT[o])}</i>${esc(o)}</b>`).join('')}</div>` : ''}
       <button class="ad-tick${dn ? ' on' : ''}" id="acTick" aria-pressed="${dn}">
         <i class="ad-check" aria-hidden="true"></i>
-        <span class="ad-tl"><b>${dn ? 'Done' : 'Mark as done'}</b><small>${dn ? 'The note is on the done ledge' : 'The note moves to the done ledge'}</small></span>
+        <span class="ad-tl"><b>${dn ? 'Done' : 'Mark as done'}</b>${dn ? '' : '<small>The note moves to the done ledge</small>'}</span>
         ${dn ? '<em>Undo</em>' : ''}
       </button>`;
     if (flip) { cardEl.classList.remove('flip'); void cardEl.offsetWidth; cardEl.classList.add('flip'); }
@@ -397,19 +396,21 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     const SIDE = new T.Vector3(-8.4, 0, -1.6);
     /* ---- no floor: each department's plinth floats, bobbing gently, over clouds drifting far below;
        the board rises from under the clouds ---- */
-    // far below: a pale sky floor and soft clouds drifting past
+    // far below: a pale sky floor and soft clouds swaying slowly left and right
     const sky = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshBasicMaterial({ color: '#dfe7f2' })); sky.rotation.x = -Math.PI / 2; sky.position.y = -16; sc.add(sky);
     const puffM = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, emissive: '#eef3fa', emissiveIntensity: .35, transparent: true, opacity: .8 });
     const puffG = new T.SphereGeometry(1, 24, 16);
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const clouds = Array.from({ length: 9 }, (_, i) => {
-      const g = new T.Group(), n = 4 + Math.floor(rnd() * 3);
-      for (let j = 0; j < n; j++) { const p = new T.Mesh(puffG, puffM), r = .6 + rnd() * .7; p.scale.set(r * 1.6, r * .45, r); p.position.set((j - n / 2) * 1.2 + rnd() * .4, rnd() * .4, (rnd() - .5) * 1.2); g.add(p); }
-      g.position.set(-24 + i * 6 + rnd() * 3, -8 - rnd() * 4, -10 + rnd() * 16); sc.add(g); return { g, x0: g.position.x, v: .15 + rnd() * .15 };
+    // two staggered rows with clear gaps between them; each sways less than half a gap, so no two ever meet
+    const CLOUD_AT = [[-28, -6], [-14, -6], [0, -6], [14, -6], [28, -6], [-21, -17], [-7, -17], [7, -17], [21, -17]];
+    const clouds = CLOUD_AT.map(([x, z]) => {
+      const g = new T.Group(), n = 3 + Math.floor(rnd() * 2);
+      for (let j = 0; j < n; j++) { const p = new T.Mesh(puffG, puffM), r = .6 + rnd() * .5; p.scale.set(r * 1.5, r * .45, r); p.position.set((j - (n - 1) / 2) * 1.1 + rnd() * .3, rnd() * .35, (rnd() - .5) * 1); g.add(p); }
+      g.position.set(x + (rnd() - .5) * 2, -8 - rnd() * 1.5, z + (rnd() - .5) * 2); sc.add(g); return { g, x0: g.position.x, a: 1.5 + rnd() * .8, w: .12 + rnd() * .08, ph: rnd() * Math.PI * 2 };
     });
     const skyTick = s => {
       syms.forEach((m, k) => { m.y0 = STILL ? 0 : .12 * Math.sin(s * .7 + k * 1.3); });   // each plinth bobs gently
-      clouds.forEach(C => { C.g.position.x = C.x0 + (STILL ? 0 : ((s * C.v + 30) % 60) - 30); });
+      clouds.forEach(C => { C.g.position.x = C.x0 + (STILL ? 0 : C.a * Math.sin(s * C.w + C.ph)); });   // each sways round its own place, never leaving
     };
 
     const critOpen = name => ofDept(name).filter(i => !done[i] && isCrit(i)).length;
