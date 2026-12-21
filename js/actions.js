@@ -454,7 +454,11 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     const look = SL.clone(), lookTo = look.clone();
     let W = 1, H = 1, px = 0, py = 0, ox = 0, oy = 0, dist = SD, distTo = SD, lift = SY, liftTo = SY, yaw = SYAW, yawTo = SYAW;
     const homeView = () => { lookTo.copy(SL); distTo = SD; liftTo = SY; yawTo = SYAW; };
+    // where this page starts, measured on resize only (reading it every frame made the browser redo the layout mid-scroll)
+    let secTop = sec.offsetTop;
+    addEventListener('load', () => { secTop = sec.offsetTop; });
     function resize() {
+      secTop = sec.offsetTop;
       W = sec.clientWidth; H = sec.clientHeight;
       renderer.setSize(W, H, false);
       cam.aspect = W / H; cam.updateProjectionMatrix();
@@ -651,10 +655,12 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
       const was = intro; intro = pres && !!dept && now < introEnd;
       if (intro !== was) sec.classList.toggle('pv-intro', intro);
       // in view = marked on, or already a tenth of the way onto the screen while the page is still turning
-      const top = sec.offsetTop - scrollY, vh = innerHeight;
-      const inView = sec.classList.contains('on') || (sec.offsetTop > 0 && top < vh * .9 && top > -vh * .9);
+      const top = secTop - scrollY, vh = innerHeight;
+      const inView = sec.classList.contains('on') || (secTop > 0 && top < vh * .9 && top > -vh * .9);
       if (!inView) { if (wasOn) { wasOn = false; closeDept(); settle(); } return; }
       if (document.hidden) return;
+      // the page is turning away from here: keep the last picture, draw only the page arriving
+      if (wasOn && ((top < -1 && scrollDir > 0) || (top > 1 && scrollDir < 0))) return;
       // every arrival: the notes start fluttering onto the board while the page is still sliding in
       if (!wasOn) { wasOn = true; restart(); }
       const tx = STILL ? 0 : px, ty = STILL ? 0 : -py;

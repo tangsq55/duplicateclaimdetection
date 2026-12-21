@@ -486,7 +486,10 @@
     let focusB = null, per = null, lastPer = null, pc = 0, pf = 0, hoverL = null;
     const gridC = new T.Vector3(), PU = new T.Vector3(), topEl = sec.querySelector('.dt-top');
     let gridW = 1, gridH = 1, y0 = 0, y1 = 1;
-    function resize() { W = sec.clientWidth; H = sec.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+    // where this page starts, measured on resize only (reading it every frame made the browser redo the layout mid-scroll)
+    let secTop = sec.offsetTop;
+    addEventListener('load', () => { secTop = sec.offsetTop; });
+    function resize() { secTop = sec.offsetTop; W = sec.clientWidth; H = sec.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
     const th = Math.tan(15 * Math.PI / 180), EL = 54 * Math.PI / 180;
     PU.set(0, Math.cos(EL), -Math.sin(EL));   // "up" on screen: the zoomed-in grid stands square to the camera
     // a period's cards in reading order, three to a row at most, a short last row centred
@@ -652,10 +655,12 @@
     }
     function frame(now) {
       requestAnimationFrame(frame);
-      const top = sec.offsetTop - scrollY, vh = innerHeight;
-      const inView = sec.classList.contains('on') || (sec.offsetTop > 0 && top < vh * .9 && top > -vh * .9);
+      const top = secTop - scrollY, vh = innerHeight;
+      const inView = sec.classList.contains('on') || (secTop > 0 && top < vh * .9 && top > -vh * .9);
       if (!inView) { if (wasOn) { wasOn = false; closePeriod(); showTip(null); settle(); } return; }
       if (document.hidden) return;
+      // the page is turning away from here: keep the last picture, draw only the page arriving
+      if (wasOn && ((top < -1 && scrollDir > 0) || (top > 1 && scrollDir < 0))) return;
       if (!wasOn) { wasOn = true; restart(); }
       const tx = STILL ? 0 : px, ty = STILL ? 0 : -py;
       ox += (tx - ox) * .05; oy += (ty - oy) * .05;

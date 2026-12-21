@@ -74,6 +74,8 @@ button {
 .slide {
   background: var(--bg);
   transform-origin: 50% 0;
+  /* each page is kept ready as its own layer, so sliding and fading it during a page turn needs no repainting */
+  will-change: transform, opacity;
   box-shadow: 0 -10px 24px -18px #00000026
 }
 
