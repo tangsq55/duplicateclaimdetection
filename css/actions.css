@@ -20,7 +20,7 @@
 }
 
 body.presenting .slide.acts { padding-top: 4.5vh }
-.slide.acts button:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+.slide.acts button:focus-visible, .slide.acts [data-i]:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
 @keyframes taUp { from { opacity: 0; transform: translateY(.7em) } }
 @keyframes taGrow { from { transform: scaleX(0) } }
 @keyframes taDraw { from { stroke-dasharray: 0 100 } }
@@ -505,3 +505,85 @@ body.presenting .slide.acts { padding-top: 4.5vh }
   outline: 2px solid var(--ink);
   outline-offset: 3px
 }
+
+
+/* ---------- a task's details: the clicked card lifts out and grows into this ---------- */
+.slide.acts .ta-tk, .slide.acts .ta-or { cursor: pointer; transition: translate .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, background .2s, border-color .2s }
+.slide.acts .ta-tk:hover { translate: 0 -2px; border-color: #d4deec; box-shadow: 0 .7em 1.2em -.9em #0f2c5e66 }
+.slide.acts .ta-or:hover { background: #f4f7fb }
+.slide.acts .ta-or { border-radius: .5em }
+.slide.acts .ta-lift { visibility: hidden }
+
+.slide.acts > .ta-dt { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: calc(var(--bar-end) + 1vh) 5vw 3vh }
+.slide.acts > .ta-dt[hidden] { display: none }
+.ta-dt-bg { position: absolute; inset: 0; background: rgba(229, 236, 246, .74) }
+.ta-dt-card { position: relative; width: min(40em, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 1.4em; box-shadow: 0 2.4em 5em -2em #0f2c5e8c, 0 0 0 1px #0f2c5e10; transform-origin: 0 0; outline: none }
+.ta-dt-card::before { content: ""; flex: none; height: .4em; background: var(--c) }
+.ta-dt-in { display: flex; flex-direction: column; gap: 1.05em; padding: 1.1em 1.5em 1.2em; overflow-y: auto; scrollbar-width: thin }
+.ta-dt-in > * { animation: taIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.12s + var(--k, 0) * 55ms) }
+@keyframes taIn { from { opacity: 0; transform: translate(var(--dx, 0), var(--dy, .7em)) } }
+@keyframes taPop { from { transform: scale(0) } 70% { transform: scale(1.25) } }
+@keyframes taPulse { from { transform: scale(1); opacity: .55 } to { transform: scale(2.6); opacity: 0 } }
+
+.ta-dt-who { display: flex; align-items: center; gap: .75em }
+.ta-dt-who > div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25 }
+.ta-dt-who b { font-weight: 650 }
+.ta-dt-who span { font-size: .8em; color: var(--ink3) }
+.ta-dt-x { flex: none; width: 2.2em; height: 2.2em; border: 0; border-radius: 50%; background: #eef2f7; cursor: pointer; color: var(--ink2); transition: background .2s, transform .2s }
+.ta-dt-x:hover { background: #e2e8f1; transform: rotate(90deg) }
+.ta-dt-tags { display: flex; flex-wrap: wrap; gap: .35em; margin-bottom: .45em }
+.ta-dt-tags .ta-tg { font-size: .76em; padding: .22em .65em; border-radius: 999px }
+.ta-tg.ind { background: #eef2f7; color: var(--ink2) }
+.ta-dt-t { margin: 0; font: 700 1.5em/1.2 var(--display); letter-spacing: -.01em }
+.ta-dt-sec { border-top: 1px solid var(--ta-line); padding-top: .85em }
+.ta-dt-sec h4 { margin: 0 0 .5em; font-size: .78em; font-weight: 650; color: var(--ink3) }
+.ta-dt-sum { margin: .2em 0 0; font-size: .84em; color: var(--ink2) }
+.ta-dt-sum b { color: var(--ink) }
+
+/* when: three weeks either side of today, one tick a day */
+.ta-trk { position: relative; height: 3.9em; margin: 0 .5em }
+.ta-trk::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - .35em); height: .7em; background: repeating-linear-gradient(90deg, #dfe5ee 0 1px, transparent 1px calc(100% / 28)) }
+.ta-trk .ln { position: absolute; left: 0; right: 0; top: 50%; height: .3em; margin-top: -.15em; border-radius: 999px; background: #e9eef5 }
+.ta-trk .gap { position: absolute; top: 50%; height: .3em; margin-top: -.15em; border-radius: 999px; background: var(--col); animation: taGrow .7s cubic-bezier(.3, .8, .3, 1) .45s both }
+.ta-trk span { position: absolute; top: 50%; width: 0; height: 0 }
+.ta-trk span i { position: absolute; left: -.5em; top: -.5em; width: 1em; height: 1em; border-radius: 50% }
+.ta-trk .tdy i { background: #fff; box-shadow: inset 0 0 0 .25em #f69320 }
+.ta-trk .due i { background: var(--col); box-shadow: 0 0 0 .22em #fff, 0 .3em .6em -.1em var(--col); animation: taPop .45s cubic-bezier(.3, 1.4, .5, 1) 1s both }
+.ta-trk.late .due i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--col); animation: taPulse 1.8s ease-out 1.5s infinite }
+.ta-trk em { position: absolute; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: .76em }
+.ta-trk .tdy em { top: .95em; color: #c46d00; font-weight: 600 }
+.ta-trk .due em { bottom: .95em; color: var(--col); font-weight: 700 }
+.ta-trk .l em { transform: translateX(-.6em) }
+.ta-trk .r em { transform: translateX(calc(-100% + .6em)) }
+
+/* project: status and the seven phases, the task's own phase ringed */
+.ta-dt-pj { display: flex; align-items: center; gap: .6em; flex-wrap: wrap }
+.ta-dt-pj b { font: 700 1.05em var(--display) }
+.ta-dt-pj > span { color: var(--ink2); font-size: .88em }
+.ta-st { font-style: normal; font-size: .74em; font-weight: 650; padding: .18em .65em; border-radius: 999px; background: var(--t); color: var(--c) }
+.ta-st.s-delayed { --c: #ab2226; --t: #f6d5d7 } .ta-st.s-risk { --c: #8f5c00; --t: #f5e4c3 } .ta-st.s-ontrack, .ta-st.s-shipped { --c: #0b7a20; --t: #d3ecd8 }
+.ta-phs { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3em; margin-top: .7em }
+.ta-phs > div { display: flex; flex-direction: column; align-items: center; gap: .35em; min-width: 0 }
+.ta-phs i { position: relative; display: block; width: 100%; height: .5em; border-radius: 999px; background: #e9eef5; overflow: hidden }
+.ta-phs i::after { content: ""; position: absolute; inset: 0; background: var(--f, transparent); transform-origin: left; animation: taGrow .5s cubic-bezier(.3, .8, .3, 1) both; animation-delay: calc(.5s + var(--k) * 70ms) }
+.ta-phs .d { --f: #9cb2d6 }
+.ta-phs .c { --f: var(--sc, #3b6fd0) }
+.ta-phs span { font-size: .68em; color: var(--ink3); white-space: nowrap }
+.ta-phs .me i { overflow: visible; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--c) }
+.ta-phs .me i::after { border-radius: 999px }
+.ta-phs .me span { color: var(--ink); font-weight: 700 }
+
+/* the person's other open tasks */
+.ta-dt-more { display: flex; flex-direction: column }
+.ta-dt-more button { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; gap: .8em; align-items: center; text-align: left; border: 0; background: none; padding: .45em .4em; border-radius: .6em; cursor: pointer; transition: background .2s }
+.ta-dt-more button:hover { background: #f2f5fa }
+.ta-dt-more button > span:nth-child(2) { font-size: .84em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ta-dt-more small { font-size: .72em; color: var(--ink3) }
+
+/* step through the column it came from */
+.ta-dt-nav { display: flex; align-items: center; justify-content: center; gap: 1em; padding-top: .2em }
+.ta-dt-nav span { font-size: .84em; font-variant-numeric: tabular-nums; min-width: 9em; text-align: center }
+.ta-dt-nav small { display: block; color: var(--ink3); font-size: .9em }
+.ta-dt-nav button { width: 2.3em; height: 2.3em; border: 0; border-radius: 50%; background: #eef2f7; cursor: pointer; font-size: 1.05em; transition: background .2s, transform .15s }
+.ta-dt-nav button:hover { background: #e2e8f1 }
+.ta-dt-nav button:active { transform: scale(.92) }

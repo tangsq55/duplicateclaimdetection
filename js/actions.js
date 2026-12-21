@@ -42,12 +42,12 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
 
   /* ---- pieces ---- */
   const av = (name, c, big) => `<i class="ta-av${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true">${esc(ini(name))}</i>`;
-  const task = (t, k = 0) => `<article class="ta-tk${over(t) ? ' over' : ''}" style="--k:${k}">
+  const task = (t, k = 0) => `<article class="ta-tk${over(t) ? ' over' : ''}" style="--k:${k}" data-i="${t.i}" tabindex="0" role="button" aria-label="${esc(t.t)}: details">
       <div class="ta-tags">${over(t) ? `<b class="ta-tg od">${-t.d}d overdue</b>` : ''}${t.h ? '<b class="ta-tg hi">High</b>' : ''}${t.c ? '<b class="ta-tg cr">Critical</b>' : ''}</div>
       <p>${esc(t.t)}</p><div class="ta-ft">${av(t.pic, TC[t.team])}<b>${esc(t.pic)}</b><span>${esc(t.pid)} · ${esc(t.phase)}</span></div></article>`;
   const flag = t => t.d < 0 ? `<span class="ta-fl o">${-t.d}d overdue</span>` : t.d === 0 ? '<span class="ta-fl s">Due today</span>'
     : t.d <= 6 ? `<span class="ta-fl s">Due in ${t.d}d</span>` : `<span class="ta-fl">${fmt(t.d)}</span>`;
-  const openRow = (t, k) => `<div class="ta-or" style="--k:${k}">${flag(t)}<div><p>${esc(t.t)}</p>
+  const openRow = (t, k) => `<div class="ta-or" style="--k:${k}" data-i="${t.i}" tabindex="0" role="button" aria-label="${esc(t.t)}: details">${flag(t)}<div><p>${esc(t.t)}</p>
       <small>${esc(t.pic)} · ${esc(t.pid)} · ${esc(t.phase)} · ${t.c ? 'Critical' : 'Independent'}${team === 'all' ? ' · ' + esc(t.team) : ''}</small></div></div>`;
   const stats = w => `<div class="ta-stat over"><b data-n="${w.over.length}">${w.over.length}</b><span><strong>Overdue</strong>Past due: act first</span></div>
       <div class="ta-stat hi"><b data-n="${w.hi.length}">${w.hi.length}</b><span><strong>High priority</strong>Due in the next 7 days</span></div>
@@ -92,6 +92,104 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     countUp();
   }
 
+  /* ---- a task's details: the card lifts out of its column and grows into the middle ---- */
+  const dtEl = $('#taDt'), dtCard = $('#taDtCard');
+  const PJ = Object.fromEntries(PIPELINE.map(p => [p.id, p]));
+  const ST = { ontrack: 'On track', risk: 'At risk', delayed: 'Delayed', shipped: 'Shipped' };
+  const fmtY = iso => { const x = new Date(iso + 'T00:00'); return x.getDate() + ' ' + MON[x.getMonth()] + ' ' + x.getFullYear(); };
+  const days = n => n + (n === 1 ? ' day' : ' days');
+  const EASE = 'cubic-bezier(.2, .9, .25, 1)';
+  let dt = null;   // { list: task numbers in the column it came from, k: which one, ctx: the column's name, cont: the column, src: the hidden card }
+  const srcOf = i => (dt.cont && dt.cont.isConnected && dt.cont.querySelector('[data-i="' + i + '"]')) || stage.querySelector('[data-i="' + i + '"]');
+  function hideSrc(el) { if (dt.src) dt.src.classList.remove('ta-lift'); dt.src = el; if (el) el.classList.add('ta-lift'); }
+
+  function fillDetail(dir) {
+    const t = T[dt.list[dt.k]], p = PJ[t.pid], ph = PHASES.findIndex(x => x.name === t.phase), n = dt.list.length;
+    const col = over(t) ? 'var(--ta-over)' : t.d <= 6 ? 'var(--ta-hi)' : 'var(--ta-open)';
+    const X = d => (Math.max(-14, Math.min(14, d)) + 14) / 28 * 100, a = X(0), b = X(t.d), side = v => v < 12 ? ' l' : v > 88 ? ' r' : '';
+    const when = t.d < 0 ? 'Was due <b>' + fmt(t.d) + '</b>, ' + days(-t.d) + ' ago.' : t.d === 0 ? 'Due <b>today</b>, ' + fmt(0) + '.' : 'Due <b>' + fmt(t.d) + '</b>, in ' + days(t.d) + '.';
+    const tag = t.d < 0 ? '<b class="ta-tg od">' + days(-t.d) + ' overdue</b>' : t.d === 0 ? '<b class="ta-tg hi">Due today</b>' : '';
+    const st = p ? (p.done >= PHASES.length ? 'shipped' : p.status) : null;
+    const plan = p ? (p.slip > 0 ? days(p.slip) + ' late' : p.slip < 0 ? days(-p.slip) + ' early' : 'on plan') : '';
+    const more = T.filter(x => x.pic === t.pic && x !== t && !x.ok).sort((x, y) => x.d - y.d).slice(0, 3);
+    dtCard.style.setProperty('--c', TC[t.team]);
+    dtCard.style.setProperty('--dx', dir ? dir * 2 + 'em' : '0px');
+    dtCard.style.setProperty('--dy', dir ? '0px' : '.7em');
+    dtCard.innerHTML = '<div class="ta-dt-in">'
+      + '<header class="ta-dt-who" style="--k:0">' + av(t.pic, TC[t.team], true) + '<div><b>' + esc(t.pic) + '</b><span>' + esc(t.team) + ' · ' + esc(t.disc) + '</span></div><button class="ta-dt-x" data-close aria-label="Close">✕</button></header>'
+      + '<div style="--k:1"><div class="ta-dt-tags">' + tag + (t.h ? '<b class="ta-tg hi">High priority</b>' : '') + (t.c ? '<b class="ta-tg cr">Critical project</b>' : '<b class="ta-tg ind">Independent</b>') + '</div>'
+      + '<h3 class="ta-dt-t" id="taDtTitle">' + esc(t.t) + '</h3></div>'
+      + '<section class="ta-dt-sec" style="--k:2"><h4>When</h4><div class="ta-trk' + (over(t) ? ' late' : '') + '" style="--col:' + col + '"><i class="ln"></i>'
+      + (t.d ? '<i class="gap" style="left:' + Math.min(a, b) + '%;width:' + Math.abs(b - a) + '%;transform-origin:' + (t.d < 0 ? 'right' : 'left') + '"></i>' : '')
+      + '<span class="tdy' + side(a) + '" style="left:' + a + '%"><i></i><em>Today</em></span>'
+      + '<span class="due' + side(b) + '" style="left:' + b + '%"><i></i><em>' + (t.d === 0 ? 'Due today' : 'Due ' + fmt(t.d)) + '</em></span></div>'
+      + '<p class="ta-dt-sum">' + when + '</p></section>'
+      + '<section class="ta-dt-sec" style="--k:3"><h4>Project</h4><div class="ta-dt-pj"><b>' + esc(t.pid) + '</b>' + (p ? '<span>' + esc(p.cust) + '</span><em class="ta-st s-' + st + '">' + ST[st] + '</em>' : '') + '</div>'
+      + '<p class="ta-dt-sum">' + (p ? 'Forecast delivery <b>' + fmtY(p.forecast) + '</b>, ' + plan + '.' : 'No delivery forecast for this project yet.') + ' This task is in <b>' + esc(t.phase) + '</b>.</p>'
+      + '<div class="ta-phs" style="--sc:' + (st === 'delayed' ? '#d9413f' : st === 'risk' ? '#e0a020' : '#2a9d5c') + '">'
+      + PHASES.map((x, k) => '<div class="' + (p && k < p.done ? 'd' : p && k === p.done ? 'c' : '') + (k === ph ? ' me' : '') + '" style="--k:' + k + '" title="' + esc(x.name) + '"><i></i><span>' + esc(x.short) + '</span></div>').join('') + '</div></section>'
+      + (more.length ? '<section class="ta-dt-sec" style="--k:4"><h4>Also open for ' + esc(t.pic) + '</h4><div class="ta-dt-more">'
+        + more.map(m => '<button data-j="' + m.i + '">' + flag(m) + '<span>' + esc(m.t) + '</span><small>' + esc(m.pid) + '</small></button>').join('') + '</div></section>' : '')
+      + (n > 1 ? '<footer class="ta-dt-nav" style="--k:5"><button data-step="-1" aria-label="Previous task">‹</button><span>' + (dt.k + 1) + ' of ' + n + '<small>' + esc(dt.ctx) + '</small></span><button data-step="1" aria-label="Next task">›</button></footer>' : '')
+      + '</div>';
+  }
+
+  function openDetail(i, el) {
+    if (dt) closeDetail(true);
+    const lane = el.closest('.ta-lane'), cont = el.closest('.ta-lane > div, .ta-list');
+    const list = cont ? all('[data-i]', cont).map(x => +x.dataset.i) : [i];
+    const ctx = lane ? lane.querySelector('header b').textContent + (lane.classList.contains('over') ? '' : ' ' + lane.querySelector('header span').textContent) : 'Open tasks' + (who ? ': ' + who : '');
+    dt = { list, k: Math.max(0, list.indexOf(i)), ctx, cont, src: null };
+    fillDetail(0);
+    dtEl.hidden = false;
+    if (!RM) {
+      const r0 = el.getBoundingClientRect(), r1 = dtCard.getBoundingClientRect();
+      dtCard.animate([{ transform: 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px) scale(' + r0.width / r1.width + ',' + r0.height / r1.height + ')', borderRadius: '.8em', boxShadow: '0 0 0 1px #e5eaf1' },
+        { transform: 'none', borderRadius: '1.4em' }], { duration: 560, easing: EASE });
+      dtEl.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+    }
+    hideSrc(el);
+    dtCard.focus({ preventScroll: true });
+  }
+
+  function closeDetail(now) {
+    if (!dt) return;
+    const back = srcOf(dt.list[dt.k]), d = dt;
+    const end = () => { if (d.src) d.src.classList.remove('ta-lift'); dtEl.hidden = true; dtCard.innerHTML = ''; };
+    dt = null;
+    if (now || RM) { end(); return; }
+    if (d.src !== back) { if (d.src) d.src.classList.remove('ta-lift'); d.src = back; if (back) back.classList.add('ta-lift'); }
+    const r1 = dtCard.getBoundingClientRect(), r0 = back && back.getBoundingClientRect();
+    const to = r0 && r0.width ? 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px) scale(' + r0.width / r1.width + ',' + r0.height / r1.height + ')' : 'translateY(1.5em) scale(.94)';
+    dtCard.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+    dtEl.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
+    const a = dtCard.animate([{ transform: 'none', opacity: 1 }, { transform: to, borderRadius: '.8em', opacity: r0 && r0.width ? 1 : 0 }], { duration: 420, easing: EASE, fill: 'forwards' });
+    a.onfinish = () => { end(); a.cancel(); dtEl.firstElementChild.getAnimations().forEach(x => x.cancel()); if (back && back.isConnected) back.focus({ preventScroll: true }); };
+  }
+
+  function stepDetail(dir) {
+    if (!dt || dt.list.length < 2) return;
+    dt.k = (dt.k + dir + dt.list.length) % dt.list.length;
+    hideSrc(srcOf(dt.list[dt.k]));
+    fillDetail(dir);
+    dtCard.querySelector('[data-step="' + dir + '"]')?.focus({ preventScroll: true });
+  }
+  // a task from "Also open for": its person's open tasks become the list to step through
+  function jumpTo(i) {
+    const t = T[i], L = T.filter(x => x.pic === t.pic && !x.ok).sort((x, y) => x.d - y.d).map(x => x.i);
+    dt.list = L; dt.k = L.indexOf(i); dt.ctx = 'Open for ' + t.pic; dt.cont = null;
+    hideSrc(srcOf(i));
+    fillDetail(1);
+  }
+  dtEl.addEventListener('click', e => {
+    const s = e.target.closest('[data-step]'), j = e.target.closest('[data-j]');
+    if (s) stepDetail(+s.dataset.step);
+    else if (j) jumpTo(+j.dataset.j);
+    else if (e.target.closest('[data-close]')) closeDetail();
+  });
+  // the page doesn't turn under an open card
+  dtEl.addEventListener('wheel', e => { e.stopPropagation(); if (!e.target.closest('.ta-dt-in')) e.preventDefault(); }, { passive: false });
+
   /* ---- motion ---- */
   // the sliding pill under the chosen team or priority
   function pill(el) {
@@ -111,6 +209,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   let wasOn = false;
   new MutationObserver(() => {
     const on = sec.classList.contains('on');
+    if (!on && wasOn) closeDetail(true);
     if (on && !wasOn) { pill(teamsEl); all('.ta-seg', stage).forEach(pill); countUp(); }
     wasOn = on;
   }).observe(sec, { attributes: true, attributeFilter: ['class'] });
@@ -119,23 +218,38 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   teamsEl.insertAdjacentHTML('beforeend', `<button data-t="all" aria-pressed="true">All teams</button>`
     + TEAMS.map(t => `<button data-t="${esc(t.k)}" aria-pressed="false">${esc(t.k)}${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</button>`).join(''));
   function setTeam(k) {
+    closeDetail(true);
     team = k; who = null;
     all('[data-t]', teamsEl).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === k)));
     pill(teamsEl); render();
   }
   teamsEl.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && b.dataset.t !== team) setTeam(b.dataset.t); });
   stage.addEventListener('click', e => {
+    const it = e.target.closest('[data-i]');
+    if (it) { openDetail(+it.dataset.i, it); return; }
     const p = e.target.closest('[data-p]'), g = e.target.closest('[data-g]'), c = e.target.closest('[data-clear]');
     if (p) { if (p.dataset.p !== prio) { prio = p.dataset.p; render(); } }
     else if (g) { who = who === g.dataset.g ? null : g.dataset.g; render(); }
     else if (c) { who = null; render(); }
   });
+  stage.addEventListener('keydown', e => {
+    const it = e.target.closest && e.target.matches('[data-i]') ? e.target : null;
+    if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); openDetail(+it.dataset.i, it); }
+  });
   addEventListener('resize', () => { pill(teamsEl); all('.ta-seg', stage).forEach(pill); });
   if (document.fonts) document.fonts.ready.then(() => { pill(teamsEl); all('.ta-seg', stage).forEach(pill); });
   render(); pill(teamsEl);
 
-  // Esc lets go of the picked person or team
+  // with a task open: Esc closes it, ← → step, and the page stays put; otherwise Esc lets go of the picked person or team
   window.actsKey = e => {
+    if (dt) {
+      if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('button')) return false;
+      if (e.key === 'Escape') closeDetail();
+      else if (e.key === 'ArrowLeft') stepDetail(-1);
+      else if (e.key === 'ArrowRight') stepDetail(1);
+      else if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) return false;
+      return true;
+    }
     if (e.key !== 'Escape' || !who || !sec.classList.contains('on')) return false;
     who = null; render(); return true;
   };
