@@ -314,7 +314,8 @@
     // the tag: its printed face covers nearly all of it. TAGH: its height; TILT: how far it stands up from the floor
     // (90° is upright; at 65° it leans back toward the camera's line of sight, so it reads without hiding the tag behind);
     // FOOT: the height of its coloured foot; TT: its thickness
-    const PAPER = '#fdfdff', PX = .97, PZ = .95, TAGH = .9, TILT = 65 * Math.PI / 180, FOOT = .1, TT = .05;
+    const PV = (/[?&]pv=(\w+)/.exec(location.search) || [])[1] || '';   // TEMP: tag forms
+    const PAPER = '#fdfdff', PX = .97, PZ = .95, TAGH = .9, TILT = (PV === 'carton' ? 8 : 65) * Math.PI / 180, FOOT = .1, TT = PV === 'keycap' ? .2 : .05;
     function drawCard(e) {
       const [cv, c] = canvas2d(512, Math.round(512 * (TAGH * PZ) / (CWd * PX))); if (!c) return cv;
       const W = cv.width, H = cv.height;
@@ -446,6 +447,58 @@
         b.dots.count = 0; sc.add(b.dots);
       }
     });
+
+    /* ---- TEMP: tag forms (?pv=plinth|pallet|carton|keycap): each tag gets a 3D object around it ---- */
+    const LIFT = { plinth: .26, pallet: .16, carton: .42 }[PV] || 0;
+    const UP = new T.Vector3(0, 1, 0), pv1 = new T.Vector3(), pv2 = new T.Vector3(), pv3 = new T.Vector3();
+    const rodGeo = new T.CylinderGeometry(1, 1, 1, 10);
+    function between(m, a, c, r) { pv3.subVectors(c, a); const L = pv3.length(); m.position.addVectors(a, c).multiplyScalar(.5); m.scale.set(r, L, r); m.quaternion.setFromUnitVectors(UP, pv3.normalize()); }
+    const plinthGeo = (() => {   // a long, low cushion with rounded ends and soft edges
+      const w = 2.45, d = .62, r = d / 2, sh = new T.Shape();
+      sh.absarc(-w / 2 + r, 0, r, Math.PI / 2, Math.PI * 1.5); sh.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2);
+      const g = new T.ExtrudeGeometry(sh, { depth: .1, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 5, curveSegments: 24 });
+      g.rotateX(-Math.PI / 2); g.translate(0, .06, 0); return g;
+    })();
+    function palletGroup(M) {   // a small pallet: three runners, four deck boards
+      const g = new T.Group();
+      [-1.05, 0, 1.05].forEach(x => { const m = shadowy(new T.Mesh(rbox(.14, .1, .72, .02), M)); m.position.set(x, .05, 0); g.add(m); });
+      [-.29, -.1, .1, .29].forEach(z => { const m = shadowy(new T.Mesh(rbox(2.45, .04, .15, .015), M)); m.position.set(0, .12, z); g.add(m); });
+      return g;
+    }
+    const keyGeo = rbox(1, 1, 1, .22, 3);
+    if (PV) blocks.forEach(b => {
+      b.propM = mat('#f6f8fb', .45, { transparent: true });
+      b.props = new T.Group(); sc.add(b.props);
+      if (PV === 'pallet') { b.woodM = mat('#e6d6b8', .7, { transparent: true }); b.pal = palletGroup(b.woodM); b.props.add(b.pal); }
+      else if (PV === 'carton') {
+        b.box = shadowy(new T.Mesh(rbox(2.5, LIFT, 1.06, .05), b.propM)); b.props.add(b.box);
+        b.tape = new T.Mesh(new T.PlaneGeometry(.34, LIFT * .96), b.footM); b.props.add(b.tape);
+      } else if (PV === 'keycap') { b.body.geometry = keyGeo; }
+      else if (PV === 'plinth') {
+        b.cush = shadowy(new T.Mesh(plinthGeo, b.propM)); b.props.add(b.cush);
+        b.band = shadowy(new T.Mesh(plinthGeo, b.footM)); b.props.add(b.band);
+      }
+    });
+    // after the tag has moved: the object follows it
+    function propTick(b, pm, fl, foot) {
+      if (!b.props) return;
+      if (PV !== 'keycap') b.foot.visible = false;
+      b.props.visible = b.body.visible && pm < .6;
+      if (!b.props.visible) return;
+      b.propM.opacity = b.footM.opacity; b.propM.color.set('#f6f8fb').lerp(GREY, fl);
+      b.body.updateMatrixWorld();
+      const P = (x, z, o) => b.body.localToWorld(o.set(x, 0, z));
+      if (PV === 'pallet') { b.woodM.opacity = b.footM.opacity; b.woodM.color.set('#e6d6b8').lerp(GREY, fl); b.foot.visible = b.body.visible && pm < .98; b.foot.position.y += LIFT; b.pal.position.set(foot.x, Math.max(0, foot.y - LIFT - FOOT * .1), foot.z - .22); }
+      else if (PV === 'carton') {   // the label lies on the lid; a strip of tape in the type's colour down the front
+        const y0 = Math.max(0, foot.y - FOOT * .1);
+        b.box.position.set(foot.x, y0 + LIFT / 2, foot.z - .43); b.tape.position.set(foot.x, y0 + LIFT / 2, foot.z - .43 + .531);
+      }
+      else if (PV === 'plinth') {   // a soft cushion under the tag, with a band of the type's colour round its foot
+        const y0 = Math.max(0, foot.y - FOOT * .1);
+        b.band.position.set(foot.x, y0, foot.z - .2); b.band.scale.set(1.035, .3, 1.12);
+        b.cush.position.set(foot.x, y0 + .05, foot.z - .2);
+      }
+    }
 
     /* ---- motion ---- */
     const clamp = u => Math.max(0, Math.min(1, u));
@@ -585,7 +638,7 @@
         const fl = b.fl = val(b.flT, now);
         b.sel += ((cur === b.e.i ? 1 : 0) - b.sel) * R(.14); b.hov += ((hover === b && cur == null ? 1 : 0) - b.hov) * R(.22);
         // chosen, it rises a little out of its foot; filtered out, it hops as it spins round
-        tg.y += (.12 * b.sel + .25 * Math.sin(Math.PI * fl)) * (1 - pm);
+        tg.y += (.12 * b.sel + .25 * Math.sin(Math.PI * fl) + LIFT) * (1 - pm);
         const g = 1 + .05 * b.hov + .06 * b.sel, cw = CWd + (PW - CWd) * pm, cd = TAGH + (PDp - TAGH) * pm;
         b.body.scale.set(cw * g * (1 + .05 * q), TT * g, cd * g * (1 - .1 * q));
         const wob = STILL ? 0 : fly * Math.sin(s * 5 + b.ord) * .35, spin = b.from ? Math.sin(Math.PI * hp) * .5 : 0;
@@ -610,6 +663,7 @@
         b.body.castShadow = b.vis > .5 && fl < .5;
         b.footM.opacity = b.vis * (1 - pm); b.foot.visible = b.body.visible && pm < .98; b.foot.castShadow = b.body.castShadow;
         b.footM.color.copy(b.f0).lerp(GREY, fl);
+        propTick(b, pm, fl, b.foot.position);
         if (b.dots) {
           b.dots.count = Math.round(34 * clamp(hp)); b.dots.visible = b.dots.count > 0 && pf < .98;
           b.dotM.opacity = (.3 + .65 * Math.max(b.hov, b.sel)) * (1 - .8 * fl) * (1 - pf);
