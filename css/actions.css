@@ -1,106 +1,144 @@
-/* Page 2, Actions: the 3D board, departments and the note details card. */
+/* Page 3, Team actions: this week on the left (overdue first, then the working days),
+   how every team or person stands overall on the right (ring, split bars, the open tasks).
+   Further down: the details card and its step buttons, which the Dates page still uses. */
 
-/* ---------- 2. actions: desks in 3D ---------- */
-.ac-hero {
-  z-index: 3;
-  /* just under the top bar (the slide's own top padding is 4.2vh) */
-  margin: calc(var(--bar-end) - 2vh) 0 auto;
-  pointer-events: none;
-  /* the count stands beside the title, level with its last line */
-  display: flex;
-  align-items: flex-end;
-  transition: opacity .4s, transform .4s cubic-bezier(.2, .8, .2, 1)
-}
-
-/* beside the title, with no rule between the two */
-.ac-hero .cv-count {
-  margin: 0 0 .45em 2em
-}
-
-/* a department's name with "actions" goes on two lines, so it stays clear of the board */
-.ac-hero .cc-head > span {
-  max-width: 6.5em;
-  line-height: 1.15
-}
-
-/* inside a department: below the "All departments" button */
-.acts.in-dept .ac-hero {
-  transform: translateY(3.4em)
-}
-
-.acts.detail .ac-hero {
-  opacity: 0;
-  transform: translateX(-2em)
-}
-
-.ac-title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 4.6em;
-  line-height: 1.02;
-  letter-spacing: -.025em;
-  color: var(--ink)
-}
-
-/* two lines, like the first page's title, so the board can stand closer */
-.ac-title span {
-  display: block
-}
-
-body.presenting .ac-title span {
-  display: inline
-}
-
-/* back to all departments: top left, the same place as the details card's Back button
-   (.slide.acts > so the general ".slide > *" rule can't make it a full-width row) */
-.slide.acts > .ac-all {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  position: absolute;
-  left: 5vw;
-  top: calc(var(--bar-end) + 2vh);
-  z-index: 4;
-  display: inline-flex;
-  padding: .45em 1.15em .45em .9em;
-  border-radius: 999px;
-  background: #fff;
+.slide.acts {
+  --ink: #0f2c5e;
+  --ink2: #55637d;
+  --ink3: #8b97aa;
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --ta-done: #2a9d5c;
+  --ta-open: #3b6fd0;
+  --ta-over: #d9413f;
+  --ta-hi: #b26c00;
+  --ta-line: #e5eaf1;
+  background: #eef2f8;   /* with the same aurora as the first two pages (.ov-aur in overview.css) */
   color: var(--ink);
-  font-weight: 600;
-  box-shadow: 0 10px 24px -14px rgba(15, 44, 94, .5);
-  animation: acallin .4s cubic-bezier(.2, .8, .2, 1);
-  transition: opacity .3s, background .15s
+  padding: calc(var(--bar-end) + 1.6vh) 5vw 3vh;
+  justify-content: flex-start;
+  gap: 1.6vh
 }
 
-@keyframes acallin {
-  from {
-    opacity: 0;
-    transform: translateX(-1em)
-  }
+body.presenting .slide.acts { padding-top: 4.5vh }
+.slide.acts button:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+@keyframes taUp { from { opacity: 0; transform: translateY(.7em) } }
+@keyframes taGrow { from { transform: scaleX(0) } }
+@keyframes taDraw { from { stroke-dasharray: 0 100 } }
+
+/* ---------- the title, the teams and the sample note in one row ---------- */
+.ta-head { display: flex; align-items: center; gap: 1.6em; flex: none }
+.ta-head .ph-title { white-space: nowrap }
+.ta-teams { position: relative; display: flex; gap: .25em; padding: .25em; border-radius: 999px; background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1px #e1e7ef; min-width: 0; overflow-x: auto; scrollbar-width: none }
+.ta-teams button { position: relative; z-index: 1; border: 0; background: none; padding: .45em .95em; border-radius: 999px; cursor: pointer; color: var(--ink2); white-space: nowrap; transition: color .3s }
+.ta-teams button:hover { color: var(--ink) }
+.ta-teams button[aria-pressed="true"] { color: #fff }
+.ta-teams button small { opacity: .7; margin-left: .25em }
+.ta-pill { position: absolute; z-index: 0; top: .25em; bottom: .25em; left: 0; width: 0; border-radius: 999px; background: linear-gradient(180deg, #2459b3, #19499d); box-shadow: 0 .45em 1em -.45em #19499dcc; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1), width .5s cubic-bezier(.3, 1.3, .5, 1) }
+.ta-smp { margin: 0 0 0 auto; flex: none; background: #fdebd5; color: #a35a00; font-size: .76em; font-weight: 650; border-radius: 999px; padding: .25em .9em; cursor: default }
+
+/* ---------- the two cards ---------- */
+.ta-stage { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 1.1em }
+.ta-card { display: flex; flex-direction: column; gap: .9em; min-height: 0; padding: 1.1em 1.2em; background: rgba(255, 255, 255, .88); border: 1px solid #fff; border-radius: 1.3em; box-shadow: 0 1.8em 3em -2.4em #0f2c5e80 }
+.ta-card > header { display: flex; align-items: flex-start; gap: 1em }
+.ta-card h2 { margin: 0; font: 700 1.2em/1.15 var(--display) }
+.ta-note { margin: .2em 0 0; font-size: .8em; color: var(--ink2) }
+.ta-card h3 { margin: 0; font: 650 .9em var(--display) }
+
+/* High priority / All priorities: a white pill slides between them */
+.ta-seg { position: relative; display: inline-flex; flex: none; margin-left: auto; padding: .2em; border-radius: 999px; background: #eef2f7 }
+.ta-seg button { position: relative; z-index: 1; border: 0; background: none; padding: .35em 1em; border-radius: 999px; cursor: pointer; font-size: .82em; color: var(--ink2); transition: color .25s }
+.ta-seg button[aria-pressed="true"] { color: var(--ink); font-weight: 600 }
+.ta-seg i { position: absolute; top: .2em; bottom: .2em; left: 0; width: 0; border-radius: 999px; background: #fff; box-shadow: 0 .2em .5em -.2em #0f2c5e55; transition: transform .35s cubic-bezier(.3, 1.3, .5, 1), width .35s }
+
+/* the three counts */
+.ta-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7em }
+.ta-stat { display: flex; align-items: center; gap: .7em; padding: .6em .85em; border-radius: .9em; background: #f5f7fb }
+.ta-stat b { font: 600 2.2em/1 var(--display); font-variant-numeric: tabular-nums; color: var(--brand) }
+.ta-stat span { font-size: .8em; line-height: 1.25; color: var(--ink2) }
+.ta-stat strong { display: block; color: var(--ink); font-weight: 650; font-size: 1.1em }
+.ta-stat.over { background: #fdecea } .ta-stat.over b { color: var(--ta-over) }
+.ta-stat.hi { background: #fff6e8 } .ta-stat.hi b { color: var(--ta-hi) }
+
+/* the lanes: overdue, then one per working day */
+.ta-lanes { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .55em }
+.ta-lane { display: flex; flex-direction: column; gap: .45em; min-height: 0; padding: .55em; border-radius: .9em; background: #f4f6fa }
+.ta-lane > header { display: flex; justify-content: space-between; align-items: baseline; font-size: .8em; color: var(--ink3); padding: 0 .15em .35em; border-bottom: 1px solid #e3e8ef }
+.ta-lane > header b { color: var(--ink); font-size: 1.12em }
+.ta-lane.over { background: #fdf1f0 } .ta-lane.over > header b { color: var(--ta-over) }
+.ta-lane.today > header b::after { content: " · today"; color: #f69320; font-weight: 600; font-size: .85em }
+.ta-lane > div { display: flex; flex-direction: column; gap: .45em; overflow-y: auto; min-height: 0; scrollbar-width: thin }
+.ta-empty { margin: 0; font-size: .78em; color: var(--ink3); text-align: center; padding: .8em .2em }
+
+/* a task card */
+.ta-tk { display: flex; flex-direction: column; gap: .35em; padding: .6em .7em; background: #fff; border-radius: .8em; border: 1px solid var(--ta-line) }
+.ta-tk.over { background: #fffafa; border-color: #f3c9c5 }
+.ta-tk p { margin: 0; font-size: .86em; line-height: 1.28 }
+.ta-tags { display: flex; flex-wrap: wrap; gap: .25em }
+.ta-tags:empty { display: none }
+.ta-tg { font-size: .66em; font-weight: 700; border-radius: .35em; padding: .05em .45em }
+.ta-tg.hi { background: #fff1dc; color: var(--ta-hi) }
+.ta-tg.cr { background: #e6edf9; color: var(--brand) }
+.ta-tg.od { background: #fdecea; color: var(--ta-over) }
+.ta-ft { display: flex; align-items: center; gap: .4em; font-size: .72em; color: var(--ink3); min-width: 0 }
+.ta-ft b { color: var(--ink); font-weight: 600; white-space: nowrap }
+.ta-ft span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ta-av { flex: none; display: inline-grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; letter-spacing: -.04em; background: var(--c); color: #fff; font: 700 .9em var(--display); font-style: normal }
+.ta-av.big { width: 2.3em; height: 2.3em; font-size: .9em }
+
+/* everyone, overall: the ring and its key */
+.ta-top { display: flex; align-items: center; gap: 1.2em }
+.ta-ring { position: relative; flex: none; width: 7.4em; height: 7.4em }
+.ta-ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
+.ta-ring circle { fill: none; stroke-width: 5 }
+.ta-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center }
+.ta-ring > div b { font: 600 1.9em/1 var(--display) }
+.ta-ring > div span { font-size: .72em; color: var(--ink3) }
+.ta-lg { flex: 1; display: grid; grid-template-columns: .7em 1fr auto; gap: .3em .55em; align-items: center; font-size: .8em }
+.ta-lg i { width: .75em; height: .75em; border-radius: .2em; background: var(--c) }
+.ta-lg b { font-variant-numeric: tabular-nums; text-align: right }
+.ta-lg .tot { grid-column: 2; border-top: 1px solid var(--ta-line); padding-top: .25em }
+.ta-lg .tot + b { border-top: 1px solid var(--ta-line); padding-top: .25em }
+
+/* a team or person, with their split bar: completed, open, overdue */
+.ta-people { display: flex; flex-direction: column; gap: .1em; overflow-y: auto; max-height: 34%; flex: none; scrollbar-width: thin }
+.ta-pr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1em .65em; align-items: center; padding: .45em .5em; border-radius: .8em; border: 0; background: none; text-align: left; cursor: pointer; transition: background .2s }
+.ta-pr:hover { background: #f2f5fa }
+.ta-pr[aria-pressed="true"] { background: #e9effa; box-shadow: inset 0 0 0 1px #cfdcf1 }
+.ta-pr .ta-av { grid-row: span 2 }
+.ta-nm { font-size: .86em; font-weight: 600 }
+.ta-nm small { font-weight: 400; color: var(--ink3); margin-left: .35em }
+.ta-sb { display: flex; height: .55em; border-radius: 999px; overflow: hidden; background: #eef2f7; gap: 2px }
+.ta-sb i { flex: var(--n) 0 0; background: var(--c); transform-origin: left }
+.ta-sbn { font-size: .72em; color: var(--ink3); margin-top: .25em }
+.ta-sbn b { color: var(--ink) }
+.ta-sbn .r { color: var(--ta-over) }
+
+/* the open tasks, overdue first */
+.ta-open { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--ta-line); padding-top: .7em }
+.ta-open > header { display: flex; align-items: baseline; gap: .5em; margin-bottom: .3em }
+.ta-open > header .ta-note { margin: 0 }
+.ta-open > header button { margin-left: auto; border: 0; background: none; color: var(--brand); cursor: pointer; font-size: .78em; padding: .2em .4em; border-radius: .4em }
+.ta-open > header button:hover { background: #eef2f9 }
+.ta-list { overflow-y: auto; min-height: 0; scrollbar-width: thin }
+.ta-or { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: .2em .8em; align-items: center; padding: .5em .2em; border-top: 1px solid var(--ta-line) }
+.ta-or:first-child { border-top: 0 }
+.ta-fl { font-size: .74em; font-weight: 650; color: var(--ink2) }
+.ta-fl.o { color: var(--ta-over) }
+.ta-fl.s { color: var(--ta-hi) }
+.ta-or p { margin: 0; font-size: .84em }
+.ta-or small { display: block; font-size: .7em; color: var(--ink3) }
+
+/* entrances: when the page comes on screen, and again whenever the team, priority or person changes */
+.slide.on.acts .ta-tk { animation: taUp .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 40ms) }
+.slide.on.acts .ta-or { animation: taUp .4s both; animation-delay: calc(var(--k, 0) * 30ms) }
+.slide.on.acts .ta-sb i { animation: taGrow .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--k, 0) * 60ms) }
+.slide.on.acts .ta-ring .v { animation: taDraw 1.1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.1s + var(--k) * .2s) }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.acts *, .slide.acts *::before { animation: none !important; transition: none !important }
 }
 
-.slide.acts > .ac-all[hidden] {
-  display: none
-}
-
-.slide.acts > .ac-all:hover {
-  background: #f1f4f9
-}
-
-.slide.acts.detail > .ac-all {
-  opacity: 0;
-  pointer-events: none
-}
-
-.slide.acts > .ac-all:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px
-}
-
-.w3d-lbl.hov b {
-  transform: scale(1.15)
-}
-
+/* ---------- the details card (used by the Dates page) ---------- */
 /* ---------- action details: looks like the note it came from; the task first, then the project facts ---------- */
 .ad-card {
   border-top: 7px solid var(--c);
@@ -467,4 +505,3 @@ body.presenting .ac-title span {
   outline: 2px solid var(--ink);
   outline-offset: 3px
 }
-

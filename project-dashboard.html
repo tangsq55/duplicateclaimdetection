@@ -75,20 +75,16 @@
   </section>
 
 
-  <!-- 2 · ACTIONS -->
-  <section class="slide acts" data-title="Actions this week">
-    <canvas class="w3d" id="a3d" aria-hidden="true"></canvas>
-    <div class="w3d-labels" id="acLabels" role="list" aria-label="Departments"></div>
-    <button class="ac-all" id="acAll" hidden>‹ All departments</button>
-    <div class="ac-hero">
-      <div class="ac-title">Actions <span>this week</span></div>
-      <div class="cv-count"><div class="cc-head"><b id="acNum"></b><span id="acWhat">actions</span></div></div>
-    </div>
-    <div class="cv-panel" id="acPanel" aria-live="polite">
-      <button class="cv-back" id="acBack">‹ Back</button>
-      <div class="cv-cardwrap"><article class="cv-card ad-card" id="acCard"></article></div>
-      <div class="cv-step"><button class="ac-nav" id="acPrev" aria-label="Previous action">‹</button><span id="acPos"></span><button class="ac-nav" id="acNext" aria-label="Next action">›</button></div>
-    </div>
+  <!-- 3 · TEAM ACTIONS: this week on the left, how everyone stands overall on the right -->
+  <section class="slide acts" data-title="Team actions">
+    <div class="ov-aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ov-dots" aria-hidden="true"></div>
+    <header class="ta-head">
+      <h1 class="ph-title">Team actions</h1>
+      <div class="ta-teams" id="taTeams" role="group" aria-label="Show one team"><i class="ta-pill" aria-hidden="true"></i></div>
+      <p class="ta-smp" title="People, priorities and due dates are made up">Sample tasks</p>
+    </header>
+    <div class="ta-stage" id="taStage"></div>
   </section>
 
   <!-- 3 · DATES: the six periods as lanes, each date a card -->
