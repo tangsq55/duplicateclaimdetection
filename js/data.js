@@ -100,3 +100,23 @@ const DEPTS = [
   { name: 'PMO', tint: '#fef1e2', ic: '#f69320', ico: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>' },
   { name: 'Production', tint: '#eaf6ed', ic: '#008a17', ico: '<path d="M3 20V10l5 3V10l5 3V7l8 4v9z"/><path d="M3 20h18"/>' },
 ];
+
+// Page 1, Overview: the headline numbers and the health of each phase across the active projects.
+// Each phase row adds up to the total: done + ontrack + risk + delayed + todo (not started).
+const OVERVIEW = {
+  total: 13, note: 'Open POs not yet shipped',
+  health: [
+    { k: 'ontrack', name: 'On track', n: 6, note: 'Forecast delivery on plan' },
+    { k: 'risk', name: 'At risk', n: 3, note: 'Delivery slip 1–7 days' },
+    { k: 'delayed', name: 'Delayed', n: 4, note: 'Delivery slip over 7 days' },
+  ],
+  phases: [
+    { name: 'Customer Requirements', done: 13, ontrack: 0, risk: 0, delayed: 0, todo: 0 },
+    { name: 'Design', done: 9, ontrack: 3, risk: 0, delayed: 1, todo: 0 },
+    { name: 'EBOM to MBOM', done: 9, ontrack: 1, risk: 0, delayed: 0, todo: 3 },
+    { name: 'Purchasing', done: 6, ontrack: 1, risk: 1, delayed: 1, todo: 4 },
+    { name: 'Assembly', done: 3, ontrack: 1, risk: 1, delayed: 1, todo: 7 },
+    { name: 'Quality & FAT', done: 1, ontrack: 0, risk: 1, delayed: 1, todo: 10 },
+    { name: 'Shipping', done: 0, ontrack: 1, risk: 0, delayed: 0, todo: 12 },
+  ],
+};

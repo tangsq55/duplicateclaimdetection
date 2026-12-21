@@ -34,25 +34,21 @@
     </div>
   </header>
 
-  <!-- 1 · COVER -->
+  <!-- 1 · OVERVIEW: frosted panels on a blue and orange aurora; the total and health, the phase rose, every phase -->
   <section class="slide cover" data-title="Overview">
-    <canvas class="w3d" id="w3d" aria-hidden="true"></canvas>
-    <div class="w3d-labels" id="w3dLabels" role="list" aria-label="Projects at each stage"></div>
-    <div class="w3d-tags" id="w3dTags"></div>
-    <div class="cv-hero">
-      <h1>Project Status Dashboard</h1>
-      <div class="cv-count" id="cvCount"></div>
-      <div class="cv-detail" id="cvDetail" aria-live="polite"></div>
+    <div class="ov-aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ov-dots" aria-hidden="true"></div>
+    <header class="ov-hd">
+      <p id="ovDate"></p>
+    </header>
+    <div class="ov-grid">
+      <section class="ov-glass ov-sum" id="ovSum"></section>
+      <section class="ov-glass ov-mid">
+        <header><h2>Complete, by phase</h2><p>The bigger the petal, the more projects have finished that phase.</p></header>
+        <div class="ov-rose" id="ovRose" role="img" aria-label="Phase health: projects complete in each phase"></div>
+      </section>
+      <section class="ov-glass ov-side" id="ovSide"></section>
     </div>
-    <div class="cv-panel" id="cvPanel" aria-live="polite">
-      <button class="cv-back" id="cvBack">‹ All machines</button>
-      <div class="cv-phead"><i></i><div><div class="cv-pname" id="cvPName"></div><div class="cv-psub" id="cvPSub"></div></div></div>
-      <div class="cv-cardwrap"><article class="cv-card" id="cvCard"></article></div>
-      <div class="cv-step"><button id="cvPrev" aria-label="Previous project">‹</button><div class="cv-dots" id="cvDots"></div><span id="cvPos"></span><button id="cvNext" aria-label="Next project">›</button></div>
-    </div>
-    <!-- present mode: every project at the chosen machine, as cards -->
-    <div class="pv-head" id="pvHead" aria-live="polite"></div>
-    <div class="pv-board" id="pvBoard"></div>
   </section>
 
   <!-- 3 · CRITICAL -->
