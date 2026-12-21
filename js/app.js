@@ -241,7 +241,6 @@ addEventListener('wheel', e => {
   if (fresh && Math.abs(e.deltaY) > 2) presentShow(pAt + (e.deltaY > 0 ? 1 : -1));
 }, { capture: true, passive: false });
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) pFsSeen = true; else if (presenting && pFsSeen) presentStop(); });
-$('#cvPresent').onclick = presentStart;
 $('#pvPrev').onclick = () => presentShow(pAt - 1);
 $('#pvNext').onclick = () => presentShow(pAt + 1);
 $('#pvExit').onclick = presentStop;

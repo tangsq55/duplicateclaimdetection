@@ -97,8 +97,7 @@ body:has(.slide.on.detail) > .cv-bar {
   transform: translateX(calc(var(--sx, 50px) - 50%))
 }
 
-.cv-links button,
-.cv-present {
+.cv-links button {
   all: unset;
   cursor: pointer;
   border-radius: 999px;
@@ -153,13 +152,14 @@ body:has(.slide.on.detail) > .cv-bar {
   padding: .72em 1.35em;
   font-size: 1.05em;
   line-height: 1.2;
-  background: #f2f4f8;
-  color: var(--ink);
+  background: #19499d;   /* the logo's blue */
+  color: #fff;
+  font-weight: 500;
   transition: background-color .2s, transform .15s
 }
 
 .cv-loginbtn:hover {
-  background: #e6ebf3
+  background: #133c84
 }
 
 .cv-loginbtn:active {
@@ -171,20 +171,7 @@ body:has(.slide.on.detail) > .cv-bar {
   outline-offset: 2px
 }
 
-.cv-present {
-  background: #19499d;   /* the logo's blue */
-  color: #fff;
-  font-weight: 500;
-  padding: .72em 1.5em
-}
-
-.cv-present:hover {
-  background: #133c84;
-  transform: translateY(-1px)
-}
-
-.cv-links button:focus-visible,
-.cv-present:focus-visible {
+.cv-links button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px
 }
