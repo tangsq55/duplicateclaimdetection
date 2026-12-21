@@ -1,7 +1,8 @@
 // Local preview with auto refresh.
 // Run:  node preview-server.js   then open http://localhost:5500 once.
 // Whenever a file in this folder changes, the open tab reloads itself, so no new tab is needed.
-// It listens on 127.0.0.1 only, so nobody else on the network can see the page.
+// It listens on all network cards, so people on the office network can open http://<this PC's IP>:5500.
+// Hidden files and folders (.git and the like) are never served.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -23,7 +24,10 @@ http.createServer((req, res) => {
     return;
   }
   const file = path.join(ROOT, url === '/' ? 'project-dashboard.html' : url);
-  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  const rel = path.relative(ROOT, file);
+  if (rel.startsWith('..') || path.isAbsolute(rel) || rel.split(path.sep).some(p => p.startsWith('.'))) {
+    res.writeHead(403); return res.end();
+  }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
     const ext = path.extname(file).toLowerCase();
@@ -31,7 +35,7 @@ http.createServer((req, res) => {
     if (ext === '.html') data = data.toString().replace('</body>', RELOAD + '</body>');
     res.end(data);
   });
-}).listen(PORT, '127.0.0.1', () => console.log(`Preview: http://localhost:${PORT}`));
+}).listen(PORT, '0.0.0.0', () => console.log(`Preview: http://localhost:${PORT} (office network: http://<this PC's IP>:${PORT})`));
 
 // Tell open tabs to reload when a file changes (debounced: editors save in several steps).
 let timer;
