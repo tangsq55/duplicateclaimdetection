@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team actions: three designs</title>
+<style>
+:root {
+  --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa; --line: #e5eaf1; --brand: #19499d; --orange: #f69320;
+  --done: #2a9d5c; --open: #3b6fd0; --over: #d9413f; --hi: #c77a06; --hi-bg: #fff1dc; --over-bg: #fdecea;
+  --disp: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+}
+* { box-sizing: border-box }
+html { font-size: clamp(12px, min(1.02vw, 1.9vh), 22px) }
+html, body { margin: 0; height: 100% }
+body { color: var(--ink); line-height: 1.35; display: flex; flex-direction: column; overflow: hidden; background: radial-gradient(70% 60% at 50% 35%, #f8fafd, #e9eef5) }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+@keyframes up { from { opacity: 0; transform: translateY(.7rem) } }
+@keyframes grow { from { transform: scaleX(0) } }
+@keyframes draw { from { stroke-dasharray: 0 100 } }
+
+/* top bar, as on the dashboard */
+.tb { flex: none; position: relative; display: flex; align-items: center; margin: 1rem 2.4rem 0; padding: .5rem .6rem .5rem 1.5rem; background: #fff; border-radius: 999px; box-shadow: 0 10px 30px -18px rgba(15, 44, 94, .45) }
+.tb img { height: 1.9rem }
+.tb nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: .3rem }
+.tb nav a { padding: .42rem 1.1rem; border-radius: 999px; color: var(--ink2) }
+.tb nav a.on { background: #eaf0f9; color: var(--ink); font-weight: 600 }
+.tb .login { margin-left: auto; border: 0; background: var(--brand); color: #fff; font-weight: 600; padding: .5rem 1.3rem; border-radius: 999px }
+
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .8rem; padding: 1rem 2.6rem 1.3rem }
+.hd { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap }
+.hd h1 { margin: 0; font: 800 1.9rem/1 var(--disp); letter-spacing: -.02em }
+.dsw { display: flex; gap: .3rem; background: #fff; border-radius: 999px; padding: .22rem; box-shadow: 0 .5rem 1.2rem -.9rem #0f2c5e66 }
+.dsw button { border: 0; background: none; border-radius: 999px; padding: .36rem .95rem; cursor: pointer; color: var(--ink2) }
+.dsw button[aria-pressed="true"] { background: var(--ink); color: #fff }
+.dsw button span { opacity: .55; margin-right: .3rem }
+.smp { margin: 0 0 0 auto; background: #fdebd5; color: #a35a00; font-size: .76rem; font-weight: 650; border-radius: 999px; padding: .2rem .8rem }
+
+/* team chips: the one picked carries a sliding pill */
+.teams { position: relative; display: flex; gap: .3rem; flex: none; padding: .25rem; background: rgba(255, 255, 255, .7); border-radius: 999px; width: max-content; max-width: 100%; box-shadow: inset 0 0 0 1px #e3e8ef }
+.teams button { position: relative; z-index: 1; border: 0; background: none; padding: .42rem .95rem; border-radius: 999px; cursor: pointer; color: var(--ink2); white-space: nowrap; transition: color .3s }
+.teams button[aria-pressed="true"] { color: #fff }
+.teams button small { opacity: .7; margin-left: .2rem }
+.teams .pill { position: absolute; z-index: 0; top: .25rem; bottom: .25rem; left: 0; border-radius: 999px; background: var(--brand); box-shadow: 0 .5rem 1rem -.6rem var(--brand); transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), width .45s cubic-bezier(.3, 1.3, .5, 1) }
+
+.stage { position: relative; flex: 1; min-height: 0 }
+.card { background: rgba(255, 255, 255, .88); border: 1px solid #fff; border-radius: 1.3rem; box-shadow: 0 1.8rem 3rem -2.4rem #0f2c5e80 }
+h2 { margin: 0; font: 700 1.2rem/1.15 var(--disp) }
+h2 + p, .note { margin: .2rem 0 0; font-size: .8rem; color: var(--ink2) }
+h3 { margin: 0; font: 650 .9rem var(--disp) }
+
+/* the priority switch */
+.seg { position: relative; display: inline-flex; padding: .2rem; border-radius: 999px; background: #eef2f7; flex: none }
+.seg button { position: relative; z-index: 1; border: 0; background: none; padding: .3rem .85rem; border-radius: 999px; cursor: pointer; font-size: .82rem; color: var(--ink2); transition: color .25s }
+.seg button[aria-pressed="true"] { color: var(--ink); font-weight: 600 }
+.seg i { position: absolute; top: .2rem; bottom: .2rem; left: .2rem; border-radius: 999px; background: #fff; box-shadow: 0 .2rem .5rem -.2rem #0f2c5e55; transition: transform .35s cubic-bezier(.3, 1.3, .5, 1), width .35s }
+
+/* a task */
+.tk { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: .6rem .7rem; background: #fff; border-radius: .8rem; border: 1px solid var(--line); animation: up .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 40ms) }
+.tk.over { background: #fffafa; border-color: #f3c9c5 }
+.tk p { margin: 0; font-size: .86rem; line-height: 1.28 }
+.tags { display: flex; flex-wrap: wrap; gap: .25rem }
+.tg { font-size: .66rem; font-weight: 700; border-radius: .35rem; padding: .05rem .4rem; letter-spacing: .01em }
+.tg.hi { background: var(--hi-bg); color: var(--hi) }
+.tg.cr { background: #e6edf9; color: var(--brand) }
+.tg.od { background: var(--over-bg); color: var(--over) }
+.ft { display: flex; align-items: center; gap: .4rem; font-size: .72rem; color: var(--ink3); min-width: 0 }
+.ft b { color: var(--ink); font-weight: 600 }
+.ft span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.av { flex: none; display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--c); color: #fff; font: 700 .66rem var(--disp) }
+.av.big { width: 2.3rem; height: 2.3rem; font-size: .9rem }
+.empty { font-size: .78rem; color: var(--ink3); text-align: center; padding: .8rem .2rem }
+
+/* counts */
+.stat { display: flex; align-items: center; gap: .7rem }
+.stat b { font: 600 2.3rem/1 var(--disp); font-variant-numeric: tabular-nums }
+.stat span { font-size: .8rem; line-height: 1.25; color: var(--ink2) }
+.stat span strong { display: block; color: var(--ink); font-weight: 650; font-size: .9rem }
+.stat.over b { color: var(--over) } .stat.hi b { color: var(--hi) } .stat.all b { color: var(--brand) }
+
+/* a person's split bar: completed, open, overdue */
+.sb { display: flex; height: .55rem; border-radius: 999px; overflow: hidden; background: #eef2f7; gap: 2px }
+.sb i { flex: var(--n) 0 0; background: var(--c); transform-origin: left; animation: grow .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--k, 0) * 60ms) }
+.sbn { font-size: .72rem; color: var(--ink3); margin-top: .25rem }
+.sbn b { color: var(--ink) } .sbn .r { color: var(--over) }
+
+/* the ring of everything */
+.ring { position: relative; flex: none }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
+.ring circle { fill: none; stroke-width: 5 }
+.ring .v { animation: draw 1.1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.1s + var(--k) * .2s) }
+.ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center }
+.ring > div b { font: 600 2rem/1 var(--disp) }
+.ring > div span { font-size: .72rem; color: var(--ink3) }
+.lg { display: grid; grid-template-columns: .7rem 1fr auto; gap: .3rem .55rem; align-items: center; font-size: .8rem }
+.lg i { width: .7rem; height: .7rem; border-radius: .2rem; background: var(--c) }
+.lg b { font-variant-numeric: tabular-nums; text-align: right }
+
+/* an open task as a row */
+.or { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) auto; gap: .2rem .8rem; align-items: center; padding: .5rem .2rem; border-top: 1px solid var(--line); animation: up .4s both; animation-delay: calc(var(--k, 0) * 30ms) }
+.or:first-child { border-top: 0 }
+.or .fl { font-size: .74rem; font-weight: 650; color: var(--ink2) }
+.or .fl.o { color: var(--over) } .or .fl.s { color: var(--hi) }
+.or p { margin: 0; font-size: .84rem }
+.or small { display: block; font-size: .7rem; color: var(--ink3) }
+.or .who { display: flex; align-items: center; gap: .35rem; font-size: .76rem; color: var(--ink2) }
+
+/* ======== A · Split: this week on the left, everyone on the right ======== */
+.A { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 1.1rem }
+.A-wk, .A-pp { display: flex; flex-direction: column; gap: .9rem; padding: 1.1rem 1.2rem; min-height: 0 }
+.A-wk > header, .A-pp > header { display: flex; align-items: flex-start; gap: 1rem }
+.A-wk > header .seg { margin-left: auto }
+.A-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem }
+.A-stats .stat { padding: .6rem .8rem; border-radius: .9rem; background: #f5f7fb }
+.A-stats .stat.over { background: var(--over-bg) } .A-stats .stat.hi { background: #fff6e8 }
+.A-lanes { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .55rem }
+.lane { display: flex; flex-direction: column; gap: .45rem; min-height: 0; padding: .55rem; border-radius: .9rem; background: #f4f6fa }
+.lane > header { display: flex; justify-content: space-between; align-items: baseline; font-size: .8rem; color: var(--ink3); padding: 0 .15rem .3rem; border-bottom: 1px solid #e3e8ef }
+.lane > header b { color: var(--ink); font-size: .9rem }
+.lane.over { background: #fdf1f0 } .lane.over > header b { color: var(--over) }
+.lane.today > header b::after { content: " · today"; color: var(--orange); font-weight: 600; font-size: .75rem }
+.lane > div { display: flex; flex-direction: column; gap: .45rem; overflow-y: auto; min-height: 0; scrollbar-width: thin }
+.A-top { display: flex; align-items: center; gap: 1.2rem }
+.A-top .ring { width: 7.6rem; height: 7.6rem }
+.A-top .lg { flex: 1 }
+.A-people { display: flex; flex-direction: column; gap: .15rem; overflow-y: auto; max-height: 34%; scrollbar-width: thin }
+.pr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1rem .65rem; align-items: center; padding: .45rem .5rem; border-radius: .8rem; border: 0; background: none; text-align: left; cursor: pointer; transition: background .2s }
+.pr:hover { background: #f2f5fa } .pr[aria-pressed="true"] { background: #e9effa }
+.pr .nm { font-size: .86rem; font-weight: 600 } .pr .nm small { font-weight: 400; color: var(--ink3); margin-left: .3rem }
+.pr .av { grid-row: span 2 }
+.A-open { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); padding-top: .7rem }
+.A-open > header { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .3rem }
+.A-open > header button { margin-left: auto; border: 0; background: none; color: var(--brand); cursor: pointer; font-size: .78rem }
+.A-list { overflow-y: auto; min-height: 0; scrollbar-width: thin }
+.A-list .or { grid-template-columns: 5.4rem minmax(0, 1fr) }
+.A-list .or .who { display: none }
+
+/* ======== B · People rows: each person is a row through the week ======== */
+.B { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .9rem; padding: 1.1rem 1.2rem }
+.B > header { display: flex; align-items: center; gap: 2rem }
+.B > header .seg { margin-left: auto }
+.B-grid { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 0; overflow: hidden; border-radius: 1rem; border: 1px solid var(--line) }
+.B-grid > div { display: contents }
+.B-c { min-width: 0; min-height: 0; padding: .45rem; border-left: 1px solid var(--line); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: .35rem; overflow: hidden }
+.B-c.h { font-size: .78rem; color: var(--ink3); justify-content: center; padding: .4rem .6rem; background: #f6f8fb; border-top: 0 }
+.B-c.h b { color: var(--ink); font-size: .86rem }
+.B-c.h.over b { color: var(--over) }
+.B-c.h.today b::after { content: " · today"; color: var(--orange); font-size: .72rem }
+.B-c.over { background: #fdf4f3 }
+.B-c.who { border-left: 0; flex-direction: row; align-items: center; gap: .65rem; padding: .5rem .8rem; cursor: pointer; transition: background .2s }
+.B-c.who:hover { background: #f4f7fb }
+.B-c.who.on { background: #e9effa }
+.B-c.who > div { flex: 1; min-width: 0 }
+.B-c.who .nm { font-size: .88rem; font-weight: 600 }
+.B-c.who .nm small { font-weight: 400; color: var(--ink3); margin-left: .3rem; font-size: .72rem }
+.B-c.who .sb { margin-top: .3rem }
+.B .tk { padding: .4rem .5rem; gap: .2rem; border-radius: .6rem }
+.B .tk p { font-size: .76rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.B .tk .ft { font-size: .66rem }
+.B-more { font-size: .7rem; color: var(--brand); text-align: center }
+.B-drawer { position: absolute; left: 1.2rem; right: 1.2rem; bottom: 1.1rem; max-height: 46%; display: flex; flex-direction: column; padding: .9rem 1.1rem; transform: translateY(115%); transition: transform .5s cubic-bezier(.25, .9, .25, 1); z-index: 3; box-shadow: 0 -1rem 3rem -1.4rem #0f2c5e99 }
+.B-drawer.on { transform: none }
+.B-drawer > header { display: flex; align-items: center; gap: .7rem; margin-bottom: .4rem }
+.B-drawer > header button { margin-left: auto; border: 0; background: #eef2f7; border-radius: 999px; padding: .3rem .8rem; cursor: pointer }
+.B-drawer .list { overflow-y: auto; scrollbar-width: thin }
+
+/* ======== C · Two views: this week, and everyone ======== */
+.C { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .8rem }
+.C-tabs { display: flex; gap: .5rem; flex: none }
+.C-tabs button { display: flex; align-items: center; gap: .6rem; border: 0; padding: .55rem 1.1rem .55rem .6rem; border-radius: 1rem; background: rgba(255, 255, 255, .6); cursor: pointer; text-align: left; transition: background .3s, box-shadow .3s }
+.C-tabs button b { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .65rem; background: #eef2f7; font: 700 .95rem var(--disp); transition: background .3s, color .3s }
+.C-tabs button span { font-weight: 600 } .C-tabs button small { display: block; font-weight: 400; font-size: .72rem; color: var(--ink3) }
+.C-tabs button[aria-pressed="true"] { background: #fff; box-shadow: 0 .8rem 1.6rem -1.2rem #0f2c5e88 }
+.C-tabs button[aria-pressed="true"] b { background: var(--brand); color: #fff }
+.C-view { position: relative; flex: 1; min-height: 0; overflow: hidden }
+.C-slide { position: absolute; inset: 0; display: flex; transition: transform .6s cubic-bezier(.25, .9, .25, 1); width: 200% }
+.C-slide > section { width: 50%; height: 100%; padding: 0 .1rem }
+.C-wk { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.1rem }
+.C-side { display: flex; flex-direction: column; gap: .7rem; padding: 1.1rem; min-height: 0 }
+.C-side .stat { padding: .8rem .9rem; border-radius: 1rem; background: #f5f7fb }
+.C-side .stat.over { background: var(--over-bg) } .C-side .stat.hi { background: #fff6e8 }
+.C-side .seg { align-self: flex-start }
+.C-ag { padding: 1rem 1.2rem; overflow-y: auto; min-height: 0; scrollbar-width: thin }
+.C-day { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .8rem; padding: .7rem 0; border-top: 1px solid var(--line) }
+.C-day:first-child { border-top: 0 }
+.C-day > header b { display: block; font: 700 1.05rem var(--disp) }
+.C-day > header span { font-size: .76rem; color: var(--ink3) }
+.C-day.over > header b { color: var(--over) }
+.C-day.today > header span::after { content: " · today"; color: var(--orange); font-weight: 600 }
+.C-day > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .55rem }
+.C-pp { display: grid; grid-template-columns: 16rem minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.1rem }
+.C-ring { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.2rem }
+.C-ring .ring { width: 10rem; height: 10rem }
+.C-ring .lg { width: 100% }
+.C-list, .C-open { padding: 1.1rem 1.2rem; min-height: 0; display: flex; flex-direction: column; gap: .6rem }
+.C-list > div, .C-open > div { overflow-y: auto; min-height: 0; scrollbar-width: thin }
+.C-list .pr { width: 100% }
+</style></head><body>
+<header class="tb"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation"><nav><a>Overview</a><a>Phases</a><a class="on">Actions</a><a>Dates</a></nav><button class="login">Login</button></header>
+<main>
+  <div class="hd"><h1>Team actions</h1><div class="dsw" id="dsw"></div><p class="smp">Sample tasks: people, priorities and due dates are made up</p></div>
+  <div class="teams" id="teams"><i class="pill"></i></div>
+  <div class="stage" id="stage"></div>
+</main>
+<script>
+/* SAMPLE DATA: the dashboard has no people in charge, priorities or due dates yet, so these tasks are made up.
+   d: due, in days from today (negative = past); h: high priority; c: on a critical project; ok: completed */
+const TEAMS = [
+  { k: 'Sales', label: 'Sales' }, { k: 'Product Development', label: 'Product Development', sub: 'ME/EE/SW' }, { k: 'PMO', label: 'PMO' },
+  { k: 'Purchasing', label: 'Purchasing' }, { k: 'Production', label: 'Production' }, { k: 'Quality', label: 'Quality' }, { k: 'Logistics', label: 'Logistics' }];
+const TC = { Sales: '#7a5cc7', 'Product Development': '#13a0a8', PMO: '#f69320', Purchasing: '#1f5bbd', Production: '#008a17', Quality: '#c2417a', Logistics: '#5a6b85' };
+const RAW = [
+  ['Product Development', 'Priya', 'Electrical', 'X2611', 'Design', -8, 1, 0, 0, 'Freeze the PLC I/O list'],
+  ['Product Development', 'Hakim', 'Software', 'X2611', 'Design', -1, 1, 1, 0, 'Sign off the motion sequence'],
+  ['Product Development', 'Daniel', 'Mechanical', 'X2610', 'Design', 0, 1, 1, 0, 'Finalise the dispensing head layout'],
+  ['Product Development', 'Priya', 'Electrical', 'X2613', 'Design', 1, 1, 1, 0, 'Release electrical schematic rev B'],
+  ['Product Development', 'Hakim', 'Software', 'X2605', 'Design', 2, 0, 0, 0, 'Vision recipe for the new tray'],
+  ['Product Development', 'Priya', 'Electrical', 'X2610', 'Design', 2, 1, 1, 0, 'Release the cabinet layout'],
+  ['Product Development', 'Daniel', 'Mechanical', 'X2608', 'Design', 3, 0, 0, 0, 'Check frame deflection with the new gantry'],
+  ['Product Development', 'Hakim', 'Software', 'X2614', 'Assembly', 6, 0, 0, 0, 'HMI screens for manual mode'],
+  ['Product Development', 'Daniel', 'Mechanical', 'X2602', 'Quality & FAT', -3, 1, 1, 1, 'FAT checklist for the mechanism'],
+  ['Product Development', 'Hakim', 'Software', 'X2602', 'Quality & FAT', -2, 0, 0, 1, 'Fix the alarm reset bug'],
+  ['Product Development', 'Daniel', 'Mechanical', 'X2609', 'Design', -5, 0, 0, 1, 'Issue the gripper drawings'],
+  ['Product Development', 'Daniel', 'Mechanical', 'X2606', 'Design', -9, 0, 0, 1, 'Update the guarding drawings'],
+  ['Product Development', 'Priya', 'Electrical', 'X2615', 'Design', 9, 0, 0, 0, 'Cable schedule'],
+  ['Product Development', 'Daniel', 'Mechanical', 'X2617', 'Design', 12, 0, 0, 0, 'Concept review'],
+  ['Purchasing', 'Hafiz', 'Purchasing', 'X2608', 'Purchasing', -4, 1, 1, 0, 'Chase the servo motor ETA'],
+  ['Purchasing', 'Hafiz', 'Purchasing', 'X2605', 'Purchasing', 1, 1, 1, 0, 'Confirm the vacuum pump delivery'],
+  ['Purchasing', 'Nora', 'Purchasing', 'X2612', 'Purchasing', 0, 1, 0, 0, 'Second quote for the linear guides'],
+  ['Purchasing', 'Nora', 'Purchasing', 'X2609', 'Purchasing', 3, 0, 0, 0, 'Raise the PO for sensors'],
+  ['Purchasing', 'Hafiz', 'Purchasing', 'X2606', 'Purchasing', -6, 0, 0, 1, 'Order the extrusion profiles'],
+  ['Purchasing', 'Hafiz', 'Purchasing', 'X2614', 'Purchasing', -2, 0, 0, 1, 'Pay the deposit for the robot'],
+  ['Purchasing', 'Nora', 'Purchasing', 'X2611', 'Purchasing', 8, 0, 0, 0, 'Supplier visit for the frame'],
+  ['PMO', 'Mei Ling', 'PMO', 'X2605', 'Assembly', 2, 1, 1, 0, 'Send the revised delivery date to the customer'],
+  ['PMO', 'Ravi', 'PMO', 'X2611', 'Design', -2, 1, 0, 0, 'Weekly report to the customer'],
+  ['PMO', 'Ravi', 'PMO', 'X2612', 'Design', 3, 0, 0, 0, 'Kick-off minutes'],
+  ['PMO', 'Mei Ling', 'PMO', 'X2602', 'Quality & FAT', -7, 0, 0, 1, 'Book the FAT date'],
+  ['PMO', 'Mei Ling', 'PMO', 'X2615', 'Customer Requirements', 10, 0, 0, 0, 'Spec sign-off'],
+  ['Production', 'Kumar', 'Assembly', 'X2605', 'Assembly', 1, 1, 1, 0, 'Finish the base frame assembly'],
+  ['Production', 'Faizal', 'Wiring', 'X2609', 'Assembly', 3, 1, 0, 0, 'Wire the main cabinet'],
+  ['Production', 'Kumar', 'Assembly', 'X2602', 'Quality & FAT', -1, 0, 1, 0, 'Pack the spare parts'],
+  ['Production', 'Faizal', 'Wiring', 'X2614', 'Assembly', -9, 0, 0, 1, 'Mount the conveyor'],
+  ['Production', 'Kumar', 'Assembly', 'X2606', 'Assembly', 7, 0, 0, 0, 'Align the turntable'],
+  ['Quality', 'Grace', 'QC', 'X2602', 'Quality & FAT', 0, 1, 1, 0, 'Run the FAT with the customer'],
+  ['Quality', 'Imran', 'QC', 'X2605', 'Assembly', 6, 0, 0, 0, 'Incoming inspection of machined parts'],
+  ['Quality', 'Grace', 'QC', 'X2608', 'Purchasing', -3, 0, 0, 1, 'Approve the supplier inspection report'],
+  ['Quality', 'Imran', 'QC', 'X2611', 'Design', 2, 0, 0, 0, 'Review the design FMEA'],
+  ['Sales', 'Aiman', 'Sales', 'X2617', 'Customer Requirements', 1, 1, 0, 0, 'Send the quotation revision'],
+  ['Sales', 'Siti', 'Sales', 'X2615', 'Customer Requirements', -4, 0, 0, 0, 'Collect the customer URS'],
+  ['Sales', 'Aiman', 'Sales', 'X2612', 'Customer Requirements', -10, 0, 0, 1, 'Close the PO terms'],
+  ['Sales', 'Siti', 'Sales', 'X2609', 'Customer Requirements', 6, 0, 0, 0, 'Follow up the PO'],
+  ['Logistics', 'Wei Jie', 'Logistics', 'X2602', 'Shipping', 3, 1, 1, 0, 'Book the crate and forwarder'],
+  ['Logistics', 'Wei Jie', 'Logistics', 'X2606', 'Shipping', 6, 0, 0, 0, 'Export documents'],
+  ['Logistics', 'Wei Jie', 'Logistics', 'X2614', 'Shipping', -12, 0, 0, 1, 'Ship the spare parts kit'],
+];
+const T = RAW.map(([team, pic, disc, pid, phase, d, h, c, ok, t], i) => ({ i, team, pic, disc, pid, phase, d, h: !!h, c: !!c, ok: !!ok, t }));
+
+/* ---- dates ---- */
+const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const now = new Date(), TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const at = d => new Date(TODAY.getTime() + d * DAY);
+const fmt = d => { const x = at(d); return `${WD[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]}`; };
+const fmtL = d => { const x = at(d); return `${x.getDate()} ${MON[x.getMonth()]} ${x.getFullYear()}`; };
+// the working days of the next seven; a task due at the weekend sits on the Friday before
+const DAYS = [0, 1, 2, 3, 4, 5, 6].filter(d => ![0, 6].includes(at(d).getDay()));
+const laneOf = t => DAYS.reduce((a, d) => d <= t.d ? d : a, DAYS[0]);
+
+/* ---- helpers ---- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const over = t => !t.ok && t.d < 0, inWeek = t => !t.ok && t.d >= 0 && t.d <= 6;
+let team = 'all', prio = 'high', who = null, design = 0;
+const pool = () => T.filter(t => team === 'all' || t.team === team);
+// with every team showing, a row is a team; with one team, a row is a person
+const groups = () => {
+  const L = pool(), key = team === 'all' ? 'team' : 'pic', names = [...new Set(L.map(t => t[key]))];
+  return names.map(n => { const G = L.filter(t => t[key] === n); return { n, key, sub: team === 'all' ? (n => `${n} ${n === 1 ? 'person' : 'people'}`)(new Set(G.map(t => t.pic)).size) : G[0].disc, c: TC[G[0].team], L: G,
+    done: G.filter(t => t.ok).length, open: G.filter(t => !t.ok && !over(t)).length, over: G.filter(over).length }; });
+};
+const ini = s => s.split(' ').map(w => w[0]).join('').slice(0, 2);
+const weekList = () => { const L = pool(); return { over: L.filter(over).sort((a, b) => a.d - b.d), week: L.filter(t => inWeek(t) && (prio === 'all' || t.h)), all: L.filter(inWeek), hi: L.filter(t => inWeek(t) && t.h) }; };
+const flag = t => t.d < 0 ? `<span class="fl o">${-t.d}d overdue</span>` : t.d === 0 ? '<span class="fl s">Due today</span>' : t.d <= 6 ? `<span class="fl s">Due in ${t.d}d</span>` : `<span class="fl">${fmt(t.d)}</span>`;
+function task(t, k = 0) {
+  return `<article class="tk ${over(t) ? 'over' : ''}" style="--k:${k}"><div class="tags">${over(t) ? `<b class="tg od">${-t.d}d overdue</b>` : ''}${t.h ? '<b class="tg hi">High</b>' : ''}${t.c ? '<b class="tg cr">Critical</b>' : ''}</div>
+    <p>${esc(t.t)}</p><div class="ft"><i class="av" style="--c:${TC[t.team]}">${ini(t.pic)}</i><b>${esc(t.pic)}</b><span>${esc(t.pid)} · ${esc(t.phase)}</span></div></article>`;
+}
+const openRow = (t, k) => `<div class="or" style="--k:${k}">${flag(t)}<div><p>${esc(t.t)}</p><small>${esc(t.pid)} · ${esc(t.phase)} · ${t.c ? 'Critical' : 'Independent'}${team === 'all' ? ' · ' + esc(t.team) : ''}</small></div><span class="who"><i class="av" style="--c:${TC[t.team]}">${ini(t.pic)}</i>${esc(t.pic)}</span></div>`;
+const openOf = g => (g ? g.L : pool()).filter(t => !t.ok).sort((a, b) => a.d - b.d);
+const stats = (w, cls = '') => `<div class="stat over ${cls}"><b data-n="${w.over.length}">${w.over.length}</b><span><strong>Overdue</strong>Past due: act first</span></div>
+  <div class="stat hi ${cls}"><b data-n="${w.hi.length}">${w.hi.length}</b><span><strong>High priority</strong>Due in the next 7 days</span></div>
+  <div class="stat all ${cls}"><b data-n="${w.all.length}">${w.all.length}</b><span><strong>All due this week</strong>Any priority</span></div>`;
+const segHTML = () => `<div class="seg" role="group" aria-label="Priority"><i></i><button data-p="high" aria-pressed="${prio === 'high'}">High priority</button><button data-p="all" aria-pressed="${prio === 'all'}">All priorities</button></div>`;
+function ring() {
+  const G = groups(), d = G.reduce((a, g) => a + g.done, 0), o = G.reduce((a, g) => a + g.open, 0), v = G.reduce((a, g) => a + g.over, 0), n = d + o + v || 1;
+  let s = 0; const seg = [[d, 'var(--done)'], [o, 'var(--open)'], [v, 'var(--over)']].map(([x, c], k) => { const len = x / n * 100, r = x ? `<circle class="v" r="16" cx="20" cy="20" pathLength="100" stroke="${c}" style="stroke-dasharray:${Math.max(0, len - 1.2).toFixed(2)} 100;stroke-dashoffset:${(-s).toFixed(2)};--k:${k}"/>` : ''; s += len; return r; }).join('');
+  return { svg: `<div class="ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" stroke="#eef2f7"/>${seg}</svg><div><b data-n="${Math.round(d / n * 100)}" data-suf="%">${Math.round(d / n * 100)}%</b><span>completed</span></div></div>`,
+    lg: `<div class="lg"><i style="--c:var(--done)"></i>Completed<b>${d}</b><i style="--c:var(--open)"></i>Open, not yet due<b>${o}</b><i style="--c:var(--over)"></i>Overdue<b>${v}</b><span></span>Total tasks<b>${n}</b></div>` };
+}
+const bar = (g, k) => `<div class="sb"><i style="--n:${g.done};--c:var(--done);--k:${k}"></i><i style="--n:${g.open};--c:var(--open);--k:${k}"></i><i style="--n:${g.over};--c:var(--over);--k:${k}"></i></div>
+  <div class="sbn"><b>${g.done}</b> completed · <b>${g.open}</b> open · <b class="${g.over ? 'r' : ''}">${g.over}</b> overdue</div>`;
+const person = (g, k) => `<button class="pr" data-g="${esc(g.n)}" aria-pressed="${who === g.n}"><i class="av big" style="--c:${g.c}">${ini(g.n)}</i><span class="nm">${esc(g.n)}<small>${esc(g.sub)}</small></span><span>${bar(g, k)}</span></button>`;
+function lanes(w, wrapCls) {
+  const ov = w.over.length ? `<section class="lane over"><header><b>Overdue</b><span>${w.over.length}</span></header><div>${w.over.map(task).join('')}</div></section>` : '';
+  return ov + DAYS.map(d => { const L = w.week.filter(t => laneOf(t) === d);
+    return `<section class="lane ${d === 0 ? 'today' : ''}"><header><b>${WD[at(d).getDay()]}</b><span>${at(d).getDate()} ${MON[at(d).getMonth()]}</span></header><div>${L.map((t, k) => task(t, k + 2)).join('') || `<p class="empty">No ${prio === 'high' ? 'high-priority ' : ''}task</p>`}</div></section>`; }).join('');
+}
+const rangeLine = () => `Due ${fmt(0)} to ${fmt(6)}. Overdue tasks come first, whatever their priority.`;
+
+/* ======== the three designs ======== */
+const DES = [
+  { name: 'Split', render(el) {
+    const w = weekList(), G = groups(), sel = G.find(g => g.n === who), r = ring();
+    el.innerHTML = `<div class="A"><section class="card A-wk"><header><div><h2>This week</h2><p>${rangeLine()}</p></div>${segHTML()}</header>
+        <div class="A-stats">${stats(w)}</div><div class="A-lanes">${lanes(w)}</div></section>
+      <section class="card A-pp"><header><div><h2>Everyone, overall</h2><p>All tasks, completed, open and overdue. Pick ${team === 'all' ? 'a team' : 'a person'} to list the open ones.</p></div></header>
+        <div class="A-top">${r.svg}${r.lg}</div>
+        <div class="A-people">${G.map(person).join('')}</div>
+        <div class="A-open"><header><h3>Open tasks${sel ? ' · ' + esc(sel.n) : ''}</h3><span class="note">overdue first</span>${sel ? '<button data-clear>Show all</button>' : ''}</header>
+          <div class="A-list">${openOf(sel).map(openRow).join('')}</div></div></section></div>`;
+  } },
+  { name: 'People rows', render(el) {
+    const w = weekList(), G = groups(), sel = G.find(g => g.n === who);
+    const cols = `16rem ${w.over.length ? 'minmax(0,1fr) ' : ''}repeat(${DAYS.length}, minmax(0, 1fr))`;
+    const cell = (L, cls) => `<div class="B-c ${cls}">${L.slice(0, 2).map((t, k) => task(t, k)).join('')}${L.length > 2 ? `<span class="B-more">+${L.length - 2} more</span>` : ''}</div>`;
+    const showW = new Set(w.week.map(t => t.i));
+    el.innerHTML = `<div class="B card"><header><div><h2>This week, ${team === 'all' ? 'team' : 'person'} by ${team === 'all' ? 'team' : 'person'}</h2><p>${rangeLine()}</p></div>
+        <div class="stat over"><b data-n="${w.over.length}">${w.over.length}</b><span><strong>Overdue</strong>act first</span></div>
+        <div class="stat hi"><b data-n="${w.hi.length}">${w.hi.length}</b><span><strong>High priority</strong>next 7 days</span></div>
+        <div class="stat all"><b data-n="${w.all.length}">${w.all.length}</b><span><strong>All due</strong>this week</span></div>${segHTML()}</header>
+      <div class="B-grid" style="grid-template-columns:${cols};grid-template-rows:2.6rem">
+        <div><div class="B-c h" style="border-left:0">${team === 'all' ? 'Team' : 'Person in charge'} · overall</div>${w.over.length ? '<div class="B-c h over"><b>Overdue</b></div>' : ''}${DAYS.map(d => `<div class="B-c h ${d === 0 ? 'today' : ''}"><b>${WD[at(d).getDay()]}</b>${at(d).getDate()} ${MON[at(d).getMonth()]}</div>`).join('')}</div>
+        ${G.map((g, k) => `<div><div class="B-c who ${who === g.n ? 'on' : ''}" data-g="${esc(g.n)}"><i class="av big" style="--c:${g.c}">${ini(g.n)}</i><div><div class="nm">${esc(g.n)}<small>${esc(g.sub)}</small></div>${bar(g, k)}</div></div>
+          ${w.over.length ? cell(g.L.filter(over), 'over') : ''}${DAYS.map(d => cell(g.L.filter(t => showW.has(t.i) && laneOf(t) === d), '')).join('')}</div>`).join('')}
+      </div>
+      <section class="card B-drawer ${sel ? 'on' : ''}"><header>${sel ? `<i class="av big" style="--c:${sel.c}">${ini(sel.n)}</i><div><h3>Open tasks · ${esc(sel.n)}</h3><span class="note">${openOf(sel).length} open, overdue first</span></div><button data-clear>Close</button>` : ''}</header>
+        <div class="list">${sel ? openOf(sel).map(openRow).join('') : ''}</div></section></div>`;
+  } },
+  { name: 'Two views', render(el, keepTab) {
+    const w = weekList(), G = groups(), sel = G.find(g => g.n === who), r = ring(), tab = keepTab ?? 0;
+    const days = [...(w.over.length ? [{ k: 'over', L: w.over }] : []), ...DAYS.map(d => ({ k: d, L: w.week.filter(t => laneOf(t) === d) }))];
+    el.innerHTML = `<div class="C"><div class="C-tabs">
+        <button data-tab="0" aria-pressed="${tab === 0}"><b>${w.over.length + w.week.length}</b><span>This week<small>${prio === 'high' ? 'Overdue and high priority' : 'Overdue and everything due'}</small></span></button>
+        <button data-tab="1" aria-pressed="${tab === 1}"><b>${G.length}</b><span>Everyone<small>How each ${team === 'all' ? 'team' : 'person'} stands overall</small></span></button></div>
+      <div class="C-view"><div class="C-slide" style="transform:translateX(${-tab * 50}%)">
+        <section class="C-wk"><aside class="card C-side"><h2>This week</h2><p class="note">${rangeLine()}</p>${stats(w)}${segHTML()}</aside>
+          <div class="card C-ag">${days.map(({ k, L }) => `<div class="C-day ${k === 'over' ? 'over' : k === 0 ? 'today' : ''}"><header>${k === 'over' ? '<b>Overdue</b><span>act first</span>' : `<b>${WD[at(k).getDay()]}</b><span>${at(k).getDate()} ${MON[at(k).getMonth()]}</span>`}</header>
+            <div>${L.map((t, i) => task(t, i)).join('') || `<p class="empty" style="text-align:left">No ${prio === 'high' ? 'high-priority ' : ''}task</p>`}</div></div>`).join('')}</div></section>
+        <section class="C-pp"><div class="card C-ring">${r.svg}${r.lg}</div>
+          <div class="card C-list"><h3>${team === 'all' ? 'Teams' : 'People in charge'}</h3><div>${G.map(person).join('')}</div></div>
+          <div class="card C-open"><h3>Open tasks${sel ? ' · ' + esc(sel.n) : ''} <span class="note">overdue first</span></h3><div>${openOf(sel).map(openRow).join('')}</div></div></section>
+      </div></div></div>`;
+  } },
+];
+
+/* ---- wiring ---- */
+const stage = $('#stage'), teamsEl = $('#teams');
+teamsEl.insertAdjacentHTML('beforeend', `<button data-t="all" aria-pressed="true">All teams</button>` + TEAMS.map(t => `<button data-t="${t.k}" aria-pressed="false">${t.label}${t.sub ? `<small>${t.sub}</small>` : ''}</button>`).join(''));
+$('#dsw').innerHTML = DES.map((d, i) => `<button data-d="${i}" aria-pressed="${i === 0}"><span>${i + 1}</span>${d.name}</button>`).join('');
+function movePill(el) { const b = $('[aria-pressed="true"]', el), p = $(':scope > i', el) || $('.pill', el); if (b && p) { p.style.width = b.offsetWidth + 'px'; p.style.transform = `translateX(${b.offsetLeft}px)`; } }
+function countUp() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $$('[data-n]', stage).forEach((b, i) => { const to = +b.dataset.n, suf = b.dataset.suf || ''; b.textContent = 0 + suf;
+    const t0 = performance.now() + i * 40; (function f(n) { const k = Math.max(0, Math.min(1, (n - t0) / 700)); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(f); })(t0); });
+}
+function render(keepTab) {
+  DES[design].render(stage, keepTab);
+  $$('.seg', stage).forEach(movePill); movePill(teamsEl); countUp();
+}
+const curTab = () => { const b = $('.C-tabs [aria-pressed="true"]', stage); return b ? +b.dataset.tab : undefined; };
+teamsEl.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; team = b.dataset.t; who = null;
+  $$('[data-t]', teamsEl).forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(curTab()); });
+$('#dsw').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; design = +b.dataset.d; who = null;
+  $$('[data-d]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); history.replaceState(null, '', '#' + design); });
+stage.addEventListener('click', e => {
+  const p = e.target.closest('[data-p]'), g = e.target.closest('[data-g]'), c = e.target.closest('[data-clear]'), tb = e.target.closest('[data-tab]');
+  if (p) { prio = p.dataset.p; render(curTab()); }
+  else if (g) { who = who === g.dataset.g ? null : g.dataset.g; render(curTab()); }
+  else if (c) { who = null; render(curTab()); }
+  else if (tb) { const k = +tb.dataset.tab; $$('.C-tabs button', stage).forEach(x => x.setAttribute('aria-pressed', String(x === tb))); $('.C-slide', stage).style.transform = `translateX(${-k * 50}%)`; }
+});
+addEventListener('resize', () => { movePill(teamsEl); $$('.seg', stage).forEach(movePill); });
+design = Math.min(2, +(location.hash.slice(1) || 0)) || 0;
+$$('[data-d]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.d === design)));
+render();
+if (document.fonts) document.fonts.ready.then(() => movePill(teamsEl));
+</script>
+</body></html>
