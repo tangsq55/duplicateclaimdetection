@@ -101,6 +101,87 @@ const DEPTS = [
   { name: 'Production', tint: '#eaf6ed', ic: '#008a17', ico: '<path d="M3 20V10l5 3V10l5 3V7l8 4v9z"/><path d="M3 20h18"/>' },
 ];
 
+// Page 2, Projects by phase. Each project runs through the seven phases in order.
+// done: how many phases are complete; pct: how much of the phase after them is complete;
+// status: that phase's status (ontrack, risk or delayed); forecast: forecast delivery; slip: forecast minus planned, in days.
+// A project with all seven phases done is shipped. Optional detail: name, sector, model, po (PO date), plan and fc
+// (planned and forecast window of each phase), disc (design progress by discipline, [name, %]),
+// sample: true when plan and fc are placeholders (the page then labels the chart "Sample dates");
+// demo: true when the whole project is made up (its dial is marked "Sample").
+const PHASES = [
+  { short: 'Req.', name: 'Customer Requirements' },
+  { short: 'Design', name: 'Design' },
+  { short: 'BOM', name: 'EBOM to MBOM' },
+  { short: 'Purch.', name: 'Purchasing' },
+  { short: 'Assy', name: 'Assembly' },
+  { short: 'FAT', name: 'Quality & FAT' },
+  { short: 'Ship', name: 'Shipping' },
+];
+const PIPELINE = [
+  { id: 'X2605', cust: 'Customer A', pm: 'Aiman', done: 4, pct: 5, status: 'delayed', forecast: '2027-02-04', slip: 16,
+    name: 'Inline Underfill Dispenser', sector: 'Semiconductor', model: 'SD1-X', po: '2026-08-28',
+    // each phase's planned window and forecast window [start, end], Req. to Ship (read off the project's phase timeline chart)
+    plan: [['2026-08-28', '2026-09-07'], ['2026-09-04', '2026-10-16'], ['2026-10-09', '2026-10-23'], ['2026-10-20', '2026-12-01'], ['2026-12-01', '2026-12-29'], ['2026-12-29', '2027-01-12'], ['2027-01-12', '2027-01-19']],
+    fc: [['2026-08-28', '2026-09-07'], ['2026-09-04', '2026-10-16'], ['2026-10-25', '2026-11-08'], ['2026-11-05', '2026-12-16'], ['2026-12-16', '2027-01-14'], ['2027-01-14', '2027-01-28'], ['2027-01-28', '2027-02-04']],
+    // design progress by discipline (Product Development)
+    disc: [['Mechanical (ME team)', 100], ['Electrical (EE team)', 100], ['Software (SW team)', 100]] },
+  { id: 'X2608', cust: 'Customer G', pm: 'Hafiz', done: 3, pct: 19, status: 'delayed', forecast: '2027-03-11', slip: 12,
+    // SAMPLE phase dates, made up to fit this project's forecast, slip, current phase and % (replace with the real ones, then remove sample)
+    sample: true,
+    plan: [['2026-09-23', '2026-10-03'], ['2026-10-03', '2026-11-14'], ['2026-11-14', '2026-11-28'], ['2026-11-28', '2027-01-09'], ['2027-01-09', '2027-02-06'], ['2027-02-06', '2027-02-20'], ['2027-02-20', '2027-02-27']],
+    fc: [['2026-09-23', '2026-10-07'], ['2026-10-11', '2026-11-22'], ['2026-11-25', '2026-12-09'], ['2026-12-13', '2027-01-23'], ['2027-01-23', '2027-02-19'], ['2027-02-19', '2027-03-04'], ['2027-03-04', '2027-03-11']] },
+  { id: 'X2602', cust: 'Customer B', pm: 'Mei Ling', done: 5, pct: 7, status: 'delayed', forecast: '2027-01-07', slip: 10,
+    // SAMPLE phase dates, made up to fit this project's forecast, slip, current phase and % (replace with the real ones, then remove sample)
+    sample: true,
+    plan: [['2026-07-24', '2026-08-03'], ['2026-08-03', '2026-09-14'], ['2026-09-14', '2026-09-28'], ['2026-09-28', '2026-11-09'], ['2026-11-09', '2026-12-07'], ['2026-12-07', '2026-12-21'], ['2026-12-21', '2026-12-28']],
+    fc: [['2026-07-24', '2026-08-05'], ['2026-08-07', '2026-09-18'], ['2026-09-21', '2026-10-05'], ['2026-10-07', '2026-11-18'], ['2026-11-20', '2026-12-18'], ['2026-12-20', '2027-01-01'], ['2027-01-01', '2027-01-07']] },
+  { id: 'X2611', cust: 'Customer C', pm: 'Ravi', done: 1, pct: 52, status: 'delayed', forecast: '2027-04-12', slip: 9,
+    // SAMPLE phase dates, made up to fit this project's forecast, slip, current phase and % (replace with the real ones, then remove sample)
+    sample: true,
+    plan: [['2026-10-28', '2026-11-07'], ['2026-11-07', '2026-12-19'], ['2026-12-19', '2027-01-02'], ['2027-01-02', '2027-02-13'], ['2027-02-13', '2027-03-13'], ['2027-03-13', '2027-03-27'], ['2027-03-27', '2027-04-03']],
+    fc: [['2026-10-28', '2026-11-19'], ['2026-12-01', '2027-01-08'], ['2027-01-08', '2027-01-21'], ['2027-01-21', '2027-02-27'], ['2027-02-27', '2027-03-24'], ['2027-03-24', '2027-04-06'], ['2027-04-06', '2027-04-12']] },
+  { id: 'X2614', cust: 'Customer D', pm: 'Mei Ling', done: 2, pct: 40, status: 'ontrack', forecast: '2027-03-26', slip: 0,
+    // SAMPLE PROJECT, made up so the On track / At risk / Shipped filters have something to show (delete when real ones are added)
+    demo: true, sample: true, name: 'Sample project',
+    plan: [['2026-10-20', '2026-10-30'], ['2026-10-30', '2026-12-11'], ['2026-12-11', '2026-12-25'], ['2026-12-25', '2027-02-05'], ['2027-02-05', '2027-03-05'], ['2027-03-05', '2027-03-19'], ['2027-03-19', '2027-03-26']],
+    fc: [['2026-10-20', '2026-11-01'], ['2026-11-02', '2026-12-14'], ['2026-12-16', '2026-12-29'], ['2026-12-29', '2027-02-07'], ['2027-02-07', '2027-03-06'], ['2027-03-06', '2027-03-19'], ['2027-03-19', '2027-03-26']] },
+  { id: 'X2609', cust: 'Customer E', pm: 'Aiman', done: 4, pct: 35, status: 'risk', forecast: '2027-02-15', slip: 5,
+    // SAMPLE PROJECT, made up so the On track / At risk / Shipped filters have something to show (delete when real ones are added)
+    demo: true, sample: true, name: 'Sample project',
+    plan: [['2026-09-06', '2026-09-16'], ['2026-09-16', '2026-10-28'], ['2026-10-28', '2026-11-11'], ['2026-11-11', '2026-12-23'], ['2026-12-23', '2027-01-20'], ['2027-01-20', '2027-02-03'], ['2027-02-03', '2027-02-10']],
+    fc: [['2026-09-06', '2026-09-13'], ['2026-09-10', '2026-10-22'], ['2026-10-18', '2026-11-01'], ['2026-10-29', '2026-12-10'], ['2026-12-07', '2027-01-16'], ['2027-01-16', '2027-02-05'], ['2027-02-05', '2027-02-15']] },
+  { id: 'X2615', cust: 'Customer I', pm: 'Ravi', done: 0, pct: 60, status: 'ontrack', forecast: '2027-05-20', slip: 0,
+    // SAMPLE PROJECT, made up so the On track / At risk / Shipped filters have something to show (delete when real ones are added)
+    demo: true, sample: true, name: 'Sample project',
+    plan: [['2026-12-14', '2026-12-24'], ['2026-12-24', '2027-02-04'], ['2027-02-04', '2027-02-18'], ['2027-02-18', '2027-04-01'], ['2027-04-01', '2027-04-29'], ['2027-04-29', '2027-05-13'], ['2027-05-13', '2027-05-20']],
+    fc: [['2026-12-15', '2026-12-25'], ['2026-12-25', '2027-02-05'], ['2027-02-05', '2027-02-19'], ['2027-02-19', '2027-04-01'], ['2027-04-01', '2027-04-29'], ['2027-04-29', '2027-05-13'], ['2027-05-13', '2027-05-20']] },
+  { id: 'X2617', cust: 'Customer J', pm: 'Hafiz', done: 3, pct: 55, status: 'ontrack', forecast: '2027-02-26', slip: -3,
+    // SAMPLE PROJECT, made up so the On track / At risk / Shipped filters have something to show (delete when real ones are added)
+    demo: true, sample: true, name: 'Sample project',
+    plan: [['2026-09-25', '2026-10-05'], ['2026-10-05', '2026-11-16'], ['2026-11-16', '2026-11-30'], ['2026-11-30', '2027-01-11'], ['2027-01-11', '2027-02-08'], ['2027-02-08', '2027-02-22'], ['2027-02-22', '2027-03-01']],
+    fc: [['2026-09-25', '2026-10-05'], ['2026-10-04', '2026-11-15'], ['2026-11-15', '2026-11-29'], ['2026-11-28', '2027-01-09'], ['2027-01-09', '2027-02-05'], ['2027-02-05', '2027-02-19'], ['2027-02-19', '2027-02-26']] },
+  { id: 'X2612', cust: 'Customer K', pm: 'Mei Ling', done: 1, pct: 70, status: 'risk', forecast: '2027-04-30', slip: 4,
+    // SAMPLE PROJECT, made up so the On track / At risk / Shipped filters have something to show (delete when real ones are added)
+    demo: true, sample: true, name: 'Sample project',
+    plan: [['2026-11-20', '2026-11-30'], ['2026-11-30', '2027-01-11'], ['2027-01-11', '2027-01-25'], ['2027-01-25', '2027-03-08'], ['2027-03-08', '2027-04-05'], ['2027-04-05', '2027-04-19'], ['2027-04-19', '2027-04-26']],
+    fc: [['2026-11-20', '2026-11-24'], ['2026-11-19', '2027-01-04'], ['2027-01-04', '2027-01-19'], ['2027-01-19', '2027-03-07'], ['2027-03-07', '2027-04-07'], ['2027-04-07', '2027-04-22'], ['2027-04-22', '2027-04-30']] },
+  { id: 'X2606', cust: 'Customer L', pm: 'Aiman', done: 5, pct: 48, status: 'risk', forecast: '2027-01-15', slip: 6,
+    // SAMPLE PROJECT, made up so the On track / At risk / Shipped filters have something to show (delete when real ones are added)
+    demo: true, sample: true, name: 'Sample project',
+    plan: [['2026-08-05', '2026-08-15'], ['2026-08-15', '2026-09-26'], ['2026-09-26', '2026-10-10'], ['2026-10-10', '2026-11-21'], ['2026-11-21', '2026-12-19'], ['2026-12-19', '2027-01-02'], ['2027-01-02', '2027-01-09']],
+    fc: [['2026-08-05', '2026-08-13'], ['2026-08-12', '2026-09-23'], ['2026-09-21', '2026-10-05'], ['2026-10-03', '2026-11-14'], ['2026-11-12', '2026-12-10'], ['2026-12-09', '2027-01-03'], ['2027-01-03', '2027-01-15']] },
+  { id: 'X2598', cust: 'Customer F', pm: 'Ravi', done: 7, pct: 0, status: 'ontrack', forecast: '2026-11-20', slip: 3,
+    // SAMPLE PROJECT, made up so the On track / At risk / Shipped filters have something to show (delete when real ones are added)
+    demo: true, sample: true, name: 'Sample project',
+    plan: [['2026-06-13', '2026-06-23'], ['2026-06-23', '2026-08-04'], ['2026-08-04', '2026-08-18'], ['2026-08-18', '2026-09-29'], ['2026-09-29', '2026-10-27'], ['2026-10-27', '2026-11-10'], ['2026-11-10', '2026-11-17']],
+    fc: [['2026-06-13', '2026-06-23'], ['2026-06-23', '2026-08-05'], ['2026-08-05', '2026-08-19'], ['2026-08-19', '2026-10-01'], ['2026-10-01', '2026-10-29'], ['2026-10-29', '2026-11-13'], ['2026-11-13', '2026-11-20']] },
+  { id: 'X2601', cust: 'Customer H', pm: 'Hafiz', done: 7, pct: 0, status: 'ontrack', forecast: '2026-12-11', slip: 0,
+    // SAMPLE PROJECT, made up so the On track / At risk / Shipped filters have something to show (delete when real ones are added)
+    demo: true, sample: true, name: 'Sample project',
+    plan: [['2026-07-07', '2026-07-17'], ['2026-07-17', '2026-08-28'], ['2026-08-28', '2026-09-11'], ['2026-09-11', '2026-10-23'], ['2026-10-23', '2026-11-20'], ['2026-11-20', '2026-12-04'], ['2026-12-04', '2026-12-11']],
+    fc: [['2026-07-07', '2026-07-17'], ['2026-07-17', '2026-08-28'], ['2026-08-28', '2026-09-11'], ['2026-09-11', '2026-10-23'], ['2026-10-23', '2026-11-20'], ['2026-11-20', '2026-12-04'], ['2026-12-04', '2026-12-11']] },
+];
+
 // Page 1, Overview: the headline numbers and the health of each phase across the active projects.
 // Each phase row adds up to the total: done + ontrack + risk + delayed + todo (not started).
 const OVERVIEW = {

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/overview.css">
   <link rel="stylesheet" href="css/topbar.css">
   <link rel="stylesheet" href="css/project-card.css">
+  <link rel="stylesheet" href="css/phases.css">
   <link rel="stylesheet" href="css/actions.css">
   <link rel="stylesheet" href="css/dates.css">
   <link rel="stylesheet" href="css/controls.css">
@@ -26,8 +27,9 @@
     <nav class="cv-links" id="cvLinks" aria-label="Pages">
       <i class="cv-ind" id="cvInd" aria-hidden="true"></i>
       <button data-go="0" data-t="Overview" aria-current="page">Overview</button>
-      <button data-go="1" data-t="Actions">Actions</button>
-      <button data-go="2" data-t="Dates">Dates</button>
+      <button data-go="1" data-t="Phases">Phases</button>
+      <button data-go="2" data-t="Actions">Actions</button>
+      <button data-go="3" data-t="Dates">Dates</button>
     </nav>
     <div class="cv-acts">
       <button class="cv-loginbtn" id="cvLoginBtn" type="button">Login</button>
@@ -51,7 +53,27 @@
     </div>
   </section>
 
-  <!-- 3 · CRITICAL -->
+  <!-- 2 · PROJECTS BY PHASE: a dial per project; a click turns it over into the project detail -->
+  <section class="slide phases" data-title="Projects by phase">
+    <div class="ov-aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ov-dots" aria-hidden="true"></div>
+    <header class="ph-head">
+      <h1 class="ph-title">Projects by phase</h1>
+      <p class="ph-sub">Every project with the status of each phase. Slip is forecast minus planned delivery, in days.</p>
+    </header>
+    <div class="ph-bar">
+      <div class="ph-filters" id="phFilters" role="group" aria-label="Show projects">
+        <i class="ph-pill" id="phPill" aria-hidden="true"></i>
+        <button data-f="active" aria-pressed="true">All active</button>
+        <button data-f="ontrack" aria-pressed="false">On track</button>
+        <button data-f="risk" aria-pressed="false">At risk</button>
+        <button data-f="delayed" aria-pressed="false">Delayed</button>
+        <button data-f="shipped" aria-pressed="false">Shipped</button>
+      </div>
+    </div>
+    <div class="ph-stage" id="phStage"><div class="ph-empty" id="phEmpty" hidden></div></div>
+  </section>
+
 
   <!-- 2 · ACTIONS -->
   <section class="slide acts" data-title="Actions this week">
@@ -89,7 +111,7 @@
   <div class="progress-top" aria-hidden="true"><span id="ptop"></span></div>
   <nav class="nav" aria-label="Slides">
     <button id="prev" aria-label="Previous slide">‹</button>
-    <span class="count" id="count">1 / 3</span>
+    <span class="count" id="count">1 / 4</span>
     <button id="next" aria-label="Next slide">›</button>
     <button id="fs" aria-label="Full screen" title="Full screen (F)"><svg width="16" height="16" viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -116,6 +138,7 @@
   <script src="js/shared.js"></script>
   <script src="js/logo-icon.js"></script>
   <script src="js/overview.js"></script>
+  <script src="js/phases.js"></script>
   <script src="js/actions.js"></script>
   <script src="js/dates.js"></script>
   <script src="js/app.js"></script>

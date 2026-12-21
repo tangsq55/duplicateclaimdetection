@@ -1,0 +1,387 @@
+/* Page 2, Projects by phase: a dial per project; click one and it steps aside and grows while its details build up beside it.
+   Data: PHASES and PIPELINE in data.js. Uses $, esc and RM from shared.js. */
+(function () {
+  const sec = $('.slide.phases'); if (!sec) return;
+  const stage = $('#phStage'), filters = $('#phFilters'), pill = $('#phPill'), empty = $('#phEmpty');
+  const N = PHASES.length, DAY = 864e5;
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  const fmt = t => `${String(t.getUTCDate()).padStart(2, '0')} ${MON[t.getUTCMonth()]} ${String(t.getUTCFullYear()).slice(2)}`;
+  const fmtL = t => `${String(t.getUTCDate()).padStart(2, '0')} ${MON[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
+  const shipped = p => p.done >= N;
+  const statusOf = p => shipped(p) ? 'shipped' : p.status;
+  const kindOf = (p, i) => i < p.done ? 'done' : i === p.done ? 'act' : 'todo';
+  const planned = p => new Date(day(p.forecast).getTime() - p.slip * DAY);   // slip = forecast minus planned
+  const slipTxt = s => (s > 0 ? '+' : s < 0 ? '−' : '') + Math.abs(s) + 'd';
+  const ST = { ontrack: 'On track', risk: 'At risk', delayed: 'Delayed', shipped: 'Shipped' };
+  const EMPTY = { active: 'No active projects.', ontrack: 'No projects on track right now.', risk: 'No projects at risk right now.', delayed: 'No delayed projects right now.', shipped: 'No shipped projects yet.' };
+  const byId = Object.fromEntries(PIPELINE.map(p => [p.id, p]));
+  const ease = u => 1 - Math.pow(1 - u, 3);
+  const now0 = new Date(), TODAY = new Date(Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()));
+
+  stage.insertAdjacentHTML('beforeend', '<div class="ph-dials" id="phDials"></div><div class="ph-tt" id="phTt"></div>' +
+    '<div class="ph-tt" id="phPdTip"></div>');
+  sec.insertAdjacentHTML('beforeend', '<div class="pd" id="phPd" role="region" aria-label="Project details"></div>' +
+    '<button class="ph-back" id="phBack" tabindex="-1"><span aria-hidden="true">‹</span>Back</button>');   // Back sits on top of the open dial
+  const wrap = $('#phDials'), tt = $('#phTt'), pd = $('#phPd'), pdTip = $('#phPdTip'), back = $('#phBack');
+
+  /* ---------------- the dials ---------------- */
+  // angles in degrees clockwise from the top
+  const SEG = 360 / N, GAP = 1.9, R0 = 83, R1 = 109, RMID = (R0 + R1) / 2, RO = 119, RL = 141;
+  const pt = (r, a) => { const t = a * Math.PI / 180; return [r * Math.sin(t), -r * Math.cos(t)]; };
+  const f2 = n => n.toFixed(2);
+  function sector(a0, a1, r0 = R0, r1 = R1) {
+    if (a1 - a0 < .05) return '';
+    const L = a1 - a0 > 180 ? 1 : 0, [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0);
+    return `M${f2(x0)} ${f2(y0)}A${r1} ${r1} 0 ${L} 1 ${f2(x1)} ${f2(y1)}L${f2(x2)} ${f2(y2)}A${r0} ${r0} 0 ${L} 0 ${f2(x3)} ${f2(y3)}Z`;
+  }
+  function arc(r, a0, a1) {
+    if (a1 - a0 < .05) return '';
+    const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1);
+    return `M${f2(x0)} ${f2(y0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f2(x1)} ${f2(y1)}`;
+  }
+  const maxSlip = Math.max(10, ...PIPELINE.map(p => Math.abs(p.slip)));
+  const overDeg = p => Math.max(0, p.slip) / maxSlip * 46;   // the red overrun past the top: 46° for the biggest slip
+
+  function dialSVG(p) {
+    let segs = '', lbls = '';
+    PHASES.forEach((ph, i) => {
+      const a0 = i * SEG + GAP, a1 = (i + 1) * SEG - GAP, mid = (a0 + a1) / 2, kind = kindOf(p, i), [px, py] = pt(7, mid);
+      let inner;
+      if (kind === 'done') { const [cx, cy] = pt(RMID, mid); inner = `<path d="${sector(a0, a1)}"/><path class="ck" d="M${f2(cx - 5)} ${f2(cy + .3)}l3.4 3.4 6.4-6.6"/>`; }
+      else if (kind === 'todo') inner = `<path d="${sector(a0, a1)}"/>`;
+      else inner = `<path class="bg" d="${sector(a0, a1)}"/><path class="fill" d=""/>`;
+      segs += `<g class="seg ${kind}" data-i="${i}" style="--px:${f2(px)}px;--py:${f2(py)}px"><g class="pop">${inner}</g></g>`;
+      const [lx, ly] = pt(RL, mid);
+      lbls += `<text class="lbl${kind === 'act' ? ' act' : ''}" x="${f2(lx)}" y="${f2(ly)}">${esc(ph.short)}</text>`;
+    });
+    const [m0x, m0y] = pt(RO - 7, 0), [m1x, m1y] = pt(RO + 7, 0);
+    return `<svg class="dial" viewBox="-168 -168 336 336" aria-hidden="true">
+      <circle class="ctr-ring" r="${R0 - 9}"/>${segs}
+      <circle class="tip-dot" r="5.2" cx="0" cy="${-RMID}" style="opacity:0"/>
+      <g class="ov" style="opacity:0"><line class="pmark" x1="${f2(m0x)}" y1="${f2(m0y)}" x2="${f2(m1x)}" y2="${f2(m1y)}"/>
+        <path class="over" d=""/><circle class="fdot" r="4.6" cx="0" cy="${-RO}"/><path class="over-hit" d="${arc(RO, 0, Math.max(4, overDeg(p)))}"/></g>
+      ${lbls}
+      <g class="ctr"><text class="ctr-ph" y="-30">${esc(shipped(p) ? 'Shipped' : PHASES[p.done].name)}</text>
+        <text class="ctr-pc" y="16">${shipped(p) ? '✓' : '0%'}</text>
+        <text class="ctr-dt" y="44">${fmt(day(p.forecast))}</text><text class="ctr-sl" y="64">${slipTxt(0)}</text></g>
+    </svg>`;
+  }
+
+  wrap.innerHTML = PIPELINE.map(p => `<div class="dc s-${statusOf(p)}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.id)}, open detail">
+    <div class="flip"><div class="face">${dialSVG(p)}
+      <div class="cap"><b>${esc(p.id)}</b><span>${esc(p.cust)} · ${esc(p.pm)}</span><br><span class="chip">${ST[statusOf(p)]}</span>${p.demo ? '<span class="chip demo" title="A made-up project in data.js">Sample</span>' : ''}</div></div></div></div>`).join('');
+  const cards = [...wrap.children], shown = () => cards.filter(c => !c.hidden);
+
+  // the fill, the travelling tip, the % and slip counting up, the overrun growing
+  const anims = new Map();
+  function draw(card, u, v) {   // u: fill progress 0..1, v: overrun progress 0..1
+    const p = byId[card.dataset.id], svg = card.querySelector('.dial');
+    if (!shipped(p)) {
+      const i = p.done, a0 = i * SEG + GAP, a1 = (i + 1) * SEG - GAP, a = a0 + (a1 - a0) * p.pct / 100 * u;
+      svg.querySelector('.seg.act .fill').setAttribute('d', sector(a0, a));
+      const [tx, ty] = pt(RMID, a), dot = svg.querySelector('.tip-dot');
+      dot.setAttribute('cx', f2(tx)); dot.setAttribute('cy', f2(ty)); dot.style.opacity = u > 0 ? 1 : 0;
+      svg.querySelector('.ctr-pc').textContent = Math.round(p.pct * u) + '%';
+    }
+    const od = overDeg(p) * v, g = svg.querySelector('.ov');
+    g.style.opacity = v > 0 ? 1 : 0;
+    g.querySelector('.over').setAttribute('d', arc(RO, 0, od));
+    const [fx, fy] = pt(RO, od), fd = g.querySelector('.fdot'); fd.setAttribute('cx', f2(fx)); fd.setAttribute('cy', f2(fy));
+    svg.querySelector('.ctr-sl').textContent = slipTxt(Math.round(p.slip * v));
+  }
+  // sweep in: segments one by one, dial after dial (k: its place in the row)
+  function intro(card, k) {
+    card.classList.remove('go', 'ready'); void card.offsetWidth;
+    if (anims.has(card)) cancelAnimationFrame(anims.get(card));
+    if (RM) { draw(card, 1, 1); card.classList.add('ready'); return; }
+    const base = 150 + k * 260;
+    card.querySelectorAll('.seg').forEach((s, i) => s.style.setProperty('--d', base + i * 75 + 'ms'));
+    card.querySelectorAll('.lbl').forEach((s, i) => s.style.setProperty('--d', base + i * 75 + 120 + 'ms'));
+    const cd = base + N * 75 + 80;
+    card.querySelectorAll('.ctr > *').forEach((s, i) => s.style.setProperty('--d', cd + i * 60 + 'ms'));
+    card.querySelectorAll('.cap > :not(br)').forEach((s, i) => s.style.setProperty('--d', base + 600 + i * 80 + 'ms'));
+    draw(card, 0, 0);
+    card.classList.add('go');
+    const t0 = performance.now(), fStart = cd + 150, fDur = 1150, oStart = fStart + fDur - 250, oDur = 800;
+    const step = now => {
+      const t = now - t0, u = ease(Math.max(0, Math.min(1, (t - fStart) / fDur))), v = ease(Math.max(0, Math.min(1, (t - oStart) / oDur)));
+      draw(card, u, v);
+      if (t < oStart + oDur) anims.set(card, requestAnimationFrame(step)); else { anims.delete(card); card.classList.add('ready'); }
+    };
+    anims.set(card, requestAnimationFrame(step));
+  }
+  function hush(card) {   // back to the empty dial, ready for the next visit
+    if (anims.has(card)) { cancelAnimationFrame(anims.get(card)); anims.delete(card); }
+    card.classList.remove('go', 'ready'); draw(card, 0, 0);
+  }
+
+  // tilt toward the pointer
+  cards.forEach(c => {
+    c.addEventListener('pointermove', e => {
+      if (RM || cur) return;
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = `rotateY(${(x * 9).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg) translateZ(0)`;
+    });
+    c.addEventListener('pointerleave', () => { if (c.dataset.id !== cur) c.style.transform = ''; hideTip(); });
+  });
+
+  // hover a segment or the overrun: what it is
+  function tipAt(el, html) {
+    tt.innerHTML = html;
+    const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    tt.style.left = (r.left + r.width / 2 - s.left) + 'px'; tt.style.top = (r.top - s.top) + 'px';
+    tt.classList.add('show');
+  }
+  function hideTip() { tt.classList.remove('show'); }
+  wrap.addEventListener('pointerover', e => {
+    const c = e.target.closest('.dc'); if (!c || cur) return;
+    const p = byId[c.dataset.id], seg = e.target.closest('.seg'), ov = e.target.closest('.over-hit, .over, .fdot');
+    if (seg) {
+      const i = +seg.dataset.i, kind = kindOf(p, i);
+      const st = kind === 'done' ? 'Complete' : kind === 'todo' ? 'Not started' : ST[p.status];
+      const w = p.fc && p.fc[i] ? `<span class="sub">${fmt(day(p.fc[i][0]))} → ${fmt(day(p.fc[i][1]))}</span>` : '';
+      tipAt(seg, `<b>${esc(PHASES[i].name)}</b><span class="ts">${st}</span>${kind === 'act' ? `<span class="sub">${p.pct}% complete</span>` : ''}${w}`);
+    } else if (ov) {
+      tipAt(c.querySelector('.over-hit'), `<b>Delivery</b><span class="ts">${slipTxt(p.slip)}</span><span class="sub">Planned ${fmt(planned(p))} → forecast ${fmt(day(p.forecast))}</span>`);
+    } else hideTip();
+  });
+
+  /* ---------------- the details: the chosen dial steps aside and grows, the details build up beside it ---------------- */
+  // only transform and opacity move; the details arrive once the dial has nearly settled
+  let cur = null, selT = 0, swapT = 0;
+  const cardOf = id => cards.find(c => c.dataset.id === id);
+  const na = '<b class="na">Not set</b>';
+
+  function infoHTML(p) {
+    return [
+      ['Customer', `<b>${esc(p.cust)}${p.sector ? `<small>${esc(p.sector)}</small>` : ''}</b>`],
+      ['Machine Model', p.model ? `<b>${esc(p.model)}</b>` : na],
+      ['PO date', p.po ? `<b>${fmtL(day(p.po))}</b>` : na],
+      ['Required Delivery', `<b>${fmtL(planned(p))}</b>`],
+      ['Estimated Delivery', `<b>${fmtL(day(p.forecast))}</b>`],
+      ['Slip (days)', `<b class="${p.slip > 0 ? 'late' : ''}" data-slip>0</b>`],
+      ['Current phase', `<b>${shipped(p) ? 'Shipped' : esc(PHASES[p.done].name)}</b>`],
+      ['Delivery status', `<b class="pd-pill"><i></i>${ST[statusOf(p)]}</b>`]
+    ].map(([l, v], i) => `<div style="--i:${i}"><small>${l}</small>${v}</div>`).join('');
+  }
+
+  // phase timeline: each bar first shows at its planned dates and slides to its forecast; the part later than planned is hatched
+  function phasesHTML(p) {
+    if (!p.plan || !p.fc) {   // no dates yet: the phases as a list
+      return `<ol class="pr">${PHASES.map((ph, i) => {
+        const k = kindOf(p, i), st = k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `${p.pct}%`;
+        return `<li class="${k}" style="--i:${i}"><i class="pr-dot"></i><span class="pr-nm">${esc(ph.name)}</span><em>${st}</em></li>`;
+      }).join('')}</ol><p class="pd-na">Phase dates are not in the data yet.</p>`;
+    }
+    const PL = p.plan.map(w => w.map(s => day(s).getTime())), FC = p.fc.map(w => w.map(s => day(s).getTime())), all = [...PL, ...FC].flat();
+    const t0 = Math.min(...all, +TODAY) - 6 * DAY, t1 = Math.max(...all, +TODAY) + 14 * DAY;   // room on the right for the last "+16d"
+    const X = t => (t - t0) / (t1 - t0) * 100;
+    const months = [];
+    for (let d = new Date(t0), m = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); m <= t1; d = new Date(m), m = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)) months.push(m);
+    const bands = [t0, ...months].map((t, k, a) => {
+      const e = a[k + 1] || t1, d = new Date(t), lab = MON[d.getUTCMonth()] + (d.getUTCMonth() === 0 || k === 1 ? ' ' + d.getUTCFullYear() : '');
+      return `<div class="ga-band${k % 2 ? ' alt' : ''}" style="left:${f2(X(t))}%;width:${f2(X(e) - X(t))}%">${k && X(t) < 88 ? `<span>${lab}</span>` : ''}</div>`;   // no label for a month that starts too near the right edge
+    }).join('');
+    const rows = PHASES.map((ph, i) => {
+      const k = kindOf(p, i), [ps, pe] = PL[i], [fs, fe] = FC[i], s = Math.round((fe - pe) / DAY), late = (Math.max(pe, fs) - fs) / Math.max(DAY, fe - fs) * 100;
+      return `<div class="ga-row ${k}" data-i="${i}" style="--i:${i}"><span class="ga-nm">${esc(ph.name)}</span><div class="ga-trk">
+        <i class="ga-pl" style="left:${f2(X(ps))}%;width:${f2(X(pe) - X(ps))}%"></i>
+        <i class="ga-bar ${k}" style="left:${f2(X(fs))}%;width:${f2(X(fe) - X(fs))}%;--dx:${f2(X(ps) - X(fs))}">${k === 'act' ? `<i class="f" style="--f:${p.pct / 100}"></i>` : ''}${s > 0 ? `<i class="ga-late" style="left:${f2(late)}%"></i>` : ''}</i>
+        ${s > 0 ? `<span class="ga-sl" style="left:${f2(X(fe))}%">+${s}d</span>` : ''}</div></div>`;
+    }).join('');
+    return `<p class="ga-key"><i class="k-pl"></i>planned<i class="k-fc"></i>forecast<i class="k-late"></i>later than planned${p.sample ? '<b class="ga-sample" title="These phase dates are placeholders in data.js, not the real plan">Sample dates</b>' : ''}</p>
+      <div class="ga"><div class="ga-bands">${bands}<div class="ga-today" style="left:${f2(X(+TODAY))}%"><span>Today</span></div></div><div class="ga-rows">${rows}</div></div>`;
+  }
+
+  // a ring per discipline
+  function discHTML(p) {
+    // not in the data yet: the three disciplines with empty rings
+    if (!p.disc) return `<div class="dr none">${['Mechanical', 'Electrical', 'Software'].map((n, i) => `<div class="dr-i" style="--i:${i}"><span class="dr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" class="t"/></svg><b>–</b></span><span class="dr-n">${n}<small>Not in the data yet</small></span></div>`).join('')}</div>`;
+    return `<div class="dr">${p.disc.map(([n, v], i) => {
+      const short = n.replace(/\s*\(.*\)/, ''), team = (n.match(/\((.*)\)/) || [, ''])[1];
+      return `<div class="dr-i" style="--i:${i}"><span class="dr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" class="t"/>` +
+        `<circle r="16" cx="20" cy="20" class="v" pathLength="100" style="--p:${v}"/></svg><b>${v}%</b></span>` +
+        `<span class="dr-n">${esc(short)}<small>${team ? esc(team) + ' · ' : ''}${v >= 100 ? 'Complete' : 'In progress'}</small></span></div>`;
+    }).join('')}</div>`;
+  }
+
+  function pdHTML(p) {
+    const L = shown().map(c => c.dataset.id), k = L.indexOf(p.id);
+    return `<div class="pd-top" style="--k:0"><h2 class="pd-title">${esc(p.id)}${p.name ? ` · ${esc(p.name)}` : ''}</h2>
+        <div class="pd-nav">${L.length > 1 ? `<button data-act="prev" aria-label="Previous project">‹</button><span>${k + 1} / ${L.length}</span><button data-act="next" aria-label="Next project">›</button>` : ''}</div></div>
+      <section class="pd-card pd-info" style="--k:1" aria-label="Customer and machine">${infoHTML(p)}</section>
+      <div class="pd-row2" style="--k:2">
+        <section class="pd-card"><h3>Phase timeline</h3>${phasesHTML(p)}</section>
+        <section class="pd-card"><h3>Design progress</h3>${discHTML(p)}</section></div>`;
+  }
+
+  // the slip counts up once the details are in
+  function fillSheet(p) {
+    const sl = pd.querySelector('[data-slip]'); if (!sl) return;
+    if (RM) { sl.textContent = p.slip; return; }
+    setTimeout(() => {
+      const s0 = performance.now(), st = t => { const u = Math.min(1, (t - s0) / 900); sl.textContent = Math.round(ease(u) * p.slip); if (u < 1 && pd.contains(sl)) requestAnimationFrame(st); };
+      requestAnimationFrame(st);
+    }, 450);
+  }
+
+  // where the chosen dial goes: the left of the page (the title and filters make way), as tall as fits
+  function region() {
+    const s = sec.getBoundingClientRect(), cs = getComputedStyle(sec), pl = parseFloat(cs.paddingLeft), pt0 = parseFloat(cs.paddingTop);
+    return { sec: s, left: s.left + pl, top: s.top + pt0, width: s.width - pl - parseFloat(cs.paddingRight), height: s.height - pt0 - parseFloat(cs.paddingBottom) };
+  }
+  function place(card) {
+    const g = region(), w0 = wrap.getBoundingClientRect();
+    // the card's own place in the row (offsets ignore its transform)
+    const r = { left: w0.left + card.offsetLeft, top: w0.top + card.offsetTop, width: card.offsetWidth, height: card.offsetHeight };
+    // as big as a full-size dial grown by 1.3, whatever size it has in the grid
+    const em = parseFloat(getComputedStyle(wrap).fontSize), k = Math.min(21 * em * 1.3 / r.width, g.height * .92 / r.height, g.width * .3 / r.width), w = r.width * k;
+    const tx = g.left + w / 2 - (r.left + r.width / 2), ty = g.top + g.height / 2 - (r.top + r.height / 2);
+    card.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(3)})`;
+    pd.style.left = (g.left - g.sec.left + w + g.width * .035).toFixed(1) + 'px';
+    // Back: just above the dial's top-left corner (never above the top of the page area)
+    const top = g.top + g.height / 2 - r.height * k / 2, bh = back.offsetHeight || 0;
+    back.style.left = (g.left - g.sec.left).toFixed(1) + 'px';
+    back.style.top = (Math.max(g.top, top - bh - bh * .35) - g.sec.top).toFixed(1) + 'px';
+  }
+
+  function openDetail(card) {
+    if (!card || card.dataset.id === cur) return;
+    hideTip(); pdTip.classList.remove('show'); clearTimeout(selT); clearTimeout(swapT);
+    const p = byId[card.dataset.id], prev = cur && cardOf(cur), stepping = !!prev;
+    cur = p.id;
+    cards.forEach(c => { if (c !== card) { c.style.transform = ''; c.classList.remove('sel'); } });
+    card.classList.add('sel'); sec.classList.add('ph-focus'); back.tabIndex = 0;
+    place(card);
+    const fill = () => {
+      if (cur !== p.id) return;
+      pd.className = 'pd show s-' + statusOf(p); pd.innerHTML = pdHTML(p);
+      void pd.offsetWidth; pd.classList.add('in'); fillSheet(p);
+      if (!stepping) back.focus({ preventScroll: true });
+    };
+    // stepping: the old details fade first, then the new ones build. Opening: the details are built once the
+    // dial is on its way (building them in the same moment froze the first frames, so the dial seemed to jump)
+    if (stepping && !RM) { pd.classList.remove('in'); swapT = setTimeout(fill, 220); }
+    else if (!RM) swapT = setTimeout(fill, 260);
+    else fill();
+  }
+  function closeDetail(instant) {
+    if (!cur) return;
+    const card = cardOf(cur); cur = null;
+    clearTimeout(selT); clearTimeout(swapT); pdTip.classList.remove('show');
+    pd.classList.remove('in'); sec.classList.remove('ph-focus'); back.tabIndex = -1; card.style.transform = '';
+    const end = () => { card.classList.remove('sel'); pd.classList.remove('show'); pd.innerHTML = ''; };
+    if (instant || RM) { end(); return; }
+    selT = setTimeout(end, 650);
+    card.focus({ preventScroll: true });
+  }
+  function stepDetail(dir) {
+    if (!cur) return;
+    const L = shown(), k = L.findIndex(c => c.dataset.id === cur), next = L[(k + dir + L.length) % L.length];
+    if (next) openDetail(next);
+  }
+  back.addEventListener('click', () => closeDetail());
+  pd.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'close') closeDetail(); else stepDetail(b.dataset.act === 'next' ? 1 : -1);
+  });
+  // click a dial to open it; click the open one to go back
+  wrap.addEventListener('click', e => { const c = e.target.closest('.dc'); if (c) c.dataset.id === cur ? closeDetail() : openDetail(c); });
+  wrap.addEventListener('keydown', e => {
+    const c = e.target.closest('.dc');
+    if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); c.dataset.id === cur ? closeDetail() : openDetail(c); }
+  });
+  // hover a phase: its planned and forecast windows
+  pd.addEventListener('pointerover', e => {
+    const row = e.target.closest('.ga-row'), p = cur && byId[cur];
+    if (!row || !p || !p.plan || !p.fc) return;
+    const i = +row.dataset.i, k = kindOf(p, i), bar = row.querySelector('.ga-bar');
+    const [ps, pe] = p.plan[i].map(day), [fs, fe] = p.fc[i].map(day);
+    pdTip.innerHTML = `<b>${esc(PHASES[i].name)}</b><span class="ts">${k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `${ST[p.status]}, ${p.pct}% complete`}</span>
+      <span class="sub">Planned ${fmt(ps)} → ${fmt(pe)}</span><span class="sub">Forecast ${fmt(fs)} → ${fmt(fe)}</span>`;
+    const r = bar.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    pdTip.style.left = (r.left + r.width / 2 - s.left) + 'px'; pdTip.style.top = (r.top - s.top) + 'px'; pdTip.classList.add('show');
+  });
+  pd.addEventListener('pointerout', e => { const row = e.target.closest('.ga-row'); if (row && !row.contains(e.relatedTarget)) pdTip.classList.remove('show'); });
+
+
+  /* ---------------- filters: dials not in the list spin away, the rest glide to the centre ---------------- */
+  let filter = 'active', fT = 0;
+  const match = (p, f) => f === 'active' ? !shipped(p) : statusOf(p) === f;
+  const fBtns = [...filters.querySelectorAll('button')];
+  function movePill() {
+    const b = fBtns.find(x => x.dataset.f === filter); if (!b || !b.offsetWidth) return;
+    pill.style.transform = `translateX(${b.offsetLeft}px)`; pill.style.width = b.offsetWidth + 'px';
+  }
+  function showEmpty(L) { empty.hidden = L.length > 0; empty.innerHTML = L.length ? '' : `<div><b>${EMPTY[filter]}</b>Choose another filter to see the rest.</div>`; }
+  function setFilter(f) {
+    if (!EMPTY[f] || f === filter) return;
+    filter = f; fBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f))); movePill();
+    closeDetail(true); hideTip(); clearTimeout(fT);
+    const L = PIPELINE.filter(p => match(p, f)), want = new Set(L.map(p => p.id)); showEmpty(L);
+    const leaving = cards.filter(c => !c.hidden && !want.has(c.dataset.id)), coming = cards.filter(c => c.hidden && want.has(c.dataset.id));
+    const stay = cards.filter(c => !c.hidden && want.has(c.dataset.id)), out = RM ? 0 : 380;
+    leaving.forEach((c, k) => RM || c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'rotate(-120deg) scale(.4)' }], { duration: out, delay: k * 50, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+    fT = setTimeout(() => {
+      const before = new Map(stay.map(c => [c, c.getBoundingClientRect()]));
+      leaving.forEach(c => { c.hidden = true; c.getAnimations().forEach(a => a.cancel()); });
+      coming.forEach(c => { c.hidden = false; });
+      fit();
+      // the dials that stay glide (and grow or shrink) to their new places
+      stay.forEach(c => {
+        const a = before.get(c), b = c.getBoundingClientRect(), dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2, s = a.width / b.width;
+        if (!RM && (Math.abs(dx) > .5 || Math.abs(dy) > .5 || Math.abs(s - 1) > .01)) c.animate([{ translate: `${dx}px ${dy}px`, scale: s }, { translate: '0 0', scale: 1 }], { duration: 600, easing: 'cubic-bezier(.3,1.2,.5,1)' });
+      });
+      // the dials that come in grow into their places one after another (not all at once), then sweep as usual
+      let n = 0;
+      shown().forEach((c, k) => {
+        if (!coming.includes(c)) return;
+        if (!RM) c.animate([{ opacity: 0, scale: .55, translate: '0 1.5em' }, { opacity: 1, scale: 1, translate: '0 0' }], { duration: 620, delay: n++ * 70, easing: 'cubic-bezier(.3,1.35,.5,1)', fill: 'backwards' });
+        intro(c, k * .5);
+      });
+    }, out + leaving.length * 50);
+    if (!leaving.length && !coming.length) shown().forEach((c, k) => intro(c, k * .5));   // same list: replay as feedback
+  }
+  filters.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.dataset.f); });
+
+  /* ---------------- every visit: the dials sweep in; leaving resets the page ---------------- */
+  // size the dials to the space: at most five in a row, as big as the rows allow
+  function fit() {
+    const n = shown().length; if (!n || !wrap.clientWidth) return;
+    const fs = parseFloat(getComputedStyle(wrap).fontSize), gap = 1.5 * fs, W = wrap.clientWidth, H = wrap.clientHeight;
+    const cols = Math.min(5, n), rows = Math.ceil(n / cols);
+    // a card is its dial (as wide as the card) plus the caption, and its text scales with its width (never under .72): height = w + 5.2em at that scale
+    const rowH = (H - gap * (rows - 1)) / rows;
+    let hw = rowH / (1 + 5.2 / 21); if (hw / (21 * fs) < .72) hw = rowH - 5.2 * .72 * fs;
+    const w = Math.floor(Math.min((W - gap * (cols - 1)) / cols, hw, 21 * fs));
+    wrap.style.setProperty('--dw', w + 'px');
+    wrap.style.setProperty('--rw', Math.ceil(cols * w + (cols - 1) * gap + 2) + 'px');   // the row holds cols dials
+  }
+  function reset() {
+    clearTimeout(fT); closeDetail(true); hideTip();
+    filter = 'active'; fBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === 'active'))); movePill();
+    cards.forEach(c => { c.hidden = !match(byId[c.dataset.id], 'active'); c.getAnimations().forEach(a => a.cancel()); c.style.transform = ''; hush(c); });
+    showEmpty(PIPELINE.filter(p => match(p, 'active')));
+    fit();
+  }
+  let wasOn = false;
+  new MutationObserver(() => {
+    const on = sec.classList.contains('on');
+    if (on && !wasOn) shown().forEach((c, k) => intro(c, k));
+    if (!on && wasOn) reset();
+    wasOn = on;
+  }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+  reset();
+  if (sec.classList.contains('on')) { wasOn = true; shown().forEach((c, k) => intro(c, k)); }
+  addEventListener('resize', () => { movePill(); hideTip(); pdTip.classList.remove('show'); fit(); if (cur) place(cardOf(cur)); });
+  if (document.fonts) document.fonts.ready.then(movePill);
+
+  // keys while a project is open: ← → step, Esc goes back (app.js asks this first)
+  window.phasesKey = e => {
+    if (!cur || !sec.classList.contains('on')) return false;
+    if (e.key === 'Escape') closeDetail(); else if (e.key === 'ArrowRight') stepDetail(1); else if (e.key === 'ArrowLeft') stepDetail(-1); else return false;
+    return true;
+  };
+  window.phasesPresent = { show() { if (cur) closeDetail(true); if (filter !== 'active') setFilter('active'); } };
+})();

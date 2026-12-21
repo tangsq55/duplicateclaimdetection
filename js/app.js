@@ -103,7 +103,7 @@ addEventListener('scrollend', () => {
   restI = i; turnTo(offs[i]);
 });
 // the parts of a 3D page that move on their own while it slides in
-const arrive = slides.map(s => ({ cv: s.querySelector(':scope > .w3d'), hero: s.querySelector(':scope > .ac-hero, :scope > .cv-hero, :scope > .dt-top'), last: '' }));
+const arrive = slides.map(s => ({ cv: s.querySelector(':scope > .w3d'), hero: s.querySelector(':scope > .ac-hero, :scope > .cv-hero, :scope > .dt-top, :scope > .ph-head'), last: '' }));
 const countEl = $('#count'), ptop = $('#ptop'), dotBtns = [...document.querySelectorAll('#dots button')], linkBtns = [...document.querySelectorAll('#cvLinks button')], indEl = $('#cvInd');
 function onScroll() {
   ticking = false;
@@ -166,19 +166,14 @@ $('#dots').addEventListener('click', e => { const b = e.target.closest('[data-go
 // the top bar: page links, and Present
 $('#cvLinks').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
 
-/* ---- present mode: full screen, one key press per machine, then per department, then the dates ---- */
+/* ---- present mode: full screen, one key press per page, then per department, then the dates ---- */
 const PSTEPS = [
   { page: 0, name: 'Overview' },
-  ...['design', 'wait', 'build', 'ship', 'hold'].filter(s => P.some(p => p.stage === s))
-    .flatMap(s => {   // at most 6 cards a screen, so the type can stay large: a busy stage takes two key presses
-      const name = { design: 'Design & quote', wait: 'Waiting', build: 'Build & QC', ship: 'Ready to ship', hold: 'Parked' }[s];
-      const parts = Math.ceil(P.filter(p => p.stage === s).length / 6);
-      return Array.from({ length: parts }, (_, part) => ({ page: 0, stage: s, part, parts, name: parts > 1 ? `${name} ${part + 1}/${parts}` : name, c: `var(--${s})` }));
-    }),
-  { page: 1, name: 'All actions' },
-  ...DEPTS.filter(d => ACTIONS.some(a => a.owners.includes(d.name))).map(d => ({ page: 1, dept: d.name, name: d.name, c: d.ic })),
-  { page: 2, name: 'All dates' },
-  ...AGENDA.map((g, k) => ({ page: 2, period: k, name: g.g.split(' · ')[0], c: k === 0 ? '#dc3c3d' : '' }))
+  { page: 1, name: 'Projects by phase' },
+  { page: 2, name: 'All actions' },
+  ...DEPTS.filter(d => ACTIONS.some(a => a.owners.includes(d.name))).map(d => ({ page: 2, dept: d.name, name: d.name, c: d.ic })),
+  { page: 3, name: 'All dates' },
+  ...AGENDA.map((g, k) => ({ page: 3, period: k, name: g.g.split(' · ')[0], c: k === 0 ? '#dc3c3d' : '' }))
 ];
 let presenting = false, pAt = 0, pPage = 0, pApplyT = 0, pClearT = 0, pFsSeen = false, pLastWheel = 0;
 const pvSteps = $('#pvSteps');
@@ -190,15 +185,16 @@ function presentShow(i) {
   pvBtns.forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('past', k < i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   const apply = () => {
     if (st.page === 0) window.coverPresent?.show(st.stage || null, st.part || 0, st.parts || 1);
-    if (st.page === 1) window.actsPresent?.dept(st.dept || null);
-    if (st.page === 2) window.datesPresent?.period(st.period ?? null);
+    if (st.page === 1) window.phasesPresent?.show();
+    if (st.page === 2) window.actsPresent?.dept(st.dept || null);
+    if (st.page === 3) window.datesPresent?.period(st.period ?? null);
   };
   clearTimeout(pApplyT); clearTimeout(pClearT);
   if (st.page !== pPage) {
     pPage = st.page; go(st.page);
     pApplyT = setTimeout(apply, 650);        // while the page is still settling in
     // the page left behind goes back to its overview once it is covered
-    pClearT = setTimeout(() => { if (st.page !== 0) window.coverPresent?.show(null); if (st.page !== 1) window.actsPresent?.dept(null); if (st.page !== 2) window.datesPresent?.period(null); }, 1200);
+    pClearT = setTimeout(() => { if (st.page !== 0) window.coverPresent?.show(null); if (st.page !== 2) window.actsPresent?.dept(null); if (st.page !== 3) window.datesPresent?.period(null); }, 1200);
   } else apply();
 }
 function presentStart() {
@@ -251,6 +247,7 @@ document.addEventListener('keydown', e => {
   if ($('#drawer').classList.contains('open')) { if (e.key === 'Escape') closeDrawer(); return; }
   if (presentKey(e)) { e.preventDefault(); return; }
   if (window.coverKey && window.coverKey(e)) { e.preventDefault(); return; }
+  if (window.phasesKey && window.phasesKey(e)) { e.preventDefault(); return; }
   if (window.actsKey && window.actsKey(e)) { e.preventDefault(); return; }
   if (window.datesKey && window.datesKey(e)) { e.preventDefault(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('button')) return;
