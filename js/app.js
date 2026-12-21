@@ -103,7 +103,7 @@ addEventListener('scrollend', () => {
   restI = i; turnTo(offs[i]);
 });
 // the parts of a 3D page that move on their own while it slides in
-const arrive = slides.map(s => ({ cv: s.querySelector(':scope > .w3d'), hero: s.querySelector(':scope > .ta-head, :scope > .cv-hero, :scope > .dt-top, :scope > .ph-head'), last: '' }));
+const arrive = slides.map(s => ({ cv: s.querySelector(':scope > .w3d'), hero: s.querySelector(':scope > .ta-head, :scope > .cv-hero, :scope > .ph-head'), last: '' }));
 const countEl = $('#count'), ptop = $('#ptop'), dotBtns = [...document.querySelectorAll('#dots button')], linkBtns = [...document.querySelectorAll('#cvLinks button')], indEl = $('#cvInd');
 function onScroll() {
   ticking = false;
@@ -166,14 +166,12 @@ $('#dots').addEventListener('click', e => { const b = e.target.closest('[data-go
 // the top bar: page links, and Present
 $('#cvLinks').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
 
-/* ---- present mode: full screen, one key press per page, then per team, then the dates ---- */
+/* ---- present mode: full screen, one key press per page, and on the actions page per team ---- */
 const PSTEPS = [
   { page: 0, name: 'Overview' },
   { page: 1, name: 'Projects by phase' },
   { page: 2, name: 'All teams' },
   ...TEAMS.map(t => ({ page: 2, team: t.k, name: t.k, c: t.c })),
-  { page: 3, name: 'All dates' },
-  ...AGENDA.map((g, k) => ({ page: 3, period: k, name: g.g.split(' · ')[0], c: k === 0 ? '#dc3c3d' : '' }))
 ];
 let presenting = false, pAt = 0, pPage = 0, pApplyT = 0, pClearT = 0, pFsSeen = false, pLastWheel = 0;
 const pvSteps = $('#pvSteps');
@@ -187,14 +185,13 @@ function presentShow(i) {
     if (st.page === 0) window.coverPresent?.show(st.stage || null, st.part || 0, st.parts || 1);
     if (st.page === 1) window.phasesPresent?.show();
     if (st.page === 2) window.actsPresent?.team(st.team || null);
-    if (st.page === 3) window.datesPresent?.period(st.period ?? null);
   };
   clearTimeout(pApplyT); clearTimeout(pClearT);
   if (st.page !== pPage) {
     pPage = st.page; go(st.page);
     pApplyT = setTimeout(apply, 650);        // while the page is still settling in
     // the page left behind goes back to its overview once it is covered
-    pClearT = setTimeout(() => { if (st.page !== 0) window.coverPresent?.show(null); if (st.page !== 2) window.actsPresent?.team(null); if (st.page !== 3) window.datesPresent?.period(null); }, 1200);
+    pClearT = setTimeout(() => { if (st.page !== 0) window.coverPresent?.show(null); if (st.page !== 2) window.actsPresent?.team(null); }, 1200);
   } else apply();
 }
 function presentStart() {
@@ -209,7 +206,7 @@ function presentStop() {
   presenting = false;
   clearTimeout(pApplyT); clearTimeout(pClearT);
   document.body.classList.remove('presenting');
-  window.coverPresent?.end(); window.actsPresent?.team(null); window.datesPresent?.period(null);
+  window.coverPresent?.end(); window.actsPresent?.team(null);
   if (document.fullscreenElement) document.exitFullscreen?.();
   // the top bar was hidden while presenting, and leaving full screen (Esc) resizes the window before this runs,
   // so the bar was measured while hidden (every name 0 wide) and its pill stopped following the pages
@@ -249,7 +246,6 @@ document.addEventListener('keydown', e => {
   if (window.coverKey && window.coverKey(e)) { e.preventDefault(); return; }
   if (window.phasesKey && window.phasesKey(e)) { e.preventDefault(); return; }
   if (window.actsKey && window.actsKey(e)) { e.preventDefault(); return; }
-  if (window.datesKey && window.datesKey(e)) { e.preventDefault(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('button')) return;
   const nextKeys = ['ArrowRight', 'ArrowDown', 'PageDown', ' '], prevKeys = ['ArrowLeft', 'ArrowUp', 'PageUp'];
   if (nextKeys.includes(e.key)) { e.preventDefault(); go(cur + 1); }

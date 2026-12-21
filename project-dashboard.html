@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="css/project-card.css">
   <link rel="stylesheet" href="css/phases.css">
   <link rel="stylesheet" href="css/actions.css">
-  <link rel="stylesheet" href="css/dates.css">
   <link rel="stylesheet" href="css/controls.css">
   <link rel="stylesheet" href="css/present.css">
 </head>
@@ -29,7 +28,6 @@
       <button data-go="0" data-t="Overview" aria-current="page">Overview</button>
       <button data-go="1" data-t="Phases">Phases</button>
       <button data-go="2" data-t="Actions">Actions</button>
-      <button data-go="3" data-t="Dates">Dates</button>
     </nav>
     <div class="cv-acts">
       <button class="cv-loginbtn" id="cvLoginBtn" type="button">Login</button>
@@ -88,27 +86,10 @@
     <div class="ta-dt" id="taDt" hidden><div class="ta-dt-bg" data-close></div><article class="ta-dt-card" id="taDtCard" role="dialog" aria-modal="true" aria-labelledby="taDtTitle" tabindex="-1"></article></div>
   </section>
 
-  <!-- 3 · DATES: the six periods as lanes, each date a card -->
-  <section class="slide dates" data-title="Dates & shipments">
-    <canvas class="w3d" id="d3d" aria-hidden="true"></canvas>
-    <div class="dt-tip" id="dtTip" aria-hidden="true"></div>
-    <header class="dt-top">
-      <div class="dt-head"><button class="dt-all" id="dtAll" hidden>‹ All periods</button><div class="dt-title" id="dtTitle">Dates &amp; shipments</div></div>
-      <div class="dt-pnav" id="dtPnav" hidden><button id="dtPPrev" aria-label="Earlier period">‹</button><span id="dtPPos"></span><button id="dtPNext" aria-label="Later period">›</button></div>
-    </header>
-    <div class="dt-keys" id="dtKeys" role="group" aria-label="Show one type of date"></div>
-    <div class="cv-panel" id="dtPanel" aria-live="polite">
-      <button class="cv-back" id="dtBack">‹ Back</button>
-      <div class="cv-cardwrap"><article class="cv-card ad-card dd-card" id="dtCard"></article></div>
-      <div class="cv-step"><button class="ac-nav" id="dtPrev" aria-label="Earlier date">‹</button><span id="dtPos"></span><button class="ac-nav" id="dtNext" aria-label="Later date">›</button></div>
-    </div>
-    <div class="cols dt-list" id="dtList"></div>
-  </section>
-
   <div class="progress-top" aria-hidden="true"><span id="ptop"></span></div>
   <nav class="nav" aria-label="Slides">
     <button id="prev" aria-label="Previous slide">‹</button>
-    <span class="count" id="count">1 / 4</span>
+    <span class="count" id="count">1 / 3</span>
     <button id="next" aria-label="Next slide">›</button>
     <button id="fs" aria-label="Full screen" title="Full screen (F)"><svg width="16" height="16" viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -130,14 +111,12 @@
     <div id="dbody"></div>
   </aside>
 
-  <script src="vendor/three.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/shared.js"></script>
   <script src="js/logo-icon.js"></script>
   <script src="js/overview.js"></script>
   <script src="js/phases.js"></script>
   <script src="js/actions.js"></script>
-  <script src="js/dates.js"></script>
   <script src="js/app.js"></script>
 </body>
 
