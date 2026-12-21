@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Actions P · Swarm</title>
+<link rel="stylesheet" href="../overview/ov.css"><link rel="stylesheet" href="v2.css">
+<style>
+/* P: every open task is a bubble with its person's initial, dropped onto its due day. Bigger bubble, higher priority.
+   People sit underneath; point at a person to pick out their bubbles. */
+.sw { position: relative; margin-top: .4rem }
+.sw svg { width: 100%; display: block; overflow: visible }
+.band { transition: fill .3s }
+.bl { font: 600 13px "Segoe UI", sans-serif; fill: var(--ink2) } .bl.s { font-weight: 400; fill: var(--ink3); font-size: 11.5px } .bl.late { fill: var(--late) } .bl.now { fill: var(--blue) }
+.bub { cursor: pointer; transition: transform .9s cubic-bezier(.3,1.35,.5,1), opacity .3s; transition-delay: var(--d) }
+.bub circle { stroke: #fff; stroke-width: 2.5; transition: stroke .2s }
+.bub text { font: 700 12px "Segoe UI", sans-serif; fill: #fff; pointer-events: none }
+.bub.cr circle { stroke: #fff; } .bub .ring { fill: none; stroke: var(--late); stroke-width: 2; stroke-dasharray: 3 2.5 }
+.bub.dim { opacity: .22 } .bub.off { opacity: .12 } .bub:hover circle.c { stroke: var(--ink) }
+.ppl { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--line) }
+.pc { display: grid; grid-template-columns: auto 1fr; gap: .1rem .6rem; align-items: center; padding: .5rem .8rem .55rem .55rem; border-radius: .7rem; border: 1px solid transparent; background: #fff; min-width: 12.5rem; cursor: default; transition: border-color .2s, box-shadow .2s; animation: rise .45s both; animation-delay: var(--d) }
+.pc:hover, .pc.on { border-color: var(--blue); box-shadow: 0 4px 14px #19499d1f }
+.pc .av { grid-row: span 2; width: 2.1rem; height: 2.1rem; font-size: .9rem }
+.pc b { font-weight: 650 } .pc small { color: var(--ink2); font-size: .8rem } .pc small .r { color: var(--late); font-weight: 600 }
+.pc .pb { grid-column: 2; display: flex; gap: 2px; height: .3rem; margin-top: .25rem } .pc .pb i { border-radius: 2px; background: var(--c) }
+@keyframes rise { from { opacity: 0; transform: translateY(.5rem) } }
+.foot { display: flex; justify-content: space-between; align-items: center; margin-top: .4rem }
+</style></head><body>
+<script src="act.js"></script><script src="v2.js"></script>
+<main id="m"><div class="lay2"><nav id="teams"></nav><div><div class="headrow"><div id="hl"></div><div id="sw2"></div></div>
+  <div class="sw" id="sw"></div>
+  <div class="foot"><div class="key"><span><i style="--c:var(--late)"></i>Overdue</span><span><i style="--c:#c2410c"></i>High</span><span><i style="--c:#1d4ed8"></i>Medium</span><span><i style="--c:#55637d"></i>Low</span><span><i style="--c:#fff;box-shadow:inset 0 0 0 2px var(--late)"></i>Critical (dashed ring)</span></div><span style="color:var(--ink3);font-size:.84rem">Bigger bubble, higher priority. The letter is the person in charge.</span></div>
+  <div class="ppl" id="ppl"></div></div></div>
+  <div class="tip" id="tip"></div></main>
+<script>
+let team = PD, high = true;
+const RAD = { high: 24, medium: 19, low: 15 }, FILL = t => isOver(t) ? '#d9413f' : t.pri === 'high' ? '#e0702a' : t.pri === 'medium' ? '#3f6fd1' : '#7d8aa0';
+const dimOf = t => high && t.pri !== 'high' && !isOver(t);
+function draw() {
+  headline($('#hl'), team);
+  const host = $("#sw"), W = host.clientWidth, bw = W / 9, Lp = openTasks(team), pile = Math.max(...[isOver, ...WEEK.map(w => t => !isOver(t) && t.due === w), t => days(t) > 6].map(f => { const T = Lp.filter(f); const c = T.length > 5 ? 2 : 1; return T.reduce((s, t) => s + 2 * RAD[t.pri] + 3, 0) / c; })), top = 18, base = top + Math.max(150, pile + 40), H = base + 60;
+  const bands = [{ a: 'Overdue', b: 'before today', cls: 'late', f: t => isOver(t) }, ...WEEK.map((w, i) => ({ a: i === 0 ? 'Today' : WD(w), b: DM(w), cls: i === 0 ? 'now' : '', f: t => !isOver(t) && t.due === w })), { a: 'Later', b: `after ${DM(WEEK[6])}`, cls: '', f: t => days(t) > 6 }];
+  const L = openTasks(team);
+  let n = 0, bubbles = '';
+  bands.forEach((bd, i) => {
+    const T = L.filter(bd.f).sort((a, b) => RAD[b.pri] - RAD[a.pri]), cx = bw * (i + .5);
+    // pile up from the floor, two columns when a day is busy
+    const cols = T.length > 5 ? 2 : 1;
+    const h = [0, 0];
+    T.forEach((t, j) => {
+      const c = cols === 2 ? j % 2 : 0, r = RAD[t.pri], x = cx + (cols === 2 ? (c ? 1 : -1) * 26 : 0), y = base - h[c] - r; h[c] += 2 * r + 3;
+      bubbles += `<g class="bub${dimOf(t) ? ' dim' : ''}${t.crit ? ' cr' : ''}" data-i="${t.i}" data-p="${esc(t.pic)}" style="--d:${(.2 + n++ * .06).toFixed(2)}s;transform:translate(${x}px,-60px)" data-x="${x}" data-y="${y}" tabindex="0">
+        <circle class="c" r="${r}" fill="${FILL(t)}"/>${t.crit ? `<circle class="ring" r="${r + 4}"/>` : ''}<text text-anchor="middle" dy="4">${esc(t.pic[0])}</text></g>`;
+    });
+  });
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">
+    ${bands.map((bd, i) => `<rect class="band" x="${bw * i + 2}" y="${top}" width="${bw - 4}" height="${base - top + 4}" rx="10" fill="${bd.cls === 'late' ? '#fdecea' : bd.cls === 'now' ? '#e8f0fb' : i === 8 ? '#f4f6f9' : '#ffffff'}"/>`).join('')}
+    <line x1="0" x2="${W}" y1="${base + 4}" y2="${base + 4}" stroke="#c9d3e1" stroke-width="2"/>
+    ${bands.map((bd, i) => `<text class="bl ${bd.cls}" x="${bw * (i + .5)}" y="${base + 28}" text-anchor="middle">${bd.a}</text><text class="bl s" x="${bw * (i + .5)}" y="${base + 44}" text-anchor="middle">${bd.b}</text>`).join('')}
+    ${bubbles}</svg>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('.bub', host).forEach(g => g.style.transform = `translate(${g.dataset.x}px,${g.dataset.y}px)`)));
+  const P = pics(team);
+  $('#ppl').innerHTML = P.map((p, i) => { const tot = p.done + p.open + p.over;
+    return `<div class="pc" data-p="${esc(p.pic)}" style="--d:${(.4 + i * .05).toFixed(2)}s">${avatar(p.pic)}<b>${esc(p.pic)}</b><small>${p.done} of ${tot} done${p.over ? ` · <span class="r">${p.over} overdue</span>` : ''}</small>
+      <div class="pb">${[[p.done, '#2a9d5c'], [p.open, '#c9d6ea'], [p.over, 'var(--late)']].map(([v, c]) => v ? `<i style="flex:${v};--c:${c}"></i>` : '').join('')}</div></div>`; }).join('');
+  // point at a person: their bubbles stay, the rest fade
+  $$('.pc').forEach(c => { c.onmouseenter = () => { c.classList.add('on'); $$('.bub').forEach(g => g.classList.toggle('off', g.dataset.p !== c.dataset.p)); };
+    c.onmouseleave = () => { c.classList.remove('on'); $$('.bub').forEach(g => g.classList.remove('off')); }; });
+  const tip = $('#tip');
+  $$('.bub').forEach(g => { g.onmouseenter = g.onfocus = () => { const r = g.getBoundingClientRect(), m = $('#m').getBoundingClientRect(); tip.innerHTML = detail(TASKS[g.dataset.i]); tip.style.left = Math.min(r.right - m.left + 8, m.width - 300) + 'px'; tip.style.top = (r.top - m.top + $('#m').scrollTop - 10) + 'px'; tip.classList.add('on'); };
+    g.onmouseleave = g.onblur = () => tip.classList.remove('on'); });
+}
+teamList($('#teams'), team, t => { team = t; draw(); });
+prioSwitch($('#sw2'), high, h => { high = h; $$('.bub').forEach(g => g.classList.toggle('dim', dimOf(TASKS[g.dataset.i]))); });
+draw();
+</script></body></html>

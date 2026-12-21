@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Actions D · Three lanes</title>
+<link rel="stylesheet" href="../overview/ov.css"><link rel="stylesheet" href="act.css">
+<style>
+/* D: the three numbers become three lanes; each task sits under its number. PIC ranking bars below */
+.s1 > .kp { display: none }
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem }
+.lane { border-radius: 1rem; background: var(--b); padding: .8rem; display: flex; flex-direction: column; gap: .5rem; min-height: 16rem }
+.lane > header { display: flex; align-items: center; gap: .9rem; padding: .1rem .3rem .4rem }
+.lane > header b { font: 650 2.6rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--c); min-width: 1.3em; font-variant-numeric: tabular-nums }
+.lane > header strong { display: block; font-weight: 650 } .lane > header span { color: var(--ink2); font-size: .86rem }
+.lane.off { opacity: .45 } .lane.off .tk { display: none }
+.lane .tk .due { font-size: .8rem; color: var(--ink2); font-weight: 600 }
+.lane .none { padding: 1.2rem 0 }
+/* section 2: percent done, ranked; bars slide into their new order */
+.rk { position: relative }
+.rr { position: absolute; left: 0; right: 0; height: 2.6rem; display: grid; grid-template-columns: 11rem 1fr 4rem; gap: .9rem; align-items: center; transition: transform .7s cubic-bezier(.2,.8,.2,1) }
+.rr .nm { display: flex; gap: .5rem; align-items: center; font-weight: 600 } .rr .nm small { display: block; font-weight: 400; color: var(--ink3); font-size: .78rem }
+.tr { height: .9rem; border-radius: 999px; background: #edf1f6; overflow: hidden }
+.tr i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--c); transition: width 1s cubic-bezier(.2,.8,.2,1) }
+.rr .pc { font: 650 1.15rem "Segoe UI Variable Display", "Segoe UI", sans-serif; text-align: right }
+.sw { display: flex; gap: .4rem; margin-bottom: .8rem } .sw button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: .25rem .8rem; cursor: pointer; font-weight: 600; color: var(--ink2) }
+.sw button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff }
+</style></head><body>
+<script src="act.js"></script>
+<main id="m"></main>
+<script>
+shell($('#m'), (el, team, high) => {
+  const { over } = weekTasks(team, false), wk = ofTeam(team).filter(inWeek);
+  const hi = wk.filter(t => t.pri === 'high'), rest = wk.filter(t => t.pri !== 'high');
+  const due = t => `<span class="due">Due ${WD(t.due)} ${DM(t.due)}</span>`;
+  const lane = (cls, n, head, note, list, empty, off) => `<div class="lane ${cls}${off ? ' off' : ''}"><header><b>${n}</b><div><strong>${head}</strong><span>${note}</span></div></header>
+    ${list.length ? list.map((t, i) => card(t, .15 + i * .07).replace('<h3>', due(t) + '<h3>')).join('') : `<div class="none">${empty}</div>`}</div>`;
+  el.innerHTML = `<div class="lanes">${lane('k-over', over.length, 'Overdue', 'Open and past due: act first', over, 'Nothing overdue')}
+    ${lane('k-high', hi.length, 'High priority due this week', 'Must be completed in the next 7 days', hi, 'No high-priority task')}
+    ${lane('k-all', rest.length, 'Other tasks this week', high ? 'Choose All priorities to see them' : 'Medium and low priority, next 7 days', rest, 'No other task', high)}</div>`;
+  $$('.lane > header b', el).forEach((b, i) => countUp(b, +b.textContent, 100 + i * 120));
+}, (el, team) => {
+  const P = pics(team).map(p => ({ ...p, n: p.done + p.open + p.over }));
+  el.innerHTML = `<div class="sw" role="group" aria-label="Rank by"><button aria-pressed="true" data-k="over">Most overdue</button><button aria-pressed="false" data-k="done">Most done</button></div>
+    <div class="rk" style="height:${P.length * 2.9}rem">${P.map(p => `<div class="rr" data-p="${esc(p.pic)}"><div class="nm">${avatar(p.pic)}<div>${esc(p.pic)}<small>${p.done} of ${p.n} done${p.over ? `, <span style="color:var(--late)">${p.over} overdue</span>` : ''}</small></div></div>
+      <div class="tr"><i style="--c:${p.over ? 'var(--late)' : 'var(--ok)'}" data-w="${Math.max(3, p.done / p.n * 100)}"></i></div><div class="pc">${Math.round(p.done / p.n * 100)}%</div></div>`).join('')}</div>`;
+  const order = k => {
+    const L = [...P].sort(k === 'done' ? (a, b) => b.done / b.n - a.done / a.n || a.over - b.over : (a, b) => b.over - a.over || a.done / a.n - b.done / b.n);
+    L.forEach((p, i) => $$('.rr', el).find(r => r.dataset.p === p.pic).style.transform = `translateY(${i * 2.9}rem)`);
+  };
+  order('over');
+  $$('.sw button', el).forEach(b => b.onclick = () => { $$('.sw button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); order(b.dataset.k); });
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('.tr i', el).forEach(i => i.style.width = i.dataset.w + '%')));
+});
+</script></body></html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview E: 13 dots</title>
+<link rel="stylesheet" href="ov.css">
+<style>
+  main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 1.6rem 2.6rem 1.4rem; gap: .6rem }
+  .head { display: flex; align-items: baseline; gap: 1rem }
+  .head b { font: 600 4.2rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.03em }
+  .head span { font-size: 1.35rem } .head small { color: var(--ink3); font-size: .95rem; margin-left: .4rem }
+  .head h2 { margin-left: auto; font-size: 1.5rem; font-weight: 600; color: var(--blue); transition: opacity .3s }
+  .stage { position: relative }
+  .dot { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; background: var(--c); box-shadow: 0 2px 6px rgba(16,40,79,.12);
+    transition: left .9s cubic-bezier(.5,0,.2,1), top .9s cubic-bezier(.5,0,.2,1), background .6s, box-shadow .6s; transition-delay: var(--dl) }
+  .dot.todo { background: #fff; box-shadow: inset 0 0 0 2px #cdd6e2 }
+  .grp { position: absolute; transform: translateX(-50%); text-align: center; transition: opacity .4s; width: 14rem }
+  .grp b { display: block; font: 600 3rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums }
+  .grp strong { display: block; font-weight: 600; font-size: 1.1rem; margin-top: .2rem } .grp small { color: var(--ink3); font-size: .85rem }
+  .grp.z { opacity: .35 }
+  /* phase picker */
+  .pick { display: grid; grid-template-columns: 1.1fr repeat(7, 1fr); gap: .5rem }
+  .pick button { position: relative; border: 1px solid var(--line); background: #fff; border-radius: .8rem; padding: .6rem .7rem .7rem; text-align: left; cursor: pointer; overflow: hidden }
+  .pick button b { display: block; font-weight: 600; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .pick .mb { display: flex; gap: 2px; height: .4rem; margin-top: .45rem }
+  .pick .mb span { flex: var(--n) 1 0; border-radius: 2px; background: var(--c) }
+  .pick button.on { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) }
+  .pick button.on b { color: var(--blue) }
+  .pick .tm { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--blue); transform-origin: left; transform: scaleX(0) }
+  .pick button.on .tm.run { animation: tm var(--t) linear forwards }
+  @keyframes tm { to { transform: scaleX(1) } }
+  .foot { display: flex; align-items: center; gap: 1rem; font-size: .85rem; color: var(--ink3) }
+  .foot .legend { margin-left: auto }
+  .foot button { border: 0; background: #eef2f8; border-radius: 999px; padding: .25rem .8rem; cursor: pointer; font-weight: 600; color: var(--ink2) }
+</style></head><body>
+<script src="ov.js"></script>
+<main>
+  <section class="head"><b id="tot"></b><span>active projects</span><small id="totn"></small><h2 id="what"></h2></section>
+  <section class="stage" id="stage"></section>
+  <section>
+    <div class="pick" id="pick"></div>
+    <div class="foot" style="margin-top:.7rem"><button id="play">Pause</button><span>The dots move through each phase on their own; click one to stay on it.</span><div class="legend" id="lg"></div></div>
+  </section>
+</main>
+<script>
+  $('#tot').textContent = TOTAL; $('#totn').textContent = TOTAL_NOTE; $('#lg').innerHTML = legend();
+  const stage = $('#stage'), STEP = 4200;
+  // views: the health split first, then each phase
+  const VIEWS = [{ name: 'Delivery health', groups: H_ORDER.map(h => ({ k: h, n: HEALTH[h].n, name: HEALTH[h].name, note: HEALTH[h].note })) },
+    ...PHASES.map(ph => ({ name: ph.name, ph, groups: S_ORDER.map(s => ({ k: s, n: ph[s], name: STATE[s].name })) }))];
+  $('#pick').innerHTML = VIEWS.map((v, i) => `<button data-v="${i}"><b>${i ? v.name : 'Overall health'}</b><div class="mb">${v.groups.map(g => `<span style="--n:${g.n};--c:${STATE[g.k].c}"></span>`).join('')}</div><i class="tm"></i></button>`).join('');
+  const dots = Array.from({ length: TOTAL }, (_, k) => { const d = document.createElement('i'); d.className = 'dot'; stage.appendChild(d); return d; });
+  let labels = [];
+
+  function show(vi, first) {
+    const v = VIEWS[vi], W = stage.clientWidth, H = stage.clientHeight, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const S = Math.min(3.4 * rem, H / 7), gapD = S * 1.28, slot = W / v.groups.length;
+    stage.style.setProperty('--s', S + 'px');
+    $('#what').textContent = vi ? v.name : '';
+    $$('#pick button').forEach((b, i) => { b.classList.toggle('on', i === vi); const t = b.querySelector('.tm'); t.classList.remove('run'); void t.offsetWidth; if (i === vi && playing) t.classList.add('run'); });
+    labels.forEach(l => l.remove()); labels = [];
+    let k = 0; const top = H * .42;
+    v.groups.forEach((g, gi) => {
+      const cx = slot * (gi + .5), cols = g.n > 9 ? 4 : g.n > 4 ? 3 : g.n > 1 ? 2 : 1, rows = Math.ceil(g.n / cols);
+      const l = document.createElement('div'); l.className = 'grp' + (g.n ? '' : ' z');
+      l.style.left = cx + 'px'; l.style.bottom = (H - top + .8 * rem) + 'px';
+      l.innerHTML = `<b>${g.n}</b><strong>${g.name}</strong>${g.note ? `<small>${g.note}</small>` : ''}`;
+      stage.appendChild(l); labels.push(l);
+      for (let j = 0; j < g.n; j++, k++) {
+        const c = j % cols, r = Math.floor(j / cols), lastRow = r === rows - 1 ? g.n - r * cols : cols;
+        const d = dots[k];
+        d.style.left = (cx + (c - (lastRow - 1) / 2) * gapD) + 'px'; d.style.top = (top + S / 2 + r * gapD) + 'px';
+        d.style.setProperty('--c', STATE[g.k].c); d.classList.toggle('todo', g.k === 'todo');
+        d.style.setProperty('--dl', first ? `${200 + k * 70}ms` : `${k * 25}ms`);
+      }
+    });
+    cur = vi;
+  }
+  // first frame: all 13 in one line, then they split
+  let cur = 0, playing = !RM, timer;
+  stage.style.setProperty('--s', '3rem');
+  requestAnimationFrame(() => {
+    const W = stage.clientWidth, H = stage.clientHeight, rem = parseFloat(getComputedStyle(document.documentElement).fontSize), S = Math.min(3.4 * rem, H / 7);
+    dots.forEach((d, k) => { d.style.transition = 'none'; d.style.left = (W / 2 + (k - 6) * S * 1.28) + 'px'; d.style.top = (H * .42 + S / 2) + 'px'; d.style.setProperty('--c', '#9fb0c7'); });
+    stage.style.setProperty('--s', S + 'px');
+    requestAnimationFrame(() => { dots.forEach(d => d.style.transition = ''); setTimeout(() => { show(0, true); tick(); }, 500); });
+  });
+  function tick() { clearTimeout(timer); if (playing) timer = setTimeout(() => { show((cur + 1) % VIEWS.length); tick(); }, cur === 0 ? STEP + 1200 : STEP); }
+  $('#pick').style.setProperty('--t', STEP + 'ms');
+  $('#pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; playing = false; $('#play').textContent = 'Play'; clearTimeout(timer); show(+b.dataset.v); });
+  $('#play').addEventListener('click', () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; show(cur); tick(); });
+  addEventListener('resize', () => show(cur));
+</script></body></html>

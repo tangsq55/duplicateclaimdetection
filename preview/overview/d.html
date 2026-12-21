@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview D: tanks</title>
+<link rel="stylesheet" href="ov.css">
+<style>
+  main { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 2.8rem; padding: 1.6rem 2.6rem 1.4rem }
+  .side { display: flex; flex-direction: column; gap: 1.3rem }
+  .total b { display: block; font: 600 5.4rem/.9 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.03em }
+  .total span { display: block; font-size: 1.35rem; margin-top: .3rem } .total small { color: var(--ink3); font-size: .9rem }
+  .h { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0 .8rem; align-items: center }
+  .h > b { grid-row: span 3; font: 600 2.6rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif }
+  .h strong { font-weight: 600 } .h small { color: var(--ink3); font-size: .84rem }
+  .h .lvl { height: .5rem; border-radius: 999px; background: #e6ebf2; margin-top: .3rem; overflow: hidden }
+  .h .lvl i { display: block; height: 100%; width: calc(var(--n) / 13 * 100%); background: var(--c); border-radius: 999px; transform-origin: left; animation: grow 1s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d) }
+  @keyframes grow { from { transform: scaleX(0) } }
+  .side .legend { flex-direction: column; margin-top: auto; gap: .45rem }
+  .main { display: flex; flex-direction: column; min-height: 0 }
+  .sec { display: flex; align-items: baseline; gap: 1.2rem; margin-bottom: 1rem }
+  .sec h2 { font-size: 1.35rem; font-weight: 600 } .sec p { margin: 0; color: var(--ink2); font-size: .92rem }
+  .tanks { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 1rem }
+  .tk { display: flex; flex-direction: column; align-items: center; min-height: 0; border: 0; background: none; padding: 0; cursor: pointer; transition: opacity .25s }
+  .tanks.f .tk:not(.sel) { opacity: .4 }
+  .tk .num { font: 600 1.9rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin-bottom: .45rem }
+  .tk .num small { font: 400 .85rem "Segoe UI", sans-serif; color: var(--ink3) }
+  /* the glass */
+  .gl { position: relative; flex: 1; width: min(6.6rem, 70%); border-radius: 1.6rem; background: #fff; box-shadow: inset 0 0 0 2px #d8e0eb, 0 2px 6px rgba(16,40,79,.05); overflow: hidden; isolation: isolate }
+  .gl::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(to top, transparent 0, transparent calc(100% / 13 - 1px), rgba(16,40,79,.07) calc(100% / 13 - 1px), rgba(16,40,79,.07) calc(100% / 13));
+    -webkit-mask: linear-gradient(90deg, #000 0 18%, transparent 18%); mask: linear-gradient(90deg, #000 0 18%, transparent 18%) }
+  .gl::after { content: ""; position: absolute; top: 6%; bottom: 6%; left: 14%; width: 9%; border-radius: 999px; background: linear-gradient(#fff9, #fff3); z-index: 3 }
+  .tk.sel .gl { box-shadow: inset 0 0 0 2.5px var(--blue), 0 4px 14px rgba(25,73,157,.15) }
+  .fill { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) / 13 * 100%); display: flex; flex-direction: column-reverse; animation: rise 1.6s cubic-bezier(.3,.7,.25,1) both; animation-delay: var(--d) }
+  .fill span { flex: var(--n) 1 0; background: var(--c) }
+  @keyframes rise { from { transform: translateY(100%) } }
+  .wave { position: absolute; left: 0; bottom: 100%; width: 200%; height: .8rem; margin-bottom: -1px; animation: drift 4s linear infinite; animation-delay: var(--w) }
+  .wave path { fill: var(--c) }
+  @keyframes drift { to { transform: translateX(-50%) } }
+  .tk .nm { margin-top: .7rem; font-weight: 600; font-size: .95rem; text-align: center; min-height: 2.4em; line-height: 1.2 }
+  .tk .br { font-size: .78rem; color: var(--ink2); text-align: center; height: 3.9em; overflow: hidden }
+</style></head><body>
+<script src="ov.js"></script>
+<main>
+  <aside class="side">
+    <div class="total"><b id="tot"></b><span>active projects</span><small id="totn"></small></div>
+    <div id="hs" style="display:flex;flex-direction:column;gap:1rem"></div>
+    <div class="legend" id="lg"></div>
+  </aside>
+  <section class="main">
+    <div class="sec"><h2>Phase health</h2><p>Status of each phase across active projects. Each tank holds 13; what is filled has been reached.</p></div>
+    <div class="tanks" id="tanks"></div>
+  </section>
+</main>
+<script>
+  $('#tot').textContent = TOTAL; $('#totn').textContent = TOTAL_NOTE; $('#lg').innerHTML = legend();
+  $('#hs').innerHTML = H_ORDER.map((h, k) => `<div class="h" style="--c:${HEALTH[h].c};--n:${HEALTH[h].n};--d:${300 + k * 200}ms"><b>${HEALTH[h].n}</b><strong>${HEALTH[h].name}</strong><small>${HEALTH[h].note}</small><div class="lvl"><i></i></div></div>`).join('');
+  // a soft wave in the colour of the top layer
+  const wave = (c, w) => `<svg class="wave" style="--c:${c};--w:${w}" viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 5 Q12.5 0 25 5 T50 5 T75 5 T100 5 T125 5 T150 5 T175 5 T200 5 V10 H0Z"/></svg>`;
+  $('#tanks').innerHTML = PHASES.map((ph, i) => {
+    const filled = TOTAL - ph.todo, top = ['late', 'risk', 'ok', 'done'].find(s => ph[s]) || 'done';
+    return `<button class="tk" data-i="${i}" aria-label="${ph.name}: ${brief(ph)}">
+      <div class="num">${filled}<small> of ${TOTAL} reached</small></div>
+      <div class="gl"><div class="fill" style="--h:${filled};--d:${250 + i * 160}ms">
+        ${filled ? wave(STATE[top].c, `-${i * .6}s`) : ''}
+        ${['done', 'ok', 'risk', 'late'].map(s => ph[s] ? `<span style="--n:${ph[s]};--c:${STATE[s].c}"></span>` : '').join('')}</div></div>
+      <div class="nm">${ph.name}</div><div class="br">${brief(ph)}</div></button>`;
+  }).join('');
+  const tanks = $('#tanks');
+  tanks.addEventListener('click', e => { const t = e.target.closest('.tk'); if (!t) return; const was = t.classList.contains('sel'); $$('.tk').forEach(x => x.classList.remove('sel')); tanks.classList.toggle('f', !was); if (!was) t.classList.add('sel'); });
+</script></body></html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Projects by phase · design C, phase dials</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/topbar.css">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ---------- Design C: one dial per project, seven phase segments clockwise from the top ---------- */
+    .dials {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5em;
+      perspective: 70em
+    }
+
+    .dc {
+      position: relative;
+      flex: 0 1 21em;
+      min-width: 0;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+      outline: none
+    }
+
+    .dc:focus-visible .face.front { box-shadow: 0 0 0 2px #f69320, 0 1.6em 3em -2em #0f2c5e45 }
+
+    .flip {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform .8s cubic-bezier(.3, 1.25, .5, 1)
+    }
+
+    .dc.open .flip { transform: rotateY(180deg) }
+
+    .face {
+      background: #fff;
+      border: 1px solid #e2e7ef;
+      border-radius: 1.3em;
+      box-shadow: 0 1.6em 3em -2em #0f2c5e45, 0 .15em .4em -.15em #0f2c5e14;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden
+    }
+
+    .face.front { padding: .7em .8em 1.1em; transition: box-shadow .3s }
+    .dc:hover .face.front { box-shadow: 0 2em 3.4em -2em #0f2c5e5c, 0 .15em .4em -.15em #0f2c5e14 }
+
+    .face.back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      padding: 1.3em 1.4em 2.6em;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden
+    }
+
+    /* the dial */
+    .dial { display: block; width: 100%; height: auto; overflow: visible }
+    .dial text { font-family: var(--sans); fill: var(--ink) }
+    .dial .lbl { font-size: 13.5px; fill: var(--ink2); text-anchor: middle; dominant-baseline: middle }
+    .dial .lbl.act { fill: var(--c); font-weight: 700 }
+
+    .seg { transform-box: view-box; transform-origin: 0 0 }
+    .seg .pop { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), filter .3s }
+    .seg:hover .pop { transform: translate(var(--px), var(--py)); filter: drop-shadow(0 4px 5px #0f2c5e33) }
+    .seg.done path { fill: #c8cdd6 }
+    .seg.done .ck { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+    .seg.todo path { fill: #f6f8fb; stroke: #b4bcc8; stroke-width: 1.4; stroke-dasharray: 4.5 3.2 }
+    .seg.act .bg { fill: var(--t); stroke: var(--c); stroke-width: 1.6 }
+    .seg.act .fill { fill: var(--c) }
+
+    .tip-dot { fill: #fff; stroke: var(--c); stroke-width: 2.2; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 4px var(--c)) }
+    .ready .tip-dot { animation: dotPulse 1.8s ease-in-out infinite }
+    @keyframes dotPulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.35) } }
+
+    /* the delivery overrun: planned is the top of the ring, the red arc runs on to the forecast */
+    .over { fill: none; stroke: var(--c); stroke-width: 4.5; stroke-linecap: round }
+    .over-hit { fill: none; stroke: transparent; stroke-width: 16 }
+    .pmark { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round }
+    .fdot { fill: var(--c); stroke: #fff; stroke-width: 2 }
+
+    .ctr-ph { font-size: 15px; fill: var(--ink2) !important; text-anchor: middle }
+    .ctr-pc { font-size: 46px; font-weight: 700; text-anchor: middle; fill: var(--c) !important; letter-spacing: -1px }
+    .ctr-dt { font-size: 15.5px; font-weight: 700; text-anchor: middle }
+    .ctr-sl { font-size: 14.5px; font-weight: 700; text-anchor: middle; fill: var(--c) !important }
+    .ctr-ring { fill: none; stroke: #eef1f6; stroke-width: 1 }
+
+    /* sweep in: segment by segment, dial after dial */
+    .seg, .lbl, .ctr > * { opacity: 0 }
+    .go .seg { animation: segIn .55s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: var(--d) }
+    .go .lbl { animation: fadeIn .4s ease-out both; animation-delay: var(--d) }
+    .go .ctr > * { animation: ctrIn .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d) }
+    @keyframes segIn { from { opacity: 0; transform: rotate(-24deg) scale(.7) } to { opacity: 1; transform: none } }
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes ctrIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+
+    .cap { text-align: center; margin-top: .25em }
+    .cap b { display: block; font-size: 1.25em; letter-spacing: .01em }
+    .cap span { color: var(--ink2); font-size: .95em }
+    .cap .chip { display: inline-block; margin-top: .45em; background: var(--t); color: var(--c); font-weight: 650; font-size: .82em; border-radius: 999px; padding: .12em .7em }
+    .cap > * { opacity: 0 }
+    .go .cap > * { animation: ctrIn .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d) }
+
+    /* the back: the project's detail */
+    .bk-top b { font-size: 1.2em; display: block }
+    .bk-top span { color: var(--ink2); font-size: .92em }
+    .lab { display: block; color: var(--ink2); font-size: .74em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-top: 1.05em }
+    .bk-ph { font-size: 1.5em; font-weight: 700; line-height: 1.2; margin: .1em 0 .3em }
+    .bk-chip { align-self: flex-start; background: var(--t); color: var(--c); font-weight: 650; font-size: .88em; border-radius: 999px; padding: .15em .75em }
+    .mini { display: flex; gap: .22em; margin: .75em 0 .3em }
+    .mini i { flex: 1; height: .55em; border-radius: .3em; background: #e6eaf0 }
+    .mini i.done { background: #c3c9d3 }
+    .mini i.act { background: linear-gradient(90deg, var(--c) calc(var(--p) * 1%), var(--t) 0) }
+    .mini i.todo { background: none; box-shadow: inset 0 0 0 1px #c3c9d3 }
+    .cnt { color: var(--ink2); font-size: .9em }
+    .trk { position: relative; height: 3.5em; margin-top: 1.4em }
+    .trk .tl { position: absolute; left: 0; right: 0; top: .5em; height: 2px; background: #dde3ec; border-radius: 2px }
+    .trk .band {
+      position: absolute; top: .18em; height: calc(.64em + 2px); left: calc(var(--x1) * 1%); width: calc(var(--w) * 1%);
+      border-radius: .2em; background: repeating-linear-gradient(135deg, var(--t) 0 .35em, #fbe7e8 .35em .7em);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent);
+      transform-origin: 0 50%; transform: scaleX(0); transition: transform .9s cubic-bezier(.3, .9, .3, 1) .45s
+    }
+    .trk .mk { position: absolute; top: .5em; width: .8em; height: .8em; border-radius: 50%; translate: -50% calc(-50% + 1px) }
+    .trk .mk.pl { left: calc(var(--x1) * 1%); background: #fff; border: 2px solid var(--ink) }
+    .trk .mk.fc { left: calc(var(--x1) * 1%); background: var(--c); box-shadow: 0 0 0 .25em color-mix(in srgb, var(--c) 22%, transparent); transition: left .9s cubic-bezier(.3, .9, .3, 1) .45s }
+    .trk .lb { position: absolute; top: 1.25em; translate: -50% 0; white-space: nowrap; font-weight: 650; font-size: .88em; text-align: center; line-height: 1.2 }
+    .trk .lb small { display: block; font-weight: 400; color: var(--ink2); font-size: .85em }
+    .trk .lb.pl { left: calc(var(--x1) * 1%) }
+    .trk .lb.fc { left: calc(var(--x2) * 1%); color: var(--c); opacity: 0; transition: opacity .4s 1.1s }
+    .trk .sl { position: absolute; top: -1.3em; left: calc((var(--x1) + var(--x2)) / 2 * 1%); translate: -50% 0; font-weight: 700; font-size: .86em; color: var(--c); white-space: nowrap; opacity: 0; transition: opacity .4s 1.1s }
+    .dc.open .trk .band { transform: none }
+    .dc.open .trk .mk.fc { left: calc(var(--x2) * 1%) }
+    .dc.open .trk .lb.fc, .dc.open .trk .sl { opacity: 1 }
+    .back-hint { position: absolute; left: 0; right: 0; bottom: 1.1em; color: #8d98a8; font-size: .8em; text-align: center }
+    .dc.open .back > :not(.back-hint):not(.trk) { animation: ctrIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: .35s }
+
+    /* status colours */
+    .s-delayed { --c: #ab2226; --t: #f6d5d7 }
+    .s-risk { --c: #8f5c00; --t: #f5e4c3 }
+    .s-ontrack, .s-shipped { --c: #0b7a20; --t: #d3ecd8 }
+
+    /* leaving and coming back with the filters */
+    .dc[hidden] { display: none }
+
+    /* tooltip */
+    .tt {
+      position: absolute; z-index: 20; left: 0; top: 0; pointer-events: none; background: #0f2c5e; color: #fff; border-radius: .6em;
+      padding: .5em .85em .55em; font-size: .9em; line-height: 1.4; white-space: nowrap; box-shadow: 0 .8em 1.6em -.8em #0f2c5e99;
+      opacity: 0; transform: translate(-50%, calc(-100% - .5em)) scale(.92); transform-origin: 50% 100%;
+      transition: opacity .16s, transform .25s cubic-bezier(.3, 1.5, .5, 1)
+    }
+    .tt.show { opacity: 1; transform: translate(-50%, calc(-100% - .75em)) scale(1) }
+    .tt::after { content: ''; position: absolute; left: 50%; bottom: -.35em; width: .7em; height: .7em; background: #0f2c5e; transform: translateX(-50%) rotate(45deg) }
+    .tt .ts { color: #c9d5ea; margin-left: .5em }
+    .tt .sub { display: block; color: #c9d5ea }
+
+    @media (prefers-reduced-motion: reduce) {
+      .seg, .lbl, .ctr > *, .cap > * { opacity: 1 !important; animation: none !important }
+      .flip, .dc, .trk * { transition: none !important }
+    }
+
+    /* ---------- the project detail: a dial turns over and grows into this sheet ---------- */
+    .pd {
+      position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; gap: .8em;
+      background: #f8fafc; border: 1px solid #e2e7ef; border-radius: 1.3em; padding: 1em 1.4em 1.2em;
+      box-shadow: 0 2em 4em -2.4em #0f2c5e66, 0 .15em .4em -.15em #0f2c5e14;
+      transform-origin: 0 0; backface-visibility: hidden
+    }
+    .pd.show { display: flex }
+    .pd > * { opacity: 0 }
+    .pd.in > * { animation: pdIn .5s cubic-bezier(.2, .8, .2, 1) both }
+    .pd.in > :nth-child(2) { animation-delay: .06s }
+    .pd.in > :nth-child(3) { animation-delay: .12s }
+    .pd-top { display: flex; align-items: center; gap: 1em }
+    .pd-back { border: 1px solid #dfe5ee; background: #fff; border-radius: 999px; padding: .35em .9em; cursor: pointer; color: var(--ink); transition: transform .2s, border-color .2s }
+    .pd-back:hover { border-color: #b9c6da; transform: translateX(-2px) }
+    .pd-title { flex: 1; min-width: 0; font-family: var(--serif); font-size: 1.9em; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .pd-step { display: flex; align-items: center; gap: .4em; color: var(--ink2); font-variant-numeric: tabular-nums }
+    .pd-step button { width: 2.1em; height: 2.1em; border-radius: 50%; border: 1px solid #dfe5ee; background: #fff; cursor: pointer; color: var(--ink); font-size: 1em; transition: transform .2s, border-color .2s }
+    .pd-step button:hover { border-color: #b9c6da; transform: scale(1.08) }
+    .pd button:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+
+    .pd-card { background: #fff; border: 1px solid #e3e8ef; border-radius: .9em; box-shadow: 0 .8em 1.6em -1.4em #0f2c5e40 }
+    .pd-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9em 1.6em; padding: .95em 1.4em }
+    .pd-info div { min-width: 0 }
+    .pd-info small { display: block; color: var(--ink2); font-size: .88em }
+    .pd-info b { display: block; font-weight: 500; font-size: 1.08em; margin-top: .1em }
+    .pd-info .late { color: var(--c); font-weight: 650; font-variant-numeric: tabular-nums }
+    .pd-info .na { color: #a3adbb }
+    .pd.in .pd-info > div { animation: pdIn .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--i) * 45ms) }
+    .pd-pill { display: inline-flex !important; align-items: center; gap: .45em; background: var(--t); color: var(--ink) !important; border-radius: 999px; padding: .1em .75em .12em .6em; width: max-content }
+    .pd-pill i { width: .62em; height: .62em; border-radius: 50%; background: var(--c); animation: pdDot 2s ease-in-out infinite }
+
+    .pd-row2 { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.1em }
+    .pd-row2 > .pd-card { display: flex; flex-direction: column; min-height: 0; padding: .95em 1.4em 1em }
+    .pd-h { font-weight: 600; font-size: 1.2em }
+    .pd-d { color: var(--ink2); font-size: .88em; margin: .15em 0 .7em; line-height: 1.45 }
+
+    /* phase timeline */
+    .gt { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 10.5em minmax(0, 1fr); grid-template-rows: 1.6em repeat(7, minmax(0, 1fr)) }
+    .gt-lab { display: flex; align-items: center; font-size: .95em; white-space: nowrap; transition: color .2s }
+    .gt-lab.act { color: var(--c); font-weight: 650 }
+    .gt-area { grid-column: 2; grid-row: 1 / -1; position: relative }
+    .gt-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #e3e8ef }
+    .gt-tick span { position: absolute; top: 0; left: 0; translate: -50% 0; color: var(--ink2); font-size: .88em; white-space: nowrap }
+    .gt-row { position: absolute; left: 0; right: 0; cursor: default }
+    .gt-row:hover .gt-bar { filter: brightness(.96); box-shadow: 0 .3em .6em -.3em #0f2c5e55 }
+    .gt-plan { position: absolute; height: 2px; top: 76%; background: #b8c0cc; border-radius: 2px; transform-origin: left }
+    .gt-bar { position: absolute; top: 22%; height: 46%; min-width: 4px; border-radius: .3em; transform-origin: left; overflow: hidden; transition: box-shadow .2s, filter .2s }
+    .gt-bar.done { background: #c5cad3 }
+    .gt-bar.todo { background: #f1f3f6; box-shadow: inset 0 0 0 1px #c9cfd8 }
+    .gt-bar.act { background: var(--t) }
+    .gt-bar.act i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--c); transition: width 1s cubic-bezier(.3, .8, .3, 1) }
+    .gt-today { position: absolute; top: 1.4em; bottom: .9em; width: 0; border-left: 2px dashed #f69320; transform-origin: top }
+    .gt-today span { position: absolute; top: 100%; left: 0; translate: -50% .2em; background: #f69320; color: #fff; font-size: .72em; font-weight: 650; border-radius: 999px; padding: .05em .55em; white-space: nowrap }
+    .pd.in .gt-tick { animation: pdFade .5s ease both; animation-delay: .25s }
+    .pd.in .gt-lab { animation: pdSlide .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.3s + var(--i) * 60ms) }
+    .pd.in .gt-plan { animation: pdGrow .55s cubic-bezier(.3, .8, .3, 1) both; animation-delay: calc(.4s + var(--i) * 70ms) }
+    .pd.in .gt-bar { animation: pdGrow .6s cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: calc(.5s + var(--i) * 70ms) }
+    .pd.in .gt-today { animation: pdDrop .6s cubic-bezier(.3, .8, .3, 1) 1.1s both }
+    .pd.in .gt-today span { animation: pdPop .4s cubic-bezier(.3, 1.6, .5, 1) 1.55s both }
+    .gt-none { grid-column: 1 / -1; grid-row: 2 / -1; display: grid; place-content: center; text-align: center; color: var(--ink2) }
+    .gt-list { display: flex; flex-direction: column; justify-content: space-around; flex: 1 }
+    .gt-list div { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f2f6; padding: .2em 0 }
+    .gt-list em { font-style: normal; font-size: .85em; color: var(--ink2) }
+    .gt-list em.act { color: var(--c); font-weight: 650 }
+    .gt-note { color: #8d98a8; font-size: .85em; margin-top: .4em }
+
+    /* design progress by discipline */
+    .dp { display: flex; flex-direction: column; gap: 1.15em }
+    .dp-r > div:first-child { display: flex; justify-content: space-between; gap: 1em; font-weight: 500; margin-bottom: .4em }
+    .dp-r > div:first-child span { font-weight: 400; font-variant-numeric: tabular-nums }
+    .dp-bar { height: 1.15em; border-radius: .3em; background: #eef1f5; overflow: hidden }
+    .dp-bar i { display: block; height: 100%; width: 0; border-radius: .3em; background: #c5cad3; transition: width 1.1s cubic-bezier(.3, .8, .3, 1) }
+    .dp-bar i.go { background: linear-gradient(90deg, #2459b3, #19499d) }
+    .pd.in .dp-r { animation: pdIn .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.35s + var(--i) * 90ms) }
+
+    .pd-tip {
+      position: absolute; z-index: 30; left: 0; top: 0; pointer-events: none; background: #0f2c5e; color: #fff; border-radius: .6em;
+      padding: .5em .8em .55em; font-size: .86em; line-height: 1.45; white-space: nowrap; box-shadow: 0 .8em 1.6em -.8em #0f2c5e99;
+      opacity: 0; transform: translate(-50%, calc(-100% - .4em)) scale(.94); transform-origin: 50% 100%; transition: opacity .15s, transform .22s cubic-bezier(.3, 1.5, .5, 1)
+    }
+    .pd-tip.show { opacity: 1; transform: translate(-50%, calc(-100% - .6em)) scale(1) }
+    .pd-tip span { display: block; color: #c9d5ea }
+    .pd-tip b { color: #fff }
+
+    @keyframes pdIn { from { opacity: 0; transform: translateY(.7em) } to { opacity: 1; transform: none } }
+    @keyframes pdFade { from { opacity: 0 } }
+    @keyframes pdSlide { from { opacity: 0; transform: translateX(-.8em) } }
+    @keyframes pdGrow { from { transform: scaleX(0) } }
+    @keyframes pdDrop { from { transform: scaleY(0) } }
+    @keyframes pdPop { from { opacity: 0; scale: .4 } }
+    @keyframes pdDot { 50% { box-shadow: 0 0 0 .3em color-mix(in srgb, var(--c) 25%, transparent) } }
+    .dials.away { opacity: 0; pointer-events: none; transition: opacity .25s }
+    .dials { transition: opacity .35s }
+  </style>
+</head>
+<body>
+  <script src="../../js/data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const F = PH.frame('c');
+    const { esc, RM, fmt, day, N, kindOf, statusOf, planned, slipTxt, ST } = PH;
+    const stage = F.stage;
+    stage.insertAdjacentHTML('beforeend', '<div class="dials" id="dials"></div><div class="tt" id="tt"></div>');
+    const wrap = document.getElementById('dials'), tt = document.getElementById('tt');
+
+    /* ---- geometry: angles in degrees clockwise from the top ---- */
+    const SEG = 360 / N, GAP = 1.9, R0 = 83, R1 = 109, RM_ = (R0 + R1) / 2, RO = 119, RL = 141;
+    const pt = (r, a) => { const t = a * Math.PI / 180; return [r * Math.sin(t), -r * Math.cos(t)]; };
+    const f2 = n => n.toFixed(2);
+    function sector(a0, a1, r0 = R0, r1 = R1) {
+      if (a1 - a0 < .05) return '';
+      const L = a1 - a0 > 180 ? 1 : 0, [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0);
+      return `M${f2(x0)} ${f2(y0)}A${r1} ${r1} 0 ${L} 1 ${f2(x1)} ${f2(y1)}L${f2(x2)} ${f2(y2)}A${r0} ${r0} 0 ${L} 0 ${f2(x3)} ${f2(y3)}Z`;
+    }
+    function arc(r, a0, a1) {
+      if (a1 - a0 < .05) return '';
+      const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1);
+      return `M${f2(x0)} ${f2(y0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f2(x1)} ${f2(y1)}`;
+    }
+    const maxSlip = Math.max(10, ...PIPELINE.map(p => Math.abs(p.slip)));
+    const overDeg = p => Math.max(0, p.slip) / maxSlip * 46;   // the red overrun past the top: 46° for the biggest slip
+
+    function dialSVG(p, k) {
+      const st = statusOf(p), base = 200 + k * 260;
+      let segs = '', lbls = '';
+      PHASES.forEach((ph, i) => {
+        const a0 = i * SEG + GAP, a1 = (i + 1) * SEG - GAP, mid = (a0 + a1) / 2, kind = kindOf(p, i), [px, py] = pt(7, mid), d = base + i * 75;
+        let inner = '';
+        if (kind === 'done') { const [cx, cy] = pt(RM_, mid); inner = `<path d="${sector(a0, a1)}"/><path class="ck" d="M${f2(cx - 5)} ${f2(cy + .3)}l3.4 3.4 6.4-6.6"/>`; }
+        else if (kind === 'todo') inner = `<path d="${sector(a0, a1)}"/>`;
+        else inner = `<path class="bg" d="${sector(a0, a1)}"/><path class="fill" d=""/>`;
+        segs += `<g class="seg ${kind}" data-i="${i}" style="--d:${d}ms;--px:${f2(px)}px;--py:${f2(py)}px"><g class="pop">${inner}</g></g>`;
+        const [lx, ly] = pt(RL, mid);
+        lbls += `<text class="lbl${kind === 'act' ? ' act' : ''}" x="${f2(lx)}" y="${f2(ly)}" style="--d:${d + 120}ms">${esc(ph.short)}</text>`;
+      });
+      const cd = base + N * 75 + 80;
+      const [m0x, m0y] = pt(RO - 7, 0), [m1x, m1y] = pt(RO + 7, 0);
+      const ctrTop = p.done >= N ? 'Shipped' : PHASES[p.done].name;
+      return `<svg class="dial" viewBox="-168 -168 336 336" aria-hidden="true">
+        <circle class="ctr-ring" r="${R0 - 9}"/>
+        ${segs}
+        <circle class="tip-dot" r="5.2" cx="0" cy="${-RM_}" style="opacity:0"/>
+        <g class="ov" style="opacity:0"><line class="pmark" x1="${f2(m0x)}" y1="${f2(m0y)}" x2="${f2(m1x)}" y2="${f2(m1y)}"/>
+          <path class="over" d=""/><circle class="fdot" r="4.6" cx="0" cy="${-RO}"/><path class="over-hit" d="${arc(RO, 0, Math.max(4, overDeg(p)))}"/></g>
+        ${lbls}
+        <g class="ctr">
+          <text class="ctr-ph" y="-30" style="--d:${cd}ms">${esc(ctrTop)}</text>
+          <text class="ctr-pc" y="16" style="--d:${cd + 60}ms">${p.done >= N ? '✓' : '0%'}</text>
+          <text class="ctr-dt" y="44" style="--d:${cd + 120}ms">${fmt(day(p.forecast))}</text>
+          <text class="ctr-sl" y="64" style="--d:${cd + 180}ms">${slipTxt({ slip: 0 })}</text>
+        </g>
+      </svg>`;
+    }
+
+    function backHTML(p) {
+      const st = statusOf(p), span = Math.abs(p.slip) / maxSlip * 64, late = p.slip >= 0;
+      const x1 = late ? 14 : 82, x2 = late ? x1 + span : x1 - span;
+      const mini = PHASES.map((ph, i) => { const kk = kindOf(p, i); return `<i class="${kk}"${kk === 'act' ? ` style="--p:${p.pct}"` : ''} title="${esc(ph.name)}"></i>`; }).join('');
+      const days = Math.abs(p.slip), slipLong = p.slip === 0 ? 'On time' : `${p.slip > 0 ? '+' : '−'}${days} day${days === 1 ? '' : 's'}`;
+      return `<div class="bk-top"><b>${esc(p.id)}</b><span>${esc(p.cust)} · ${esc(p.pm)}</span></div>
+        <span class="lab">${p.done >= N ? 'Status' : 'Now in'}</span>
+        <div class="bk-ph">${p.done >= N ? 'Shipped' : esc(PHASES[p.done].name)}</div>
+        ${p.done >= N ? '' : `<span class="bk-chip">${ST[st]} · ${p.pct}% complete</span>`}
+        <div class="mini">${mini}</div>
+        <div class="cnt">${Math.min(p.done, N)} of ${N} phases complete</div>
+        <span class="lab">Delivery</span>
+        <div class="trk" style="--x1:${x1};--x2:${f2(x2)};--w:${f2(span)}">
+          <i class="tl"></i><i class="band"${late ? '' : ` style="left:calc(var(--x2) * 1%)"`}></i>
+          <i class="mk pl"></i><span class="lb pl"><small>Planned</small>${fmt(planned(p))}</span>
+          <span class="sl">${slipLong}</span>
+          <i class="mk fc"></i><span class="lb fc"><small>Forecast</small>${fmt(day(p.forecast))}</span>
+        </div>
+        <div class="back-hint">Click to turn back</div>`;
+    }
+
+    wrap.innerHTML = PIPELINE.map((p, k) => `<div class="dc s-${statusOf(p)}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(p.id)}, open detail">
+      <div class="flip">
+        <div class="face front">${dialSVG(p, k)}
+          <div class="cap"><b style="--d:${200 + k * 260 + 600}ms">${esc(p.id)}</b><span style="--d:${200 + k * 260 + 680}ms">${esc(p.cust)} · ${esc(p.pm)}</span><br><span class="chip" style="--d:${200 + k * 260 + 760}ms">${ST[statusOf(p)]}</span></div>
+        </div>
+        <div class="face back">${backHTML(p)}</div>
+      </div>
+    </div>`).join('');
+    const cards = [...wrap.children], byId = Object.fromEntries(PIPELINE.map(p => [p.id, p]));
+
+    /* ---- the fill, the travelling tip, the % and slip counting up, the overrun growing ---- */
+    const ease = u => 1 - Math.pow(1 - u, 3);
+    const anims = new Map();
+    function draw(card, u, v) {   // u: fill progress 0..1, v: overrun progress 0..1
+      const p = byId[card.dataset.id], svg = card.querySelector('.dial');
+      const pc = svg.querySelector('.ctr-pc'), sl = svg.querySelector('.ctr-sl');
+      if (p.done < N) {
+        const i = p.done, a0 = i * SEG + GAP, a1 = (i + 1) * SEG - GAP, a = a0 + (a1 - a0) * p.pct / 100 * u;
+        svg.querySelector('.seg.act .fill').setAttribute('d', sector(a0, a));
+        const [tx, ty] = pt(RM_, a), dot = svg.querySelector('.tip-dot');
+        dot.setAttribute('cx', f2(tx)); dot.setAttribute('cy', f2(ty)); dot.style.opacity = u > 0 ? 1 : 0;
+        pc.textContent = Math.round(p.pct * u) + '%';
+      }
+      const od = overDeg(p) * v, g = svg.querySelector('.ov');
+      g.style.opacity = v > 0 ? 1 : 0;
+      g.querySelector('.over').setAttribute('d', arc(RO, 0, od));
+      const [fx, fy] = pt(RO, od), fd = g.querySelector('.fdot'); fd.setAttribute('cx', f2(fx)); fd.setAttribute('cy', f2(fy));
+      sl.textContent = slipTxt({ slip: Math.round(p.slip * v) });
+    }
+    function intro(card, k) {
+      const svg = card.querySelector('.dial');
+      card.classList.remove('go', 'ready'); void card.offsetWidth;
+      if (anims.has(card)) cancelAnimationFrame(anims.get(card));
+      if (RM) { draw(card, 1, 1); card.classList.add('ready'); return; }
+      // the segment delays are stored per dial; shift them for its place in the row
+      const base = 200 + k * 260;
+      card.querySelectorAll('.seg').forEach((s, i) => s.style.setProperty('--d', base + i * 75 + 'ms'));
+      card.querySelectorAll('.lbl').forEach((s, i) => s.style.setProperty('--d', base + i * 75 + 120 + 'ms'));
+      const cd = base + N * 75 + 80;
+      card.querySelectorAll('.ctr > *').forEach((s, i) => s.style.setProperty('--d', cd + i * 60 + 'ms'));
+      card.querySelectorAll('.cap > :not(br)').forEach((s, i) => s.style.setProperty('--d', base + 600 + i * 80 + 'ms'));
+      draw(card, 0, 0);
+      card.classList.add('go');
+      const t0 = performance.now(), fStart = cd + 150, fDur = 1150, oStart = fStart + fDur - 250, oDur = 800;
+      const step = now => {
+        const t = now - t0, u = ease(Math.max(0, Math.min(1, (t - fStart) / fDur))), v = ease(Math.max(0, Math.min(1, (t - oStart) / oDur)));
+        draw(card, u, v);
+        if (t < oStart + oDur) anims.set(card, requestAnimationFrame(step)); else { anims.delete(card); card.classList.add('ready'); }
+      };
+      anims.set(card, requestAnimationFrame(step));
+    }
+    cards.forEach((c, k) => intro(c, k));
+
+    /* ---- tilt toward the pointer ---- */
+    cards.forEach(c => {
+      c.addEventListener('pointermove', e => {
+        if (RM) return;
+        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.transform = `rotateY(${(x * 9).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg) translateZ(0)`;
+      });
+      c.addEventListener('pointerleave', () => { c.style.transform = ''; hideTip(); });
+    });
+
+    /* ---- open a dial: it turns over and grows into the project's detail sheet ---- */
+    stage.insertAdjacentHTML('beforeend', '<div class="pd" id="pd" role="dialog" aria-modal="false" aria-label="Project detail"></div><div class="pd-tip" id="pdTip"></div>');
+    const pd = document.getElementById('pd'), pdTip = document.getElementById('pdTip');
+    const MONL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const fmtL = t => `${String(t.getUTCDate()).padStart(2, '0')} ${MONL[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
+    const now0 = new Date(), TODAY = new Date(Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()));
+    const DAY = 864e5;
+    let cur = null, busy = false;
+    const tint = p => { pd.className = pd.className.replace(/\s*s-\w+/g, '') + ' s-' + statusOf(p); };   // the status colours
+
+    function timelineHTML(p) {
+      if (!p.plan || !p.fc) {
+        return `<div class="gt-list">${PHASES.map((ph, i) => { const k = kindOf(p, i); return `<div><span>${esc(ph.name)}</span><em class="${k}">${k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `${ST[p.status]} · ${p.pct}%`}</em></div>`; }).join('')}</div>
+          <div class="gt-note">Phase dates are not in the data yet.</div>`;
+      }
+      const all = [...p.plan, ...p.fc].flat().map(day);
+      let t0 = Math.min(...all, TODAY) - 6 * DAY, t1 = Math.max(...all, TODAY) + 8 * DAY;
+      const X = t => ((t - t0) / (t1 - t0) * 100).toFixed(2) + '%', W = (a, b) => ((b - a) / (t1 - t0) * 100).toFixed(2) + '%';
+      // month ticks: every quarter when the range is long, otherwise every month
+      const months = (t1 - t0) / DAY / 30.4, every = months > 5 ? 3 : 1, ticks = [];
+      for (let d = new Date(t0); d <= t1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+        const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+        if (m >= t0 && m.getUTCMonth() % every === 0) ticks.push(m);
+      }
+      const rows = PHASES.map((ph, i) => {
+        const k = kindOf(p, i), [ps, pe] = p.plan[i].map(day), [fs, fe] = p.fc[i].map(day);
+        return `<div class="gt-row" data-i="${i}" style="top:calc(1.6em + (100% - 1.6em) / 7 * ${i});height:calc((100% - 1.6em) / 7);--i:${i}">
+          <i class="gt-plan" style="left:${X(ps)};width:${W(ps, pe)}"></i>
+          <i class="gt-bar ${k}" style="left:${X(fs)};width:${W(fs, fe)}">${k === 'act' ? '<i></i>' : ''}</i></div>`;
+      }).join('');
+      return `<div class="gt">
+        <span></span>${PHASES.map((ph, i) => `<div class="gt-lab${kindOf(p, i) === 'act' ? ' act' : ''}" style="grid-row:${i + 2};--i:${i}">${esc(ph.name)}</div>`).join('')}
+        <div class="gt-area">${ticks.map(m => `<div class="gt-tick" style="left:${X(m)}"><span>${MONL[m.getUTCMonth()]} ${m.getUTCFullYear()}</span></div>`).join('')}
+          ${rows}<div class="gt-today" style="left:${X(TODAY)}"><span>Today</span></div></div></div>`;
+    }
+
+    function sheetHTML(p) {
+      const st = statusOf(p), L = shown().map(c => c.dataset.id), k = L.indexOf(p.id);
+      const na = '<b class="na">—</b>';
+      const cust = esc(p.cust) + (p.sector ? ` (${esc(p.sector)})` : '');
+      const info = [
+        ['Customer', `<b>${cust}</b>`],
+        ['Machine Model', p.model ? `<b>${esc(p.model)}</b>` : na],
+        ['PO date', p.po ? `<b>${fmtL(day(p.po))}</b>` : na],
+        ['Required Delivery', `<b>${fmtL(planned(p))}</b>`],
+        ['Estimated Delivery', `<b>${fmtL(day(p.forecast))}</b>`],
+        ['Slip (days)', `<b class="${p.slip > 0 ? 'late' : ''}" data-slip="${p.slip}">0</b>`],
+        ['Current phase', `<b>${p.done >= N ? 'Shipped' : esc(PHASES[p.done].name)}</b>`],
+        ['Delivery status', `<b class="pd-pill"><i></i>${ST[st]}</b>`]
+      ].map(([l, v], i) => `<div style="--i:${i}"><small>${l}</small>${v}</div>`).join('');
+      const disc = p.disc ? `<div class="dp">${p.disc.map(([n, v], i) => `<div class="dp-r" style="--i:${i}"><div>${esc(n)}<span data-v="${v}">0% · ${v >= 100 ? 'Complete' : 'In progress'}</span></div><div class="dp-bar"><i class="${v >= 100 ? '' : 'go'}" data-v="${v}"></i></div></div>`).join('')}</div>`
+        : '<div class="gt-note">Not in the data yet.</div>';
+      return `<div class="pd-top"><button class="pd-back" data-act="close">‹ All projects</button>
+          <div class="pd-title">${esc(p.id)}${p.name ? ' · ' + esc(p.name) : ''}</div>
+          ${L.length > 1 ? `<div class="pd-step"><button data-act="prev" aria-label="Previous project">‹</button><span>${k + 1} / ${L.length}</span><button data-act="next" aria-label="Next project">›</button></div>` : ''}</div>
+        <div class="pd-card pd-info">${info}</div>
+        <div class="pd-row2">
+          <div class="pd-card"><div class="pd-h">Phase timeline</div><div class="pd-d">Thin line: planned window. Bar: forecast window, filled to % complete. Dashed line: today.</div>${timelineHTML(p)}</div>
+          <div class="pd-card"><div class="pd-h">Design progress by discipline</div><div class="pd-d">Mechanical, Electrical and Software engineering in Product Development.</div>${disc}</div>
+        </div>`;
+    }
+
+    // after the sheet has opened: the numbers count, the bars fill
+    function fillSheet(p) {
+      const run = (dur, f) => { if (RM) return f(1); const s0 = performance.now(); const st = t => { const u = Math.min(1, (t - s0) / dur); f(ease(u)); if (u < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); };
+      const sl = pd.querySelector('[data-slip]');
+      setTimeout(() => run(900, u => sl.textContent = Math.round(u * p.slip)), RM ? 0 : 450);
+      const act = pd.querySelector('.gt-bar.act i'); if (act) setTimeout(() => act.style.width = p.pct + '%', RM ? 0 : 1100);
+      pd.querySelectorAll('.dp-r').forEach((r, i) => {
+        const bar = r.querySelector('.dp-bar i'), lab = r.querySelector('span[data-v]'), v = +bar.dataset.v, word = v >= 100 ? 'Complete' : 'In progress';
+        setTimeout(() => { bar.style.width = v + '%'; run(1100, u => lab.textContent = `${Math.round(u * v)}% · ${word}`); }, RM ? 0 : 550 + i * 140);
+      });
+    }
+
+    const stageBox = () => stage.getBoundingClientRect();
+    function cardMatrix(card) {   // the transform that shrinks the sheet onto a card
+      const s = stageBox(), r = card.getBoundingClientRect();
+      return `translate(${r.left - s.left}px, ${r.top - s.top}px) scale(${r.width / s.width}, ${r.height / s.height})`;
+    }
+    function openDetail(card) {
+      if (busy || !card) return; busy = true; hideTip();
+      const p = byId[card.dataset.id]; cur = p.id;
+      pd.innerHTML = sheetHTML(p); pd.classList.remove('in'); tint(p);
+      const flip = card.querySelector('.flip');
+      const done = () => { pd.classList.add('in'); fillSheet(p); busy = false; pd.querySelector('.pd-back').focus({ preventScroll: true }); };
+      if (RM) { pd.classList.add('show'); wrap.classList.add('away'); done(); return; }
+      card.style.transform = '';
+      // the card turns edge-on ...
+      flip.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 260, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).onfinish = () => {
+        // ... and the sheet carries on the turn from the card's place while it grows to fill the stage
+        pd.classList.add('show'); wrap.classList.add('away');
+        const m = cardMatrix(card);
+        pd.animate([{ transform: `${m} perspective(60em) rotateY(-90deg)`, borderRadius: '6em' }, { transform: 'none', borderRadius: '1.3em' }],
+          { duration: 620, easing: 'cubic-bezier(.25,1.05,.45,1)' }).onfinish = done;
+      };
+    }
+    function closeDetail() {
+      if (busy || !cur) return; busy = true; pdTip.classList.remove('show');
+      const card = cards.find(c => c.dataset.id === cur), flip = card.querySelector('.flip'); cur = null;
+      const end = () => { pd.classList.remove('show', 'in'); flip.getAnimations().forEach(a => a.cancel()); busy = false; card.focus({ preventScroll: true }); };
+      if (RM) { wrap.classList.remove('away'); end(); return; }
+      pd.classList.remove('in');
+      const m = cardMatrix(card);
+      pd.animate([{ transform: 'none', borderRadius: '1.3em' }, { transform: `${m} perspective(60em) rotateY(-90deg)`, borderRadius: '6em' }],
+        { duration: 420, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' }).onfinish = () => {
+          pd.classList.remove('show'); pd.getAnimations().forEach(a => a.cancel()); wrap.classList.remove('away');
+          flip.animate([{ transform: 'rotateY(90deg)' }, { transform: 'rotateY(0)' }], { duration: 520, easing: 'cubic-bezier(.3,1.4,.5,1)' }).onfinish = end;
+        };
+    }
+    // ‹ › : the sheet turns over to the next project
+    function stepDetail(dir) {
+      if (busy || !cur) return;
+      const L = shown(), k = L.findIndex(c => c.dataset.id === cur), next = L[(k + dir + L.length) % L.length];
+      if (!next || next.dataset.id === cur) return;
+      busy = true; pdTip.classList.remove('show');
+      const p = byId[next.dataset.id];
+      const swap = () => {
+        // the card that was open turns face up again behind the sheet; the new one is the one turned away
+        cards.find(c => c.dataset.id === cur).querySelector('.flip').getAnimations().forEach(a => a.cancel());
+        if (!RM) next.querySelector('.flip').animate([{ transform: 'rotateY(90deg)' }, { transform: 'rotateY(90deg)' }], { duration: 1, fill: 'forwards' });
+        cur = p.id; tint(p); pd.innerHTML = sheetHTML(p); pd.classList.remove('in'); void pd.offsetWidth; pd.classList.add('in'); fillSheet(p); };
+      if (RM) { swap(); busy = false; return; }
+      pd.animate([{ transform: 'perspective(90em) rotateY(0)' }, { transform: `perspective(90em) rotateY(${dir * -90}deg)` }], { duration: 230, easing: 'ease-in' }).onfinish = () => {
+        swap();
+        pd.animate([{ transform: `perspective(90em) rotateY(${dir * 90}deg)` }, { transform: 'perspective(90em) rotateY(0)' }], { duration: 380, easing: 'cubic-bezier(.3,1.3,.5,1)' }).onfinish = () => { busy = false; };
+      };
+    }
+    pd.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      if (b.dataset.act === 'close') closeDetail(); else stepDetail(b.dataset.act === 'next' ? 1 : -1);
+    });
+    wrap.addEventListener('click', e => { const c = e.target.closest('.dc'); if (c) openDetail(c); });
+    wrap.addEventListener('keydown', e => { const c = e.target.closest('.dc'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(c); } });
+    addEventListener('keydown', e => {
+      if (!cur) return;
+      if (e.key === 'Escape') closeDetail(); else if (e.key === 'ArrowRight') stepDetail(1); else if (e.key === 'ArrowLeft') stepDetail(-1);
+    });
+    const shown = () => cards.filter(c => !c.hidden);
+    function setOpen() { }   // (the small card backs are no longer used)
+    F.onExpand(() => { if (!cur && shown().length) openDetail(shown()[0]); });
+    F.onCollapse(() => closeDetail());
+
+    // hover a phase in the timeline: its planned and forecast windows
+    pd.addEventListener('pointerover', e => {
+      const row = e.target.closest('.gt-row'); if (!row) return;
+      const p = byId[cur], i = +row.dataset.i, k = kindOf(p, i), bar = row.querySelector('.gt-bar');
+      const [ps, pe] = p.plan[i].map(day), [fs, fe] = p.fc[i].map(day);
+      pdTip.innerHTML = `<b>${esc(PHASES[i].name)}</b> · ${k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `${ST[p.status]}, ${p.pct}% complete`}
+        <span>Planned ${fmt(ps)} → ${fmt(pe)}</span><span>Forecast ${fmt(fs)} → ${fmt(fe)}</span>`;
+      const r = bar.getBoundingClientRect(), s = stageBox();
+      pdTip.style.left = (r.left + r.width / 2 - s.left) + 'px'; pdTip.style.top = (r.top - s.top) + 'px'; pdTip.classList.add('show');
+    });
+    pd.addEventListener('pointerout', e => { const row = e.target.closest('.gt-row'); if (row && !row.contains(e.relatedTarget)) pdTip.classList.remove('show'); });
+
+    /* ---- hover a segment or the overrun: what it is ---- */
+    function tipAt(el, html) {
+      tt.innerHTML = html;
+      const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      tt.style.left = (r.left + r.width / 2 - s.left) + 'px'; tt.style.top = (r.top - s.top) + 'px';
+      tt.classList.add('show');
+    }
+    function hideTip() { tt.classList.remove('show'); }
+    wrap.addEventListener('pointerover', e => {
+      const c = e.target.closest('.dc'); if (!c || c.classList.contains('open')) return;
+      const p = byId[c.dataset.id], seg = e.target.closest('.seg'), ov = e.target.closest('.over-hit, .over, .fdot');
+      if (seg) {
+        const i = +seg.dataset.i, kind = kindOf(p, i);
+        const st = kind === 'done' ? 'Complete' : kind === 'todo' ? 'Not started' : ST[p.status];
+        tipAt(seg, `<b>${esc(PHASES[i].name)}</b><span class="ts">${st}</span>${kind === 'act' ? `<span class="sub">${p.pct}% complete</span>` : ''}`);
+      } else if (ov) {
+        tipAt(c.querySelector('.over-hit'), `<b>Delivery</b><span class="ts">${slipTxt(p)}</span><span class="sub">Planned ${fmt(planned(p))} → forecast ${fmt(day(p.forecast))}</span>`);
+      } else hideTip();
+    });
+
+    /* ---- filters: dials not in the list spin away, the rest glide to the centre ---- */
+    let fT = 0;
+    F.onFilter(L => {
+      if (cur) { pd.classList.remove('show', 'in'); wrap.classList.remove('away'); const c0 = cards.find(c => c.dataset.id === cur); c0 && c0.querySelector('.flip').getAnimations().forEach(a => a.cancel()); cur = null; busy = false; }
+      const want = new Set(L.map(p => p.id)); hideTip(); clearTimeout(fT);
+      const leaving = cards.filter(c => !c.hidden && !want.has(c.dataset.id)), coming = cards.filter(c => c.hidden && want.has(c.dataset.id));
+      const stay = cards.filter(c => !c.hidden && want.has(c.dataset.id));
+      leaving.forEach(c => setOpen(c, false));
+      const out = RM ? 0 : 380;
+      leaving.forEach((c, k) => RM || c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'rotate(-120deg) scale(.4)' }], { duration: out, delay: k * 50, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+      fT = setTimeout(() => {
+        const before = new Map(stay.map(c => [c, c.getBoundingClientRect().left]));
+        leaving.forEach(c => { c.hidden = true; c.getAnimations().forEach(a => a.cancel()); });
+        coming.forEach(c => { c.hidden = false; });
+        // the dials that stay slide over to their new places
+        stay.forEach(c => { const dx = before.get(c) - c.getBoundingClientRect().left; if (dx && !RM) c.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { duration: 600, easing: 'cubic-bezier(.3,1.2,.5,1)' }); });
+        // the ones coming back sweep in again
+        shown().forEach((c, k) => { if (coming.includes(c)) intro(c, k * .5); });
+      }, out + leaving.length * 50);
+      if (!leaving.length && !coming.length) shown().forEach((c, k) => intro(c, k * .5));   // same list: replay as feedback
+    });
+
+    /* ---- test steps for the screenshot script ---- */
+    const cen = sel => `(()=>{const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`;
+    window.__steps = [
+      { mouse: [5, 5], click: cen('.dc:nth-child(1)'), wait: 450, name: 'flipmid' },
+      { wait: 2600, name: 'detail' },
+      { mouse: cen('.gt-row:nth-child(5) .gt-bar'), wait: 700, name: 'dhover' },
+      { mouse: [5, 5], js: "document.querySelector('.pd [data-act=next]').click()", wait: 2600, name: 'detail2' },
+      { js: "document.querySelector('.pd [data-act=close]').click()", wait: 1500, name: 'closed' },
+    ];
+  </script>
+</body>
+</html>

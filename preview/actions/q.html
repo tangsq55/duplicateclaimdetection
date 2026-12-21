@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Actions Q · Who to when</title>
+<link rel="stylesheet" href="../overview/ov.css"><link rel="stylesheet" href="v2.css">
+<style>
+/* Q: a flow from each person (left) to when their work is due (right): Overdue, This week, Later, Done.
+   Ribbons sweep in from the left. Point at a person, a ribbon or a box on the right to list those tasks. */
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr); gap: 2.4rem; align-items: start }
+.fl2 svg { width: 100%; display: block; overflow: visible }
+.rib { transition: opacity .25s; cursor: pointer }
+.fl2.focus .rib { opacity: .12 } .fl2.focus .rib.on { opacity: .85 }
+.node { cursor: pointer }
+.nl { font: 600 13.5px "Segoe UI", sans-serif; fill: var(--ink) } .nl.s { font-weight: 400; fill: var(--ink3); font-size: 11.5px }
+.big { font: 700 26px "Segoe UI Variable Display", "Segoe UI", sans-serif }
+.side h2 { font-size: 1.1rem; font-weight: 650; margin-bottom: .1rem } .side > p { margin: 0 0 .7rem; color: var(--ink3); font-size: .88rem }
+.side ul { list-style: none; margin: 0; padding: 0; display: grid }
+.side li { display: grid; grid-template-columns: 6.3rem 1fr; gap: .2rem .8rem; padding: .6rem .2rem; border-top: 1px solid #e6ebf1; animation: rise .4s both; animation-delay: var(--d) }
+.side li b { font-weight: 600 } .side li span.m { grid-column: 2; color: var(--ink3); font-size: .82rem } .side li span.m a { color: var(--blue); font-weight: 600; text-decoration: none }
+.side li.dim { opacity: .35 }
+.side .clr { border: 0; background: none; color: var(--blue); font-weight: 600; cursor: pointer; padding: 0; margin-left: .4rem; font-size: .88rem }
+@keyframes rise { from { opacity: 0; transform: translateY(.5rem) } }
+</style></head><body>
+<script src="act.js"></script><script src="v2.js"></script>
+<main id="m"><div class="lay2"><nav id="teams"></nav><div><div class="headrow"><div id="hl"></div><div id="sw2"></div></div>
+  <div class="grid2"><div class="fl2" id="fl"></div><div class="side" id="side"></div></div></div></div></main>
+<script>
+const BK = [{ k: 'over', a: 'Overdue', c: '#d9413f', f: t => isOver(t) }, { k: 'week', a: 'Due this week', c: '#3f6fd1', f: t => !t.done && !isOver(t) && days(t) <= 6 }, { k: 'later', a: 'Due later', c: '#a9c1ea', f: t => !t.done && days(t) > 6 }, { k: 'done', a: 'Done', c: '#c9d3df', f: t => t.done }];
+let team = PD, high = true, sel = null;
+const counts = t => !(high && !t.done && !isOver(t) && t.pri !== 'high');
+function draw() {
+  headline($('#hl'), team);
+  const host = $('#fl'), W = host.clientWidth, P = pics(team), all = ofTeam(team).filter(counts);
+  const people = P.map(p => ({ p: p.pic, T: all.filter(t => t.pic === p.pic) })).filter(x => x.T.length);
+  const total = all.length, gapL = 10, gapR = 22;
+  const u = total > 20 ? 11 : 26;   // thickness of one task
+  const xL = 150, xR = W - 150, nw = 14;
+  // left nodes
+  let y = 10; people.forEach(pp => { pp.y = y; pp.h = pp.T.length * u; pp.off = 0; y += Math.max(pp.h, 30) + gapL; });
+  const hL = y - gapL;
+  // right nodes, centred against the left column
+  const bks = BK.map(b => ({ ...b, T: all.filter(b.f) })); let yr = 10 + Math.max(0, (hL - 10 - (total * u + gapR * 3)) / 2);
+  bks.forEach(b => { b.y = yr; b.h = b.T.length * u; b.off = 0; yr += b.h + gapR; });
+  const H = Math.max(hL, yr) + 20;
+  let ribs = '', k = 0;
+  people.forEach(pp => bks.forEach(b => { const n = pp.T.filter(b.f).length; if (!n) return; const h = n * u, y0 = pp.y + pp.off, y1 = b.y + b.off; pp.off += h; b.off += h;
+    const x0 = xL + nw, x1 = xR, mx = (x0 + x1) / 2;
+    ribs += `<path class="rib" data-p="${esc(pp.p)}" data-b="${b.k}" d="M${x0} ${y0} C${mx} ${y0} ${mx} ${y1} ${x1} ${y1} L${x1} ${y1 + h} C${mx} ${y1 + h} ${mx} ${y0 + h} ${x0} ${y0 + h}Z" fill="${b.c}" opacity=".55"><title>${esc(pp.p)}: ${n} ${b.a.toLowerCase()}</title></path>`; k++; }));
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}"><defs><clipPath id="sweep"><rect id="sweepR" x="0" y="-10" width="0" height="${H + 20}"/></clipPath></defs>
+    <g clip-path="url(#sweep)">${ribs}</g>
+    ${people.map(pp => `<g class="node" data-p="${esc(pp.p)}"><rect x="${xL}" y="${pp.y}" width="${nw}" height="${Math.max(2, pp.h)}" rx="3" fill="#10284f"/><text class="nl" x="${xL - 12}" y="${pp.y + pp.h / 2 + 1}" text-anchor="end">${esc(pp.p)}</text><text class="nl s" x="${xL - 12}" y="${pp.y + pp.h / 2 + 15}" text-anchor="end">${pp.T.length} task${pp.T.length === 1 ? '' : 's'}</text></g>`).join('')}
+    ${bks.map(b => `<g class="node" data-b="${b.k}"><rect x="${xR}" y="${b.y}" width="${nw}" height="${Math.max(2, b.h)}" rx="3" fill="${b.c}"/><text class="big" x="${xR + 24}" y="${b.y + b.h / 2 + 4}" fill="${b.k === 'over' ? '#d9413f' : '#10284f'}">${b.T.length}</text><text class="nl s" x="${xR + 24}" y="${b.y + b.h / 2 + 20}">${b.a}</text></g>`).join('')}</svg>`;
+  // ribbons sweep in from left to right
+  const r = $('#sweepR'), t0 = performance.now();
+  (function grow(now) { const q = RM ? 1 : Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - q, 3); r.setAttribute('width', (W + 20) * e); if (q < 1) requestAnimationFrame(grow); })(t0);
+  const pick = (p, b) => { sel = p || b ? { p, b } : null; host.classList.toggle('focus', !!sel); $$('.rib', host).forEach(x => x.classList.toggle('on', !!sel && (!p || x.dataset.p === p) && (!b || x.dataset.b === b))); side(); };
+  $$('.rib', host).forEach(x => { x.onmouseenter = () => pick(x.dataset.p, x.dataset.b); });
+  $$('.node', host).forEach(x => { x.onmouseenter = () => pick(x.dataset.p, x.dataset.b); });
+  host.onmouseleave = () => pick();
+  sel = null; side();
+}
+function side() {
+  const s = sel, B = s && s.b ? BK.find(b => b.k === s.b) : null;
+  const L = ofTeam(team).filter(t => (s ? (!s.p || t.pic === s.p) && (!B || B.f(t)) : !t.done && (isOver(t) || days(t) <= 6))).sort((a, b) => a.done - b.done || isOver(b) - isOver(a) || a.due.localeCompare(b.due));
+  const title = !s ? 'Due now and this week' : `${s.p ? esc(s.p) : 'Everyone'}${B ? ' · ' + B.a.toLowerCase() : ''}`;
+  $('#side').innerHTML = `<h2>${title}</h2><p>${s ? 'Move off the chart to go back.' : 'Overdue first. Point at the chart to see one person or one box.'}</p>
+    <ul>${L.map((t, i) => `<li class="${!t.done && high && t.pri !== 'high' && !isOver(t) ? 'dim' : ''}" style="--d:${(i * .03).toFixed(2)}s">${t.done ? '<span class="fl" style="color:#2a9d5c">Done</span>' : flag(t)}<b>${esc(t.title)}</b><span class="m">${esc(t.pic)} · <a href="#">${t.pid}</a> · ${esc(t.ph)}${t.crit ? ' · Critical' : ''}</span></li>`).join('') || '<li>Nothing here</li>'}</ul>`;
+}
+teamList($('#teams'), team, t => { team = t; draw(); });
+prioSwitch($('#sw2'), high, h => { high = h; draw(); });
+draw();
+</script></body></html>

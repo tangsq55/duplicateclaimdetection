@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Section 2 · H · A column per person</title>
+<link rel="stylesheet" href="../overview/ov.css"><link rel="stylesheet" href="act.css">
+<style>
+/* H: one wide team meter, then one column per person with their own ring and their open tasks under it */
+:root { --cmp: #2a9d5c; --opn: #4a78c8 }
+.meter { display: grid; grid-template-columns: auto 1fr; gap: 1.6rem; align-items: center; padding: .4rem 0 1.3rem; border-bottom: 1px solid var(--line); margin-bottom: 1.2rem }
+.meter .big b { font: 650 3.2rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--cmp) }
+.meter .big span { display: block; color: var(--ink2); font-size: .9rem }
+.mb { display: flex; gap: 3px; height: 1.6rem }
+.mb i { display: block; width: 0; border-radius: 6px; background: var(--c); transition: width 1.1s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d); position: relative }
+.ml { display: flex; gap: 1.8rem; margin-top: .55rem; font-size: .9rem; color: var(--ink2) } .ml span { display: inline-flex; gap: .4rem; align-items: center } .ml i { width: .75rem; height: .75rem; border-radius: 3px; background: var(--c) } .ml b { color: var(--ink) }
+.pcols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(17rem, 1fr); gap: .9rem; overflow-x: auto; padding-bottom: .4rem }
+.pcol { background: #f6f8fb; border-radius: 1rem; padding: .8rem; display: flex; flex-direction: column; gap: .5rem; animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d) }
+.pcol.hasover { background: #fdf3f2 }
+.ph2 { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; padding-bottom: .4rem }
+.ph2 .av { width: 2.3rem; height: 2.3rem; font-size: .95rem }
+.ph2 strong { display: block; font-weight: 650 } .ph2 small { color: var(--ink3); font-size: .78rem }
+.mr { position: relative; width: 3.2rem; height: 3.2rem } .mr svg { width: 100%; height: 100%; transform: rotate(-90deg) } .mr circle { fill: none; stroke-width: 6 }
+.mr .a { transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d) } .mr b { position: absolute; inset: 0; display: grid; place-items: center; font-size: .8rem }
+.pcs { display: flex; gap: .9rem; font-size: .82rem; color: var(--ink2); padding: 0 .1rem .2rem } .pcs b { color: var(--ink) } .pcs .r, .pcs .r b { color: var(--late) }
+.oc { background: #fff; border: 1px solid var(--line); border-radius: .7rem; padding: .55rem .65rem; display: grid; gap: .3rem; font-size: .88rem }
+.oc.over { border-color: #f0b9b7; box-shadow: inset 3px 0 0 var(--late) }
+.oc .r1 { display: flex; justify-content: space-between; gap: .5rem; align-items: center }
+.oc b { font-weight: 600 } .oc .r3 { color: var(--ink2); font-size: .82rem } .oc .r3 a { color: var(--blue); font-weight: 600; text-decoration: none }
+.alldone { color: var(--cmp); font-weight: 600; font-size: .88rem; padding: .6rem .2rem }
+</style></head><body>
+<script src="act.js"></script>
+<main id="m"></main>
+<script>
+const CL = { done: 'var(--cmp)', open: 'var(--opn)', over: 'var(--late)' };
+shell2($('#m'), (el, team) => {
+  const P = pics(team), T = P.reduce((a, p) => ({ done: a.done + p.done, open: a.open + p.open, over: a.over + p.over }), { done: 0, open: 0, over: 0 });
+  const tot = T.done + T.open + T.over, C = 2 * Math.PI * 22;
+  el.innerHTML = `<div class="meter"><div class="big"><b><em class="pct" style="font-style:normal">0</em>%</b><span>of ${tot} tasks completed</span></div>
+    <div><div class="mb">${['done', 'open', 'over'].map((k, i) => T[k] ? `<i style="--c:${CL[k]};--d:${i * .25}s" data-w="${T[k] / tot * 100}"></i>` : '').join('')}</div>
+    <div class="ml"><span><i style="--c:${CL.done}"></i><b>${T.done}</b> completed</span><span><i style="--c:${CL.open}"></i><b>${T.open}</b> open, not yet due</span><span><i style="--c:${CL.over}"></i><b>${T.over}</b> overdue</span></div></div></div>
+  <div class="pcols">${P.map((p, i) => { const n = p.done + p.open + p.over, L = openTasks(team, p.pic);
+    return `<div class="pcol${p.over ? ' hasover' : ''}" style="--d:${.1 + i * .08}s"><div class="ph2">${avatar(p.pic)}<div><strong>${esc(p.pic)}</strong><small>${esc(p.team.replace(' (ME/EE/SW)', ''))}</small></div>
+      <div class="mr"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" stroke="#e3e8ef"/><circle class="a" cx="28" cy="28" r="22" stroke="${CL.done}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C * (1 - p.done / n)}" style="--d:${.3 + i * .08}s"/></svg><b>${Math.round(p.done / n * 100)}%</b></div></div>
+      <div class="pcs"><span><b>${p.done}</b> done</span><span><b>${p.open}</b> open</span><span class="${p.over ? 'r' : ''}"><b>${p.over}</b> overdue</span></div>
+      ${L.length ? L.map(t => `<div class="oc${isOver(t) ? ' over' : ''}"><div class="r1">${flag(t)}${typeTag(t)}</div><b>${esc(t.title)}</b><div class="r3"><a href="#">${t.pid}</a> · ${esc(t.ph)}${t.disc ? ' · ' + t.disc : ''} · ${DM(t.due)}</div></div>`).join('') : '<div class="alldone">All tasks completed</div>'}</div>`; }).join('')}</div>`;
+  countUp($('.pct', el), Math.round(T.done / tot * 100), 150);
+  requestAnimationFrame(() => requestAnimationFrame(() => { $$('.mb i', el).forEach(i => i.style.width = i.dataset.w + '%'); $$('.mr .a', el).forEach(a => a.style.strokeDashoffset = a.dataset.o); }));
+});
+</script></body></html>

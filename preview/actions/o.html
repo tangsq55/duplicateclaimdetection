@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Actions O · Skyline</title>
+<link rel="stylesheet" href="../overview/ov.css"><link rel="stylesheet" href="v2.css">
+<style>
+/* O: every person is a tower of their tasks, one brick each: done at the bottom, later, this week, overdue on top.
+   Bricks drop in and stack. Beside the skyline, this week reads down like a shift board. */
+.main2 { max-width: 112rem }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 2.8rem; align-items: end }
+.sky, .names { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 8rem)); justify-content: center; gap: .9rem }
+.sky { position: relative; align-items: end; padding: 0 .5rem; min-height: 16rem; justify-content: center; border-bottom: 2px solid #c9d3e1; overflow-x: auto; overflow-y: hidden }
+.tower { display: flex; flex-direction: column-reverse; gap: 3px; padding-top: 2.4rem; position: relative }
+.tower .cap { position: absolute; top: 0; left: 0; right: 0; text-align: center; font: 650 1.05rem "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--ink2); animation: rise .4s both; animation-delay: var(--cd) }
+.tower .cap.r { color: var(--late) }
+.br { height: 2.2rem; border-radius: 5px; background: var(--b); color: var(--f); font-size: .8rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; padding: 0 .4rem; cursor: pointer; border: 0; position: relative; white-space: nowrap; overflow: hidden;
+  animation: drop .7s cubic-bezier(.34,1.35,.6,1) both; animation-delay: var(--d); transition: filter .2s, opacity .3s, transform .2s }
+@keyframes drop { from { transform: translateY(-26rem); opacity: 0 } 30% { opacity: 1 } }
+.br:hover, .br.hot { transform: translateX(3px); filter: brightness(1.05); box-shadow: 0 0 0 2px var(--ink) }
+.br.done { --b: #e3e8ef; --f: #8b97aa } .br.later { --b: #fff; --f: var(--blue); box-shadow: inset 0 0 0 1.5px #a9c1ea } .br.week { --b: #4a78c8; --f: #fff } .br.over { --b: var(--late); --f: #fff }
+.br.week.hi::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 5px; border-radius: 0 5px 5px 0; background: #f59e3b }
+.br.dim { opacity: .3 }
+.sky.narrow .br { justify-content: center } .sky.narrow .br span + span { display: none } .sky.narrow .tower .cap { font-size: .9rem }
+.names { padding: .6rem .5rem 0; overflow: hidden }
+.names div { text-align: center; font-size: .82rem; color: var(--ink3) }
+.names .av { width: 2rem; height: 2rem; font-size: .85rem; margin-bottom: .2rem } .names b { display: block; color: var(--ink); font-size: .92rem }
+.key { margin-top: 1.1rem }
+.key i.sq { border-radius: 3px }
+@keyframes rise { from { opacity: 0; transform: translateY(.6rem) } }
+/* this week, read down */
+.board h2 { font-size: 1.05rem; font-weight: 650; margin-bottom: .6rem }
+.dy { display: grid; grid-template-columns: 4.6rem 1fr; gap: .8rem; padding: .5rem 0; border-top: 1px solid #e6ebf1 }
+.dy > span { font-weight: 650; font-size: .9rem } .dy > span small { display: block; font-weight: 400; color: var(--ink3); font-size: .78rem }
+.dy.late > span { color: var(--late) } .dy.now > span { color: var(--blue) }
+.dy ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem }
+.dy li { display: flex; gap: .5rem; align-items: baseline; font-size: .88rem; padding: .1rem .3rem; border-radius: .35rem; transition: background .2s, opacity .3s }
+.dy li::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--c); flex: none; transform: translateY(-.05rem) }
+.dy li.hot { background: #eef3fb } .dy li.dim { opacity: .35 }
+.dy li em { font-style: normal; color: var(--ink3); margin-left: auto; white-space: nowrap; font-size: .8rem }
+.dy .nt { color: var(--ink3); font-size: .84rem }
+</style></head><body>
+<script src="act.js"></script><script src="v2.js"></script>
+<main id="m"><div class="main2"><nav id="teams"></nav><div class="headrow"><div id="hl"></div><div id="sw"></div></div>
+  <div class="wrap"><div><div class="sky" id="sky"></div><div class="names" id="names"></div>
+    <div class="key"><span><i class="sq" style="--c:var(--late)"></i>Overdue</span><span><i class="sq" style="--c:#4a78c8"></i>Due this week <span style="display:inline-block;width:.35rem;height:.7rem;background:#f59e3b;border-radius:2px"></span> high</span><span><i class="sq" style="--c:#fff;box-shadow:inset 0 0 0 1.5px #a9c1ea"></i>Due later</span><span><i class="sq" style="--c:#e3e8ef"></i>Done</span><span style="color:var(--ink3)">One brick per task. Point at one for details.</span></div></div>
+  <div class="board"><h2>This week, day by day</h2><div id="days"></div></div></div></div>
+  <div class="tip" id="tip"></div></main>
+<script>
+let team = PD, high = true;
+const kind = t => t.done ? 'done' : isOver(t) ? 'over' : days(t) <= 6 ? 'week' : 'later';
+const ORDER = { done: 0, later: 1, week: 2, over: 3 };
+function draw() {
+  headline($('#hl'), team);
+  const P = pics(team); $('#sky').style.setProperty('--n', P.length); $('#sky').classList.toggle('narrow', P.length > 7); $('#names').style.setProperty('--n', P.length);
+  const towers = P.map(p => ofTeam(team).filter(t => t.pic === p.pic).sort((a, b) => ORDER[kind(a)] - ORDER[kind(b)] || b.due.localeCompare(a.due)));
+  $('#sky').innerHTML = towers.map((L, i) => { const op = L.filter(t => !t.done).length, od = L.some(isOver);
+    return `<div class="tower"><span class="cap${od ? ' r' : ''}" style="--cd:${(.4 + i * .12 + L.length * .08).toFixed(2)}s">${op} open</span>${L.map((t, j) => { const k = kind(t);
+      return `<button class="br ${k}${k === 'week' && t.pri === 'high' ? ' hi' : ''}${high && k === 'week' && t.pri !== 'high' ? ' dim' : ''}" data-i="${t.i}" style="--d:${(i * .12 + j * .08).toFixed(2)}s"><span>${t.pid}</span><span>${k === 'over' ? -days(t) + 'd late' : k === 'week' ? WD(t.due) : k === 'later' ? DM(t.due) : '✓'}</span></button>`; }).join('')}</div>`; }).join('');
+  $('#names').innerHTML = P.map(p => { const tot = p.done + p.open + p.over; return `<div>${avatar(p.pic)}<b>${esc(p.pic)}</b>${Math.round(p.done / tot * 100)}% done</div>`; }).join('');
+  const L = openTasks(team), groups = [{ a: 'Overdue', b: 'act first', cls: 'late', L: L.filter(isOver) }, ...WEEK.map((w, i) => ({ a: i === 0 ? 'Today' : WD(w), b: DM(w), cls: i === 0 ? 'now' : '', L: L.filter(t => !isOver(t) && t.due === w) }))];
+  $('#days').innerHTML = groups.filter((g, i) => g.L.length || i <= 1).map(g => `<div class="dy ${g.cls}"><span>${g.a}<small>${g.b}</small></span><ul>${g.L.map(t => `<li data-i="${t.i}" class="${high && t.pri !== 'high' && !isOver(t) ? 'dim' : ''}" style="--c:${SHADE(t)}">${esc(t.title)}<em>${esc(t.pic)}</em></li>`).join('') || '<li class="nt" style="--c:transparent">Nothing due</li>'}</ul></div>`).join('') +
+    `<p style="color:var(--ink3);font-size:.84rem;margin:.6rem 0 0">Days with nothing due are left out.</p>`;
+  const tip = $('#tip'), hot = (i, on) => $$(`[data-i="${i}"]`).forEach(e => e.classList.toggle('hot', on));
+  $$('.br').forEach(b => { const i = b.dataset.i;
+    b.onmouseenter = b.onfocus = () => { hot(i, true); const r = b.getBoundingClientRect(), m = $('#m').getBoundingClientRect(); tip.innerHTML = detail(TASKS[i]); tip.style.left = (r.right - m.left + 10) + 'px'; tip.style.top = (r.top - m.top + $('#m').scrollTop - 20) + 'px'; tip.classList.add('on'); };
+    b.onmouseleave = b.onblur = () => { hot(i, false); tip.classList.remove('on'); }; });
+  $$('.dy li[data-i]').forEach(li => { li.onmouseenter = () => hot(li.dataset.i, true); li.onmouseleave = () => hot(li.dataset.i, false); });
+}
+teamList($('#teams'), team, t => { team = t; draw(); }, false);
+prioSwitch($('#sw'), high, h => { high = h; $$('[data-i]').forEach(e => { const t = TASKS[e.dataset.i], k = kind(t); e.classList.toggle('dim', high && t.pri !== 'high' && (e.tagName === 'LI' ? !isOver(t) : k === 'week')); }); });
+draw();
+</script></body></html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview H: phase cards</title>
+<link rel="stylesheet" href="ov.css">
+<style>
+  main { display: flex; flex-direction: column; gap: 1.6rem; padding: 1.8rem 2.6rem 1.8rem }
+  .head { display: flex; align-items: center; gap: 2.4rem }
+  .total b { font: 600 5rem/.9 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.03em; margin-right: .6rem }
+  .total { display: flex; align-items: baseline } .total span { font-size: 1.4rem } .total small { display: block; color: var(--ink3); font-size: .9rem }
+  .hs { display: flex; gap: .9rem; margin-left: auto }
+  .h { display: flex; align-items: center; gap: .9rem; background: #fff; border-radius: 999px; padding: .55rem 1.5rem .55rem .6rem; box-shadow: 0 1px 2px rgba(16,40,79,.05), 0 6px 20px rgba(16,40,79,.05); animation: pop .5s cubic-bezier(.3,1.4,.5,1) both; animation-delay: var(--d) }
+  .h b { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font: 600 1.6rem "Segoe UI Variable Display", "Segoe UI", sans-serif }
+  .h strong { display: block; font-weight: 600 } .h small { color: var(--ink3); font-size: .82rem }
+  @keyframes pop { from { opacity: 0; transform: scale(.85) } }
+  .sec { display: flex; align-items: baseline; gap: 1.2rem } .sec h2 { font-size: 1.35rem; font-weight: 600 } .sec p { margin: 0; color: var(--ink2); font-size: .92rem }
+  .cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 1rem; position: relative }
+  .c { position: relative; background: #fff; border-radius: 1.1rem; overflow: hidden; box-shadow: 0 1px 2px rgba(16,40,79,.05), 0 6px 20px rgba(16,40,79,.05); display: flex; flex-direction: column; padding: 1.1rem 1rem; animation: in .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d) }
+  @keyframes in { from { opacity: 0; transform: translateY(1rem) } }
+  /* the card fills up to its share of 13 completed */
+  .c .lvl { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--p) * 100%); background: linear-gradient(#dde6f1, #cfdbea); transform-origin: bottom; animation: rise 1.2s cubic-bezier(.3,.7,.2,1) both; animation-delay: calc(var(--d) + 300ms) }
+  @keyframes rise { from { transform: scaleY(0) } }
+  .c > * { position: relative }
+  .c .st { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: #eef2f8; color: var(--ink2) }
+  .c h3 { font-size: 1.02rem; font-weight: 600; margin: .7rem 0 0; line-height: 1.2; min-height: 2.4em }
+  .c .big { margin-top: auto; font: 600 3rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif }
+  .c .big small { font: 400 1rem "Segoe UI", sans-serif; color: var(--ink2) }
+  .c .lab { font-size: .85rem; color: var(--ink2); margin-bottom: .7rem }
+  .c .pls { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; height: 7.4rem }
+  .c .pl { animation: pop .4s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(var(--d) + 900ms) }
+  .c .ns { font-size: .8rem; color: var(--ink3) }
+</style></head><body>
+<script src="ov.js"></script>
+<main>
+  <section class="head">
+    <div class="total"><b id="tot">13</b><div><span>active projects</span><small id="totn"></small></div></div>
+    <div class="hs" id="hs"></div>
+  </section>
+  <div class="sec"><h2>Phase health</h2><p>How far the 13 projects have come in each phase. The fuller the card, the more is complete.</p></div>
+  <section class="cards" id="cards"></section>
+</main>
+<script>
+  countUp($('#tot'), TOTAL, 100); $('#totn').textContent = TOTAL_NOTE;
+  $('#hs').innerHTML = H_ORDER.map((h, k) => `<div class="h" style="--c:${HEALTH[h].c};--d:${300 + k * 120}ms"><b>${HEALTH[h].n}</b><div><strong>${HEALTH[h].name}</strong><small>${HEALTH[h].note}</small></div></div>`).join('');
+  $('#cards').innerHTML = PHASES.map((ph, i) => `<article class="c" style="--d:${400 + i * 110}ms;--p:${ph.done / TOTAL}">
+    <div class="lvl"></div><span class="st">${i + 1}</span><h3>${ph.name}</h3>
+    <div class="big">${ph.done}<small> / ${TOTAL}</small></div><div class="lab">complete</div>
+    <div class="pls">${pills(ph)}${ph.todo ? `<span class="ns">${ph.todo} not started</span>` : ''}</div></article>`).join('');
+</script></body></html>

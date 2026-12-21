@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Projects by phase · design D</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/topbar.css">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* Design D: four frosted glass tracks, lit from below; a carton glides to its phase */
+    .stage { border-radius: 1.1em }
+    .stage > canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; outline: none;
+      -webkit-mask-image: radial-gradient(120% 110% at 50% 55%, #000 55%, transparent 80%); mask-image: radial-gradient(120% 110% at 50% 55%, #000 55%, transparent 80%)
+    }
+    /* labels pinned to the 3D: project at each track's start, forecast at each flag, phase names along the front */
+    .d-proj, .d-fc, .d-col { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform }
+    .d-proj, .d-fc {
+      background: #fff; border-radius: .7em; padding: .4em .8em .45em; box-shadow: 0 .6em 1.3em -.7em #0f2c5e59, 0 0 0 1px #e3e8ef;
+      line-height: 1.25
+    }
+    .d-proj b { font-size: 1.12em; font-weight: 700; letter-spacing: .01em }
+    .d-proj b i { display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: var(--c); margin-left: .45em; vertical-align: .18em }
+    .d-proj span, .d-fc small { display: block; color: var(--ink2); font-size: .85em }
+    .d-fc small { font-size: .75em }
+    .d-fc b { font-size: 1.08em; font-weight: 700 }
+    .d-fc em { font-style: normal; font-weight: 700; color: var(--c); margin-left: .45em }
+    .d-col { color: var(--ink2); font-size: .9em; font-weight: 600 }
+    .d-col.gate { color: var(--ink) }
+    .stage > .ph-empty { z-index: 4 }
+    .d-ov { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden }
+
+    /* % complete above the tile in progress, counting up while the light rises */
+    .d-pct {
+      position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+      background: #fff; color: #1d1f24; font-weight: 700; font-size: .95em; font-variant-numeric: tabular-nums;
+      padding: .12em .5em; border-radius: .5em; box-shadow: 0 .35em .8em -.35em #0f2c5e55;
+      border: 1.5px solid var(--c); white-space: nowrap; opacity: 0; transition: opacity .3s
+    }
+    .d-pct::after {
+      content: ''; position: absolute; left: 50%; bottom: -.36em; width: .5em; height: .5em; background: #fff;
+      border-right: 1.5px solid var(--c); border-bottom: 1.5px solid var(--c); transform: translateX(-50%) rotate(45deg)
+    }
+
+    /* Expand all: a small chip over each carton */
+    .d-chip {
+      position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - .4em)) scale(.9);
+      background: #0f2c5eee; color: #fff; border-radius: .6em; padding: .4em .75em .45em; font-size: .85em; line-height: 1.35;
+      white-space: nowrap; box-shadow: 0 .6em 1.4em -.6em #0f2c5e99; opacity: 0;
+      transition: opacity .3s, transform .4s cubic-bezier(.3, 1.5, .5, 1)
+    }
+    .d-chip.show { opacity: 1; transform: translate(-50%, calc(-100% - .4em)) scale(1) }
+    .d-chip b { display: block }
+    .d-chip span { color: #c9d5ea }
+
+    /* hover a tile */
+    .d-tip {
+      position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; background: #0f2c5e; color: #fff;
+      border-radius: .6em; padding: .5em .8em .55em; font-size: .9em; line-height: 1.4; white-space: nowrap;
+      box-shadow: 0 .8em 1.6em -.8em #0f2c5e99; opacity: 0; transform: translate(-50%, calc(-100% - .9em)) scale(.92);
+      transform-origin: 50% 100%; transition: opacity .16s, transform .25s cubic-bezier(.3, 1.5, .5, 1)
+    }
+    .d-tip.show { opacity: 1; transform: translate(-50%, calc(-100% - 1.1em)) scale(1) }
+    .d-tip b { font-weight: 700 }
+    .d-tip .st { display: inline-flex; align-items: center; gap: .35em; margin-left: .6em; color: #c9d5ea }
+    .d-tip .st i { width: .6em; height: .6em; border-radius: 2px; background: var(--tc) }
+    .d-tip .sub { display: block; color: #c9d5ea }
+
+    /* one project's detail, when its track is chosen */
+    .d-card {
+      position: absolute; left: 0; top: .3em; z-index: 3; width: 22.5em; background: #fff; border-radius: 1em;
+      border: 1px solid #e2e7ef; box-shadow: 0 1.4em 3em -1.6em #0f2c5e55; padding: 1.05em 1.25em 1.15em;
+      opacity: 0; transform: translateX(-1.5em); pointer-events: none;
+      transition: opacity .35s, transform .5s cubic-bezier(.2, .8, .2, 1)
+    }
+    .d-card.show { opacity: 1; transform: none; pointer-events: auto }
+    .d-card .x {
+      position: absolute; right: .6em; top: .6em; width: 2em; height: 2em; border-radius: 50%; border: 0;
+      background: #f1f4f9; cursor: pointer; color: var(--ink2); font-size: .95em
+    }
+    .d-card .x:hover { background: #e4e9f1; color: var(--ink) }
+    .dc-head b { display: block; font-size: 1.35em; font-weight: 700; letter-spacing: .01em }
+    .dc-head span { color: var(--ink2) }
+    .dc-lab { display: block; margin-top: .85em; color: var(--ink2); font-size: .75em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase }
+    .dc-ph { display: block; font-size: 1.2em; font-weight: 700; margin: .05em 0 .3em }
+    .dc-chip { display: inline-block; background: var(--t); color: var(--c); font-weight: 650; font-size: .88em; border-radius: 999px; padding: .12em .65em }
+    .dc-mini { display: flex; gap: .2em; margin: .6em 0 .25em }
+    .dc-mini i { width: 1.9em; height: .75em; clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%, 22% 50%); background: #e3e7ee }
+    .dc-mini i:first-child { clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%) }
+    .dc-mini i.done { background: #bcc2cc }
+    .dc-mini i.act { background: linear-gradient(90deg, var(--c) calc(var(--p) * 1%), var(--t) 0) }
+    .dc-cnt { color: var(--ink2); font-size: .9em }
+    .dc-dl { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: .7em; margin-top: .35em }
+    .dc-dl small { display: block; color: var(--ink2); font-size: .8em }
+    .dc-dl b { font-size: 1.05em; white-space: nowrap }
+    .dc-dl .fc b { color: var(--c) }
+    .dc-arrow { position: relative; height: 1.9em }
+    .dc-arrow i {
+      position: absolute; left: 0; right: .3em; bottom: .45em; height: .5em; border-radius: .2em;
+      background: repeating-linear-gradient(135deg, var(--t) 0 .3em, #fff .3em .6em); box-shadow: inset 0 0 0 1px var(--c);
+      transform-origin: 0 50%; transform: scaleX(0); transition: transform .9s cubic-bezier(.3, .9, .3, 1) .25s
+    }
+    .dc-arrow span { position: absolute; left: 50%; top: -.15em; transform: translateX(-50%); color: var(--c); font-weight: 700; font-size: .88em; white-space: nowrap; opacity: 0; transition: opacity .4s .9s }
+    .d-card.show .dc-arrow i { transform: none }
+    .d-card.show .dc-arrow span { opacity: 1 }
+
+    .d-fail { position: absolute; inset: 0; display: grid; place-content: center; color: var(--ink2); text-align: center }
+  </style>
+</head>
+<body>
+  <script src="../../vendor/three.min.js"></script>
+  <script src="../../js/data.js"></script>
+  <script src="../../js/logo-icon.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const F = PH.frame('d');
+    (function () {
+      const T3 = THREE, stage = F.stage, RM = PH.RM || /[?&]still\b/.test(location.search);
+      const STC = { ontrack: '#0b7a20', risk: '#8f5c00', delayed: '#ab2226', shipped: '#0b7a20' };
+      const STT = { ontrack: '#d3ecd8', risk: '#f5e4c3', delayed: '#f6d5d7', shipped: '#d3ecd8' };
+
+      /* ---------- renderer ---------- */
+      let renderer;
+      try {
+        renderer = new T3.WebGLRenderer({ antialias: true, alpha: true });
+        if (!renderer.getContext()) throw 0;
+      } catch (e) {
+        stage.insertAdjacentHTML('beforeend', '<div class="d-fail"><b>3D view needs WebGL</b>This browser could not start it.</div>');
+        return;
+      }
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer.setClearColor(0xe8edf4, 0);
+      renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+      renderer.outputColorSpace = T3.SRGBColorSpace;
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
+      renderer.localClippingEnabled = true;
+      stage.prepend(renderer.domElement);
+      stage.insertAdjacentHTML('beforeend', `<div class="d-ov" id="dOv"></div><div class="d-tip" id="dTip"></div>
+        <div class="d-card" id="dCard" role="dialog" aria-label="Project detail"></div>`);
+      const ov = document.getElementById('dOv'), tip = document.getElementById('dTip'), card = document.getElementById('dCard');
+
+      const scene = new T3.Scene();
+      scene.fog = new T3.Fog(0xe8edf4, 40, 95);
+      const cam = new T3.PerspectiveCamera(30, 2, .5, 300);
+
+      // what the glass reflects: a soft bright room with strip lights
+      (function env() {
+        const es = new T3.Scene(), room = new T3.Mesh(new T3.BoxGeometry(80, 24, 80), new T3.MeshBasicMaterial({ color: '#8a95a6', side: T3.BackSide }));
+        room.position.y = 10; es.add(room);
+        const glow = new T3.MeshBasicMaterial({ color: new T3.Color(4, 4, 4.3) });
+        for (let i = -4; i <= 4; i++) { const l = new T3.Mesh(new T3.PlaneGeometry(64, 2), glow); l.rotation.x = Math.PI / 2; l.position.set(0, 21.8, i * 8); es.add(l); }
+        const pm = new T3.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, .03).texture; pm.dispose();
+      })();
+
+      scene.add(new T3.HemisphereLight('#ffffff', '#b8c4d8', .9));
+      const sun = new T3.DirectionalLight('#ffffff', 1.35);
+      sun.position.set(-4, 16, 10); sun.target.position.set(8, 0, 0); scene.add(sun, sun.target);
+      sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+      Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 1, far: 50 });
+      sun.shadow.bias = -.0006; sun.shadow.radius = 4;
+
+      const floor = new T3.Mesh(new T3.PlaneGeometry(400, 400), new T3.MeshStandardMaterial({ color: '#dbe3ee', roughness: .95 }));
+      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+      /* ---------- sizes ---------- */
+      const P = 2.15, W = 2.0, D = 1.45, NO = .46, SP = 3.0, ST = .12, Y0 = .45, TOP = Y0 + ST / 2, TH = .16;
+      const LAST = 6 * P + W, G = LAST + .45, K = .14;        // G: the planned-delivery gate; K: track length per day of slip
+      const X0 = -.35, SLAB = G + .15 - X0;
+      const tileX = i => i * P + W / 2;
+
+      /* ---------- textures ---------- */
+      function cvTex(w, h, draw) {
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+        if (g) draw(g, w, h);
+        const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t;
+      }
+      const FONT = '"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif';
+      const card2d = (g, x, y, w, h, r) => {
+        g.save(); g.shadowColor = 'rgba(15,44,94,.20)'; g.shadowBlur = 26; g.shadowOffsetY = 8; g.fillStyle = '#fff';
+        g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.restore();
+      };
+      const pool = cvTex(128, 128, (g, w) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.5, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+      const tick = cvTex(128, 128, g => { g.strokeStyle = '#fff'; g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(30, 68); g.lineTo(54, 92); g.lineTo(100, 40); g.stroke(); });
+      const hatch = cvTex(64, 64, g => { g.fillStyle = '#f6d5d7'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#ab2226'; g.lineWidth = 12; for (let k = -64; k < 128; k += 32) { g.beginPath(); g.moveTo(k, 64); g.lineTo(k + 64, 0); g.stroke(); } });
+      hatch.wrapS = hatch.wrapT = T3.RepeatWrapping;
+      const logoTex = cvTex(256, 256, () => { });
+      { const im = new Image(); im.onload = () => {
+          const c = logoTex.image, g = c.getContext('2d'); if (!g) return;
+          g.fillStyle = '#fff'; g.beginPath(); g.roundRect(14, 14, 228, 228, 30); g.fill();
+          const s = Math.min(180 / im.width, 180 / im.height); g.drawImage(im, 128 - im.width * s / 2, 128 - im.height * s / 2, im.width * s, im.height * s);
+          logoTex.needsUpdate = true;
+        }; im.src = LOGO_ICON; }
+
+      /* ---------- geometry ---------- */
+      function chevGeo(first) {
+        const s = new T3.Shape(), hw = W / 2, hd = D / 2;
+        s.moveTo(-hw, -hd); s.lineTo(hw - NO, -hd); s.lineTo(hw, 0); s.lineTo(hw - NO, hd); s.lineTo(-hw, hd);
+        if (!first) s.lineTo(-hw + NO, 0);
+        s.closePath();
+        const g = new T3.ExtrudeGeometry(s, { depth: TH, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 2, curveSegments: 1 });
+        g.rotateX(-Math.PI / 2); return g;
+      }
+      const GEO = [chevGeo(true), chevGeo(false)], EDG = GEO.map(g => new T3.EdgesGeometry(g, 30));
+      const cartonGeo = (() => {
+        const s = new T3.Shape(), a = .37, r = .07;
+        s.moveTo(-a + r, -a); s.lineTo(a - r, -a); s.quadraticCurveTo(a, -a, a, -a + r); s.lineTo(a, a - r); s.quadraticCurveTo(a, a, a - r, a);
+        s.lineTo(-a + r, a); s.quadraticCurveTo(-a, a, -a, a - r); s.lineTo(-a, -a + r); s.quadraticCurveTo(-a, -a, -a + r, -a);
+        const g = new T3.ExtrudeGeometry(s, { depth: .46, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 3, curveSegments: 4 });
+        g.rotateX(-Math.PI / 2); return g;
+      })();
+
+      /* ---------- one track per project ---------- */
+      const ink = '#0f2c5e', ink2 = '#55637d';
+      const rows = PIPELINE.map((p, r) => {
+        const st = PH.statusOf(p), col = STC[st], tint = STT[st], grp = new T3.Group(); scene.add(grp);
+        const mats = [];   // [material, base opacity]: the row fades as one
+        const reg = (m, base = 1) => { m.transparent = true; mats.push([m, base]); return m; };
+        const row = { p, r, st, grp, mats, tiles: [], fade: 0, fadeTo: 1, dim: 1, dimTo: 1, z: 0, zTo: 0 };
+
+        // glass slab, an LED strip under it and a pool of light on the floor
+        const slab = new T3.Mesh(new T3.BoxGeometry(SLAB, ST, 1.95), reg(new T3.MeshPhysicalMaterial({ color: '#f5f9ff', roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.1, depthWrite: false }), .5));
+        slab.position.set(X0 + SLAB / 2, Y0, 0); slab.userData.row = row; grp.add(slab);
+        const se = new T3.LineSegments(new T3.EdgesGeometry(slab.geometry), reg(new T3.LineBasicMaterial({ color: '#9fb3d1' }), .9)); se.position.copy(slab.position); grp.add(se);
+        const led = new T3.Mesh(new T3.BoxGeometry(SLAB - .3, .03, .5), reg(new T3.MeshBasicMaterial({ color: '#e4eeff', toneMapped: false }), .9));
+        led.position.set(slab.position.x, Y0 - ST / 2 - .05, 0); grp.add(led);
+        const fp = new T3.Mesh(new T3.PlaneGeometry(SLAB + 2.5, 3.4), reg(new T3.MeshBasicMaterial({ map: pool, color: '#ffffff', depthWrite: false, toneMapped: false }), .75));
+        fp.rotation.x = -Math.PI / 2; fp.position.set(slab.position.x, .012, 0); grp.add(fp);
+        row.pick = [slab];
+
+        // seven chevron tiles
+        for (let i = 0; i < PH.N; i++) {
+          const k = PH.kindOf(p, i), tg = new T3.Group(); tg.position.set(tileX(i), TOP + .025, 0); grp.add(tg);
+          const m = new T3.MeshStandardMaterial({ color: '#ffffff', roughness: .35, metalness: 0, emissive: '#ffffff', emissiveIntensity: 0, transparent: true, opacity: .3, depthWrite: k !== 'todo' });
+          const mesh = new T3.Mesh(GEO[i ? 1 : 0], m); mesh.castShadow = k !== 'todo'; mesh.userData = { row, i }; tg.add(mesh);
+          const lm = k === 'todo' ? new T3.LineDashedMaterial({ color: '#8d9bb2', dashSize: .12, gapSize: .08, transparent: true })
+            : new T3.LineBasicMaterial({ color: k === 'act' ? col : '#b6bfcc', transparent: true });
+          const ln = new T3.LineSegments(EDG[i ? 1 : 0], lm); if (k === 'todo') ln.computeLineDistances(); tg.add(ln);
+          const halo = new T3.Mesh(new T3.PlaneGeometry(W * 1.25, D * 1.9), new T3.MeshBasicMaterial({ map: pool, color: k === 'act' ? col : '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+          halo.rotation.x = -Math.PI / 2; halo.position.set(tileX(i), .02, 0); grp.add(halo);
+          const t = { i, k, g: tg, mesh, m, ln, lm, halo, lit: 0, lift: 0, liftTo: 0 };
+          if (k === 'done') {
+            t.tick = new T3.Mesh(new T3.PlaneGeometry(.66, .66), new T3.MeshBasicMaterial({ map: tick, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+            t.tick.rotation.x = -Math.PI / 2; t.tick.position.set(-.05, TH + .03, 0); tg.add(t.tick);
+          }
+          if (k === 'act') {
+            m.color.set(tint);
+            row.clip = new T3.Plane(new T3.Vector3(-1, 0, 0), tileX(i) - W / 2);
+            t.fill = new T3.Mesh(GEO[i ? 1 : 0], new T3.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, toneMapped: false, clippingPlanes: [row.clip] }));
+            t.fill.scale.set(1.008, 1.12, 1.012); t.fill.position.y = -.004; tg.add(t.fill);
+            row.act = t;
+          }
+          row.tiles.push(t); row.pick.push(mesh);
+        }
+
+        // the carton
+        const cm = reg(new T3.MeshStandardMaterial({ color: '#d7b07b', roughness: .75 }));
+        const carton = new T3.Group(), cb = new T3.Mesh(cartonGeo, cm); cb.castShadow = true; cb.userData.row = row; carton.add(cb);
+        const tape = new T3.Mesh(new T3.BoxGeometry(.8, .012, .14), reg(new T3.MeshStandardMaterial({ color: '#c49a62', roughness: .6 })));
+        tape.position.y = .5; carton.add(tape);
+        const lab = new T3.Mesh(new T3.PlaneGeometry(.4, .4), reg(new T3.MeshBasicMaterial({ map: logoTex, depthWrite: false })));
+        lab.rotation.x = -Math.PI / 2; lab.position.set(0, .51, .12); lab.scale.set(1, .75, 1); carton.add(lab);
+        grp.add(carton); row.carton = carton; row.pick.push(cb);
+        row.cTo = p.done >= PH.N ? G + .9 : tileX(p.done) + .45;   // stops on the tile in progress, toward its point
+
+        // planned gate, slip overrun strip, flag pole and its sign
+        const gm = reg(new T3.MeshStandardMaterial({ color: ink, roughness: .5 }));
+        const gate = new T3.Group(); gate.position.x = G; grp.add(gate);
+        for (const z of [-.9, .9]) { const post = new T3.Mesh(new T3.CylinderGeometry(.04, .04, 1.05, 10), gm); post.position.set(0, .525, z); post.castShadow = true; gate.add(post); }
+        const bar = new T3.Mesh(new T3.BoxGeometry(.08, .08, 1.88), gm); bar.position.y = 1.05; gate.add(bar);
+        row.gate = gate;
+        const len = Math.max(.001, Math.abs(p.slip) * K);
+        const strip = new T3.Mesh(new T3.BoxGeometry(1, .05, .55).translate(.5, 0, 0), reg(new T3.MeshBasicMaterial({ map: hatch.clone(), toneMapped: false })));
+        strip.material.map.repeat.set(len * 2.2, .55 * 2.2); strip.material.map.needsUpdate = true;
+        strip.position.set(G, TOP - .02, 0); strip.scale.x = .001; grp.add(strip); row.strip = strip; row.len = p.slip > 0 ? len : .001;
+        const poleX = G + (p.slip > 0 ? len : .35);
+        const flag = new T3.Group(); flag.position.set(poleX, TOP, 0); grp.add(flag); row.flag = flag;
+        const pole = new T3.Mesh(new T3.CylinderGeometry(.03, .03, 1.3, 10).translate(0, .65, 0), reg(new T3.MeshStandardMaterial({ color: '#c6cfdb', roughness: .3, metalness: .4 })));
+        pole.castShadow = true; flag.add(pole); row.pole = pole;
+        const cloth = new T3.Mesh(new T3.PlaneGeometry(.72, .44, 12, 1).translate(.36, 0, 0), reg(new T3.MeshBasicMaterial({ color: col, side: T3.DoubleSide, toneMapped: false })));
+        cloth.position.set(.03, 1.07, 0); flag.add(cloth); row.cloth = cloth; row.cloth0 = cloth.geometry.attributes.position.array.slice();
+
+        row.poleX = poleX;
+        row.pEl = document.createElement('div'); row.pEl.className = 'd-proj'; row.pEl.style.setProperty('--c', col);
+        row.pEl.innerHTML = `<b>${PH.esc(p.id)}<i></i></b><span>${PH.esc(p.cust)} · ${PH.esc(p.pm)}</span>`; ov.append(row.pEl);
+        row.fEl = document.createElement('div'); row.fEl.className = 'd-fc'; row.fEl.style.setProperty('--c', p.slip > 0 ? '#b3242a' : '#0b7a20');
+        row.fEl.innerHTML = `<small>Forecast delivery</small><b>${PH.fmt(PH.day(p.forecast))}</b><em>${PH.slipTxt(p)}</em>`; ov.append(row.fEl);
+
+        // HTML: % label and the Expand-all chip
+        row.pctEl = document.createElement('div'); row.pctEl.className = 'd-pct'; row.pctEl.style.setProperty('--c', col); ov.append(row.pctEl);
+        row.chipEl = document.createElement('div'); row.chipEl.className = 'd-chip';
+        row.chipEl.innerHTML = PH.shipped(p) ? `<b>Shipped</b>` : `<b>${PH.esc(PHASES[p.done].name)} · ${p.pct}%</b><span>${p.done} of ${PH.N} done · planned ${PH.fmt(PH.planned(p))}</span>`;
+        ov.append(row.chipEl);
+
+        // the opening, in seconds from load
+        const glide = Math.min(1.5, .3 * (Math.min(p.done, PH.N - 1) + .5));
+        row.tm = { tiles: .3 + r * .1, sign: .5 + r * .1, drop: .9 + r * .18 };
+        row.tm.glide = row.tm.drop + .45; row.tm.arrive = row.tm.glide + glide; row.tm.glideDur = glide;
+        row.tm.strip = row.tm.arrive + .55; row.tm.flag = row.tm.strip + .45; row.tm.fsign = row.tm.flag + .35;
+        return row;
+      });
+
+      // column names along the front
+      const cols = [...PHASES.map((ph, i) => [ph.short, tileX(i), '']), ['Planned', G, ' gate']].map(([t, x, c], i) => {
+        const el = document.createElement('div'); el.className = 'd-col' + c; el.textContent = t; ov.append(el);
+        return { el, x, t: .8 + i * .05, z: 0 };
+      });
+
+      /* ---------- layout: rows in slots, front to back in list order ---------- */
+      let shown = rows.slice();
+      function layout() {
+        const n = shown.length;
+        rows.forEach(rw => { const k = shown.indexOf(rw); rw.fadeTo = k < 0 ? 0 : 1; if (k >= 0) rw.zTo = (k - (n - 1) / 2) * SP; });
+      }
+      layout(); rows.forEach(rw => rw.z = rw.zTo);
+
+      /* ---------- camera: fit a box of points, from a direction ---------- */
+      const v = new T3.Vector3();
+      let xl = -.95, xr = .95;
+      // a sideways lens shift: the scene is centred between xlo and xr, not on the middle of the view
+      function shift(sx) { cam.updateProjectionMatrix(); cam.projectionMatrix.elements[8] = -sx; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
+      function fit(pts, el, yaw, xlo = xl) {
+        const box = new T3.Box3().setFromPoints(pts), tgt = box.getCenter(new T3.Vector3()), sx = (xlo + xr) / 2;
+        shift(sx);
+        const dir = new T3.Vector3(Math.sin(yaw) * Math.cos(el), Math.sin(el), Math.cos(yaw) * Math.cos(el));
+        let lo = 4, hi = 160;
+        for (let it = 0; it < 28; it++) {
+          const d = (lo + hi) / 2; cam.position.copy(tgt).addScaledVector(dir, d); cam.lookAt(tgt); cam.updateMatrixWorld();
+          const ok = pts.every(q => { v.copy(q).project(cam); return v.z < 1 && v.x > xlo && v.x < xr && Math.abs(v.y) < .86; });
+          if (ok) hi = d; else lo = d;
+        }
+        return { tgt, el, yaw, dist: hi, sx };
+      }
+      const boxPts = (x0, x1, y0, y1, z0, z1) => { const a = []; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) a.push(new T3.Vector3(x, y, z)); return a; };
+      let home, view, goal, focus = null;
+      const XR = G + 16 * K + .4;
+      function overview() { return fit(boxPts(-.5, XR, 0, 1.4, -1.5 * SP - 1.1, 1.5 * SP + 1.7), .8, 0); }
+      // one track: seen lower and from a little to the left, framed to the right of the detail card
+      function rowView(rw) {
+        const em = parseFloat(getComputedStyle(stage).fontSize) || 16, w = stage.clientWidth || 1;
+        return fit(boxPts(-.3, XR, 0, 1.5, rw.zTo - 1.1, rw.zTo + 1.1), .42, -.16, -1 + 2 * (23.5 * em) / w);
+      }
+      function sizeAll() {
+        const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+        renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+        const em = parseFloat(getComputedStyle(stage).fontSize) || 16;
+        xl = -1 + 2 * (11.5 * em) / w; xr = 1 - 2 * (10.5 * em) / w;   // room for the project labels left and forecast labels right
+        home = overview(); goal = focus ? rowView(focus) : home;
+        if (!view) view = RM ? { ...home, tgt: home.tgt.clone() } : { tgt: home.tgt.clone().add(new T3.Vector3(-3, -1, 4)), el: .22, yaw: .5, dist: home.dist * 1.45, sx: home.sx };
+        scene.fog.near = home.dist * .95; scene.fog.far = home.dist * 2.4;
+      }
+      new ResizeObserver(sizeAll).observe(stage); sizeAll();
+
+      /* ---------- interaction ---------- */
+      const ray = new T3.Raycaster(), mp = new T3.Vector2(); let hover = null, ptr = { x: 0, y: 0, in: false };
+      const cvs = renderer.domElement;
+      function pickAt(cx, cy, list) {
+        const b = cvs.getBoundingClientRect(); mp.set((cx - b.left) / b.width * 2 - 1, -(cy - b.top) / b.height * 2 + 1);
+        ray.setFromCamera(mp, cam); const h = ray.intersectObjects(list, false); return h[0] && h[0].object;
+      }
+      const live = () => shown.filter(rw => rw.fade > .5 && (!focus || rw === focus));
+      cvs.addEventListener('pointermove', e => {
+        const b = cvs.getBoundingClientRect(); ptr = { x: (e.clientX - b.left) / b.width * 2 - 1, y: (e.clientY - b.top) / b.height * 2 - 1, in: true };
+        const o = pickAt(e.clientX, e.clientY, live().flatMap(rw => rw.tiles.map(t => t.mesh)));
+        const t = o ? o.userData.row.tiles[o.userData.i] : null;
+        if (t !== hover) { if (hover) hover.liftTo = 0; hover = t; if (t) t.liftTo = 1; }
+        cvs.style.cursor = pickAt(e.clientX, e.clientY, live().flatMap(rw => rw.pick)) ? 'pointer' : '';
+        if (t) showTip(t, o.userData.row); else tip.classList.remove('show');
+      });
+      cvs.addEventListener('pointerleave', () => { ptr.in = false; if (hover) hover.liftTo = 0; hover = null; tip.classList.remove('show'); });
+      function showTip(t, rw) {
+        const p = rw.p, st = t.k === 'done' ? 'Complete' : t.k === 'todo' ? 'Not started' : PH.ST[rw.st];
+        const c = t.k === 'done' ? '#c5cad3' : t.k === 'todo' ? 'transparent' : STC[rw.st];
+        tip.innerHTML = `<b>${PH.esc(PHASES[t.i].name)}</b><span class="st" style="--tc:${c}"><i${t.k === 'todo' ? ' style="box-shadow:inset 0 0 0 1px #c9d5ea"' : ''}></i>${st}</span>` +
+          (t.k === 'act' ? `<span class="sub">${p.pct}% complete</span>` : '');
+        tip.dataset.r = rw.r; tip.dataset.i = t.i; tip.classList.add('show');
+      }
+      cvs.addEventListener('click', e => {
+        const o = pickAt(e.clientX, e.clientY, live().flatMap(rw => rw.pick));
+        tip.classList.remove('show'); if (hover) { hover.liftTo = 0; hover = null; }
+        if (o) open(o.userData.row); else if (focus) close();
+      });
+      addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+      function open(rw) {
+        focus = rw; goal = rowView(rw); expanded = false;
+        rows.forEach(x => x.dimTo = x === rw ? 1 : .12);
+        const p = rw.p, st = rw.st, c = STC[st], t = STT[st];
+        const mini = PHASES.map((ph, i) => { const k = PH.kindOf(p, i); return `<i class="${k}"${k === 'act' ? ` style="--p:${p.pct}"` : ''} title="${PH.esc(ph.name)}"></i>`; }).join('');
+        const sl = p.slip === 0 ? 'On time' : `${p.slip > 0 ? '+' : '−'}${Math.abs(p.slip)} day${Math.abs(p.slip) === 1 ? '' : 's'}`;
+        card.style.setProperty('--c', c); card.style.setProperty('--t', t);
+        card.classList.remove('show'); void card.offsetWidth;
+        card.innerHTML = `<button class="x" aria-label="Close">✕</button>
+          <div class="dc-head"><b>${PH.esc(p.id)}</b><span>${PH.esc(p.cust)} · ${PH.esc(p.pm)}</span></div>
+          <span class="dc-lab">${PH.shipped(p) ? 'Status' : 'Now in'}</span>
+          <b class="dc-ph">${PH.shipped(p) ? 'Shipped' : PH.esc(PHASES[p.done].name)}</b>
+          ${PH.shipped(p) ? '' : `<span class="dc-chip">${PH.ST[st]} · ${p.pct}% complete</span>`}
+          <div class="dc-mini">${mini}</div><div class="dc-cnt">${Math.min(p.done, PH.N)} of ${PH.N} phases complete</div>
+          <span class="dc-lab">Delivery</span>
+          <div class="dc-dl"><div><small>Planned</small><b>${PH.fmt(PH.planned(p))}</b></div>
+            <div class="dc-arrow"><i></i><span>${sl}</span></div>
+            <div class="fc"><small>Forecast</small><b>${PH.fmt(PH.day(p.forecast))}</b></div></div>`;
+        card.querySelector('.x').onclick = close;
+        requestAnimationFrame(() => card.classList.add('show'));
+      }
+      function close() {
+        if (!focus) return; focus = null; goal = home; rows.forEach(x => x.dimTo = 1); card.classList.remove('show');
+      }
+      let expanded = false;
+      F.onExpand(() => { close(); expanded = true; });
+      F.onCollapse(() => { close(); expanded = false; });
+      F.onFilter(L => {
+        shown = rows.filter(rw => L.includes(rw.p)); layout();
+        if (focus && !shown.includes(focus)) close(); else if (focus) goal = rowView(focus);
+        tip.classList.remove('show');
+      });
+
+      /* ---------- frame ---------- */
+      const DONE = new T3.Color('#b3bbc7');
+      // build every shader before the clock starts, so the opening isn't eaten by the first frame
+      renderer.compile(scene, cam); renderer.render(scene, cam);
+      let t0 = performance.now(), last = t0;
+      const clamp = x => Math.max(0, Math.min(1, x)), ease = x => 1 - Math.pow(1 - clamp(x), 3), inout = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+      const back = x => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+      const sRect = () => stage.getBoundingClientRect();
+      function toScreen(obj, x, y, z) { v.set(x, y, z); obj.localToWorld(v); v.project(cam); return [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight, v.z]; }
+      window.__tilePos = (r, i) => { const rw = rows[r], s = toScreen(rw.grp, tileX(i), TOP + TH, 0), b = sRect(); return [b.left + s[0], b.top + s[1]]; };
+
+      function frame(now) {
+        const dt = Math.min(.1, (now - last) / 1000); last = now;
+        const T = RM ? 99 : (now - t0) / 1000;
+        const kc = RM ? 1 : 1 - Math.exp(-dt * (T < 2.5 ? 2.2 : 3.4));
+
+        // camera glides to its goal; the pointer tilts it a little
+        const g = goal || home;
+        view.tgt.lerp(g.tgt, kc); view.el += (g.el - view.el) * kc; view.yaw += (g.yaw - view.yaw) * kc; view.dist += (g.dist - view.dist) * kc; view.sx += (g.sx - view.sx) * kc; shift(view.sx);
+        const px = ptr.in && !RM ? ptr.x : 0, py = ptr.in && !RM ? ptr.y : 0;
+        const el = view.el + py * .025, yaw = view.yaw - px * .04;
+        cam.position.set(view.tgt.x + Math.sin(yaw) * Math.cos(el) * view.dist, view.tgt.y + Math.sin(el) * view.dist, view.tgt.z + Math.cos(yaw) * Math.cos(el) * view.dist);
+        cam.lookAt(view.tgt); cam.updateMatrixWorld();
+
+        const kk = RM ? 1 : 1 - Math.exp(-dt * 5);
+        let frontZ = -1e9;
+        for (const rw of rows) {
+          rw.fade += (rw.fadeTo - rw.fade) * kk; rw.dim += (rw.dimTo - rw.dim) * kk; rw.z += (rw.zTo - rw.z) * kk;
+          const f = rw.fade * rw.dim, tm = rw.tm, p = rw.p;
+          rw.grp.visible = rw.fade > .01;
+          rw.grp.position.set(0, -1.6 * (1 - rw.fade), rw.z);
+          if (rw.fadeTo > 0) frontZ = Math.max(frontZ, rw.zTo);
+          for (const [m, b] of rw.mats) m.opacity = b * f;
+
+          // carton: drops onto Req., then glides to the tile in progress
+          const dropK = clamp((T - tm.drop) / .5), gk = inout((T - tm.glide) / tm.glideDur);
+          const cx = tileX(0) + (rw.cTo - tileX(0)) * gk;
+          rw.carton.visible = dropK > 0 && rw.fade > .05;
+          rw.carton.position.set(cx, TOP + TH + .05 + (1 - back(dropK)) * 2.6 * (dropK < 1 ? 1 : 0), 0);
+          rw.carton.rotation.y = (1 - ease(dropK)) * .6;
+          rw.carton.scale.setScalar(.4 + .6 * ease(dropK * 1.6));
+
+          // tiles rise in as glass; finished ones light up as the carton passes them
+          for (const t of rw.tiles) {
+            const ap = ease((T - tm.tiles - t.i * .06) / .5);
+            t.lift += (t.liftTo - t.lift) * (RM ? 1 : 1 - Math.exp(-dt * 12));
+            t.g.position.y = TOP + .025 - (1 - ap) * .5 + t.lift * .2;
+            t.g.scale.y = Math.max(.01, ap);
+            if (t.k === 'done') {
+              const passed = cx >= tileX(t.i) - .2;
+              t.lit = clamp(t.lit + (passed && T > tm.glide ? dt / .3 : 0)); if (RM) t.lit = 1;
+              t.m.color.setRGB(1, 1, 1).lerp(DONE, t.lit);
+              t.m.opacity = (.3 + .68 * t.lit) * ap * f; t.m.emissiveIntensity = .08 * (1 - t.lit); t.m.envMapIntensity = 1 - .55 * t.lit;
+              t.lm.opacity = .85 * ap * f; t.tick.material.opacity = t.lit * f;
+              t.halo.material.opacity = .85 * t.lit * f;
+            } else if (t.k === 'todo') {
+              t.m.color.set('#7f90aa'); t.m.opacity = .16 * ap * f; t.lm.opacity = .8 * ap * f; t.halo.material.opacity = 0;
+            } else {
+              const fk = ease((T - tm.arrive) / 1.3), pulse = RM ? 1 : .8 + .2 * Math.sin(T * 3.2);
+              t.m.opacity = .85 * ap * f; t.m.emissive.set(STT[rw.st]); t.m.emissiveIntensity = .35;
+              t.lm.opacity = ap * f;
+              rw.clip.constant = tileX(t.i) - W / 2 - .06 + (W + .06) * p.pct / 100 * fk;
+              t.fill.material.opacity = (fk > 0 ? .95 : 0) * f;
+              t.halo.material.opacity = (.35 + .35 * fk) * pulse * ap * f;
+              // the % label counts up while the light rises
+              const s = toScreen(rw.grp, tileX(t.i) - .35, TOP + TH + .25 + t.lift * .2, 0);
+              rw.pctEl.textContent = Math.round(p.pct * fk) + '%';
+              rw.pctEl.style.left = s[0] + 'px'; rw.pctEl.style.top = s[1] + 'px';
+              rw.pctEl.style.opacity = (T > tm.arrive ? 1 : 0) * Math.min(1, rw.fade * 1.2) * Math.pow(rw.dim, 1.6) * (rw.fade > .3 ? 1 : 0);
+            }
+          }
+
+          // project label, gate, slip strip, flag, forecast label
+          const lop = rw.fade > .3 ? Math.min(1, rw.fade * 1.15) * Math.pow(rw.dim, 1.6) : 0;
+          const sk = back((T - tm.sign) / .55), ps = toScreen(rw.grp, -.55, TOP, 0);
+          rw.pEl.style.transform = `translate(${ps[0].toFixed(1)}px,${ps[1].toFixed(1)}px) translate(-100%,-50%) scale(${Math.max(0, sk).toFixed(3)})`;
+          rw.pEl.style.transformOrigin = '100% 50%'; rw.pEl.style.opacity = (focus === rw ? 0 : 1) * lop * clamp(sk * 2);
+          const gk2 = ease((T - tm.tiles - .5) / .6); rw.gate.scale.y = Math.max(.01, gk2);
+          rw.strip.scale.x = Math.max(.001, rw.len * ease((T - tm.strip) / .6));
+          const fk2 = back((T - tm.flag) / .5); rw.pole.scale.y = Math.max(.01, Math.min(1.08, fk2));
+          rw.cloth.scale.x = Math.max(.01, ease((T - tm.flag - .3) / .5));
+          const cp = rw.cloth.geometry.attributes.position, a0 = rw.cloth0;
+          for (let j = 0; j < cp.count; j++) { const x = a0[j * 3]; cp.array[j * 3 + 2] = RM ? 0 : Math.sin(x * 6 - T * 4.5 + rw.r) * .07 * x / .72; }
+          cp.needsUpdate = true;
+          const fs = back((T - tm.fsign) / .5), fsp = toScreen(rw.grp, rw.poleX + .95, TOP + .75, 0);
+          rw.fEl.style.transform = `translate(${fsp[0].toFixed(1)}px,${fsp[1].toFixed(1)}px) translate(0,-50%) scale(${Math.max(0, fs).toFixed(3)})`;
+          rw.fEl.style.transformOrigin = '0 50%'; rw.fEl.style.opacity = lop * clamp(fs * 2);
+
+          // Expand all: a chip over each carton
+          const cs = toScreen(rw.grp, cx, TOP + TH + .9, 0);
+          rw.chipEl.style.left = cs[0] + 'px'; rw.chipEl.style.top = cs[1] + 'px';
+          rw.chipEl.classList.toggle('show', expanded && rw.fadeTo > 0 && rw.fade > .6);
+        }
+        // column names follow the front track
+        for (const c of cols) {
+          c.z += ((frontZ > -1e8 ? frontZ + 1.35 : c.z) - c.z) * kk;
+          v.set(c.x, .05, c.z).project(cam);
+          c.el.style.transform = `translate(${((v.x + 1) / 2 * stage.clientWidth).toFixed(1)}px,${((1 - v.y) / 2 * stage.clientHeight).toFixed(1)}px) translate(-50%,0)`;
+          c.el.style.opacity = ease((T - c.t) / .5) * (frontZ > -1e8 ? 1 : 0) * (focus ? .3 : 1);
+        }
+        // the tip follows its tile
+        if (tip.classList.contains('show')) { const rw = rows[+tip.dataset.r], tt = rw.tiles[+tip.dataset.i], s = toScreen(rw.grp, tileX(tt.i), TOP + TH + (tt.k === 'act' ? 1.05 : .2) + tt.lift * .2, 0); tip.style.left = s[0] + 'px'; tip.style.top = s[1] + 'px'; }
+
+        renderer.render(scene, cam);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      // screenshot steps for the test script
+      window.__steps = [
+        { mouse: '__tilePos(0,4)', wait: 900, name: 'hover' },
+        { click: '__tilePos(2,1)', wait: 4000, name: 'focus' },
+        { js: "dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))", mouse: [5, 5], wait: 1500 },
+        { js: "document.getElementById('phExpand').click()", wait: 1400, name: 'expand' },
+        { js: "document.getElementById('phCollapse').click(); document.querySelector('[data-f=ontrack]').click()", wait: 1600, name: 'empty' },
+        { js: "document.querySelector('[data-f=delayed]').click()", wait: 2000, name: 'delayed' }
+      ];
+    })();
+  </script>
+</body>
+</html>

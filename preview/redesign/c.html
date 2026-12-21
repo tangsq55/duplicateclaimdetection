@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>C · Stage board</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; overflow: hidden }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 22px }
+  .strip { display: flex; gap: 10px; align-items: stretch }
+  .strip .card { padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-size: 14px }
+  .strip .card b { font-size: 22px; font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif }
+  .strip .card.red b { color: var(--crit) }
+  .strip .sp { flex: 1 }
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px }
+  .lane { display: flex; flex-direction: column; min-height: 0; background: #eef1f6; border-radius: 14px; padding: 10px }
+  .lane > h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; padding: 4px 6px 10px }
+  .lane > h2 .n { margin-left: auto; font-size: 14px; color: var(--ink2); background: #fff; border-radius: 999px; padding: 1px 10px }
+  .lane > h2::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--c) }
+  .cards { overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px }
+  .pc { padding: 10px 12px; border-radius: 11px }
+  .pc.isCrit { box-shadow: inset 3px 0 0 var(--crit) }
+  .pc .h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 14px }
+  .pc .h .muted { font-size: 13px }
+  .pc .h .sp { flex: 1 }
+  .pc p { margin: 0; font-size: 13px; color: var(--ink2) }
+  .pc .f { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; color: var(--ink2) }
+  .pc .f .when { font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; gap: 5px }
+  .pc .f .sp { flex: 1 }
+</style></head><body>
+<header class="top"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation"><nav><a class="on">Board</a><a>Actions</a><a>Dates</a></nav><span class="sp"></span><span class="wk">Week of 7 Dec 2026</span><button class="btn ghost">Login</button><button class="btn main">Present</button></header>
+<main>
+  <section class="strip" id="strip"></section>
+  <section class="board" id="board"></section>
+</main>
+<script src="../../js/data.js"></script>
+<script src="common.js"></script>
+<script>
+  const wk = AGENDA[1].items;
+  $('#strip').innerHTML = [[P.length, 'projects'], [P.filter(p => p.crit).length, 'critical', 'red'], [AGENDA[0].items.length, 'overdue', 'red'], [wk.length, 'dates this week'], [ACTIONS.length, 'actions this week']]
+    .map(([n, l, c]) => `<div class="card ${c || ''}"><b>${n}</b>${l}</div>`).join('');
+  $('#board').innerHTML = STAGE_ORDER.map(s => { const L = byStage(s); return `<div class="lane" style="--c:${STAGE_C[s]}"><h2>${STAGE_SHORT[s]}<span class="n">${L.length}</span></h2><div class="cards">
+    ${L.map(p => { const n = nextDate(p.id), o = [...new Set(actsOf(p.id).flatMap(a => a.owners))]; return `<div class="card pc ${p.crit ? 'isCrit' : ''}">
+      <div class="h"><span class="code">${esc(p.id)}</span><span class="muted">${esc(p.cust)}</span><span class="sp"></span>${p.crit ? '<span class="crit">Critical</span>' : ''}</div>
+      <p class="clip2">${esc(p.remarks)}</p>
+      ${n || o.length ? `<div class="f">${n ? `<span class="when"><span class="dot" style="--c:${KIND_C[n.k]}"></span>${esc(n.when)}</span>` : ''}<span class="sp"></span>${o.map(d => deptIcon(d, 16)).join('')}</div>` : ''}</div>`; }).join('')}</div></div>`; }).join('');
+</script>
+</body></html>

@@ -1,0 +1,55 @@
+/* Actions previews: page head, team pills, week toggle, KPI cards, task cards. Palette from ../overview/ov.css. */
+:root { --hi: #c2410c; --hib: #fdebd8; --info: #1d4ed8; --infob: #e6eefc; --lateb: #fbe3e2 }
+main { overflow: auto; padding: 1.3rem 2.2rem 2rem; scrollbar-gutter: stable }
+.ph { display: flex; align-items: flex-end; gap: 2rem; margin-bottom: .9rem }
+.ph h1 { font-size: 1.75rem; font-weight: 650; letter-spacing: -.01em }
+.ph p { margin: .2rem 0 0; color: var(--ink2); max-width: 52rem }
+.teams { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.2rem }
+.teams button { border: 1px solid var(--line); background: #fff; padding: .4rem .95rem; border-radius: 999px; cursor: pointer; color: var(--ink2); font-weight: 600; transition: background .2s, color .2s, border-color .2s }
+.teams button:hover { border-color: #c5d2e6 }
+.teams button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff }
+.sec { background: #fff; border: 1px solid var(--line); border-radius: 1.1rem; padding: 1.2rem 1.4rem 1.3rem; margin-bottom: 1.1rem }
+.sh { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem }
+.sh .n { width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; font-size: .9rem }
+.sh h2 { font-size: 1.2rem; font-weight: 650 }
+.sh p { margin: .1rem 0 0; color: var(--ink2); font-size: .92rem }
+.sh .sp { flex: 1 }
+.tog { display: inline-flex; background: #eef2f8; border-radius: 999px; padding: .2rem; flex: none }
+.tog button { border: 0; background: none; padding: .35rem .9rem; border-radius: 999px; cursor: pointer; font-weight: 600; color: var(--ink2); transition: background .2s, color .2s }
+.tog button[aria-pressed=true] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #10284f22 }
+/* the three numbers of the week */
+.kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; margin-bottom: 1.1rem }
+.kp > div { border-radius: .9rem; padding: .8rem 1.1rem; background: var(--b); display: flex; align-items: center; gap: 1rem }
+.kp b { font: 650 2.5rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--c); font-variant-numeric: tabular-nums; min-width: 1.4em }
+.kp strong { display: block; font-weight: 650 }
+.kp span { color: var(--ink2); font-size: .86rem }
+.k-over { --c: var(--late); --b: var(--lateb) } .k-high { --c: var(--hi); --b: var(--hib) } .k-all { --c: var(--info); --b: var(--infob) }
+/* a task */
+.tk { background: #fff; border: 1px solid var(--line); border-radius: .75rem; padding: .6rem .7rem .65rem; display: grid; gap: .35rem; font-size: .9rem }
+.tk.over { border-color: #f0b9b7; background: #fff7f7; box-shadow: inset 3px 0 0 var(--late) }
+.tk h3 { font-size: .95rem; font-weight: 600; line-height: 1.25 }
+.tags { display: flex; gap: .3rem; flex-wrap: wrap }
+.tag { font-size: .72rem; font-weight: 700; padding: .1rem .45rem; border-radius: .35rem; background: var(--b, #eef2f7); color: var(--c, var(--ink2)) }
+.tag.crit { --b: var(--lateb); --c: var(--late) } .tag.od { --b: var(--late); --c: #fff }
+.who { display: flex; align-items: center; gap: .4rem; color: var(--ink2); font-size: .84rem }
+.who .pid { margin-left: auto; color: var(--blue); font-weight: 600 }
+.av { width: 1.45rem; height: 1.45rem; border-radius: 50%; display: inline-grid; place-items: center; font-size: .72rem; font-weight: 700; color: hsl(var(--h) 45% 30%); background: hsl(var(--h) 60% 90%); flex: none }
+.ph-t { color: var(--ink3) }
+.none { color: var(--ink3); font-size: .86rem; padding: .6rem .2rem; text-align: center }
+/* open-task flags and type tags */
+.fl { font-weight: 650; font-size: .86rem; color: var(--ink2); white-space: nowrap } .fl.late { color: var(--late) } .fl.soon { color: #b7791f }
+.ty { font-size: .75rem; font-weight: 600; padding: .12rem .5rem; border-radius: .35rem; border: 1px solid var(--line); color: var(--ink2); white-space: nowrap }
+.ty.cr { background: var(--blue); border-color: var(--blue); color: #fff }
+/* all actions, any date */
+.tot { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 1.1rem; padding: .9rem 1.4rem; margin-bottom: 1.1rem }
+.tn { display: flex; align-items: center; gap: 1rem }
+.tn b { font: 650 2.8rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 1.4em }
+.tn strong { display: block; font-weight: 650; font-size: 1.1rem } .tn span { color: var(--ink2); font-size: .86rem }
+.tot .bar { display: flex; gap: 3px; height: 1.1rem; margin-bottom: .55rem }
+.tot .bar i { display: block; width: 0; border-radius: 4px; background: var(--c); transition: width 1s cubic-bezier(.2,.8,.2,1) }
+.tot .tleg { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; font-size: .9rem; color: var(--ink2) }
+.tot .tleg span { display: inline-flex; align-items: center; gap: .4rem } .tot .tleg i { width: .75rem; height: .75rem; border-radius: 3px }
+.tot .tleg b { color: var(--ink); font-weight: 650 }
+@keyframes rise { from { opacity: 0; transform: translateY(.8rem) } }
+@keyframes pop { from { opacity: 0; transform: scale(.85) } }
+.anim { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s) }

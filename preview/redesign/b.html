@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>B · Project table</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; overflow: hidden }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 360px; grid-template-rows: auto 1fr; gap: 18px; padding: 20px 28px 24px }
+  .kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px }
+  .kpi { padding: 14px 18px }
+  .kpi b { display: block; font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-size: 34px; line-height: 1.1 }
+  .kpi span { color: var(--ink2); font-size: 14px }
+  .kpi.red b { color: var(--crit) }
+  .tbl { display: flex; flex-direction: column; min-height: 0 }
+  .tools { display: flex; align-items: center; gap: 6px; padding: 14px 16px; border-bottom: 1px solid var(--line) }
+  .tools h2 { font-size: 17px; margin-right: 12px }
+  .tools button { border: 1px solid var(--line); background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink2); padding: 4px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px }
+  .tools button.on { background: var(--ink); color: #fff; border-color: var(--ink) }
+  .scroll { overflow: auto }
+  table { width: 100%; border-collapse: collapse; font-size: 14px }
+  th { position: sticky; top: 0; background: #f9fafc; text-align: left; font-size: 12px; font-weight: 700; color: var(--ink3); padding: 9px 12px; border-bottom: 1px solid var(--line) }
+  td { padding: 10px 12px; border-bottom: 1px solid #eef1f5; vertical-align: top }
+  tr:hover td { background: #f7f9fc }
+  td.rem { color: var(--ink2); max-width: 420px }
+  td .pill { white-space: nowrap }
+  td .nd { font-weight: 700; white-space: nowrap }
+  td .nd small { display: block; font-weight: 400; color: var(--ink2); white-space: normal; max-width: 180px }
+  .side { display: flex; flex-direction: column; gap: 18px; min-height: 0 }
+  .side .card { padding: 14px 16px; min-height: 0; overflow: auto }
+  .side h2 { font-size: 16px; margin-bottom: 8px }
+  .it { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid #eef1f5; font-size: 14px }
+  .it:first-of-type { border-top: 0 }
+  .it .w { width: 64px; flex: none; font-weight: 700; display: flex; gap: 6px; align-items: center }
+  .it b { font-size: 12px; color: var(--ink3); display: block }
+</style></head><body>
+<header class="top"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation"><nav><a class="on">Projects</a><a>Actions</a><a>Dates</a></nav><span class="sp"></span><span class="wk">Week of 7 Dec 2026</span><button class="btn ghost">Login</button><button class="btn main">Present</button></header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="card tbl"><div class="tools" id="tools"></div><div class="scroll"><table><thead><tr><th>Project</th><th>Customer</th><th>Stage</th><th>Next date</th><th>Owners</th><th>Remarks</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+  <aside class="side">
+    <div class="card"><h2>Overdue and this week</h2><div id="week"></div></div>
+    <div class="card" style="flex:1"><h2>Actions</h2><div id="acts"></div></div>
+  </aside>
+</main>
+<script src="../../js/data.js"></script>
+<script src="common.js"></script>
+<script>
+  const thisWeek = AGENDA.slice(0, 2).flatMap(g => g.items.map(e => ({ ...e, g: g.g })));
+  const K = [[P.length, 'Projects'], [P.filter(p => p.crit).length, 'Critical', 'red'], [thisWeek.filter(e => e.k === 'ship').length, 'Shipping this week'], [AGENDA[0].items.length, 'Overdue', 'red'], [ACTIONS.length, 'Open actions']];
+  $('#kpis').innerHTML = K.map(([n, l, c]) => `<div class="card kpi ${c || ''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  let only = null;
+  function draw() {
+    $('#tools').innerHTML = `<h2>All projects</h2><button data-s="" class="${only ? '' : 'on'}">All ${P.length}</button>` + STAGE_ORDER.map(s => `<button data-s="${s}" class="${only === s ? 'on' : ''}"><span class="dot" style="--c:${STAGE_C[s]}"></span>${STAGE_SHORT[s]} ${byStage(s).length}</button>`).join('');
+    const L = STAGE_ORDER.flatMap(byStage).filter(p => !only || p.stage === only);
+    $('#rows').innerHTML = L.map(p => { const n = nextDate(p.id), o = [...new Set(actsOf(p.id).flatMap(a => a.owners))]; return `<tr>
+      <td><span class="code">${esc(p.id)}</span>${p.crit ? `<div style="margin-top:4px"><span class="crit">Critical</span></div>` : ''}</td>
+      <td>${esc(p.cust)}</td>
+      <td><span class="pill" style="--c:${STAGE_C[p.stage]}">${STAGE_SHORT[p.stage]}</span></td>
+      <td>${n ? `<span class="nd">${esc(n.when)}<small>${esc(n.text)}</small></span>` : '<span class="muted">–</span>'}</td>
+      <td style="white-space:nowrap">${o.map(d => deptIcon(d, 18)).join(' ')}</td>
+      <td class="rem"><span class="clip2">${esc(p.remarks)}</span></td></tr>`; }).join('');
+  }
+  $('#tools').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { only = b.dataset.s || null; draw(); } });
+  draw();
+  $('#week').innerHTML = thisWeek.map(e => `<div class="it"><span class="w"><span class="dot" style="--c:${KIND_C[e.k]}"></span>${esc(e.when)}</span><div><b>${esc(e.pid)}</b>${esc(e.text)}</div></div>`).join('');
+  $('#acts').innerHTML = ACTIONS.map(a => `<div class="it"><span style="display:flex;gap:3px;width:42px;flex:none">${a.owners.map(d => deptIcon(d, 17)).join('')}</span><div><b>${esc(a.pid)} · ${a.owners.join(', ')}</b>${esc(a.text)}</div></div>`).join('');
+</script>
+</body></html>

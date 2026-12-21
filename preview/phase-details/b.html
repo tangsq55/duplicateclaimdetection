@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phases B: dial strip and bottom sheet</title>
+<link rel="stylesheet" href="ph.css">
+<style>
+  /* the dials shrink into a strip at the top and stay as a project switcher; a sheet rises from the bottom */
+  .dials { transform-origin: 50% 0; transition: transform .55s cubic-bezier(.2, .8, .2, 1) }
+  .open .dials { transform: translateY(-.4rem) scale(.36) }
+  .dials { align-items: flex-start; padding-top: 2.4rem }
+  .dc { transition: opacity .3s, transform .3s }
+  .open .dc:not(.sel) { opacity: .5 } .open .dc:not(.sel):hover { opacity: .9 }
+  .dc.sel .face { box-shadow: 0 0 0 6px var(--c), 0 2rem 3rem -2rem #0f2c5e66 }
+  .sh { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(100% - 11.6rem); background: #fff; border-radius: 1.5rem 1.5rem 1.2rem 1.2rem;
+    box-shadow: 0 -20px 50px -30px rgba(15, 44, 94, .5); padding: 1.2rem 1.8rem; display: grid; grid-template-columns: 1.15fr 1.25fr .9fr; grid-template-rows: auto 1fr; gap: .4rem 2.2rem;
+    transform: translateY(calc(100% + 2rem)); transition: transform .55s cubic-bezier(.2, .8, .2, 1); will-change: transform }
+  .open .sh { transform: none }
+  .sh .grip { position: absolute; top: .45rem; left: 50%; width: 3rem; height: 4px; margin-left: -1.5rem; border-radius: 4px; background: #dfe5ee }
+  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; padding-bottom: .7rem; border-bottom: 1px solid #eef1f6 }
+  .top h2 { margin: 0; font: 700 1.5rem var(--disp) } .top h2 span { font-weight: 400; color: var(--ink2) } .top p { margin: 0; color: var(--ink2); font-size: .9rem }
+  .top .x { margin-left: auto; border: 0; background: #f1f4f9; border-radius: 999px; padding: .4rem 1rem; cursor: pointer; font-size: .88rem } .top .x:hover { background: #e6ecf5 }
+  .col { min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding-top: .6rem }
+  .fx { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem 1rem }
+  .fx small { display: block; color: var(--ink3); font-size: .74rem } .fx b { font-size: .92rem; font-weight: 600 } .fx b small { display: inline }
+  .dr { flex-direction: column; gap: .8rem }
+  .pr li { padding: .18rem 0; grid-template-columns: 1.3rem 11rem 1fr 4.4rem }
+  .hint { position: absolute; top: 9.4rem; left: 0; right: 0; text-align: center; font-size: .78rem; color: var(--ink3); opacity: 0; transition: opacity .3s }
+  .open .hint { opacity: 1; transition-delay: .4s }
+</style></head><body>
+<script src="../../js/data.js"></script><script src="ph.js"></script>
+<main id="m"><script>document.write(pageHead())</script>
+  <div class="stage"><div class="dials" id="dials"></div><div class="hint">Click another dial to switch project</div><section class="sh" id="sh" role="dialog" aria-label="Project details"></section></div>
+</main>
+<script>
+  const dials = $('#dials'), sh = $('#sh'), m = $('#m');
+  dials.innerHTML = PIPELINE.map(dialCard).join('');
+  let cur = null;
+  const body = p => `<i class="grip"></i><div class="top"><h2>${esc(p.id)}${p.name ? ` <span>${esc(p.name)}</span>` : ''}</h2>${pillHTML(p)}<button class="x" data-a="x">Close ✕</button></div>
+    <div class="col" style="--k:1"><section class="sec"><h3>Delivery</h3>${deliveryLine(p)}</section>
+      <div class="fx">${facts(p).map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join('')}</div></div>
+    <div class="col" style="--k:2"><section class="sec"><h3>Phases <small>bar: forecast, line: planned</small></h3>${phaseRows(p)}</section></div>
+    <div class="col" style="--k:3"><section class="sec"><h3>Design progress</h3>${discRings(p)}</section></div>`;
+  function show(id) {
+    const p = byId[id], first = !cur; cur = id;
+    $$('.dc', dials).forEach(c => c.classList.toggle('sel', c.dataset.id === id));
+    const fill = () => { sh.className = `sh rise s-${statusOf(p)}`; sh.innerHTML = body(p); requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.add('in'))); };
+    if (first || RM) { fill(); m.classList.add('open'); } else { sh.classList.remove('in'); setTimeout(fill, 170); }
+  }
+  function close() { if (!cur) return; m.classList.remove('open'); sh.classList.remove('in'); $$('.dc', dials).forEach(c => c.classList.remove('sel')); cur = null; }
+  const step = d => { const k = PIPELINE.findIndex(p => p.id === cur); show(PIPELINE[(k + d + PIPELINE.length) % PIPELINE.length].id); };
+  dials.addEventListener('click', e => { const c = e.target.closest('.dc'); if (!c) return; if (c.dataset.id === cur) close(); else show(c.dataset.id); });
+  dials.addEventListener('keydown', e => { const c = e.target.closest('.dc'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(c.dataset.id); } });
+  sh.addEventListener('click', e => { if (e.target.closest('[data-a="x"]')) close(); });
+  addEventListener('keydown', e => { if (!cur) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  if (/[?&]open\b/.test(location.search)) show(PIPELINE[0].id);
+</script>
+</body></html>

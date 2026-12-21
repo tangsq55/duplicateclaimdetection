@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>A · One-screen status board</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; overflow: hidden }
+  main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 18px; padding: 20px 28px 24px }
+  /* the pipeline: one tile per stage, its width follows how many projects it holds */
+  .pipe { display: flex; gap: 10px }
+  .st { padding: 14px 16px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px }
+  .st h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink2) }
+  .st .n { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-size: 40px; font-weight: 700; line-height: 1; color: var(--ink) }
+  .st .n small { font-size: 14px; font-weight: 600; color: var(--crit); margin-left: 8px }
+  .st .bar { height: 6px; border-radius: 3px; background: var(--c) }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px }
+  .chips span { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #f1f4f8; color: var(--ink2) }
+  .chips span.c { background: var(--crit-soft); color: #a8211f }
+  /* the three working columns */
+  .cols { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 18px; min-height: 0 }
+  .col { display: flex; flex-direction: column; min-height: 0 }
+  .col > h2 { font-size: 17px; padding: 16px 18px 10px; display: flex; align-items: baseline; gap: 8px }
+  .col > h2 span { font-size: 14px; font-weight: 600; color: var(--ink3) }
+  .list { overflow: auto; padding: 0 18px 14px }
+  .row { padding: 10px 0; border-top: 1px solid var(--line) }
+  .row:first-child { border-top: 0 }
+  .rh { display: flex; align-items: center; gap: 8px; margin-bottom: 3px }
+  .rh .sp { flex: 1 }
+  .row p { margin: 0; font-size: 14px; color: var(--ink2) }
+  .dept { margin-top: 6px }
+  .dept h4 { margin: 8px 0 2px; display: flex; align-items: center; gap: 8px; font-size: 14px }
+  .act { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0 }
+  .act i { width: 16px; height: 16px; border: 2px solid #c5cfdc; border-radius: 5px; flex: none; margin-top: 2px }
+  .act p { margin: 0; font-size: 14px }
+  .act b { font-size: 12px; color: var(--ink3); display: block }
+  .grp { font-size: 12px; font-weight: 700; color: var(--ink3); margin: 12px 0 2px; letter-spacing: .02em }
+  .grp:first-child { margin-top: 2px }
+  .dt { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 6px 0; align-items: baseline }
+  .dt .w { font-weight: 700; display: flex; align-items: center; gap: 6px; font-size: 14px }
+  .dt p { margin: 0; font-size: 14px }
+  .dt p b { font-size: 12px; color: var(--ink3); margin-right: 6px }
+  .dt s { color: var(--ink3); font-size: 12px; margin-left: 6px }
+</style></head><body>
+<header class="top"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation"><span class="wk">Week of 7 Dec 2026</span><span class="sp"></span><button class="btn ghost">Login</button><button class="btn main">Present</button></header>
+<main>
+  <section class="pipe" id="pipe"></section>
+  <section class="cols">
+    <div class="card col"><h2>Critical projects <span id="nCrit"></span></h2><div class="list" id="crit"></div></div>
+    <div class="card col"><h2>Actions this week <span id="nAct"></span></h2><div class="list" id="acts"></div></div>
+    <div class="card col"><h2>Dates &amp; shipments <span id="nDt"></span></h2><div class="list" id="dates"></div></div>
+  </section>
+</main>
+<script src="../../js/data.js"></script>
+<script src="common.js"></script>
+<script>
+  $('#pipe').innerHTML = STAGE_ORDER.map(s => {
+    const L = byStage(s), cr = L.filter(p => p.crit).length;
+    return `<div class="card st" style="flex:${Math.max(L.length, 2)};--c:${STAGE_C[s]}">
+      <h3><span class="dot"></span>${STAGE_SHORT[s]}</h3>
+      <div class="n">${L.length}${cr ? `<small>${cr} critical</small>` : ''}</div>
+      <div class="bar"></div>
+      <div class="chips">${L.map(p => `<span class="${p.crit ? 'c' : ''}">${esc(p.id.split(' / ')[0])}${p.id.includes(' / ') ? '+' : ''}</span>`).join('')}</div></div>`;
+  }).join('');
+  const crit = P.filter(p => p.crit);
+  $('#nCrit').textContent = crit.length;
+  $('#crit').innerHTML = crit.map(p => { const n = nextDate(p.id); return `<div class="row">
+    <div class="rh"><span class="code">${esc(p.id)}</span><span class="muted">${esc(p.cust)}</span><span class="sp"></span><span class="pill" style="--c:${STAGE_C[p.stage]}">${STAGE_SHORT[p.stage]}</span></div>
+    <p class="clip2">${esc(p.remarks)}</p>${n ? `<p style="margin-top:4px"><b style="color:var(--ink)">${esc(n.when)}</b> · ${esc(n.text)}</p>` : ''}</div>`; }).join('');
+  $('#nAct').textContent = ACTIONS.length;
+  $('#acts').innerHTML = DEPTS.map(d => { const L = ACTIONS.filter(a => a.owners.includes(d.name)); return L.length ? `<div class="dept"><h4>${deptIcon(d.name)}${d.name} <span class="muted" style="font-weight:600">${L.length}</span></h4>
+    ${L.map(a => `<div class="act"><i></i><p><b>${esc(a.pid)}</b>${esc(a.text)}</p></div>`).join('')}</div>` : ''; }).join('');
+  $('#nDt').textContent = DATES.length;
+  $('#dates').innerHTML = AGENDA.map(g => `<div class="grp">${esc(g.g.replace(' · ', ', '))}</div>` + g.items.map(e => { const k = g.g === 'On hold' ? 'hold' : e.k; return `<div class="dt"><span class="w"><span class="dot" style="--c:${KIND_C[k]}"></span>${esc(e.when)}</span><p><b>${esc(e.pid)}</b>${esc(e.text)}${e.wasT ? `<s>${esc(e.wasT)}</s>` : ''}</p></div>`; }).join('')).join('');
+</script>
+</body></html>

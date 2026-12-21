@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Projects by phase · design A, metro lines</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/topbar.css">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ---------- the map card ---------- */
+    .mt-card {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      background:
+        radial-gradient(circle, #dfe6f0 1px, transparent 1.4px) 0 0 / 1.4em 1.4em,
+        linear-gradient(180deg, #ffffff, #fbfcfe);
+      border: 1px solid #e2e7ef; border-radius: 1.1em; padding: 1.1em 1.6em .8em;
+      box-shadow: 0 1.6em 3em -2em #0f2c5e45, 0 .15em .4em -.15em #0f2c5e14;
+      animation: mtRise .8s cubic-bezier(.2, .8, .2, 1) both
+    }
+    @keyframes mtRise { from { opacity: 0; transform: translateY(2em) scale(.985) } }
+    .mt-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; flex-wrap: wrap }
+    .mt-ctitle { font-family: var(--display); font-weight: 600; font-size: 1.38em }
+    .mt-legend { display: flex; gap: 1.2em; color: var(--ink2); font-size: .9em; align-items: center; flex-wrap: wrap }
+    .mt-legend span { display: inline-flex; align-items: center; gap: .45em }
+    .mt-legend svg { width: 1.6em; height: 1.1em; overflow: visible }
+
+    .mt-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -.5em; padding: 0 .5em; scrollbar-width: thin }
+    .mt-head, .mt-line { display: grid; grid-template-columns: 12.5em minmax(0, 1fr); column-gap: 1em; align-items: center }
+    .mt-head { height: 4.2em; position: sticky; top: 0; z-index: 2; background: linear-gradient(#fff 70%, #fff0) }
+    .mt-head svg { width: 100%; height: 4.2em; overflow: visible; display: block }
+    .mt-head text { fill: var(--ink2); font-size: .92em; font-weight: 600; animation: mtIn .5s cubic-bezier(.2, .8, .2, 1) both }
+
+    .mt-row { position: relative }
+    .mt-line {
+      width: 100%; border: 0; background: none; text-align: left; color: inherit; font: inherit; padding: 0 .5em; margin: 0 -.5em;
+      border-radius: .9em; cursor: pointer; transition: background-color .25s
+    }
+    .mt-line:hover { background: #f3f6fb }
+    .mt-row.open > .mt-line { background: #eef3fa }
+    .mt-line:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+    .mt-svg { width: 100%; height: 6em; display: block; overflow: visible }
+
+    /* the line badge, like a metro line's sign */
+    .mt-lab { display: flex; align-items: center; gap: .75em; animation: mtSlide .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--rd) }
+    .mt-badge {
+      position: relative; flex: none; display: grid; place-items: center; min-width: 4.4em; height: 2.3em; padding: 0 .6em; border-radius: .7em;
+      background: linear-gradient(180deg, #2459b3, #19499d); color: #fff; font-weight: 700; letter-spacing: .02em;
+      box-shadow: 0 .45em .9em -.5em #19499dcc, inset 0 1px 0 #ffffff40; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1)
+    }
+    .mt-line:hover .mt-badge { transform: translateY(-2px) rotate(-2deg) }
+    .mt-badge::after {   /* the status light */
+      content: ''; position: absolute; right: -.3em; top: -.3em; width: .75em; height: .75em; border-radius: 50%;
+      background: var(--c); box-shadow: 0 0 0 2px #fff; animation: mtBlink 2s ease-in-out infinite
+    }
+    .mt-cu { color: var(--ink2); font-size: .92em; line-height: 1.25 }
+    .mt-cu b { display: block; color: var(--ink); font-weight: 600 }
+
+    /* in the svg */
+    .trk-done { stroke: #19499d; stroke-width: var(--tw); stroke-linecap: round; fill: none }
+    .trk-todo { stroke: #c3cbd7; stroke-width: calc(var(--tw) * .55); stroke-linecap: round; stroke-dasharray: 2 9; fill: none }
+    .trk-slip { stroke: url(#slipHatch); stroke-width: var(--tw); stroke-linecap: round; fill: none }
+    .st-done circle { fill: #19499d; stroke: #fff; stroke-width: 2.5 }
+    .st-done path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14 }
+    .st-todo circle { fill: #fff; stroke: #b9c2cf; stroke-width: 2.5 }
+    .st-act .bg { fill: #fff; stroke: var(--t); stroke-width: 5 }
+    .st-act .arc { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round }
+    .st-act .halo { fill: var(--c); opacity: 0 }
+    .st-act text { fill: var(--ink); font-weight: 700; font-size: .85em; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums }
+    .st { transform-box: fill-box; transform-origin: center; cursor: default }
+    .st .hit { fill: transparent; stroke: none }
+    .pop, .halo { transform-box: fill-box; transform-origin: center }
+    .st:hover > :not(.hit):not(.halo) { filter: drop-shadow(0 3px 4px #0f2c5e40) }
+    .gate line { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round }
+    .gate text { fill: var(--ink2); font-size: .72em; text-anchor: middle }
+    .gate text.v { fill: var(--ink); font-weight: 600 }
+    .term .pole { stroke: #8f99a8; stroke-width: 2 }
+    .term .cloth { fill: var(--c); transform-box: fill-box; transform-origin: left center; animation: mtWave 1.4s ease-in-out infinite alternate }
+    .term .date { fill: var(--ink); font-weight: 700; font-size: 1.05em }
+    .term .slip { fill: var(--c); font-weight: 700; font-size: .9em; font-variant-numeric: tabular-nums }
+    .train .body { fill: #19499d }
+    .train .stripe { fill: #f69320 }
+    .train .win { fill: #dfeaff }
+    .train .light { fill: #ffe7a8 }
+    .train-bob { animation: mtBob 1.6s ease-in-out infinite }
+
+    .s-delayed { --c: #ab2226; --t: #f6d5d7 }
+    .s-risk { --c: #8f5c00; --t: #f5e4c3 }
+    .s-ontrack, .s-shipped { --c: #0b7a20; --t: #d3ecd8 }
+
+    /* ---------- the ticket: a project's detail ---------- */
+    .mt-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.3, .9, .3, 1) }
+    .mt-row.open > .mt-more { grid-template-rows: 1fr }
+    .mt-more > div { min-height: 0; overflow: hidden }
+    .tk {
+      position: relative; display: grid; grid-template-columns: 11em 1fr auto; margin: .35em 0 .9em 13.5em; max-width: 58em;
+      background: #fff; border-radius: .8em; box-shadow: 0 1em 2em -1.3em #0f2c5e66, 0 0 0 1px #e3e8f0;
+      transform: translateY(-110%); transition: transform .55s cubic-bezier(.3, 1.2, .5, 1)
+    }
+    .mt-row.open .tk { transform: none; transition-delay: .08s }
+    .tk-stub { padding: .8em 1.1em; background: linear-gradient(180deg, #2459b3, #19499d); color: #fff; border-radius: .8em 0 0 .8em; position: relative }
+    .tk-stub::after {   /* perforation */
+      content: ''; position: absolute; right: -.35em; top: .4em; bottom: .4em; width: .7em;
+      background: radial-gradient(circle, #f3f6fb .22em, transparent .26em) 0 0 / .7em .8em repeat-y
+    }
+    .tk-stub small { display: block; opacity: .75; font-size: .72em; letter-spacing: .12em; text-transform: uppercase }
+    .tk-stub b { display: block; font-size: 1.5em; line-height: 1.15 }
+    .tk-stub span { font-size: .85em; opacity: .9 }
+    .tk-route { display: flex; align-items: center; gap: .9em; padding: .8em 1.4em }
+    .tk-route .stop small { display: block; color: var(--ink2); font-size: .72em; letter-spacing: .1em; text-transform: uppercase }
+    .tk-route .stop b { font-weight: 650 }
+    .tk-route .stop.now b { color: var(--c) }
+    .tk-route .arr { color: #b6c0ce; font-size: 1.2em }
+    .tk-chip { display: inline-block; white-space: nowrap; margin-top: .2em; background: var(--t); color: var(--c); font-weight: 650; font-size: .8em; border-radius: 999px; padding: .05em .6em }
+    .tk-dots { display: flex; gap: .25em; margin-top: .35em }
+    .tk-dots i { width: .55em; height: .55em; border-radius: 50%; border: 1.5px solid #b9c2cf }
+    .tk-dots i.done { background: #19499d; border-color: #19499d }
+    .tk-dots i.act { border-color: var(--c); background: conic-gradient(var(--c) calc(var(--p) * 1%), #fff 0) }
+    .tk-when { display: grid; grid-template-columns: auto auto; gap: .1em 1.2em; align-content: center; padding: .8em 1.4em; border-left: 1.5px dashed #dfe5ee; font-size: .92em }
+    .tk-when small { color: var(--ink2) }
+    .tk-when b { text-align: right }
+    .tk-when .late { color: var(--c) }
+
+    /* ---------- tooltip ---------- */
+    .tip {
+      position: absolute; z-index: 30; left: 0; top: 0; pointer-events: none; background: #0f2c5e; color: #fff; border-radius: .6em;
+      padding: .5em .8em .55em; font-size: .88em; line-height: 1.4; white-space: nowrap; box-shadow: 0 .8em 1.6em -.8em #0f2c5e99;
+      opacity: 0; transform: translate(-50%, calc(-100% - .5em)) scale(.92); transform-origin: 50% 100%;
+      transition: opacity .16s, transform .25s cubic-bezier(.3, 1.5, .5, 1)
+    }
+    .tip.show { opacity: 1; transform: translate(-50%, calc(-100% - .75em)) scale(1) }
+    .tip::after { content: ''; position: absolute; left: 50%; bottom: -.3em; width: .6em; height: .6em; background: #0f2c5e; transform: translateX(-50%) rotate(45deg) }
+    .tip span { display: block; color: #c9d5ea }
+
+    @keyframes mtIn { from { opacity: 0; transform: translateY(.6em) } }
+    @keyframes mtSlide { from { opacity: 0; transform: translateX(-1.2em) } }
+    @keyframes mtBlink { 50% { box-shadow: 0 0 0 2px #fff, 0 0 0 .4em color-mix(in srgb, var(--c) 25%, transparent) } }
+    @keyframes mtWave { from { transform: skewY(6deg) } to { transform: skewY(-6deg) scaleX(.82) } }
+    @keyframes mtBob { 50% { transform: translateY(-1.2px) } }
+    @keyframes mtHalo { from { opacity: .35; transform: scale(1) } to { opacity: 0; transform: scale(1.9) } }
+    @keyframes mtDash { to { stroke-dashoffset: -22 } }
+    .noanim * { animation: none !important; transition: none !important }
+    @media (prefers-reduced-motion: reduce) { .stage * { animation: none !important; transition: none !important } }
+  </style>
+</head>
+<body>
+  <script src="../../js/data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const F = PH.frame('a'), { esc, RM, N } = PH;
+    F.stage.insertAdjacentHTML('afterbegin', `<div class="mt-card">
+      <div class="mt-top"><div class="mt-ctitle">Project pipeline</div>
+        <div class="mt-legend">
+          <span><svg viewBox="0 0 24 16"><circle cx="12" cy="8" r="6" fill="#19499d" stroke="#fff" stroke-width="2"/></svg>Complete</span>
+          <span><svg viewBox="0 0 24 16"><circle cx="12" cy="8" r="6.5" fill="#fff" stroke="#f6d5d7" stroke-width="3"/><path d="M12 1.5a6.5 6.5 0 0 1 6.2 4.6" fill="none" stroke="#ab2226" stroke-width="3" stroke-linecap="round"/></svg>Now, ring = % complete</span>
+          <span><svg viewBox="0 0 24 16"><circle cx="12" cy="8" r="4.5" fill="#fff" stroke="#b9c2cf" stroke-width="2"/></svg>Not started</span>
+          <span><svg viewBox="0 0 24 16"><line x1="2" y1="8" x2="22" y2="8" stroke="#ab2226" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 3"/></svg>Slip past planned delivery</span>
+          <span style="gap:.9em"><span><i style="width:.7em;height:.7em;border-radius:50%;background:#0b7a20"></i>On track</span><span><i style="width:.7em;height:.7em;border-radius:50%;background:#8f5c00"></i>At risk</span><span><i style="width:.7em;height:.7em;border-radius:50%;background:#ab2226"></i>Delayed</span></span>
+        </div></div>
+      <div class="mt-grid" id="grid"><div class="mt-head"><span></span><svg id="headSvg"></svg></div><div id="rows"></div></div>
+    </div><div class="tip" id="tip"></div>`);
+    const rowsEl = PH.$('#rows'), headSvg = PH.$('#headSvg'), tip = PH.$('#tip'), grid = PH.$('#grid');
+    const maxSlip = Math.max(10, ...PIPELINE.map(p => Math.abs(p.slip)));
+    const open = new Set();
+    let list = F.visible();
+
+    // where everything sits along a line of width W
+    function geo(W) {
+      const fs = parseFloat(getComputedStyle(document.body).fontSize);
+      const x0 = fs * 1.4, s = (W * .66 - x0) / (N - 1);
+      const xs = PHASES.map((_, i) => x0 + i * s), xP = xs[N - 1] + s * .62, perDay = W * .12 / maxSlip;
+      return { fs, xs, s, xP, perDay, W };
+    }
+    function head() {
+      const W = headSvg.clientWidth, H = headSvg.clientHeight, g = geo(W);
+      headSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      headSvg.innerHTML = PHASES.map((ph, i) => `<text x="${g.xs[i]}" y="${H - g.fs * .5}" transform="rotate(-28 ${g.xs[i]} ${H - g.fs * .5})" style="animation-delay:${200 + i * 60}ms">${esc(ph.short)}</text>`).join('') +
+        `<text x="${g.xP}" y="${H - g.fs * .5}" text-anchor="middle" style="animation-delay:${200 + N * 60}ms">Delivery</text>`;
+    }
+
+    function lineSVG(p, W, H, r) {
+      const g = geo(W), fs = g.fs, cy = H / 2, tw = fs * .42, st = PH.statusOf(p), shipped = PH.shipped(p);
+      const cur = Math.min(p.done, N - 1), xc = g.xs[cur], xF = g.xP + Math.max(0, p.slip) * g.perDay;
+      const rDone = fs * .72, rTodo = fs * .5, rAct = fs * 1.35, C = 2 * Math.PI * (rAct - 2.5);
+      const t0 = 350 + r * 160;
+      const at = x => t0 + (x / W) * 1100;   // when the drawing reaches x
+      let s = `<defs><pattern id="slipHatch${r}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f6d5d7"/><rect width="4" height="8" style="fill:var(--c)"/>
+        <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="8 0" dur="1s" repeatCount="indefinite" additive="sum"/></pattern>
+        <clipPath id="reveal${r}"><rect class="rv" x="-20" y="0" width="${W + 40}" height="${H}"/></clipPath></defs>`;
+      s += `<g clip-path="url(#reveal${r})">`;
+      // track: done (solid), still to go (dotted) up to planned delivery, then the slip (moving red hatch)
+      s += `<path class="trk-todo" d="M${xc} ${cy}H${g.xP}"/>`;
+      if (p.slip > 0) s += `<path class="trk-slip" style="stroke:url(#slipHatch${r})" d="M${g.xP} ${cy}H${xF}"/>`;
+      s += `<path class="trk-done" d="M${g.xs[0]} ${cy}H${shipped ? g.xP : xc}"/>`;
+      s += `</g>`;
+      // planned gate
+      s += `<g class="gate pop" data-t="${at(g.xP)}"><line x1="${g.xP}" y1="${cy - fs * .95}" x2="${g.xP}" y2="${cy + fs * .95}"/>
+        <text x="${g.xP}" y="${cy + fs * 1.9}">Planned</text><text class="v" x="${g.xP}" y="${cy + fs * 2.75}">${PH.fmt(PH.planned(p))}</text></g>`;
+      // stations
+      PHASES.forEach((ph, i) => {
+        const k = PH.kindOf(p, i), x = g.xs[i];
+        if (k === 'done') s += `<g class="st st-done pop" data-i="${i}" data-t="${at(x)}"><circle class="hit" cx="${x}" cy="${cy}" r="${rAct}"/><circle cx="${x}" cy="${cy}" r="${rDone}"/><path d="M${x - rDone * .42} ${cy + .5}l${rDone * .3} ${rDone * .32} ${rDone * .55} -${rDone * .62}"/></g>`;
+        else if (k === 'todo') s += `<g class="st st-todo pop" data-i="${i}" data-t="${at(x)}"><circle class="hit" cx="${x}" cy="${cy}" r="${rAct}"/><circle cx="${x}" cy="${cy}" r="${rTodo}"/></g>`;
+        else s += `<g class="st st-act pop" data-i="${i}" data-t="${at(x)}"><circle class="halo" cx="${x}" cy="${cy}" r="${rAct}"/><circle class="bg" cx="${x}" cy="${cy}" r="${rAct - 2.5}"/>
+          <circle class="arc" cx="${x}" cy="${cy}" r="${rAct - 2.5}" transform="rotate(-90 ${x} ${cy})" stroke-dasharray="0 ${C}" data-c="${C}" data-p="${p.pct}"/><text x="${x}" y="${cy + .5}" class="pc">0%</text></g>`;
+      });
+      // terminal: flag, forecast date and slip
+      const fx = shipped ? g.xP : xF;
+      s += `<g class="term"><line class="pole" x1="${fx}" y1="${cy + fs * .2}" x2="${fx}" y2="${cy - fs * 1.9}"/><path class="cloth" d="M${fx + 1} ${cy - fs * 1.9}l${fs * 1.05} ${fs * .38} -${fs * 1.05} ${fs * .42}z"/>
+        <text class="date" x="${fx + fs * .9}" y="${cy + fs * .35}" dx="${fs * .2}">${PH.fmt(PH.day(p.forecast))}</text>
+        <text class="slip" x="${fx + fs * 1.1}" y="${cy + fs * 1.45}" data-v="${p.slip}">${p.slip > 0 ? '+' : ''}0d</text></g>`;
+      // the train, parked just before its station
+      const tl = fs * 3.1, th = fs * 1.05, tx = shipped ? fx - tl - fs * .4 : xc - rAct - tl - fs * .45;
+      s += `<g class="train" data-x="${tx}"><g class="train-bob"><rect class="body" x="0" y="${cy - th / 2}" width="${tl}" height="${th}" rx="${th * .3}"/><path class="body" d="M${tl - th * .3} ${cy - th / 2}h${th * .1}q${th * .65} 0 ${th * .65} ${th / 2}t-${th * .65} ${th / 2}h-${th * .1}z"/>
+        <rect class="stripe" x="0" y="${cy + th * .2}" width="${tl + th * .3}" height="${th * .12}"/>
+        ${[0, 1, 2].map(k => `<rect class="win" x="${th * .35 + k * th * .78}" y="${cy - th * .3}" width="${th * .55}" height="${th * .36}" rx="1.5"/>`).join('')}
+        <circle class="light" cx="${tl + th * .22}" cy="${cy - th * .05}" r="${th * .1}"/></g></g>`;
+      return s;
+    }
+
+    function ticket(p) {
+      const st = PH.statusOf(p), shipped = PH.shipped(p);
+      const dots = PHASES.map((ph, i) => { const k = PH.kindOf(p, i); return `<i class="${k}"${k === 'act' ? ` style="--p:${p.pct}"` : ''} title="${esc(ph.name)}"></i>`; }).join('');
+      const late = p.slip === 0 ? 'On time' : `${Math.abs(p.slip)} day${Math.abs(p.slip) === 1 ? '' : 's'} ${p.slip > 0 ? 'late' : 'early'}`;
+      return `<div class="tk"><div class="tk-stub"><small>Line</small><b>${esc(p.id)}</b><span>${esc(p.cust)} · ${esc(p.pm)}</span></div>
+        <div class="tk-route"><div class="stop"><small>From</small><b>${esc(PHASES[0].name)}</b></div><span class="arr">→</span>
+          <div class="stop now"><small>${shipped ? 'Status' : 'Now at'}</small><b>${shipped ? 'Shipped' : esc(PHASES[p.done].name)}</b><br>${shipped ? '' : `<span class="tk-chip">${PH.ST[st]} · ${p.pct}% complete</span>`}
+            <div class="tk-dots">${dots}</div></div><span class="arr">→</span>
+          <div class="stop"><small>To</small><b>Delivery</b><div style="color:var(--ink2);font-size:.85em">${Math.min(p.done, N)} of ${N} phases complete</div></div></div>
+        <div class="tk-when"><small>Planned</small><b>${PH.fmt(PH.planned(p))}</b><small>Forecast</small><b>${PH.fmt(PH.day(p.forecast))}</b><small>Slip</small><b class="${p.slip > 0 ? 'late' : ''}">${late}</b></div></div>`;
+    }
+
+    function render(animate = true) {
+      rowsEl.innerHTML = list.map((p, r) => `<div class="mt-row s-${PH.statusOf(p)}${open.has(p.id) ? ' open' : ''}" data-id="${esc(p.id)}" style="--rd:${250 + r * 160}ms">
+        <button type="button" class="mt-line" aria-expanded="${open.has(p.id)}"><span class="mt-lab"><span class="mt-badge">${esc(p.id)}</span><span class="mt-cu"><b>${esc(p.cust)}</b>${esc(p.pm)}</span></span><svg class="mt-svg"></svg></button>
+        <div class="mt-more"><div>${ticket(p)}</div></div></div>`).join('');
+      grid.classList.toggle('noanim', !animate);
+      head();
+      [...rowsEl.children].forEach((row, r) => {
+        const svg = row.querySelector('svg'), W = svg.clientWidth, H = svg.clientHeight, p = list[r];
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.setProperty('--tw', (parseFloat(getComputedStyle(document.body).fontSize) * .42) + 'px');
+        svg.innerHTML = lineSVG(p, W, H, r);
+        play(svg, p, r, animate && !RM);
+      });
+      if (!animate) requestAnimationFrame(() => grid.classList.remove('noanim'));
+    }
+
+    // the opening of one line: the track draws, stations pop as it passes, the train drives in, the ring fills, the slip stretches
+    function play(svg, p, r, anim) {
+      const t0 = 350 + r * 160, ease = 'cubic-bezier(.3,.8,.3,1)';
+      const rv = svg.querySelector('.rv'), arc = svg.querySelector('.arc'), pc = svg.querySelector('.pc'), slip = svg.querySelector('.slip');
+      const train = svg.querySelector('.train'), tx = +train.dataset.x, W = svg.viewBox.baseVal.width;
+      const term = svg.querySelector('.term'), halo = svg.querySelector('.halo');
+      const setArc = k => { if (arc) { const C = +arc.dataset.c; arc.setAttribute('stroke-dasharray', `${C * k * arc.dataset.p / 100} ${C}`); pc.textContent = Math.round(k * arc.dataset.p) + '%'; } };
+      const setSlip = k => { slip.textContent = `${p.slip > 0 ? '+' : p.slip < 0 ? '−' : ''}${Math.round(k * Math.abs(p.slip))}d`; };
+      if (!anim) {
+        train.setAttribute('transform', `translate(${tx} 0)`); setArc(1); setSlip(1);
+        svg.querySelectorAll('.st-done path').forEach(e => e.style.strokeDashoffset = 0);
+        if (halo && !RM) halo.style.animation = 'mtHalo 2s ease-out infinite';
+        return;
+      }
+      rv.style.transformBox = 'fill-box'; rv.style.transformOrigin = 'left';
+      rv.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 1100, delay: t0, easing: 'cubic-bezier(.45,0,.4,1)', fill: 'backwards' });
+      svg.querySelectorAll('.pop').forEach(e => {
+        e.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: .6 }, { transform: 'scale(1)' }], { duration: 420, delay: +e.dataset.t, easing: 'ease-out', fill: 'backwards' });
+        const tick = e.querySelector('.st-done path, path'); if (e.classList.contains('st-done')) tick.animate([{ strokeDashoffset: 14 }, { strokeDashoffset: 0 }], { duration: 300, delay: +e.dataset.t + 260, fill: 'forwards' });
+      });
+      const tEnd = t0 + 1100;
+      train.animate([{ transform: `translate(${-W * .08}px,0)`, opacity: 0 }, { opacity: 1, offset: .1 }, { transform: `translate(${tx}px,0)` }], { duration: 1500, delay: t0 + 150, easing: 'cubic-bezier(.25,.75,.25,1)', fill: 'both' });
+      term.animate([{ opacity: 0, transform: 'translateY(.8em)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: tEnd, easing: ease, fill: 'backwards' });
+      const count = (delay, dur, f, done) => { const s0 = performance.now() + delay; const step = now => { const k = Math.max(0, Math.min(1, (now - s0) / dur)); f(1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(step); else done && done(); }; requestAnimationFrame(step); };
+      setArc(0); setSlip(0);
+      count(t0 + 1500, 1100, setArc, () => { if (halo) halo.style.animation = 'mtHalo 2s ease-out infinite'; });
+      count(tEnd + 250, 900, setSlip);
+    }
+
+    /* ---- interaction ---- */
+    function setOpen(row, on) {
+      const id = row.dataset.id; if (on) open.add(id); else open.delete(id);
+      row.classList.toggle('open', on); row.querySelector('.mt-line').setAttribute('aria-expanded', String(on));
+    }
+    rowsEl.addEventListener('click', e => { const b = e.target.closest('.mt-line'); if (b) setOpen(b.parentElement, !b.parentElement.classList.contains('open')); });
+    F.onExpand(() => [...rowsEl.children].forEach((r, k) => setTimeout(() => setOpen(r, true), RM ? 0 : k * 110)));
+    const collapse = () => [...rowsEl.children].reverse().forEach((r, k) => setTimeout(() => setOpen(r, false), RM ? 0 : k * 70));
+    F.onCollapse(collapse);
+    addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+
+    rowsEl.addEventListener('pointerover', e => {
+      const st = e.target.closest('.st'); if (!st) return;
+      const row = st.closest('.mt-row'), p = PIPELINE.find(x => x.id === row.dataset.id), i = +st.dataset.i, k = PH.kindOf(p, i);
+      tip.innerHTML = `<b>${esc(PHASES[i].name)}</b><span>${k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `${PH.ST[p.status]} · ${p.pct}% complete`}</span>`;
+      const r = st.getBoundingClientRect(), s = F.stage.getBoundingClientRect();
+      tip.style.left = (r.left + r.width / 2 - s.left) + 'px'; tip.style.top = (r.top + r.height * .2 - s.top) + 'px'; tip.classList.add('show');
+    });
+    rowsEl.addEventListener('pointerout', e => { const st = e.target.closest('.st'); if (st && !st.contains(e.relatedTarget)) tip.classList.remove('show'); });
+    grid.addEventListener('scroll', () => tip.classList.remove('show'), { passive: true });
+
+    // filter: trains leave to the right and their lines fold away, then the map draws again
+    F.onFilter(L => {
+      tip.classList.remove('show');
+      const rows = [...rowsEl.children];
+      if (RM || !rows.length) { list = L; render(); return; }
+      rows.forEach((row, k) => {
+        const tr = row.querySelector('.train'); if (tr) tr.animate([{}, { transform: `translate(${row.querySelector('svg').clientWidth + 80}px,0)` }], { duration: 450, delay: k * 40, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+        row.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 200 + k * 40, fill: 'forwards' });
+      });
+      setTimeout(() => { list = L; render(); }, 520 + rows.length * 40);
+    });
+
+    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => render(false), 120); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => render());
+
+    window.__steps = [
+      { mouse: `(()=>{const b=document.querySelectorAll('.st-act')[1].getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`, wait: 700, name: 'hover' },
+      { mouse: [5, 5], js: `document.querySelector('.mt-line').click()`, wait: 1300, name: 'open' },
+      { js: `document.querySelector('#phCollapse').click();document.querySelector('[data-f=risk]').click()`, wait: 1500, name: 'empty' }
+    ];
+  </script>
+</body>
+</html>

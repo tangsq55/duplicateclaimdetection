@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview F: landscape</title>
+<link rel="stylesheet" href="ov.css">
+<style>
+  main { display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 1.6rem 2.6rem 1.2rem; gap: 1rem }
+  .head { display: flex; align-items: flex-end; gap: 3rem }
+  .total { display: grid; grid-template-columns: auto auto; gap: 0 .8rem; align-items: end }
+  .total b { grid-row: span 2; font: 600 5.4rem/.85 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.03em }
+  .total span { font-size: 1.35rem; line-height: 1.1 } .total small { color: var(--ink3); font-size: .9rem }
+  .hs { display: flex; gap: 2.6rem; margin-left: auto }
+  .h b { font: 600 2.6rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin-right: .4rem }
+  .h strong { font-weight: 600; font-size: 1.05rem } .h small { display: block; color: var(--ink3); font-size: .84rem; margin-top: .15rem }
+  .h .pips { display: flex; gap: 4px; margin-top: .45rem } .h .pips i { width: .75rem; height: .75rem; border-radius: 50%; background: var(--c); animation: pop .3s both; animation-delay: calc(300ms + var(--i) * 45ms) }
+  @keyframes pop { from { transform: scale(0) } }
+  .sec { display: flex; align-items: baseline; gap: 1.2rem; border-top: 1px solid var(--line); padding-top: 1rem }
+  .sec h2 { font-size: 1.35rem; font-weight: 600 } .sec p { margin: 0; color: var(--ink2); font-size: .92rem } .sec .legend { margin-left: auto }
+  .land { position: relative; min-height: 0 }
+  .land svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .lay { transform-box: view-box; transform-origin: 50% 100%; animation: up 1.3s cubic-bezier(.3,.7,.2,1) both; animation-delay: var(--d) }
+  @keyframes up { from { transform: scaleY(0) } }
+  .land text { font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif }
+  .axis { font-size: 15px; font-weight: 600; fill: var(--ink); text-anchor: middle }
+  .inl { font-size: 15px; font-weight: 600; fill: var(--ink2); opacity: 0; animation: fade .5s 1.6s forwards } .inl.dk { fill: var(--ink2) }
+  @keyframes fade { to { opacity: 1 } }
+  .col { fill: transparent; cursor: pointer } .col:hover, .col.on { fill: rgba(25,73,157,.06) }
+  .tip { position: absolute; pointer-events: none; transform: translate(-50%, 0); background: #fff; border: 1px solid var(--line); border-radius: .8rem; padding: .6rem .8rem; box-shadow: 0 8px 24px rgba(16,40,79,.12); width: 15rem; opacity: 0; transition: opacity .15s, left .2s }
+  .tip.on { opacity: 1 } .tip h3 { font-size: 1rem; font-weight: 600; margin-bottom: .4rem }
+  .tip div { display: flex; align-items: center; gap: .5rem; font-size: .85rem; padding: .1rem 0 } .tip div b { margin-left: auto; font-variant-numeric: tabular-nums }
+  .tip i { width: .7rem; height: .7rem; border-radius: 3px; background: var(--c) } .tip i.o { box-shadow: inset 0 0 0 1px #cfd8e4 }
+</style></head><body>
+<script src="ov.js"></script>
+<main>
+  <section class="head">
+    <div class="total"><b id="tot"></b><span>active projects</span><small id="totn"></small></div>
+    <div class="hs" id="hs"></div>
+  </section>
+  <section class="sec"><h2>Phase health</h2><p>Status of each phase across active projects, from the first phase to the last. Point at a phase for its numbers.</p><div class="legend" id="lg"></div></section>
+  <section class="land" id="land"><div class="tip" id="tip"></div></section>
+</main>
+<script>
+  $('#tot').textContent = TOTAL; $('#totn').textContent = TOTAL_NOTE; $('#lg').innerHTML = legend();
+  let pi = 0;
+  $('#hs').innerHTML = H_ORDER.map(h => `<div class="h" style="--c:${HEALTH[h].c}"><b>${HEALTH[h].n}</b><strong>${HEALTH[h].name}</strong><small>${HEALTH[h].note}</small><div class="pips">${Array.from({ length: HEALTH[h].n }, () => `<i style="--i:${pi++}"></i>`).join('')}</div></div>`).join('');
+
+  const land = $('#land'), tip = $('#tip');
+  function build() {
+    land.querySelector('svg')?.remove();
+    const W = land.clientWidth, H = land.clientHeight, top = 6, bot = H - 34, n = PHASES.length;
+    const X = i => W * (i + .5) / n, Y = v => bot - (bot - top) * v / TOTAL;
+    // stacked from the bottom: complete, on track, at risk, delayed, not started
+    const cum = PHASES.map(ph => { let a = 0; return S_ORDER.map(s => (a += ph[s])); });
+    // smooth line through the phase points, flat at both ends
+    const curve = (ys, rev) => {
+      let pts = ys.map((y, i) => [X(i), y]); pts = [[0, ys[0]], ...pts, [W, ys[n - 1]]]; if (rev) pts.reverse();
+      let d = `${rev ? 'L' : 'M'}${pts[0][0]},${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2; d += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`; }
+      return d;
+    };
+    let s = `<svg viewBox="0 0 ${W} ${H}">`;
+    s += PHASES.map((_, i) => `<line x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${bot}" stroke="#dfe6ef" stroke-dasharray="3 4"/>`).join('');
+    S_ORDER.forEach((st, k) => {
+      const hi = cum.map(c => Y(c[k])), lo = cum.map(c => Y(k ? c[k - 1] : 0));
+      s += `<path class="lay" style="--d:${200 + k * 160}ms" d="${curve(hi)} ${curve(lo, true)} Z" fill="${STATE[st].c}" ${st === 'todo' ? 'stroke="#d5dde8" stroke-width="1"' : ''}/>`;
+    });
+    s += `<text class="inl" x="${X(0) + 10}" y="${Y(6)}">Complete</text><text class="inl dk" x="${X(n - 1) - 10}" y="${Y(9)}" text-anchor="end">Not started</text>`;
+    s += PHASES.map((ph, i) => `<text class="axis" x="${X(i)}" y="${bot + 24}">${ph.name}</text><rect class="col" data-i="${i}" x="${X(i) - W / n / 2}" y="${top}" width="${W / n}" height="${bot - top}"/>`).join('');
+    land.insertAdjacentHTML('afterbegin', s + '</svg>');
+    land._X = X; land._top = top;
+  }
+  build(); addEventListener('resize', build);
+  land.addEventListener('mouseover', e => {
+    const c = e.target.closest('.col'); if (!c) return;
+    $$('.col', land).forEach(x => x.classList.toggle('on', x === c));
+    const ph = PHASES[c.dataset.i];
+    tip.innerHTML = `<h3>${ph.name}</h3>` + S_ORDER.map(s => `<div><i style="--c:${STATE[s].c}"${s === 'todo' ? ' class="o"' : ''}></i>${STATE[s].name}<b>${ph[s]}</b></div>`).join('');
+    tip.style.left = Math.min(Math.max(land._X(+c.dataset.i), 130), land.clientWidth - 130) + 'px'; tip.style.top = '1rem'; tip.classList.add('on');
+  });
+  land.addEventListener('mouseleave', () => { tip.classList.remove('on'); $$('.col', land).forEach(x => x.classList.remove('on')); });
+</script></body></html>

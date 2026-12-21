@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Actions J · Countdown list</title>
+<link rel="stylesheet" href="../overview/ov.css"><link rel="stylesheet" href="act.css">
+<style>
+/* J: one list, most urgent first; each row has a countdown and a small week track with the due day marked */
+.s2 { display: none }
+.cl { display: grid; gap: .45rem }
+.cr { display: grid; grid-template-columns: 5.2rem 1fr 22rem 10rem; gap: 1.2rem; align-items: center; padding: .6rem 1rem .6rem .6rem; border-radius: .9rem; background: #f8fafc; border: 1px solid #edf1f6; animation: rise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d) }
+.cr.over { background: #fff6f5; border-color: #f6d4d2 }
+.cd { display: grid; place-items: center; text-align: center; height: 4.2rem; border-radius: .8rem; background: #fff; border: 1px solid var(--line) }
+.cd b { font: 650 1.9rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums } .cd span { font-size: .7rem; color: var(--ink2); margin-top: -.6rem }
+.cr.over .cd { background: var(--late); border-color: var(--late) } .cr.over .cd b, .cr.over .cd span { color: #fff }
+.cr.today .cd { background: var(--hi); border-color: var(--hi) } .cr.today .cd b, .cr.today .cd span { color: #fff }
+.tt h3 { font-size: 1.02rem; font-weight: 600; margin: .2rem 0 .15rem } .tt .mt { color: var(--ink2); font-size: .85rem } .tt .mt a { color: var(--blue); font-weight: 600; text-decoration: none }
+/* week track: overdue zone, then 7 days; the dot slides to the due day */
+.trk { position: relative; height: 2.6rem }
+.trk .ln { position: absolute; left: 0; right: 0; top: .9rem; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #f3c6c4 0 12.5%, #e3e8ef 12.5%) }
+.trk .tk2 { position: absolute; top: 1.6rem; transform: translateX(-50%); font-size: .68rem; color: var(--ink3) } .trk .tk2.t { color: var(--blue); font-weight: 700 }
+.trk .dot { position: absolute; top: .55rem; left: 0; width: .95rem; height: .95rem; margin-left: -.47rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--c); transition: left 1s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d) }
+.who2 { display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .92rem } .who2 .av { width: 1.9rem; height: 1.9rem; font-size: .8rem }
+.who2 small { display: block; font-weight: 400; color: var(--ink3); font-size: .76rem }
+</style></head><body>
+<script src="act.js"></script>
+<main id="m"></main>
+<script>
+const COLS = ['Late', ...WEEK.map((w, i) => i === 0 ? 'Today' : WD(w).slice(0, 2))];
+shell($('#m'), (el, team, high) => {
+  const { over, week } = weekTasks(team, high), L = [...over, ...week];
+  el.innerHTML = `<div class="cl">${L.map((t, i) => {
+    const d = days(t), od = d < 0, pos = od ? 6.25 : 12.5 * (d + 1.5);
+    return `<div class="cr${od ? ' over' : d === 0 ? ' today' : ''}" style="--d:${i * .06}s"><div class="cd"><b data-n="${Math.abs(d)}">0</b><span>${od ? (d === -1 ? 'day late' : 'days late') : d === 0 ? 'due today' : d === 1 ? 'day left' : 'days left'}</span></div>
+      <div class="tt"><div class="tags"><span class="tag" style="--b:${PRI[t.pri].bg};--c:${PRI[t.pri].c}">${PRI[t.pri].name.toUpperCase()}</span>${t.crit ? '<span class="tag crit">Critical</span>' : ''}</div>
+        <h3>${esc(t.title)}</h3><div class="mt"><a href="#">${t.pid}</a> · ${esc(t.ph)}${team_lbl(t)} · due ${WD(t.due)} ${DM(t.due)}</div></div>
+      <div class="trk"><div class="ln"></div>${COLS.map((c, k) => `<span class="tk2${k === 1 ? ' t' : ''}" style="left:${12.5 * (k + .5)}%">${c}</span>`).join('')}
+        <i class="dot" style="--c:${od ? 'var(--late)' : PRI[t.pri].c};--d:${.25 + i * .06}s" data-l="${pos}"></i></div>
+      <div class="who2">${avatar(t.pic)}<div>${esc(t.pic)}<small>${esc(t.team.replace(' (ME/EE/SW)', ''))}</small></div></div></div>`;
+  }).join('') || `<div class="none">${high ? 'No high-priority task this week' : 'No task this week'}</div>`}</div>`;
+  $$('.cd b', el).forEach((b, i) => countUp(b, +b.dataset.n, 200 + i * 60));
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('.dot', el).forEach(x => x.style.left = x.dataset.l + '%')));
+}, () => {});
+</script></body></html>

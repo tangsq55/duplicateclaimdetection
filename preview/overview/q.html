@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview Q: tiles on a drafting grid</title>
+<link rel="stylesheet" href="ov2.css">
+<style>
+  /* background: a pale drafting grid, with a soft light behind the rose */
+  body { background:
+    radial-gradient(60vw 60vh at 30% 62%, rgba(255, 255, 255, .95), transparent 70%),
+    linear-gradient(#dde5ef 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, #dde5ef 1px, transparent 1px) 0 0 / 28px 28px,
+    #eef2f7 }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: linear-gradient(#cfd9e6 1px, transparent 1px) 0 0 / 140px 140px, linear-gradient(90deg, #cfd9e6 1px, transparent 1px) 0 0 / 140px 140px; opacity: .55 }
+
+  main { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; padding: 1.3rem 2.4rem 1.5rem }
+  .t { background: #fff; border-radius: 1.2rem; padding: 1rem 1.3rem; box-shadow: 0 1px 2px rgba(15, 44, 94, .05), 0 14px 32px -24px rgba(15, 44, 94, .5); min-height: 0; position: relative;
+    animation: in .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * .06s) }
+  @keyframes in { from { opacity: 0; transform: translateY(.8rem) scale(.98) } }
+  .t h2 { font-size: 1.02rem } .t header p { margin: .1rem 0 0; font-size: .8rem; color: var(--ink3) }
+
+  /* headline tiles */
+  .k { display: flex; align-items: center; gap: 1rem }
+  .k .v b { display: block; font: 600 2.9rem/1 var(--disp); color: var(--c); font-variant-numeric: tabular-nums }
+  .k .v span { font-weight: 600; font-size: 1.02rem } .k .v small { display: block; color: var(--ink3); font-size: .76rem }
+  .k .rw { margin-left: auto; position: relative; width: 4.4rem; height: 4.4rem; flex: none }
+  .k .rw .ring { width: 100%; height: 100% }
+  .k .rw em { position: absolute; inset: 0; display: grid; place-items: center; font: 600 .9rem var(--disp); font-style: normal; color: var(--ink2) }
+  .k.all { --c: var(--brand); background: linear-gradient(135deg, #1e4fa6, #3a6fd0); color: #fff }
+  .k.all .v b { color: #fff; font-size: 3.4rem } .k.all .v small { color: rgba(255, 255, 255, .75) }
+  .k.all .sq { margin-left: auto; display: grid; grid-template-columns: repeat(7, .85rem); gap: .3rem }
+  .k.all .sq i { width: .85rem; height: .85rem; border-radius: .22rem; background: var(--c); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .9); animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.4s + var(--j) * .05s) }
+  @keyframes pop { from { transform: scale(0) } }
+  .k.all .sl { position: absolute; left: 1.3rem; right: 1.3rem; bottom: .55rem; font-size: .7rem; color: rgba(255, 255, 255, .7); text-align: right }
+
+  /* the rose tile */
+  .rs { grid-column: 1 / 3; grid-row: 2 / 4; display: flex; flex-direction: column }
+  .rs .rose { flex: 1 }
+
+  /* the phase flow: where work is happening now */
+  .fl { grid-column: 3 / 5; display: flex; flex-direction: column }
+  .flow { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; position: relative; margin-top: .4rem }
+  .flow::before { content: ""; position: absolute; left: 7%; right: 7%; top: calc(50% - 1.1rem); height: 2px; background: repeating-linear-gradient(90deg, #cfd9e6 0 6px, transparent 6px 11px) }
+  .st { display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; position: relative; cursor: pointer }
+  .st .nd { position: relative; width: 4.4rem; height: 4.4rem; background: #fff; border-radius: 50% }
+  .st .nd .ring { width: 100%; height: 100% }
+  .st .nd b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 1.45rem var(--disp) }
+  .st .nd b.z { color: #c3ccd9 }
+  .st span { font-size: .76rem; font-weight: 600; line-height: 1.15; min-height: 2.3em }
+  .st .dt { display: flex; gap: .2rem; height: .45rem }
+  .st .dt i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--c) }
+  .st.on .nd { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 30%, #fff) }
+  .fl .key { display: flex; gap: 1rem; font-size: .74rem; color: var(--ink3); margin-top: .2rem }
+  .fl .key i { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c); margin-right: .3rem }
+
+  /* overall progress */
+  .pg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; text-align: center }
+  .pg .big { position: relative; width: 7.6rem; height: 7.6rem }
+  .pg .big .ring { width: 100%; height: 100% }
+  .pg .big div { position: absolute; inset: 0; display: grid; place-content: center }
+  .pg .big b { font: 600 2rem/1 var(--disp) } .pg .big small { font-size: .7rem; color: var(--ink3) }
+  .pg p { margin: 0; font-size: .82rem; color: var(--ink2) }
+
+  /* phases that need a look */
+  .at { display: flex; flex-direction: column; gap: .5rem }
+  .at ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .2rem; flex: 1; justify-content: center }
+  .at li { display: flex; align-items: center; gap: .5rem; padding: .35rem .5rem; border-radius: .6rem; flex-wrap: wrap }
+  .at li:nth-child(odd) { background: #f6f8fb }
+  .at li i { width: .6rem; height: .6rem; border-radius: 3px; background: var(--c) }
+  .at li b { font-size: .86rem; margin-right: auto }
+  .at .chip { font-size: .7rem; padding: .05rem .5rem .05rem .35rem }
+</style></head><body>
+<script src="ov2.js"></script>
+<main>
+  <section class="t k all" style="--k:0"><div class="v"><b data-n="13">13</b><span>active projects</span><small>Open POs not yet shipped</small></div>
+    <div class="sq" id="sq"></div><span class="sl">one square per project</span></section>
+  <div id="hk" style="display:contents"></div>
+
+  <section class="t rs" style="--k:4"><header><h2>Complete, by phase</h2><p>Each petal is a phase. The bigger it is, the more of the 13 projects have finished it.</p></header><div class="rose" id="rose"></div></section>
+
+  <section class="t fl" style="--k:5"><header><h2>Where the work is now</h2><p>Projects working in each phase. The ring shows how many have finished it.</p></header>
+    <div class="flow" id="flow"></div>
+    <div class="key"><span><i style="--c:var(--ok)"></i>on track</span><span><i style="--c:var(--risk)"></i>at risk</span><span><i style="--c:var(--late)"></i>delayed</span></div></section>
+
+  <section class="t pg" style="--k:6"><div class="big"><span id="pr"></span><div><b data-n="0" data-suf="%" id="pct"></b><small>complete</small></div></div>
+    <p id="pn"></p></section>
+
+  <section class="t at" style="--k:7"><header><h2>Needs a look</h2><p>Phases with a project late or at risk</p></header><ul id="at"></ul></section>
+</main>
+<script>
+  // headline tiles
+  const H = Object.fromEntries(HEALTH.map(h => [h.k, h]));
+  $('#sq').innerHTML = HEALTH.flatMap(h => Array(h.n).fill(h.c)).map((c, j) => `<i style="--c:${c};--j:${j}"></i>`).join('');
+  $('#hk').outerHTML = HEALTH.map((h, k) => `<section class="t k" style="--c:${h.c};--k:${k + 1}"><div class="v"><b data-n="${h.n}">${h.n}</b><span>${h.name}</span><small>${h.note}</small></div>
+    <div class="rw">${ring(h.n, TOTAL, h.c, 5)}<em>${Math.round(h.n / TOTAL * 100)}%</em></div></section>`).join('');
+  // the flow
+  $('#flow').innerHTML = PHASES.map((ph, i) => `<div class="st" data-i="${i}" style="--pc:${PH_C[i]}"><div class="nd">${ring(ph.done, TOTAL, PH_C[i], 4)}<b class="${busy(ph) ? '' : 'z'}">${busy(ph)}</b></div>
+    <span>${ph.short}</span><span class="dt">${['ok', 'risk', 'late'].flatMap(s => Array(ph[s]).fill(`<i style="--c:var(--${s})"></i>`)).join('')}</span></div>`).join('');
+  // overall progress
+  $('#pr').outerHTML = ring(DONE, STEPS, '#3a6fd0', 4); $('#pct').dataset.n = PCT;
+  $('#pn').textContent = `${DONE} of ${STEPS} phase steps done across all projects`;
+  // needs a look
+  $('#at').innerHTML = ATTN.map(p => `<li style="--c:${PH_C[p.i]}"><i></i><b>${p.name}</b>${p.late ? `<span class="chip" style="--c:var(--late)">${p.late} delayed</span>` : ''}${p.risk ? `<span class="chip" style="--c:var(--risk)">${p.risk} at risk</span>` : ''}</li>`).join('');
+
+  const flow = $('#flow');
+  const markFlow = i => $$('.st', flow).forEach((s, k) => s.classList.toggle('on', k === i));
+  const rose = Rose($('#rose'), { onFocus: markFlow });
+  flow.addEventListener('mouseover', e => { const s = e.target.closest('.st'); if (s) { rose.focus(+s.dataset.i, true); markFlow(+s.dataset.i); } });
+  flow.addEventListener('mouseleave', () => { rose.focus(null, true); markFlow(null); });
+  rose.play(400); startCounts();
+</script>
+</body></html>

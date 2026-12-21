@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: Dates as a project timeline</title>
+<style>
+  :root {
+    --ink: #0f2c5e;
+    --ink2: #55637d;
+    --ink3: #8d98a8;
+    --line: #e3e9f1;
+    --crit: #dc3c3d;
+    --crit-soft: #fdeeee;
+    --crit-ink: #a8211f;
+    --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --rowh: 2.3em;
+  }
+  html {
+    /* the whole page scales with the window, so it always fits without scrolling */
+    font-size: clamp(12px, min(1.04vw, 1.9vh), 22px);
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    font-family: var(--text);
+    color: var(--ink);
+    /* the dashboard's soft floor: pale blue-grey with gentle tile seams and a light from above */
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 60%),
+      linear-gradient(90deg, rgba(15, 44, 94, .035) 3px, transparent 3px) 0 0 / 9em 9em,
+      linear-gradient(rgba(15, 44, 94, .035) 3px, transparent 3px) 0 0 / 9em 9em,
+      #e7edf5;
+    display: flex;
+    flex-direction: column;
+    padding: 0 4vw;
+  }
+
+  /* ---------- title ---------- */
+  .top {
+    display: flex;
+    align-items: baseline;
+    gap: 1em;
+    padding-top: 1.5em;
+  }
+  .top h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 2.5em;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+  }
+  .top .sub { color: var(--ink2); font-weight: 500 }
+  .top .note {
+    margin-left: auto;
+    align-self: center;
+    padding: .3em .9em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .7);
+    color: var(--ink2);
+    font-size: .8em;
+    font-weight: 600;
+  }
+
+  /* ---------- the board ---------- */
+  .board {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 1em;
+    padding: 2.3em 1em .6em;
+    border-radius: 1.6em;
+    background: #fff;
+    box-shadow: 0 40px 70px -40px rgba(15, 44, 94, .45), 0 10px 24px -18px rgba(15, 44, 94, .3), 0 0 0 1px rgba(15, 44, 94, .04);
+  }
+  .grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 11.5em repeat(5, minmax(0, 1fr)) 1.2em 8.6em;
+    /* the rows share the board's height, never shorter than --rowh */
+    grid-template-rows: 3em;
+    grid-auto-rows: minmax(var(--rowh), 1fr);
+  }
+  .grid > * { min-width: 0 }
+  .colbg, .rowbg { z-index: 0 }
+  .rowbg { border-radius: .7em }
+  .rowbg.z { background: #f6f8fb }
+  .colbg.late { background: rgba(220, 60, 61, .05); border-radius: 1em }
+  .colbg.now { background: rgba(31, 91, 189, .055); border-radius: 1em }
+  .colbg.hold {
+    border-radius: 1em;
+    background: repeating-linear-gradient(135deg, rgba(158, 168, 184, .09) 0 .5em, rgba(158, 168, 184, .03) .5em 1em);
+  }
+
+  /* the period signs, like the white pills on the dashboard's lanes */
+  .sign {
+    z-index: 2;
+    align-self: center;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: .7em;
+    padding: .3em .35em .3em 1em;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 10px 22px -14px rgba(15, 44, 94, .55), 0 0 0 1px rgba(15, 44, 94, .05);
+    white-space: nowrap;
+  }
+  .sign .nm { display: flex; flex-direction: column; line-height: 1.1 }
+  .sign b { font-family: var(--display); font-weight: 700; font-size: .95em }
+  .sign small { color: #6a7891; font-size: .7em; font-weight: 500 }
+  .sign .n {
+    display: grid;
+    place-items: center;
+    width: 1.7em;
+    height: 1.7em;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: .9em;
+  }
+  .sign.late .n { background: var(--crit) }
+  .sign .n.zero { background: #c7cfdb }
+  .hd-proj {
+    z-index: 2;
+    align-self: center;
+    padding-left: .9em;
+    color: var(--ink3);
+    font-size: .8em;
+    font-weight: 600;
+  }
+
+  /* a project's row label */
+  .lab {
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: .5em;
+    padding-left: .9em;
+    white-space: nowrap;
+    transition: opacity .25s;
+  }
+  .lab .st { flex: none; width: .55em; height: .55em; border-radius: 50% }
+  .lab b { font-weight: 700; font-size: .95em }
+  .lab span { color: var(--ink2); font-size: .82em; font-weight: 500; overflow: hidden; text-overflow: ellipsis }
+  .lab .crit {
+    flex: none;
+    width: .5em;
+    height: .5em;
+    border-radius: 50%;
+    background: var(--crit);
+    box-shadow: 0 0 0 .22em var(--crit-soft);
+    margin-left: .15em;
+  }
+  .cell {
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35em;
+    padding: 0 .2em;
+  }
+
+  /* ---------- a date: a white pill with the type's round icon badge and when ---------- */
+  .ico {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .ico svg {
+    width: 62%;
+    height: 62%;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mk {
+    all: unset;
+    position: relative;
+    z-index: 2;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    height: 1.85em;
+    padding: 0 .65em 0 .18em;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 8px 18px -12px rgba(15, 44, 94, .6), 0 0 0 1.5px color-mix(in srgb, var(--c) 35%, transparent);
+    font-size: .92em;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s, opacity .25s;
+  }
+  .mk:hover, .mk:focus-visible { transform: translateY(-2px) scale(1.06); box-shadow: 0 12px 22px -12px rgba(15, 44, 94, .65), 0 0 0 2px var(--c) }
+  .mk:focus-visible { outline: none }
+  .mk.sel { box-shadow: 0 12px 24px -12px rgba(15, 44, 94, .7), 0 0 0 3px var(--c); transform: scale(1.08) }
+  .mk.missed { box-shadow: 0 8px 18px -12px rgba(15, 44, 94, .6), 0 0 0 2px var(--crit) }
+  .dim { opacity: .14; pointer-events: none }
+  .lab.dim { opacity: .35 }
+
+  /* a slipped date's old place: a dashed ring and the old date struck through */
+  .ghost {
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    height: 1.85em;
+    padding: 0 .65em 0 .18em;
+    border-radius: 999px;
+    border: 2px dashed rgba(19, 160, 168, .55);
+    background: rgba(19, 160, 168, .05);
+    color: #2a8e94;
+    font-size: .88em;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: opacity .25s;
+  }
+  .ghost i { width: 1.2em; height: 1.2em; border-radius: 50%; border: 2px dashed rgba(19, 160, 168, .6) }
+  .ghost s { text-decoration-thickness: 1.5px }
+
+  /* lines drawn over the grid: each project's span, slipped-date arrows, the Today line */
+  .links { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible }
+  .links .span { stroke: #cdd6e3; stroke-width: 2; stroke-linecap: round; transition: opacity .25s }
+  .links .slip { fill: none; stroke: #13a0a8; stroke-width: 2; stroke-dasharray: 5 5; stroke-linecap: round; opacity: .8; transition: opacity .25s }
+  .today { position: absolute; z-index: 3; width: 0; border-left: 2.5px solid var(--ink); opacity: .8; pointer-events: none }
+  .today-pill {
+    position: absolute;
+    z-index: 3;
+    transform: translate(-50%, 0);
+    padding: .18em .75em .22em;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--display);
+    font-size: .78em;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  /* ---------- legend chips: the types, click one to show only that type ---------- */
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .45em;
+    margin: 1.1em 0 2.6vh;
+  }
+  .key {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: .5em;
+    padding: .32em .8em .32em .45em;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-size: .9em;
+    font-weight: 600;
+    box-shadow: 0 8px 20px -14px rgba(15, 44, 94, .5);
+    transition: opacity .25s, background .15s, color .15s;
+  }
+  .key .ico { width: 1.35em; height: 1.35em }
+  .key b { font-weight: 500; color: var(--ink2); font-variant-numeric: tabular-nums }
+  .key:hover { background: #f1f4f9 }
+  .key[aria-pressed="true"] { background: var(--ink); color: #fff }
+  .key[aria-pressed="true"] b { color: #c5d0e2 }
+  .keys.only .key:not([aria-pressed="true"]) { opacity: .55 }
+  .key:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+
+  /* ---------- hover tooltip ---------- */
+  .tip {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    top: 0;
+    max-width: 19em;
+    padding: .55em .9em .6em;
+    border-radius: .9em;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 16px 34px -16px rgba(15, 44, 94, .5), 0 0 0 1px rgba(15, 44, 94, .05);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .tip.show { opacity: 1 }
+  .tip .h { display: flex; align-items: center; gap: .5em; font-weight: 700; white-space: nowrap }
+  .tip .h .ico { width: 1.2em; height: 1.2em }
+  .tip .h span { font-weight: 500; color: var(--ink2) }
+  .tip p { margin: .25em 0 0; font-size: .9em; line-height: 1.35; color: var(--ink2) }
+
+  /* ---------- details card: the same as the Dates page's card ---------- */
+  .card {
+    position: fixed;
+    z-index: 30;
+    width: 25em;
+    padding: 1.2em 1.5em 1.3em;
+    border-radius: 1.4em;
+    border: 4px solid var(--c);
+    background: #fff;
+    box-shadow: 0 30px 60px -30px rgba(15, 44, 94, .55), 0 0 0 1px rgba(15, 44, 94, .04);
+    opacity: 0;
+    transform: translateY(.6em) scale(.97);
+    pointer-events: none;
+    transition: opacity .22s, transform .3s cubic-bezier(.2, .8, .2, 1);
+  }
+  .card.show { opacity: 1; transform: none; pointer-events: auto }
+  .card .top2 { display: flex; align-items: center; justify-content: space-between; gap: 1em }
+  .card .kind { display: inline-flex; align-items: center; gap: .5em; font-weight: 700 }
+  .card .kind .ico { width: 1.6em; height: 1.6em }
+  .card .when { font-family: var(--display); font-weight: 600 }
+  .card h3 {
+    margin: .9em 0 0;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.45em;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    text-wrap: pretty;
+  }
+  .card .moved {
+    display: flex;
+    align-items: center;
+    gap: .7em;
+    margin-top: 1em;
+    padding: .5em .9em;
+    border-radius: .8em;
+    background: #e3f4f5;
+    color: #0b6d73;
+    font-weight: 600;
+    width: max-content;
+  }
+  .card .moved s { font-weight: 500; color: #5fa9ae; text-decoration-thickness: 1.5px }
+  .card dl { display: flex; flex-wrap: wrap; gap: .9em 2.2em; margin: 1.3em 0 0; padding-top: 1.1em; border-top: 1px solid #e9eef4 }
+  .card dt { margin-bottom: .3em; font-size: .8em; color: var(--ink2) }
+  .card dd { margin: 0; display: flex; align-items: center; gap: .5em; font-weight: 600; white-space: nowrap }
+  .card dd i { width: .6em; height: .6em; border-radius: 50%; background: var(--c) }
+  .card .crit {
+    display: inline-flex;
+    align-items: center;
+    gap: .35em;
+    padding: .12em .65em;
+    border-radius: 999px;
+    background: var(--crit-soft);
+    color: var(--crit-ink);
+    font-size: .8em;
+    font-weight: 700;
+  }
+  .card .crit::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: var(--crit) }
+  .card .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 1.2em }
+  .card .x, .card .nav button {
+    all: unset;
+    cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: #eff2f7;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .card .x { position: absolute; top: -.9em; right: -.9em; background: #fff; box-shadow: 0 6px 16px -8px rgba(15, 44, 94, .6) }
+  .card .nav { display: flex; align-items: center; gap: .6em; color: var(--ink2); font-size: .9em; font-variant-numeric: tabular-nums }
+  .card .x:hover, .card .nav button:hover { background: #e4e9f1 }
+  .card .open {
+    padding: .45em 1.1em;
+    border-radius: 999px;
+    background: #eff2f7;
+    font-weight: 600;
+  }
+  body.focus .board .mk:not(.sel), body.focus .board .ghost { opacity: .4 }
+</style>
+</head>
+<body>
+  <header class="top">
+    <h1>Dates &amp; shipments</h1>
+    <span class="sub" id="sub"></span>
+    <span class="note">Preview: project timeline</span>
+  </header>
+  <main class="board" id="board">
+    <svg class="links" id="links" aria-hidden="true"></svg>
+    <div class="grid" id="grid"></div>
+  </main>
+  <div class="keys" id="keys" role="group" aria-label="Show one type of date"></div>
+  <div class="tip" id="tip" aria-hidden="true"></div>
+  <article class="card" id="card" aria-live="polite"></article>
+
+<script src="../js/data.js"></script>
+<script src="../js/shared.js"></script>
+<script>
+(function () {
+  const STILL = RM || /[?&]still\b/.test(location.search);
+  // the same types, colours and icons as the Dates page
+  const KINDS = {
+    ship: { n: 'Ship', c: '#008a17' },
+    arrive: { n: 'Arrival', c: '#f69320' },
+    due: { n: 'Deadline', c: '#1f5bbd' },
+    slip: { n: 'Slipped', c: '#13a0a8' },
+    missed: { n: 'Missed', c: '#dc3c3d' },
+    hold: { n: 'On hold', c: '#9ea8b8' },
+  };
+  const ICON = {
+    ship: 'M3 6h10v10H3z M13 9h4l3 3.5V16h-7 M8.8 17.5a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0 M18.3 17.5a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0',
+    arrive: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9',
+    due: 'M6 21V4 M6 4h11l-2.5 4 2.5 4H6',
+    slip: 'M4 18c0-6 4-10 10-10h5 M15 4l4 4-4 4',
+    missed: 'M12 5v9 M12 19v.01',
+    hold: 'M9 6v12 M15 6v12',
+  };
+  const STC = { design: '#13a0a8', wait: '#f69320', build: '#1f5bbd', ship: '#008a17', hold: '#9ea8b8' };
+  const badge = k => `<i class="ico" style="--c:${KINDS[k].c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg></i>`;
+  const code = pid => pid.split(' / ')[0] + (pid.includes(' / ') ? '+' : '');
+  const proj = pid => byId[pid] || byId[pid.split(' / ')[0]];
+  const whenLong = e => e.k === 'hold' ? 'On hold for 3 months' : e.when === 'By Fri' ? 'By Friday, 11 Dec' : e.when;
+
+  // every date, in time order; the last period ("On hold") is parked apart from the timeline
+  const EV = AGENDA.flatMap((g, gi) => g.items.map((e, j) => ({ ...e, g: g.g, gi, j, k: g.g === 'On hold' ? 'hold' : e.k })));
+  EV.forEach((e, i) => { e.i = i; });
+  const HOLD = AGENDA.findIndex(g => g.g === 'On hold');
+  const TIME = AGENDA.map((g, gi) => gi).filter(gi => gi !== HOLD);
+  // grid column of a period: 1 is the project names, then the time periods, a gap, then On hold
+  const colOf = gi => gi === HOLD ? TIME.length + 3 : TIME.indexOf(gi) + 2;
+
+  // one row per project, ordered by its first date
+  const rows = [];
+  EV.forEach(e => { let r = rows.find(r => r.pid === e.pid); if (!r) rows.push(r = { pid: e.pid, first: e.gi * 100 + e.j, ev: [] }); r.ev.push(e); });
+  rows.sort((a, b) => a.first - b.first);
+
+  let only = null, cur = null;
+  const grid = $('#grid'), board = $('#board'), svg = $('#links'), tip = $('#tip'), card = $('#card'), keysEl = $('#keys');
+  $('#sub').textContent = `${EV.length} dates across ${rows.length} projects`;
+
+  /* ---- build the grid ---- */
+  const H = [];
+  const nRows = rows.length + 1;
+  // backgrounds first: zebra rows, the overdue / this week / on hold columns
+  rows.forEach((r, ri) => { if (ri % 2) H.push(`<div class="rowbg z" style="grid-row:${ri + 2};grid-column:1/-1"></div>`); });
+  AGENDA.forEach((g, gi) => {
+    const cls = gi === HOLD ? 'hold' : g.cls;
+    if (cls) H.push(`<div class="colbg ${cls}" style="grid-row:1/${nRows + 1};grid-column:${colOf(gi)}"></div>`);
+  });
+  // the header: the signs of the periods
+  H.push(`<div class="hd-proj" style="grid-row:1;grid-column:1">Project</div>`);
+  AGENDA.forEach((g, gi) => {
+    let [nm, sub] = g.g.split(' · '); const y = /^(\w+) (\d{4})$/.exec(nm); if (y) { nm = y[1]; sub = y[2]; }
+    H.push(`<div class="sign ${gi === 0 ? 'late' : ''}" data-gi="${gi}" style="grid-row:1;grid-column:${colOf(gi)}"><span class="nm"><b>${esc(nm)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="n"></span></div>`);
+  });
+  // the rows: the project, then its dates in their periods
+  rows.forEach((r, ri) => {
+    const p = proj(r.pid), row = ri + 2;
+    H.push(`<div class="lab" data-r="${ri}" style="grid-row:${row};grid-column:1" title="${esc(r.pid)}">
+      <i class="st" style="background:${p ? STC[p.stage] : '#c7cfdb'}" title="${p ? esc(STAGES[p.stage].name) : ''}"></i>
+      <b>${esc(code(r.pid))}</b>${p ? `<span>${esc(p.cust)}</span>` : ''}${p && p.crit ? '<i class="crit" title="Critical"></i>' : ''}</div>`);
+    AGENDA.forEach((g, gi) => {
+      const here = r.ev.filter(e => e.gi === gi), was = r.ev.filter(e => e.wasG === gi);
+      if (!here.length && !was.length) return;
+      const chips = was.map(e => `<span class="ghost" data-was="${e.i}" title="${esc(code(e.pid))} moved from ${esc(e.wasT)} to ${esc(e.when)}"><i></i><s>${esc(e.wasT)}</s></span>`)
+        .concat(here.map(e => `<button class="mk ${e.k}" data-i="${e.i}" style="--c:${KINDS[e.k].c}" aria-label="${KINDS[e.k].n}, ${esc(whenLong(e))}, ${esc(e.pid)}: ${esc(e.text)}">${badge(e.k)}${esc(e.when)}</button>`));
+      H.push(`<div class="cell" style="grid-row:${row};grid-column:${colOf(gi)}">${chips.join('')}</div>`);
+    });
+  });
+  grid.innerHTML = H.join('');
+  const mk = i => grid.querySelector(`.mk[data-i="${i}"]`);
+
+  /* ---- legend ---- */
+  keysEl.innerHTML = Object.entries(KINDS).map(([k, v]) => `<button class="key" data-k="${k}" aria-pressed="false">${badge(k)}${v.n}<b>${EV.filter(e => e.k === k).length}</b></button>`).join('');
+  keysEl.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) setOnly(b.dataset.k); });
+
+  /* ---- lines over the grid: each project's span, the slipped dates' arrows, the Today line ---- */
+  let todayEl, pillEl;
+  function draw() {
+    const B = board.getBoundingClientRect(), c = el => { const r = el.getBoundingClientRect(); return [r.left - B.left + r.width / 2, r.top - B.top + r.height / 2, r]; };
+    const out = [`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#13a0a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`];
+    rows.forEach((r, ri) => {
+      const pts = r.ev.filter(e => e.gi !== HOLD).map(e => c(mk(e.i)));
+      r.ev.forEach(e => { if (e.wasG != null) pts.push(c(grid.querySelector(`.ghost[data-was="${e.i}"]`))); });
+      if (pts.length < 2) return;
+      const xs = pts.map(p => p[0]), y = pts[0][1];
+      out.push(`<line class="span" data-r="${ri}" x1="${Math.min(...xs)}" y1="${y}" x2="${Math.max(...xs)}" y2="${y}"/>`);
+    });
+    // a slipped date: an arc from its old place to its new one
+    EV.filter(e => e.wasG != null).forEach(e => {
+      const [x1, y1, r1] = c(grid.querySelector(`.ghost[data-was="${e.i}"]`)), [x2, y2, r2] = c(mk(e.i));
+      const a = x1 + r1.width / 2 + 2, b = x2 - r2.width / 2 - 6, lift = r1.height * .95;
+      out.push(`<path class="slip" data-i="${e.i}" d="M${a} ${y1 - 4} C${a + (b - a) * .25} ${y1 - lift}, ${a + (b - a) * .75} ${y2 - lift}, ${b} ${y2 - 4}" marker-end="url(#ah)"/>`);
+    });
+    svg.innerHTML = out.join('');
+    // Today: between the overdue period and this week
+    const s0 = grid.querySelector('.colbg.late').getBoundingClientRect(), s1 = grid.querySelector('.colbg.now').getBoundingClientRect();
+    const x = (s0.right + s1.left) / 2 - B.left, top = s0.top - B.top - 1.4 * parseFloat(getComputedStyle(board).fontSize);
+    if (!todayEl) { todayEl = document.createElement('div'); todayEl.className = 'today'; pillEl = document.createElement('div'); pillEl.className = 'today-pill'; pillEl.textContent = 'Today'; board.append(todayEl, pillEl); }
+    todayEl.style.cssText = `left:${x - 1}px;top:${top + 10}px;height:${s0.bottom - s0.top + (s0.top - B.top - top) - 10}px`;
+    pillEl.style.cssText = `left:${x}px;top:${top - 8}px`;
+    refresh();
+  }
+
+  /* ---- filter by type ---- */
+  function refresh() {
+    keysEl.classList.toggle('only', !!only);
+    [...keysEl.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === only)));
+    grid.querySelectorAll('.mk').forEach(m => m.classList.toggle('dim', !!only && EV[m.dataset.i].k !== only));
+    const slipOn = !only || only === 'slip';
+    grid.querySelectorAll('.ghost').forEach(g => g.classList.toggle('dim', !slipOn));
+    svg.querySelectorAll('.slip').forEach(p => p.style.opacity = slipOn ? '' : .08);
+    rows.forEach((r, ri) => {
+      const on = !only || r.ev.some(e => e.k === only);
+      grid.querySelector(`.lab[data-r="${ri}"]`).classList.toggle('dim', !on);
+      const ln = svg.querySelector(`.span[data-r="${ri}"]`); if (ln) ln.style.opacity = only ? .25 : '';
+    });
+    grid.querySelectorAll('.sign').forEach(s => {
+      const gi = +s.dataset.gi, n = EV.filter(e => e.gi === gi && (!only || e.k === only)).length, el = s.querySelector('.n');
+      el.textContent = n; el.classList.toggle('zero', !n);
+    });
+  }
+  function setOnly(k) { only = only === k ? null : k; if (cur != null && only && EV[cur].k !== only) close(); refresh(); }
+
+  /* ---- tooltip ---- */
+  grid.addEventListener('pointerover', e => {
+    const m = e.target.closest('.mk'); if (!m || cur != null) return;
+    const ev = EV[m.dataset.i], K = KINDS[ev.k];
+    tip.innerHTML = `<div class="h">${badge(ev.k)}${K.n}<span>${esc(whenLong(ev))}</span></div><p>${esc(code(ev.pid))}: ${esc(ev.text)}</p>`;
+    const r = m.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = r.left + r.width / 2 - tw / 2, y = r.top - th - 10;
+    if (y < 8) y = r.bottom + 10;
+    x = Math.max(8, Math.min(innerWidth - tw - 8, x));
+    tip.style.transform = `translate(${x}px, ${y}px)`; tip.classList.add('show');
+  });
+  grid.addEventListener('pointerout', e => { if (e.target.closest('.mk')) tip.classList.remove('show'); });
+
+  /* ---- details card ---- */
+  const order = () => EV.filter(e => !only || e.k === only).map(e => e.i);
+  function open(i) {
+    cur = i; tip.classList.remove('show');
+    const e = EV[i], K = KINDS[e.k], p = proj(e.pid), L = order(), k = L.indexOf(i);
+    card.style.setProperty('--c', K.c);
+    card.innerHTML = `
+      <button class="x" data-act="close" aria-label="Close">×</button>
+      <div class="top2"><span class="kind">${badge(e.k)}${K.n}</span><span class="when">${esc(whenLong(e))}</span></div>
+      <h3>${esc(e.text)}</h3>
+      ${e.wasT ? `<div class="moved"><s>${esc(e.wasT)}</s><span aria-hidden="true">→</span><b>${esc(e.when)}</b></div>` : ''}
+      <dl>
+        <div><dt>Project</dt><dd>${esc(e.pid)}${p && p.crit ? '<span class="crit">Critical</span>' : ''}</dd></div>
+        ${p ? `<div><dt>Customer</dt><dd>${esc(p.cust)}</dd></div>
+        <div><dt>Stage</dt><dd><i style="--c:${STC[p.stage]}"></i>${STAGES[p.stage].name}</dd></div>` : ''}
+      </dl>
+      <div class="foot"><span class="open">Project details</span>
+        <span class="nav"><button data-act="prev" aria-label="Earlier date">‹</button>${k + 1} / ${L.length}<button data-act="next" aria-label="Later date">›</button></span></div>`;
+    grid.querySelectorAll('.mk.sel').forEach(m => m.classList.remove('sel'));
+    const m = mk(i); m.classList.add('sel'); document.body.classList.add('focus');
+    // beside the date: to its right if there is room, else to its left
+    const r = m.getBoundingClientRect(); card.classList.add('show');
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    let x = r.right + 18; if (x + cw > innerWidth - 12) x = r.left - cw - 18;
+    const y = Math.max(12, Math.min(innerHeight - ch - 12, r.top + r.height / 2 - ch / 2));
+    card.style.left = Math.max(12, x) + 'px'; card.style.top = y + 'px';
+  }
+  function close() { cur = null; card.classList.remove('show'); document.body.classList.remove('focus'); grid.querySelectorAll('.mk.sel').forEach(m => m.classList.remove('sel')); }
+  function step(d) { if (cur == null) return; const L = order(), k = L.indexOf(cur); open(L[(k + d + L.length) % L.length]); }
+  grid.addEventListener('click', e => { const m = e.target.closest('.mk'); if (m) { e.stopPropagation(); +m.dataset.i === cur ? close() : open(+m.dataset.i); } });
+  card.addEventListener('click', e => { e.stopPropagation(); const a = e.target.closest('[data-act]'); if (!a) return; a.dataset.act === 'close' ? close() : step(a.dataset.act === 'next' ? 1 : -1); });
+  document.addEventListener('click', () => { if (cur != null) close(); });
+  addEventListener('keydown', e => {
+    if (cur == null) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+  });
+
+  /* ---- one entrance: the rows settle, then the dates arrive left to right, through time ---- */
+  const go = () => {
+    draw();
+    if (STILL) return;
+    const ease = 'cubic-bezier(.2,.8,.2,1)';
+    grid.querySelectorAll('.lab, .sign, .hd-proj').forEach((el, n) => el.animate([{ opacity: 0, transform: 'translateX(-.6em)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + n * 22, easing: ease, fill: 'backwards' }));
+    grid.querySelectorAll('.cell').forEach(el => {
+      const col = parseInt(el.style.gridColumn), row = parseInt(el.style.gridRow);
+      el.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 380 + (col - 2) * 140 + row * 12, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' });
+    });
+    [svg, todayEl, pillEl].forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 1350, fill: 'backwards' }));
+  };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { draw(); if (cur != null) open(cur); }, 120); });
+})();
+</script>
+</body>
+</html>

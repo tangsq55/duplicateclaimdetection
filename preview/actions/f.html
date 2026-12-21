@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Actions F · Who does what, when</title>
+<link rel="stylesheet" href="../overview/ov.css"><link rel="stylesheet" href="act.css">
+<style>
+/* F: one row per person, one column per day; small chips in the cells. PIC task stacks below */
+.mx { display: grid; grid-template-columns: 10rem repeat(8, minmax(7.5rem, 1fr)); overflow-x: auto; border: 1px solid var(--line); border-radius: .9rem }
+.mx > div { padding: .45rem .45rem; border-top: 1px solid #eef1f5; border-left: 1px solid #eef1f5; display: flex; flex-direction: column; gap: .35rem; min-height: 3.2rem }
+.mx .hd { border-top: 0; font-weight: 650; font-size: .88rem; min-height: 0; padding: .55rem .5rem; background: #f8fafc }
+.mx .hd small { color: var(--ink3); font-weight: 500 }
+.mx .c0 { border-left: 0; flex-direction: row; align-items: center; gap: .5rem; font-weight: 600; font-size: .9rem }
+.mx .c0 small { display: block; font-weight: 400; color: var(--ink3); font-size: .74rem }
+.mx .odc { background: #fdf5f4 } .mx .hd.odc { color: var(--late); background: #fbe9e8 }
+.mx .tdc { background: #f3f7fd } .mx .hd.tdc { color: var(--blue); background: #e6eefa }
+.ch { border-radius: .55rem; padding: .3rem .45rem; font-size: .78rem; line-height: 1.25; background: var(--b); border-left: 3px solid var(--c); animation: slide .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d) }
+@keyframes slide { from { opacity: 0; transform: translateX(-.8rem) } }
+.ch b { display: block; font-weight: 600; color: var(--ink) }
+.ch span { color: var(--ink2) } .ch em { font-style: normal; color: var(--late); font-weight: 700 }
+.emp { color: var(--ink3); padding: 1rem; grid-column: 1 / -1; border-left: 0 !important }
+/* section 2: one block per task, stacked like a column */
+.stk { display: flex; gap: 1.6rem; align-items: flex-end; flex-wrap: wrap; padding: .3rem .2rem }
+.sc { display: grid; justify-items: center; gap: .35rem; min-width: 5.5rem }
+.col { display: flex; flex-direction: column-reverse; gap: 3px; width: 2.6rem }
+.col i { height: .9rem; border-radius: 4px; background: var(--c); animation: stack .4s cubic-bezier(.3,1.4,.5,1) both; animation-delay: var(--d) }
+@keyframes stack { from { opacity: 0; transform: translateY(-1.5rem) } }
+.sc strong { font-weight: 600; font-size: .92rem } .sc span { font-size: .78rem; color: var(--ink2) }
+.leg { margin: .1rem 0 .9rem }
+</style></head><body>
+<script src="act.js"></script>
+<main id="m"></main>
+<script>
+shell($('#m'), (el, team, high) => {
+  const { over, week } = weekTasks(team, high), all = [...over, ...week];
+  const people = [...new Set(all.map(t => t.pic))].sort((a, b) => over.filter(t => t.pic === b).length - over.filter(t => t.pic === a).length || a.localeCompare(b));
+  const cols = [{ k: 'od', h: 'Overdue', cls: 'odc', f: t => isOver(t) }, ...WEEK.map((w, i) => ({ k: w, h: `${i === 0 ? 'Today' : WD(w)} <small>${DM(w)}</small>`, cls: i === 0 ? 'tdc' : '', f: t => !isOver(t) && t.due === w }))];
+  const chip = (t, d) => { const od = isOver(t), late = od ? Math.round((dt(TODAY) - dt(t.due)) / DAY) : 0;
+    return `<div class="ch" style="--d:${d}s;--c:${od ? 'var(--late)' : PRI[t.pri].c};--b:${od ? 'var(--lateb)' : PRI[t.pri].bg}" title="${esc(t.title)} · ${t.pid} · ${esc(t.ph)}"><b>${esc(t.title)}</b><span>${t.pid} · ${esc(t.ph)}</span>${od ? `<br><em>${late} day${late > 1 ? 's' : ''} late</em>` : t.crit ? '<br><em>Critical</em>' : ''}</div>`; };
+  el.innerHTML = `<div class="mx"><div class="hd c0" style="border-left:0">Person in charge</div>${cols.map(c => `<div class="hd ${c.cls}">${c.h}</div>`).join('')}
+    ${people.length ? people.map((p, r) => `<div class="c0">${avatar(p)}<div>${esc(p)}<small>${esc(all.find(t => t.pic === p).team.replace(' (ME/EE/SW)', ''))}</small></div></div>` +
+      cols.map((c, k) => `<div class="${c.cls}">${all.filter(t => t.pic === p && c.f(t)).map(t => chip(t, .1 + r * .08 + k * .04)).join('')}</div>`).join('')).join('')
+    : `<div class="emp">${high ? 'No high-priority task this week' : 'No task this week'}</div>`}</div>`;
+}, (el, team) => {
+  const P = pics(team);
+  let d = 0;
+  el.innerHTML = `<div class="legend leg"><span class="lg"><i style="--c:var(--late)"></i>Overdue</span><span class="lg"><i style="--c:#4a78c8"></i>Open, on time</span><span class="lg"><i style="--c:#c3cfde"></i>Done</span><span>One block per task.</span></div>
+  <div class="stk">${P.map(p => `<div class="sc"><div class="col">${[[p.done, '#c3cfde'], [p.open, '#4a78c8'], [p.over, 'var(--late)']].map(([n, c]) => `<i style="--c:${c}"></i>`.repeat(n)).join('').replace(/<i /g, () => `<i data-x="${(d += .05).toFixed(2)}" `)}</div>
+    ${avatar(p.pic)}<strong>${esc(p.pic)}</strong><span>${p.done + p.open + p.over} tasks${p.over ? ` · <span style="color:var(--late);font-weight:600">${p.over} late</span>` : ''}</span></div>`).join('')}</div>`;
+  $$('.col i', el).forEach(i => i.style.setProperty('--d', i.dataset.x + 's'));
+});
+</script></body></html>

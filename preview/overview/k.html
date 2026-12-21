@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview K: tiles</title>
+<link rel="stylesheet" href="ov.css">
+<style>
+  main { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1.25fr 1.25fr; gap: 1.1rem; padding: 1.6rem 2.6rem 1.6rem; perspective: 1400px }
+  .t { border-radius: 1.3rem; padding: 1.2rem 1.4rem; background: #fff; box-shadow: 0 1px 2px rgba(16,40,79,.05), 0 8px 24px rgba(16,40,79,.05); display: flex; flex-direction: column; min-height: 0; animation: flip .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); transform-origin: 50% 0 }
+  @keyframes flip { from { opacity: 0; transform: rotateX(-35deg) translateY(1rem) } }
+  /* top row: total and health */
+  .t.kp { background: var(--bg2); }
+  .t.kp span { font-weight: 600; color: var(--ink2) }
+  .t.kp b { font: 600 4.2rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin-top: auto; color: var(--ink) }
+  .t.kp small { color: var(--ink2); font-size: .9rem; opacity: .85 }
+  .t.kp .ic { width: 2.4rem; height: 2.4rem; border-radius: .8rem; background: var(--c); display: grid; place-items: center; margin-bottom: .6rem }
+  .t.kp .ic svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+  /* phase tiles */
+  .t.ph header { display: flex; align-items: center; gap: .6rem }
+  .t.ph header i { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #eef2f8; display: grid; place-items: center; font: 700 .8rem "Segoe UI", sans-serif; color: var(--ink2); font-style: normal }
+  .t.ph h3 { font-size: 1.02rem; font-weight: 600 }
+  .t.ph .big { margin-top: auto; font: 600 2.6rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif }
+  .t.ph .big small { font: 400 .95rem "Segoe UI", sans-serif; color: var(--ink2) }
+  .sq { display: flex; gap: 3px; margin: .7rem 0 .55rem }
+  .sq i { flex: 1; aspect-ratio: 1; max-width: 1.25rem; border-radius: 4px; background: var(--c); animation: pop .3s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--d) + 400ms + var(--k) * 40ms) }
+  .sq i.todo { background: none; box-shadow: inset 0 0 0 1.5px #dde4ee }
+  @keyframes pop { from { transform: scale(0) } }
+  .t.ph small.b { color: var(--ink2); font-size: .8rem }
+  .t.lg { background: none; box-shadow: none; justify-content: center; gap: .8rem }
+  .t.lg h2 { font-size: 1.35rem; font-weight: 600 } .t.lg p { margin: 0; color: var(--ink2); font-size: .9rem }
+  .t.lg .legend { flex-direction: column; gap: .4rem }
+</style></head><body>
+<script src="ov.js"></script>
+<main id="m"></main>
+<script>
+  const ICO = { all: '<path d="M4 7h16M4 12h16M4 17h10"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', risk: '<path d="M12 7v6M12 17h.01"/>', late: '<circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.5l3 2"/>' };
+  const TOP = [{ k: 'all', name: 'Active projects', n: TOTAL, note: TOTAL_NOTE, c: 'var(--blue)', bg: '#e9eff9' },
+    ...H_ORDER.map(h => ({ k: h, name: HEALTH[h].name, n: HEALTH[h].n, note: HEALTH[h].note, c: HEALTH[h].c, bg: `color-mix(in srgb, ${HEALTH[h].c} 11%, #fff)` }))];
+  let html = TOP.map((t, i) => `<div class="t kp" style="--c:${t.c};--bg2:${t.bg};--d:${i * 90}ms"><div class="ic"><svg viewBox="0 0 24 24">${ICO[t.k]}</svg></div><span>${t.name}</span><b data-n="${t.n}">0</b><small>${t.note}</small></div>`).join('');
+  html += PHASES.map((ph, i) => `<div class="t ph" style="--d:${450 + i * 90}ms"><header><i>${i + 1}</i><h3>${ph.name}</h3></header>
+    <div class="big">${ph.done}<small> / ${TOTAL} complete</small></div>
+    <div class="sq">${cells(ph).map((s, k) => `<i class="${s}" style="--c:${STATE[s].c};--k:${k}"></i>`).join('')}</div><small class="b">${brief(ph)}</small></div>`).join('');
+  html += `<div class="t lg" style="--d:1100ms"><h2>Phase health</h2><p>Each square is one of the 13 projects.</p><div class="legend">${legend()}</div></div>`;
+  $('#m').innerHTML = html;
+  $$('.kp b').forEach((b, i) => countUp(b, +b.dataset.n, 300 + i * 90));
+</script></body></html>
