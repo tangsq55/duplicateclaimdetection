@@ -1,4 +1,5 @@
 /* Page 3, Team actions: this week's tasks for a team (overdue first), and how every team or person stands overall.
+   A team picked shows its work areas, the next level down; picking one narrows both sections to it.
    The tasks are sample data (TASKS in data.js). */
 
 // ticks saved by the earlier Actions board; the project drawer (app.js) still shows them
@@ -6,10 +7,10 @@ const KEY = 'nsw-actions-2026-12-07';
 let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
 
 (function () {
-  const sec = $('.slide.acts'), stage = $('#taStage'), teamsEl = $('#taTeams');
+  const sec = $('.slide.acts'), stage = $('#taStage'), teamsEl = $('#taTeams'), areasEl = $('#taAreas');
   const all = (s, r) => [...r.querySelectorAll(s)];
   const TC = Object.fromEntries(TEAMS.map(t => [t.k, t.c]));
-  const T = TASKS.map(([team, pic, disc, pid, phase, d, h, c, ok, t], i) => ({ i, team, pic, disc, pid, phase, d, h: !!h, c: !!c, ok: !!ok, t }));
+  const T = TASKS.map(([team, pic, disc, area, pid, phase, d, h, c, ok, t], i) => ({ i, team, pic, disc, area, pid, phase, d, h: !!h, c: !!c, ok: !!ok, t }));
 
   /* ---- dates: d is days from today ---- */
   const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -21,9 +22,9 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   const laneOf = t => DAYS.reduce((a, d) => d <= t.d ? d : a, DAYS[0]);
 
   /* ---- what is showing ---- */
-  let team = 'all', prio = 'high', who = null;
+  let team = 'all', area = null, prio = 'high', who = null;
   const over = t => !t.ok && t.d < 0, inWeek = t => !t.ok && t.d >= 0 && t.d <= 6;
-  const pool = () => T.filter(t => team === 'all' || t.team === team);
+  const pool = () => T.filter(t => (team === 'all' || t.team === team) && (!area || t.area === area));
   const ini = s => s.split(' ').map(w => w[0]).join('').slice(0, 2);
   // with every team showing, a row is a team; with one team, a row is a person
   function groups() {
@@ -44,11 +45,11 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   const av = (name, c, big) => `<i class="ta-av${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true">${esc(ini(name))}</i>`;
   const task = (t, k = 0) => `<article class="ta-tk${over(t) ? ' over' : ''}" style="--k:${k}" data-i="${t.i}" tabindex="0" role="button" aria-label="${esc(t.t)}: details">
       <div class="ta-tags">${over(t) ? `<b class="ta-tg od">${-t.d}d overdue</b>` : ''}${t.h ? '<b class="ta-tg hi">High</b>' : ''}${t.c ? '<b class="ta-tg cr">Critical</b>' : ''}</div>
-      <p>${esc(t.t)}</p><div class="ta-ft">${av(t.pic, TC[t.team])}<b>${esc(t.pic)}</b><span>${esc(t.pid)} · ${esc(t.phase)}</span></div></article>`;
+      <p>${esc(t.t)}</p><div class="ta-ft">${av(t.pic, TC[t.team])}<b>${esc(t.pic)}</b><span>${esc(t.pid)} · ${esc(t.area)}</span></div></article>`;
   const flag = t => t.d < 0 ? `<span class="ta-fl o">${-t.d}d overdue</span>` : t.d === 0 ? '<span class="ta-fl s">Due today</span>'
     : t.d <= 6 ? `<span class="ta-fl s">Due in ${t.d}d</span>` : `<span class="ta-fl">${fmt(t.d)}</span>`;
   const openRow = (t, k) => `<div class="ta-or" style="--k:${k}" data-i="${t.i}" tabindex="0" role="button" aria-label="${esc(t.t)}: details">${flag(t)}<div><p>${esc(t.t)}</p>
-      <small>${esc(t.pic)} · ${esc(t.pid)} · ${esc(t.phase)} · ${t.c ? 'Critical' : 'Independent'}${team === 'all' ? ' · ' + esc(t.team) : ''}</small></div></div>`;
+      <small>${esc(t.pic)} · ${esc(t.pid)} · ${esc(t.area)} · ${t.c ? 'Critical' : 'Independent'}${team === 'all' ? ' · ' + esc(t.team) : ''}</small></div></div>`;
   const stats = w => `<div class="ta-stat over"><b data-n="${w.over.length}">${w.over.length}</b><span><strong>Overdue</strong>Past due: act first</span></div>
       <div class="ta-stat hi"><b data-n="${w.hi.length}">${w.hi.length}</b><span><strong>High priority</strong>Due in the next 7 days</span></div>
       <div class="ta-stat"><b data-n="${w.all.length}">${w.all.length}</b><span><strong>All due this week</strong>Any priority</span></div>`;
@@ -79,11 +80,26 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
       <div class="ta-sbn"><b>${g.done}</b> completed · <b>${g.open}</b> open · <b class="${g.over ? 'r' : ''}">${g.over}</b> overdue</div>`;
   const person = (g, k) => `<button class="ta-pr" data-g="${esc(g.n)}" aria-pressed="${who === g.n}">${av(g.n, g.c, true)}<span class="ta-nm">${esc(g.n)}<small>${esc(g.sub)}</small></span><span>${bar(g, k)}</span></button>`;
 
+  // the work areas of the team picked: open tasks in each, overdue in red, and a thin bar of completed / open / overdue
+  function renderAreas() {
+    const tm = TEAMS.find(x => x.k === team);
+    areasEl.hidden = !tm;
+    if (!tm) { areasEl.innerHTML = ''; return; }
+    const chip = (a, label, L, k) => {
+      const d = L.filter(t => t.ok).length, v = L.filter(over).length, o = L.length - d - v;
+      return `<button data-a="${esc(a)}" aria-pressed="${(area || '') === a}" style="--k:${k}"><span>${esc(label)}</span><b>${o + v}</b>${v ? `<em>${v} overdue</em>` : ''}
+        <i aria-hidden="true"><span style="--n:${d};--b:var(--ta-done)"></span><span style="--n:${o};--b:var(--ta-open)"></span><span style="--n:${v};--b:var(--ta-over)"></span></i></button>`;
+    };
+    const L = T.filter(t => t.team === team);
+    areasEl.style.setProperty('--c', tm.c);
+    areasEl.innerHTML = `<p>${esc(tm.note || 'Work areas')}</p>` + chip('', 'All ' + tm.k, L, 0) + tm.areas.map((a, k) => chip(a, a, L.filter(t => t.area === a), k + 1)).join('');
+  }
+
   function render() {
     const w = weekList(), G = groups(), sel = G.find(g => g.n === who), open = openOf(sel);
     stage.innerHTML = `<section class="ta-card ta-wk"><header><div><h2>This week</h2><p class="ta-note">Due ${fmt(0)} to ${fmt(6)}. Overdue tasks come first, whatever their priority.</p></div>${seg()}</header>
         <div class="ta-stats">${stats(w)}</div><div class="ta-lanes">${lanes(w)}</div></section>
-      <section class="ta-card ta-pp"><header><div><h2>Everyone, overall</h2><p class="ta-note">Every task: completed, open and overdue. Pick ${team === 'all' ? 'a team' : 'a person'} to list their open tasks.</p></div></header>
+      <section class="ta-card ta-pp"><header><div><h2>Everyone, overall</h2><p class="ta-note">Every task: completed, open and overdue. Pick ${team === 'all' ? 'a team' : 'a person'} to list their open tasks.${area ? ' Showing ' + esc(area) + ' only.' : ''}</p></div></header>
         <div class="ta-top">${ring(G)}</div>
         <div class="ta-people">${G.map(person).join('')}</div>
         <div class="ta-open"><header><h3>Open tasks${sel ? ': ' + esc(sel.n) : ''}</h3><span class="ta-note">${open.length}, overdue first</span>${sel ? '<button data-clear>Show all</button>' : ''}</header>
@@ -116,7 +132,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     dtCard.style.setProperty('--dx', dir ? dir * 2 + 'em' : '0px');
     dtCard.style.setProperty('--dy', dir ? '0px' : '.7em');
     dtCard.innerHTML = '<div class="ta-dt-in">'
-      + '<header class="ta-dt-who" style="--k:0">' + av(t.pic, TC[t.team], true) + '<div><b>' + esc(t.pic) + '</b><span>' + esc(t.team) + ' · ' + esc(t.disc) + '</span></div><button class="ta-dt-x" data-close aria-label="Close">✕</button></header>'
+      + '<header class="ta-dt-who" style="--k:0">' + av(t.pic, TC[t.team], true) + '<div><b>' + esc(t.pic) + '</b><span>' + esc(t.team) + ' · ' + esc(t.area) + '</span></div><button class="ta-dt-x" data-close aria-label="Close">✕</button></header>'
       + '<div style="--k:1"><div class="ta-dt-tags">' + tag + (t.h ? '<b class="ta-tg hi">High priority</b>' : '') + (t.c ? '<b class="ta-tg cr">Critical project</b>' : '<b class="ta-tg ind">Independent</b>') + '</div>'
       + '<h3 class="ta-dt-t" id="taDtTitle">' + esc(t.t) + '</h3></div>'
       + '<section class="ta-dt-sec" style="--k:2"><h4>When</h4><div class="ta-trk' + (over(t) ? ' late' : '') + '" style="--col:' + col + '"><i class="ln"></i>'
@@ -219,7 +235,8 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     + TEAMS.map(t => `<button data-t="${esc(t.k)}" aria-pressed="false">${esc(t.k)}${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</button>`).join(''));
   function setTeam(k) {
     closeDetail(true);
-    team = k; who = null;
+    team = k; area = null; who = null;
+    renderAreas();
     all('[data-t]', teamsEl).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === k)));
     pill(teamsEl); render();
   }
@@ -231,6 +248,13 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     if (p) { if (p.dataset.p !== prio) { prio = p.dataset.p; render(); } }
     else if (g) { who = who === g.dataset.g ? null : g.dataset.g; render(); }
     else if (c) { who = null; render(); }
+  });
+  areasEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a || null; if (a === area) return;
+    closeDetail(true); area = a; who = null;
+    all('[data-a]', areasEl).forEach(x => x.setAttribute('aria-pressed', String((x.dataset.a || null) === area)));
+    render();
   });
   stage.addEventListener('keydown', e => {
     const it = e.target.closest && e.target.matches('[data-i]') ? e.target : null;
