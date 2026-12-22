@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RACI tab: five designs</title>
+<style>
+:root {
+  --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa; --line: #e5eaf1; --brand: #19499d; --orange: #f69320; --navy: #0f2c5e;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --disp: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+}
+* { box-sizing: border-box }
+html { font-size: clamp(12px, min(1.02vw, 1.9vh), 22px) }
+html, body { margin: 0; height: 100% }
+body { color: var(--ink); line-height: 1.35; display: flex; flex-direction: column; overflow: hidden; background: #eef2f8 }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+@keyframes up { from { opacity: 0; transform: translateY(.6rem) } }
+@keyframes pop { from { opacity: 0; scale: .4 } }
+@keyframes grow { from { transform: scaleX(0) } }
+.aur { position: fixed; inset: -10%; z-index: 0; pointer-events: none; opacity: .8 }
+.aur i { position: absolute; margin: -60px; padding: 60px; border-radius: 50%; background: radial-gradient(closest-side, var(--c) 55%, transparent); animation: drift 24s ease-in-out infinite alternate }
+.aur i:nth-child(1) { left: 6%; top: 14%; width: 40vw; height: 40vw; --c: #b3c7ef }
+.aur i:nth-child(2) { left: 55%; top: 2%; width: 34vw; height: 30vw; --c: #ffcf9e; animation-delay: -6s }
+.aur i:nth-child(3) { left: 62%; top: 50%; width: 36vw; height: 34vw; --c: #bfd0f2; animation-delay: -12s }
+.aur i:nth-child(4) { left: 20%; top: 60%; width: 30vw; height: 28vw; --c: #fed5ad; animation-delay: -3s }
+@keyframes drift { to { transform: translate(6vw, -4vh) scale(1.12) } }
+body > * { position: relative; z-index: 1 }
+.tb { flex: none; display: flex; align-items: center; margin: 1rem 2.4rem 0; padding: .5rem .6rem .5rem 1.5rem; background: #fff; border-radius: 999px; box-shadow: 0 10px 30px -18px rgba(15, 44, 94, .45) }
+.tb img { height: 1.9rem }
+.tb nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: .3rem }
+.tb nav a { padding: .42rem 1.1rem; border-radius: 999px; color: var(--ink2) }
+.tb nav a.on { background: #eaf0f9; color: var(--ink); font-weight: 600 }
+.tb .login { margin-left: auto; border: 0; background: var(--brand); color: #fff; font-weight: 600; padding: .5rem 1.3rem; border-radius: 999px }
+
+/* the design switcher */
+.dsw { flex: none; align-self: center; display: flex; gap: .2rem; margin-top: .8rem; background: #fff; border-radius: 999px; padding: .22rem; box-shadow: 0 .5rem 1.2rem -.9rem #0f2c5e66 }
+.dsw button { border: 0; background: none; border-radius: 999px; padding: .34rem .85rem; cursor: pointer; color: var(--ink2); white-space: nowrap; font-size: .9rem }
+.dsw button[aria-pressed="true"] { background: var(--ink); color: #fff }
+.dsw button span { opacity: .55; margin-right: .3rem }
+
+/* the details panel, the same width and parts as the live one */
+.pd { flex: 1; min-height: 0; width: min(60vw, 62rem); margin: .8rem auto 1.2rem; display: flex; flex-direction: column; gap: .75rem; font-size: 1rem }
+.pd-top { display: flex; align-items: center; gap: 1rem }
+.pd-title { flex: 1; margin: 0; font: 400 1.95rem/1.1 var(--serif); letter-spacing: -.01em }
+.pd-tabs { display: flex; gap: .2em; background: #eef2f7; border-radius: 999px; padding: .22em }
+.pd-tabs span { border-radius: 999px; padding: .38em 1em; color: var(--ink2); font-size: .9em }
+.pd-tabs span.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 .3em .8em -.4em #0f2c5e66 }
+.pd-nav { display: flex; align-items: center; gap: .4em; color: var(--ink2); font-size: .9em; font-variant-numeric: tabular-nums }
+.pd-nav button { width: 1.9em; height: 1.9em; border-radius: 50%; border: 1px solid #dfe5ee; background: #fff; cursor: pointer; transition: border-color .2s, transform .2s }
+.pd-nav button:hover { border-color: #b9c6da; transform: translateY(-1px) }
+.card { background: #fff; border: 1px solid #e3e8ef; border-radius: 1.1em; box-shadow: 0 1em 2em -1.7em #0f2c5e59 }
+.info { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7em 1.6em; padding: .85em 1.4em .9em }
+.info small { display: block; color: var(--ink2); font-size: .8em }
+.info b { font-weight: 500; font-size: 1.02em }
+.info b.na { color: var(--ink3); font-weight: 400 }
+.info b.bad { color: #c0322f }
+.info .st { display: inline-flex; align-items: center; gap: .35em; padding: .05em .6em; border-radius: 999px; font-size: .92em }
+.info .st::before { content: ""; width: .5em; height: .5em; border-radius: 50% }
+.st.delayed { background: #fde6e6; color: #b42724 } .st.delayed::before { background: #d9413f }
+.st.risk { background: #fdf1dc; color: #8a5a00 } .st.risk::before { background: #f69320 }
+.st.ontrack { background: #e3f5e8; color: #17703a } .st.ontrack::before { background: #2a9d5c }
+.st.shipped { background: #e8effa; color: #19499d } .st.shipped::before { background: #19499d }
+.raci { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: .8em 1em 1em; position: relative }
+.scr { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #d3dbe6 transparent }
+.rw { animation: up .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--n, 0) * 18ms) }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: #fff; border-radius: .7em; padding: .5em .75em; box-shadow: 0 1em 2em -1em #0f2c5e88, 0 0 0 1px #e3e8ef; font-size: .8rem; max-width: 18rem; opacity: 0; translate: 0 .3em; transition: opacity .15s, translate .15s; display: flex; flex-direction: column; gap: .1em }
+.tip.show { opacity: 1; translate: 0 0 }
+.tip b { font-family: var(--disp); font-weight: 650 } .tip span { color: var(--ink2) } .tip em { font-style: normal; color: var(--ink3) }
+
+/* role marks shared by the designs */
+.key { display: flex; flex-wrap: wrap; gap: .4em 1.3em; font-size: .76em; color: var(--ink2); padding: 0 .2em .65em; align-items: center }
+.key > span { display: inline-flex; align-items: center; gap: .45em }
+
+/* ===== 1 · Soft dots: no filled boxes, a round mark per role, hairlines between rows ===== */
+.d1 { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .8em }
+.d1 col.a { width: 13.5em }
+.d1 th { position: sticky; top: 0; z-index: 2; background: #fff; padding: .2em .2em .6em; font: 600 .95em/1.15 var(--disp); text-align: center; vertical-align: bottom }
+.d1 th:first-child { text-align: left; color: var(--ink3); font-weight: 500; padding-left: .4em }
+.d1 th i { display: block; width: .55em; height: .55em; border-radius: 50%; background: var(--tc); margin: 0 auto .4em }
+.d1 th small { display: block; font: 400 .8em var(--disp); color: var(--ink3); margin-top: .15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d1 thead tr { box-shadow: 0 1px 0 var(--line) }
+.d1 .g td { padding: 1.1em .4em .35em; font: 650 .92em var(--disp); color: var(--pc) }
+.d1 .g td span { color: var(--ink) }
+.d1 .g em { font-style: normal; font-weight: 500; font-size: .85em; margin-left: .6em; color: var(--ink3) }
+.d1 .g.act em { color: #a35a00 }
+.d1 .g td::before { content: ""; display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: var(--pc); margin-right: .55em; vertical-align: .05em }
+.d1 .r td { height: 2.25em; border-top: 1px solid #eef1f5; text-align: center; transition: background .15s }
+.d1 .r td:first-child { text-align: left; padding-left: 1.45em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d1 .r.now td { background: #fffaf2 }
+.d1 .r.now td:first-child { font-weight: 600 }
+.d1 .r:hover td, .d1 td.xc { background: #f3f6fb }
+.m { display: inline-grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; font: 700 .9em var(--disp); vertical-align: middle; transition: transform .2s }
+td:hover > .m { transform: scale(1.15) }
+.m.A { background: var(--orange); color: #fff; box-shadow: 0 .3em .6em -.3em #f6932099 }
+.m.R { background: var(--navy); color: #fff; box-shadow: 0 .3em .6em -.3em #0f2c5e88 }
+.m.AR { background: conic-gradient(var(--orange) 0 50%, var(--navy) 0); color: #fff; font-size: .72em; width: 2.2em; height: 2.2em }
+.m.C { box-shadow: inset 0 0 0 1.5px #7d9bd2; color: var(--brand) }
+.m.I { color: var(--ink3); font-weight: 600 }
+.m.Z { width: .3em; height: .3em; background: #dde3ec }
+
+/* ===== 2 · Team lanes: each team a soft column in its own colour, initials on top ===== */
+.d2 { width: 100%; border-collapse: separate; border-spacing: .35em 0; table-layout: fixed; font-size: .8em }
+.d2 col.a { width: 14.5em }
+.d2 th { position: sticky; top: 0; z-index: 2; background: #fff; padding: 0 0 .1em; font: 600 .92em/1.15 var(--disp); text-align: center; vertical-align: bottom }
+.d2 th:first-child { text-align: left; color: var(--ink3); font-weight: 500; padding: 0 0 .7em .4em }
+.d2 th .lane { background: color-mix(in srgb, var(--tc) 13%, #fff); border-radius: .9em .9em 0 0; padding: .55em .2em .55em; border-top: 3px solid var(--tc) }
+.d2 th .av { display: flex; justify-content: center; margin-bottom: .35em }
+.d2 th .av b { width: 1.85em; height: 1.85em; border-radius: 50%; display: grid; place-items: center; background: var(--tc); color: #fff; font-size: .72em; font-weight: 700; box-shadow: 0 0 0 2px #fff; margin-left: -.15em }
+.d2 th .av b:first-child { margin-left: 0 }
+.d2 th small { display: block; font-weight: 400; font-size: .8em; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d2 td { text-align: center; height: 2.2em; padding: 0 }
+.d2 td.l { background: color-mix(in srgb, var(--tc) 6%, #fff); transition: background .2s }
+.d2 td.l.xc { background: color-mix(in srgb, var(--tc) 16%, #fff) }
+.d2 .g td { height: auto; padding: .9em .3em .3em; font: 650 .92em var(--disp); white-space: nowrap }
+.d2 .g td:first-child { text-align: left }
+.d2 .g td:first-child i { display: inline-block; width: 1.3em; height: .3em; border-radius: 999px; background: var(--pc); vertical-align: .2em; margin-right: .5em }
+.d2 .g em { font-style: normal; font-weight: 500; font-size: .84em; color: var(--ink3); margin-left: .5em }
+.d2 .g.act em { color: #fff; background: var(--orange); padding: .05em .55em; border-radius: 999px }
+.d2 .r td:first-child { text-align: left; padding-left: 1.8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: .5em }
+.d2 .r.now td:first-child { background: #fff3e2; font-weight: 600 }
+.d2 .r:hover td:first-child { background: #eef2f8 }
+.d2 tbody tr:last-child td.l { border-radius: 0 0 .9em .9em }
+.ch { display: inline-grid; place-items: center; min-width: 2.3em; height: 1.55em; padding: 0 .45em; border-radius: .5em; font: 700 .88em var(--disp); transition: transform .2s }
+td:hover > .ch { transform: translateY(-1px) scale(1.08) }
+.ch.A { background: var(--orange); color: #fff }
+.ch.R { background: var(--navy); color: #fff }
+.ch.AR { background: linear-gradient(100deg, var(--orange) 50%, var(--navy) 50%); color: #fff; min-width: 2.9em }
+.ch.C { background: #fff; color: var(--brand); box-shadow: 0 0 0 1px #c9d6ee }
+.ch.I { color: var(--ink2); font-weight: 600 }
+
+/* ===== 3 · Phase bands: each phase a coloured band down the left, soft pastel boxes ===== */
+.d3 { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: .8em }
+.d3 col.p { width: 2.4em } .d3 col.a { width: 12.5em }
+.d3 th { position: sticky; top: 0; z-index: 2; background: #fff; padding: .2em .2em .5em; font: 600 .92em/1.15 var(--disp); text-align: center; vertical-align: bottom }
+.d3 th:nth-child(2) { text-align: left; color: var(--ink3); font-weight: 500 }
+.d3 th small { display: block; font-weight: 400; font-size: .8em; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d3 th u { display: block; text-decoration: none; height: 3px; border-radius: 999px; background: var(--tc); margin: .4em .8em 0; opacity: .8 }
+.d3 td { height: 2.05em; text-align: center; padding: 0; border-radius: .45em; transition: box-shadow .15s }
+.d3 td.band { background: color-mix(in srgb, var(--pc) 20%, #fff); color: color-mix(in srgb, var(--pc) 65%, #0f2c5e); border-radius: .6em; vertical-align: middle; position: relative }
+.d3 td.band span { writing-mode: vertical-rl; rotate: 180deg; font: 650 .85em var(--disp); white-space: nowrap; display: inline-block; max-height: 100%; }
+.d3 td.band.act { background: var(--pc); color: #fff; box-shadow: 0 .4em .9em -.5em var(--pc) }
+.d3 td.band.done { padding-top: 1.1em }
+.d3 td.band.done::after { content: "✓"; position: absolute; top: .2em; left: 0; right: 0; font-size: .8em; font-weight: 700 }
+.d3 tr.gap td { height: .45em; background: none }
+.d3 td.a { text-align: left; padding-left: .75em; background: #f6f8fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d3 tr.now td.a { background: #fff1de; font-weight: 600 }
+.d3 tr.done td.a { color: var(--ink2) }
+.d3 td.pA { background: #ffe2bf; color: #9a5200; font-weight: 700 }
+.d3 td.pR { background: #d6e2fa; color: #163f8c; font-weight: 700 }
+.d3 td.pAR { background: linear-gradient(90deg, #ffe2bf 50%, #d6e2fa 50%); color: #5a3f3a; font-weight: 700 }
+.d3 td.pC { background: #eef2f8; color: #4d6286; font-weight: 600 }
+.d3 td.pI { background: #f8f9fb; color: var(--ink3) }
+.d3 td.p0 { background: none }
+.d3 td.xc { box-shadow: inset 0 0 0 1.5px #7d9bd2 }
+.sw { display: inline-grid; place-items: center; width: 1.7em; height: 1.35em; border-radius: .35em; font-weight: 700; font-size: .92em }
+.sw.pA { background: #ffe2bf; color: #9a5200 } .sw.pR { background: #d6e2fa; color: #163f8c } .sw.pC { background: #eef2f8; color: #4d6286 } .sw.pI { background: #f8f9fb; color: var(--ink3); box-shadow: inset 0 0 0 1px #e5eaf1 }
+
+/* ===== 4 · Now first: the current phase open, the rest fold to one line ===== */
+.d4 { font-size: .8em }
+.d4 .hd, .d4 .ln { display: grid; grid-template-columns: 13em repeat(7, minmax(0, 1fr)); align-items: center }
+.d4 .hd { position: sticky; top: 0; z-index: 2; background: #fff; padding-bottom: .55em; box-shadow: 0 1px 0 var(--line); font: 600 .95em/1.15 var(--disp); text-align: center }
+.d4 .hd > div:first-child { text-align: left; color: var(--ink3); font-weight: 500; padding-left: .4em }
+.d4 .hd i { display: block; width: .55em; height: .55em; border-radius: 50%; background: var(--tc); margin: 0 auto .4em }
+.d4 .hd small { display: block; font-weight: 400; font-size: .8em; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d4 .ph { border-bottom: 1px solid #eef1f5 }
+.d4 .ph > button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 13em repeat(7, minmax(0, 1fr)); align-items: center; min-height: 2.6em; border-radius: .6em; transition: background .2s }
+.d4 .ph > button:hover { background: #f5f8fc }
+.d4 .ph > button:focus-visible { outline: 2px solid var(--orange) }
+.d4 .pn { display: flex; align-items: center; gap: .55em; font: 650 .95em var(--disp); padding-left: .3em; white-space: nowrap }
+.d4 .pn::before { content: "›"; display: inline-grid; place-items: center; width: 1.2em; color: var(--ink3); font-size: 1.2em; transition: rotate .3s }
+.d4 .ph.open .pn::before { rotate: 90deg }
+.d4 .pn i { width: .55em; height: .55em; border-radius: 50%; background: var(--pc); flex: none }
+.d4 .pn em { font-style: normal; font-weight: 500; font-size: .8em; color: var(--ink3) }
+.d4 .ph.act .pn em { color: #fff; background: var(--orange); padding: .05em .55em; border-radius: 999px }
+.d4 .sum { text-align: center; transition: opacity .25s }
+.d4 .sum .m { width: 1.35em; height: 1.35em; font-size: .75em }
+.d4 .sum .m.Z { width: .3em; height: .3em }
+.d4 .ph.open .sum { opacity: 0 }
+.d4 .bd { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.3, .8, .3, 1) }
+.d4 .ph.open .bd { grid-template-rows: 1fr }
+.d4 .bd > div { overflow: hidden }
+.d4 .ln { min-height: 2.2em; text-align: center; border-radius: .5em }
+.d4 .ln > div:first-child { text-align: left; padding-left: 2.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d4 .ph.act .ln > div:first-child { font-weight: 600 }
+.d4 .ln:hover { background: #f5f8fc }
+.d4 .ln > div.xc { background: #eef3fa; border-radius: .4em; align-self: stretch; display: grid; place-items: center }
+.d4 .ln > div:not(:first-child) { align-self: stretch; display: grid; place-items: center }
+.d4 .ph.open .ln { animation: up .35s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--j) * 35ms) }
+.d4 .bd > div > div:last-child { margin-bottom: .45em }
+
+/* ===== 5 · Checked: a plain grid with letters only, a check that each row has one A, and each team's load ===== */
+.d5 { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .8em }
+.d5 col.a { width: 13em } .d5 col.k { width: 4.6em }
+.d5 th { position: sticky; top: 0; z-index: 2; background: #fff; padding: .2em .2em .55em; font: 600 .92em/1.15 var(--disp); text-align: center; vertical-align: bottom; box-shadow: inset 0 -2px 0 var(--line) }
+.d5 th:first-child { text-align: left; color: var(--ink3); font-weight: 500; padding-left: .5em }
+.d5 th small { display: block; font-weight: 400; font-size: .8em; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d5 th.k { color: var(--ink3); font-weight: 500 }
+.d5 td { height: 2.1em; text-align: center; border-left: 1px solid #f0f3f7; font: 700 1em var(--disp) }
+.d5 td:first-child { border-left: 0; text-align: left; padding-left: 1.3em; font-family: inherit; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.d5 tr.r:nth-of-type(even) td { background: #fafbfd }
+.d5 tr.r.now td { background: #fff7ec }
+.d5 tr.r.now td:first-child { font-weight: 600 }
+.d5 tr.r:hover td { background: #f1f5fb }
+.d5 td.xc { background: #eef3fa !important }
+.d5 .g td { height: auto; padding: 1em .5em .35em; font: 650 .92em var(--disp); border: 0; background: none !important; text-align: left }
+.d5 .g td i { display: inline-block; width: .3em; height: .95em; border-radius: 999px; background: var(--pc); vertical-align: -.12em; margin-right: .55em }
+.d5 .g em { font-style: normal; font-weight: 500; font-size: .84em; color: var(--ink3); margin-left: .5em }
+.d5 .g.act em { color: #a35a00 }
+.t-A { color: #e07f0c } .t-R { color: var(--navy) } .t-AR { color: var(--navy) } .t-AR s { text-decoration: none; color: #e07f0c } .t-C { color: #4f74bd; font-weight: 600 } .t-I { color: #a3adbd; font-weight: 500 }
+.d5 td.k { font: 600 .85em var(--disp); color: #17703a; border-left: 1px solid var(--line) }
+.d5 td.k.bad { color: #b42724 }
+.d5 tfoot td { position: sticky; bottom: 0; background: #fff; box-shadow: inset 0 2px 0 var(--line); height: auto; padding: .55em .35em .2em; font: 400 .85em var(--disp); color: var(--ink2); vertical-align: top }
+.d5 tfoot td:first-child { font-weight: 600; color: var(--ink); padding-left: .5em }
+.ld { display: flex; height: .5em; border-radius: 999px; overflow: hidden; gap: 2px; margin: .15em .2em .35em }
+.ld i { flex: var(--v) 0 0; transform-origin: left; animation: grow .6s cubic-bezier(.2, .8, .2, 1) .2s both }
+.ld .A { background: var(--orange) } .ld .R { background: var(--navy) } .ld .C { background: #a9bde3 } .ld .I { background: #dfe4ec }
+.d5 tfoot small { display: block; white-space: nowrap; font-size: 1.1em; text-align: center }
+</style></head>
+<body>
+<div class="aur"><i></i><i></i><i></i><i></i></div>
+<header class="tb"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation"><nav><a>Overview</a><a class="on">Phases</a><a>Actions</a></nav><button class="login">Login</button></header>
+<div class="dsw" role="group" aria-label="Design">
+  <button data-d="1"><span>1</span>Soft dots</button><button data-d="2"><span>2</span>Team lanes</button><button data-d="3"><span>3</span>Phase bands</button><button data-d="4"><span>4</span>Now first</button><button data-d="5"><span>5</span>Checked</button>
+</div>
+<section class="pd">
+  <div class="pd-top"><h2 class="pd-title" id="ttl"></h2><div class="pd-tabs"><span>Phases &amp; design</span><span class="on">RACI</span></div>
+    <div class="pd-nav"><button id="prev" aria-label="Previous project">‹</button><span id="cnt"></span><button id="next" aria-label="Next project">›</button></div></div>
+  <section class="card info" id="info"></section>
+  <section class="card raci" id="raci"></section>
+</section>
+<div class="tip" id="tip"></div>
+<script src="../../js/data.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PHC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];
+const ROLE = { R: 'Responsible, does the work', A: 'Accountable, signs it off', AR: 'Accountable and responsible', C: 'Consulted, asked before', I: 'Informed, told after' };
+const short = t => t.k === 'Product Development' ? 'Product Dev.' : t.k;
+const kindOf = (p, i) => i < p.done ? 'done' : i === p.done ? 'act' : 'todo';
+const tag = (p, k) => kindOf(p, k) === 'done' ? 'done' : kindOf(p, k) === 'act' ? 'now' : '';
+const ROWS = RACI_CHART.map(g => g.map(([a, r]) => [a, r.split(' ')]));
+function peopleOf(p, t) {
+  if (t.k === 'PMO') return [p.pm];
+  const s = new Set(TASKS.filter(r => r[4] === p.id && r[0] === t.k).map(r => r[1]));
+  if (!s.size) { const f = TASKS.find(r => r[0] === t.k); if (f) s.add(f[1]); }
+  return [...s];
+}
+const D = s => new Date(s + 'T00:00:00');
+const fmt = d => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const cell = (r, i, a) => r === '.' ? `data-c="${i}"` : `data-c="${i}" data-r="${r}" data-a="${esc(a)}"`;
+const lbl = r => r === 'AR' ? 'A/R' : r;
+
+let pi = Math.max(0, PIPELINE.findIndex(p => p.id === 'X2602')), d = +(location.hash.slice(1)) || 1, PPL = [];
+
+const DES = {
+  1(p) {   // soft dots
+    let n = 0;
+    return `<div class="key"><span><b class="m R">R</b>Responsible: does the work</span><span><b class="m A">A</b>Accountable: signs it off</span><span><b class="m C">C</b>Consulted: asked before</span><span><b class="m I">I</b>Informed: told after</span></div>
+    <div class="scr"><table class="d1"><colgroup><col class="a">${TEAMS.map(() => '<col>').join('')}</colgroup>
+      <thead><tr><th>Activity</th>${TEAMS.map((t, i) => `<th style="--tc:${t.c}"><i></i>${esc(short(t))}<small>${esc(PPL[i].join(', '))}</small></th>`).join('')}</tr></thead>
+      <tbody>${PHASES.map((ph, k) => `<tr class="g rw ${kindOf(p, k)}" style="--pc:${PHC[k]};--n:${n++}"><td colspan="8"><span>${esc(ph.name)}</span><em>${tag(p, k)}</em></td></tr>` +
+        ROWS[k].map(([a, rs]) => `<tr class="r rw${kindOf(p, k) === 'act' ? ' now' : ''}" style="--n:${n++}"><td>${esc(a)}</td>${rs.map((r, i) => `<td ${cell(r, i, a)}><b class="m ${r === '.' ? 'Z' : r}">${r === '.' ? '' : lbl(r)}</b></td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>`;
+  },
+  2(p) {   // team lanes
+    let n = 0;
+    const ini = s => s.slice(0, 1).toUpperCase();
+    return `<div class="key"><span><b class="ch R">R</b>Responsible: does the work</span><span><b class="ch A">A</b>Accountable: signs it off</span><span><b class="ch C">C</b>Consulted: asked before</span><span><b class="ch I">I</b>Informed: told after</span></div>
+    <div class="scr"><table class="d2"><colgroup><col class="a">${TEAMS.map(() => '<col>').join('')}</colgroup>
+      <thead><tr><th>Activity</th>${TEAMS.map((t, i) => `<th style="--tc:${t.c}"><div class="lane"><div class="av">${PPL[i].slice(0, 3).map(x => `<b title="${esc(x)}">${esc(ini(x))}</b>`).join('')}</div>${esc(short(t))}<small>${esc(PPL[i].join(', '))}</small></div></th>`).join('')}</tr></thead>
+      <tbody>${PHASES.map((ph, k) => `<tr class="g rw ${kindOf(p, k)}" style="--pc:${PHC[k]};--n:${n++}"><td><i></i>${esc(ph.name)}<em>${tag(p, k)}</em></td>${TEAMS.map((t, i) => `<td class="l" style="--tc:${t.c}" data-c="${i}"></td>`).join('')}</tr>` +
+        ROWS[k].map(([a, rs]) => `<tr class="r rw${kindOf(p, k) === 'act' ? ' now' : ''}" style="--n:${n++}"><td>${esc(a)}</td>${rs.map((r, i) => `<td class="l" style="--tc:${TEAMS[i].c}" ${cell(r, i, a)}>${r === '.' ? '' : `<b class="ch ${r}">${lbl(r)}</b>`}</td>`).join('')}</tr>`).join('')).join('')}
+      <tr><td></td>${TEAMS.map((t, i) => `<td class="l" style="--tc:${t.c};height:.6em" data-c="${i}"></td>`).join('')}</tr></tbody></table></div>`;
+  },
+  3(p) {   // phase bands
+    let n = 0;
+    return `<div class="key"><span><b class="sw pR">R</b>Responsible: does the work</span><span><b class="sw pA">A</b>Accountable: signs it off</span><span><b class="sw pC">C</b>Consulted: asked before</span><span><b class="sw pI">I</b>Informed: told after</span></div>
+    <div class="scr"><table class="d3"><colgroup><col class="p"><col class="a">${TEAMS.map(() => '<col>').join('')}</colgroup>
+      <thead><tr><th></th><th>Activity</th>${TEAMS.map((t, i) => `<th style="--tc:${t.c}">${esc(short(t))}<small>${esc(PPL[i].join(', '))}</small><u></u></th>`).join('')}</tr></thead>
+      <tbody>${PHASES.map((ph, k) => (k ? '<tr class="gap"><td colspan="9"></td></tr>' : '') + ROWS[k].map(([a, rs], j) => `<tr class="rw ${kindOf(p, k)}${kindOf(p, k) === 'act' ? ' now' : ''}" style="--n:${n++}">${j ? '' : `<td class="band ${kindOf(p, k)}" rowspan="${ROWS[k].length}" style="--pc:${PHC[k]}" title="${esc(ph.name)}"><span>${esc(ph.name.length <= ROWS[k].length * 3.5 ? ph.name : ph.short)}</span></td>`}<td class="a">${esc(a)}</td>${rs.map((r, i) => `<td class="p${r === '.' ? '0' : r}" ${cell(r, i, a)}>${r === '.' ? '' : lbl(r)}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>`;
+  },
+  4(p) {   // now first
+    const open = new Set([Math.min(p.done, PHASES.length - 1)]);
+    const sum = rs => rs.length ? rs : [];
+    return `<div class="key"><span><b class="m R">R</b>Responsible: does the work</span><span><b class="m A">A</b>Accountable: signs it off</span><span><b class="m C">C</b>Consulted: asked before</span><span><b class="m I">I</b>Informed: told after</span><span style="margin-left:auto;color:var(--ink3)">Click a phase to open it</span></div>
+    <div class="scr d4"><div class="hd"><div>Activity</div>${TEAMS.map((t, i) => `<div style="--tc:${t.c}"><i></i>${esc(short(t))}<small>${esc(PPL[i].join(', '))}</small></div>`).join('')}</div>
+      ${PHASES.map((ph, k) => {
+        // folded: the strongest role each team has in this phase
+        const top = TEAMS.map((_, i) => { const s = ROWS[k].map(([, rs]) => rs[i]); return ['AR', 'A', 'R', 'C', 'I'].find(r => s.includes(r)) || '.'; });
+        return `<div class="ph rw ${kindOf(p, k)}${open.has(k) ? ' open' : ''}" style="--pc:${PHC[k]};--n:${k}"><button aria-expanded="${open.has(k)}"><span class="pn"><i></i>${esc(ph.name)}<em>${tag(p, k)}</em></span>${top.map(r => `<span class="sum"><b class="m ${r === '.' ? 'Z' : r}">${r === '.' ? '' : lbl(r)}</b></span>`).join('')}</button>
+          <div class="bd"><div>${ROWS[k].map(([a, rs], j) => `<div class="ln" style="--j:${j}"><div>${esc(a)}</div>${rs.map((r, i) => `<div ${cell(r, i, a)}><b class="m ${r === '.' ? 'Z' : r}">${r === '.' ? '' : lbl(r)}</b></div>`).join('')}</div>`).join('')}</div></div></div>`;
+      }).join('')}</div>`;
+  },
+  5(p) {   // checked
+    let n = 0;
+    const cnt = TEAMS.map((_, i) => { const c = { A: 0, R: 0, C: 0, I: 0 }; ROWS.flat().forEach(([, rs]) => { const r = rs[i]; if (r === 'AR') { c.A++; c.R++; } else if (c[r] !== undefined) c[r]++; }); return c; });
+    return `<div class="key"><span><b class="t-R">R</b>Responsible: does the work</span><span><b class="t-A">A</b>Accountable: signs it off</span><span><b class="t-C">C</b>Consulted: asked before</span><span><b class="t-I">I</b>Informed: told after</span><span style="margin-left:auto;color:var(--ink3)">Check: every activity has one A</span></div>
+    <div class="scr"><table class="d5"><colgroup><col class="a">${TEAMS.map(() => '<col>').join('')}<col class="k"></colgroup>
+      <thead><tr><th>Activity</th>${TEAMS.map((t, i) => `<th>${esc(short(t))}<small>${esc(PPL[i].join(', '))}</small></th>`).join('')}<th class="k">Check</th></tr></thead>
+      <tbody>${PHASES.map((ph, k) => `<tr class="g rw ${kindOf(p, k)}" style="--pc:${PHC[k]};--n:${n++}"><td colspan="9"><i></i>${esc(ph.name)}<em>${tag(p, k)}</em></td></tr>` +
+        ROWS[k].map(([a, rs]) => { const nA = rs.filter(r => r === 'A' || r === 'AR').length;
+          return `<tr class="r rw${kindOf(p, k) === 'act' ? ' now' : ''}" style="--n:${n++}"><td>${esc(a)}</td>${rs.map((r, i) => `<td class="t-${r}" ${cell(r, i, a)}>${r === '.' ? '' : r === 'AR' ? '<s>A</s>R' : r}</td>`).join('')}<td class="k${nA === 1 ? '' : ' bad'}">${nA === 1 ? '✓' : nA ? nA + ' A' : 'No A'}</td></tr>`; }).join('')).join('')}</tbody>
+      <tfoot><tr><td>Each team's load</td>${cnt.map(c => `<td><div class="ld">${['A', 'R', 'C', 'I'].map(r => c[r] ? `<i class="${r}" style="--v:${c[r]}"></i>` : '').join('')}</div><small>${c.A} A, ${c.R} R</small><small>${c.C} C, ${c.I} I</small></td>`).join('')}<td></td></tr></tfoot></table></div>`;
+  },
+};
+
+function render() {
+  const p = PIPELINE[pi];
+  PPL = TEAMS.map(t => peopleOf(p, t));
+  document.getElementById('ttl').textContent = p.id + (p.name ? ' · ' + p.name : '');
+  document.getElementById('cnt').textContent = `${pi + 1} / ${PIPELINE.length}`;
+  const req = new Date(D(p.forecast).getTime() - p.slip * 864e5), ST = { ontrack: 'On track', risk: 'At risk', delayed: 'Delayed', shipped: 'Shipped' };
+  document.getElementById('info').innerHTML = [['Customer', esc(p.cust)], ['Machine Model', p.model ? esc(p.model) : '', 1], ['PO date', p.po ? fmt(D(p.po)) : '', 1], ['Required Delivery', fmt(req)],
+    ['Estimated Delivery', fmt(D(p.forecast))], ['Slip (days)', `<b class="${p.slip > 0 ? 'bad' : ''}">${p.slip}</b>`, 2], ['Current phase', esc((PHASES[p.done] || PHASES[6]).name)], ['Delivery status', `<span class="st ${p.status}">${ST[p.status]}</span>`, 2]]
+    .map(([k, v, f]) => `<div><small>${k}</small>${f === 2 ? v : v ? `<b>${v}</b>` : '<b class="na">Not set</b>'}</div>`).join('');
+  document.getElementById('raci').innerHTML = DES[d](p);
+  document.querySelectorAll('.dsw button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === d)));
+}
+document.querySelector('.dsw').onclick = e => { const b = e.target.closest('button'); if (!b) return; d = +b.dataset.d; history.replaceState(null, '', '#' + d); render(); };
+document.getElementById('prev').onclick = () => { pi = (pi + PIPELINE.length - 1) % PIPELINE.length; render(); };
+document.getElementById('next').onclick = () => { pi = (pi + 1) % PIPELINE.length; render(); };
+addEventListener('keydown', e => { if (e.key >= '1' && e.key <= '5') document.querySelector(`.dsw [data-d="${e.key}"]`).click(); if (e.key === 'ArrowLeft') prev.click(); if (e.key === 'ArrowRight') next.click(); });
+
+// design 4: open and close a phase
+const raci = document.getElementById('raci');
+raci.addEventListener('click', e => { const b = e.target.closest('.d4 .ph > button'); if (!b) return; const ph = b.parentElement; ph.classList.toggle('open'); b.setAttribute('aria-expanded', ph.classList.contains('open')); });
+
+// hover a box: its column lights up, the tip says who, what role and for what
+const tip = document.getElementById('tip');
+let lastC = null;
+raci.addEventListener('pointerover', e => {
+  const c = e.target.closest('[data-c]'), col = c ? c.dataset.c : null;
+  if (col !== lastC) { raci.querySelectorAll('.xc').forEach(x => x.classList.remove('xc')); if (col !== null) raci.querySelectorAll(`[data-c="${col}"]`).forEach(x => x.classList.add('xc')); lastC = col; }
+  if (!c || !c.dataset.r) { tip.classList.remove('show'); return; }
+  const t = TEAMS[+c.dataset.c];
+  tip.innerHTML = `<b>${esc(t.k)}</b><span>${ROLE[c.dataset.r]}</span><em>${c.dataset.a}</em><em>${esc(PPL[+c.dataset.c].join(', '))}</em>`;
+  const r = c.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2) + 'px'; tip.style.top = (r.top - tip.offsetHeight - 8) + 'px';
+  tip.classList.add('show');
+});
+raci.addEventListener('pointerleave', () => { tip.classList.remove('show'); raci.querySelectorAll('.xc').forEach(x => x.classList.remove('xc')); lastC = null; });
+raci.addEventListener('scroll', () => tip.classList.remove('show'), true);
+render();
+</script>
+</body></html>

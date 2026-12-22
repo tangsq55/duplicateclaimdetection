@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects by phase: three designs</title>
+<style>
+:root {
+  --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa; --line: #e5eaf1; --brand: #19499d; --orange: #f69320;
+  --delayed: #d9413f; --risk: #e49a1b; --ontrack: #2a9d5c; --todo: #e6ebf2;
+  --disp: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+}
+* { box-sizing: border-box }
+html { font-size: clamp(12px, min(1.02vw, 1.9vh), 22px) }
+html, body { margin: 0; height: 100% }
+body { color: var(--ink); line-height: 1.35; display: flex; flex-direction: column; overflow: hidden; background: #eef2f8 }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+@keyframes up { from { opacity: 0; transform: translateY(.8rem) } }
+@keyframes grow { from { transform: scaleX(0) } }
+@keyframes pop { from { opacity: 0; transform: scale(.4) } }
+@keyframes draw { from { stroke-dashoffset: var(--len) } }
+@keyframes fade { from { opacity: 0 } }
+/* the dashboard's blue and orange aurora */
+.aur { position: fixed; inset: -10%; z-index: 0; pointer-events: none; opacity: .8 }
+.aur i { position: absolute; margin: -60px; padding: 60px; border-radius: 50%; background: radial-gradient(closest-side, var(--c) 55%, transparent); animation: drift 24s ease-in-out infinite alternate }
+.aur i:nth-child(1) { left: 6%; top: 14%; width: 40vw; height: 40vw; --c: #b3c7ef }
+.aur i:nth-child(2) { left: 55%; top: 2%; width: 34vw; height: 30vw; --c: #ffcf9e; animation-delay: -6s }
+.aur i:nth-child(3) { left: 62%; top: 50%; width: 36vw; height: 34vw; --c: #bfd0f2; animation-delay: -12s }
+.aur i:nth-child(4) { left: 20%; top: 60%; width: 30vw; height: 28vw; --c: #fed5ad; animation-delay: -3s }
+@keyframes drift { to { transform: translate(6vw, -4vh) scale(1.12) } }
+body > * { position: relative; z-index: 1 }
+
+.tb { flex: none; display: flex; align-items: center; margin: 1rem 2.4rem 0; padding: .5rem .6rem .5rem 1.5rem; background: #fff; border-radius: 999px; box-shadow: 0 10px 30px -18px rgba(15, 44, 94, .45) }
+.tb img { height: 1.9rem }
+.tb nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: .3rem }
+.tb nav a { padding: .42rem 1.1rem; border-radius: 999px; color: var(--ink2) }
+.tb nav a.on { background: #eaf0f9; color: var(--ink); font-weight: 600 }
+.tb .login { margin-left: auto; border: 0; background: var(--brand); color: #fff; font-weight: 600; padding: .5rem 1.3rem; border-radius: 999px }
+
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .8rem; padding: 1rem 2.6rem 1.2rem }
+.hd { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap }
+.hd h1 { margin: 0; font: 700 2rem/1 var(--disp); letter-spacing: -.02em }
+.dsw { display: flex; gap: .3rem; background: #fff; border-radius: 999px; padding: .22rem; box-shadow: 0 .5rem 1.2rem -.9rem #0f2c5e66 }
+.dsw button { border: 0; background: none; border-radius: 999px; padding: .36rem .95rem; cursor: pointer; color: var(--ink2) }
+.dsw button[aria-pressed="true"] { background: var(--ink); color: #fff }
+.dsw button span { opacity: .55; margin-right: .3rem }
+.key { display: flex; gap: .9rem; margin-left: auto; font-size: .76rem; color: var(--ink2); align-items: center }
+.key i { display: inline-block; width: .7rem; height: .7rem; border-radius: .2rem; vertical-align: -.1rem; margin-right: .3rem; background: var(--c) }
+.smp { background: #fdebd5; color: #a35a00; font-size: .74rem; font-weight: 650; border-radius: 999px; padding: .2rem .8rem }
+.stage { position: relative; flex: 1; min-height: 0 }
+.glass { background: rgba(255, 255, 255, .86); border: 1px solid #fff; border-radius: 1.3rem; box-shadow: 0 1.8rem 3rem -2.4rem #0f2c5e80 }
+.chip { display: inline-block; font-size: .68rem; font-weight: 700; padding: .1rem .55rem; border-radius: 999px; background: var(--t); color: var(--c); white-space: nowrap }
+.s-delayed { --c: #ab2226; --t: #f6d5d7; --s: var(--delayed) } .s-risk { --c: #8f5c00; --t: #f5e4c3; --s: var(--risk) } .s-ontrack, .s-shipped { --c: #0b7a20; --t: #d3ecd8; --s: var(--ontrack) }
+.slip { font-size: .72rem; font-weight: 700; color: var(--c) }
+.muted { color: var(--ink3) }
+
+/* the phase strip: each phase a group of its parts */
+.rib { display: flex; gap: .3rem }
+.rib > div { flex: var(--n) 1 0; display: flex; gap: 2px; min-width: 0 }
+.rib i { flex: 1; height: .6rem; border-radius: 2px; background: var(--todo); position: relative; overflow: hidden }
+.rib i::after { content: ""; position: absolute; inset: 0; background: var(--f); transform-origin: left; animation: grow .5s cubic-bezier(.3, .8, .3, 1) both; animation-delay: calc(.2s + var(--k) * 22ms) }
+.rib > div > i:first-child { border-radius: .3rem 2px 2px .3rem } .rib > div > i:last-child { border-radius: 2px .3rem .3rem 2px } .rib > div > i:only-child { border-radius: .3rem }
+.rib i.d { --f: var(--pc) }
+.rib i.w { --f: repeating-linear-gradient(135deg, var(--s) 0 3px, color-mix(in srgb, var(--s) 55%, #fff) 3px 6px) }
+.rib-l { display: flex; gap: .3rem; margin-top: .25rem }
+.rib-l > span { flex: var(--n) 1 0; min-width: 0; font-size: .6rem; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rib-l > span.now { color: var(--ink); font-weight: 700 }
+
+/* critical vs independent */
+.ci { display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .5rem; align-items: center; font-size: .72rem }
+.ci > span { color: var(--ink2) }
+.ci b { font-variant-numeric: tabular-nums; text-align: right; font-weight: 650 }
+.ci b em { font-style: normal; color: var(--delayed) }
+.mb { height: .4rem; border-radius: 999px; background: #edf1f6; overflow: hidden }
+.mb i { display: block; height: 100%; width: var(--w); border-radius: 999px; background: var(--b); transform-origin: left; animation: grow .8s cubic-bezier(.2, .8, .2, 1) .35s both }
+.dots { display: flex; gap: .22rem; flex-wrap: wrap }
+.dots i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--b); animation: pop .35s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.45s + var(--k) * 40ms) }
+.dots i.o { background: var(--delayed); box-shadow: 0 0 0 2px #fde3e1 }
+.dots .none { font-size: .66rem; color: var(--ink3); line-height: .5rem }
+
+/* ======== A · Two lanes ======== */
+.A { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); gap: 1.1rem }
+.lane { display: flex; flex-direction: column; gap: .8rem; padding: 1rem 1.1rem 1.1rem; min-height: 0 }
+.lane > header { display: flex; align-items: baseline; gap: .7rem }
+.lane > header b { font: 700 2.2rem/1 var(--disp) }
+.lane > header h2 { margin: 0; font: 700 1.15rem var(--disp) }
+.lane > header span { font-size: .78rem; color: var(--ink2) }
+.lane.att > header b { color: var(--delayed) } .lane.ok > header b { color: var(--ontrack) }
+.lane > div { flex: 1; min-height: 0; display: grid; gap: .7rem; align-content: start; overflow-y: auto; scrollbar-width: thin; padding: .15rem }
+.lane.att > div { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.pc { display: flex; flex-direction: column; gap: .55rem; padding: .75rem .85rem; background: #fff; border-radius: 1rem; border: 1px solid var(--line); border-left: .3rem solid var(--s); cursor: pointer; text-align: left; animation: up .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k) * 60ms); transition: translate .25s, box-shadow .25s }
+.pc:hover { translate: 0 -2px; box-shadow: 0 1rem 1.6rem -1.2rem #0f2c5e77 }
+.pc > header { display: flex; align-items: center; gap: .45rem }
+.pc > header b { font: 700 1rem var(--disp) }
+.pc > header span { font-size: .76rem; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pc > header .chip { margin-left: auto }
+.pc .now { font-size: .72rem; color: var(--ink2) } .pc .now b { color: var(--ink) }
+.pc .two { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; padding-top: .45rem; border-top: 1px dashed var(--line) }
+.pc h4 { margin: 0 0 .3rem; font-size: .66rem; font-weight: 650; color: var(--ink3) }
+.shipped { font-size: .74rem; color: var(--ink2); padding: .5rem .2rem 0; border-top: 1px solid var(--line) }
+
+/* ======== B · Matrix ======== */
+.B { position: absolute; inset: 0; display: flex; flex-direction: column; padding: .9rem 1.1rem 1rem }
+.mx { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin }
+.mx table { width: 100%; border-collapse: separate; border-spacing: 0 }
+.mx th { position: sticky; top: 0; z-index: 2; background: #fff; font-weight: 600; font-size: .74rem; color: var(--ink2); text-align: left; padding: .35rem .4rem .5rem; vertical-align: bottom }
+.mx th.ph { text-align: center; cursor: default }
+.mx th.ph b { display: block; height: .3rem; border-radius: 999px; background: var(--pc); margin-bottom: .35rem }
+.mx th.ph small { display: block; font-size: .62rem; color: var(--ink3); font-weight: 400 }
+.mx th.grp { text-align: center; border-left: 1px solid var(--line) }
+.mx th.sub { text-align: center; font-size: .66rem; font-weight: 400; padding-top: 0 }
+.mx tr.band td { padding: .8rem .4rem .35rem; font: 700 .95rem var(--disp); border-bottom: 1px solid var(--line) }
+.mx tr.band td b { font-size: 1.15rem; margin-right: .35rem }
+.mx tr.band.att b { color: var(--delayed) } .mx tr.band.ok b { color: var(--ontrack) }
+.mx tr.band td span { font: 400 .74rem var(--disp); color: var(--ink2); margin-left: .5rem }
+.mx tr.row { cursor: pointer; animation: up .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k) * 45ms) }
+.mx tr.row td { padding: .5rem .4rem; border-bottom: 1px solid var(--line); vertical-align: middle; transition: background .2s }
+.mx tr.row:hover td { background: #f5f8fc }
+.mx td.pj { white-space: nowrap; border-left: .25rem solid var(--s) }
+.mx td.pj b { font: 700 .92rem var(--disp); margin-right: .35rem }
+.mx td.pj span { font-size: .72rem; color: var(--ink2) }
+.mx td.pj .slip { margin-left: .3rem }
+.cell { display: flex; justify-content: center; gap: 3px; padding: .3rem .25rem; border-radius: .5rem; position: relative }
+.cell.now { background: color-mix(in srgb, var(--s) 12%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--s) 55%, #fff) }
+.cell i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--todo); animation: pop .35s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.2s + var(--k) * 12ms) }
+.cell i.d { background: var(--pc) }
+.cell i.w { background: #fff; box-shadow: inset 0 0 0 2.5px var(--s) }
+.cell.one i { width: 2.6rem; border-radius: 999px }
+.cell.one i.w { background: linear-gradient(90deg, var(--s) var(--p), #fff var(--p)); box-shadow: inset 0 0 0 1.5px var(--s) }
+.mx td.num { text-align: center; font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap }
+.mx td.num.first { border-left: 1px solid var(--line) }
+.mx td.num em { font-style: normal; color: var(--delayed); font-weight: 700 }
+.mini { display: inline-flex; align-items: center; gap: .35rem }
+.mini svg { width: 1.3rem; height: 1.3rem; transform: rotate(-90deg) }
+.mini circle { fill: none; stroke-width: 5 }
+.mini .v { stroke-dasharray: var(--len) 100; animation: draw .9s cubic-bezier(.2, .8, .2, 1) .3s both }
+
+/* ======== C · Dials ======== */
+.C { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 1.1rem }
+.C .lane > div { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.C .lane.ok > div { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.dl { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .55rem .5rem .6rem; background: #fff; border: 1px solid var(--line); border-radius: 1rem; cursor: pointer; animation: up .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k) * 60ms); transition: translate .25s, box-shadow .25s }
+.dl:hover { translate: 0 -2px; box-shadow: 0 1rem 1.6rem -1.2rem #0f2c5e77 }
+.dial { position: relative; width: 7.6rem; height: 7.6rem }
+.dial svg { width: 100%; height: 100% }
+.dial path { fill: none; stroke-width: 9; stroke: var(--todo) }
+.dial path.d { stroke: var(--pc) }
+.dial path.w { stroke: var(--s) }
+.dial path.v { animation: fade .3s both; animation-delay: calc(.15s + var(--k) * 18ms) }
+.dial > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
+.dial > div small { font-size: .58rem; color: var(--ink3); max-width: 4.6rem; line-height: 1.15 }
+.dial > div b { font: 700 1.05rem var(--disp); color: var(--c) }
+.dial > div span { font-size: .6rem; color: var(--ink2) }
+.dl .cap { text-align: center; line-height: 1.2 }
+.dl .cap b { font: 700 .92rem var(--disp) }
+.dl .cap span { display: block; font-size: .68rem; color: var(--ink2) }
+.dl .ci { width: 100%; font-size: .64rem; padding-top: .35rem; border-top: 1px dashed var(--line); gap: .15rem .4rem }
+
+/* ======== details: the project opens into the parts of every phase ======== */
+.ov { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 2rem }
+.ov[hidden] { display: none }
+.ov-bg { position: absolute; inset: 0; background: rgba(229, 236, 246, .78) }
+.dt { position: relative; width: min(66rem, 100%); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; background: #fff; border-radius: 1.4rem; box-shadow: 0 2.4rem 5rem -2rem #0f2c5e8c; transform-origin: 0 0 }
+.dt:focus { outline: none }
+.dt::before { content: ""; height: .4rem; background: var(--s); flex: none }
+.dt-in { padding: 1.1rem 1.5rem 1.3rem; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto }
+.dt-in > * { animation: up .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.12s + var(--k, 0) * 60ms) }
+.dt-hd { display: flex; align-items: center; gap: .8rem }
+.dt-hd h2 { margin: 0; font: 700 1.6rem var(--disp) }
+.dt-hd p { margin: 0; color: var(--ink2); font-size: .85rem }
+.dt-hd .x { margin-left: auto; width: 2.3rem; height: 2.3rem; border: 0; border-radius: 50%; background: #eef2f7; cursor: pointer; transition: transform .2s, background .2s }
+.dt-hd .x:hover { transform: rotate(90deg); background: #e2e8f1 }
+.cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .55rem }
+.col { border-radius: .9rem; background: #f6f8fb; padding: .6rem .6rem .7rem; animation: up .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.25s + var(--k) * 55ms) }
+.col.now { background: color-mix(in srgb, var(--s) 10%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--s) 45%, #fff) }
+.col > header { border-top: .3rem solid var(--pc); padding-top: .4rem; margin-bottom: .45rem }
+.col > header b { display: block; font: 650 .78rem/1.2 var(--disp) }
+.col > header span { font-size: .66rem; color: var(--ink3) }
+.col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem }
+.col li { display: flex; gap: .35rem; align-items: flex-start; font-size: .72rem; line-height: 1.2 }
+.col li i { flex: none; width: .85rem; height: .85rem; border-radius: 50%; margin-top: .05rem; background: var(--todo); display: grid; place-items: center; color: #fff; font-size: .55rem; font-style: normal; font-weight: 800 }
+.col li.d i { background: var(--pc) }
+.col li.w i { background: #fff; box-shadow: inset 0 0 0 2.5px var(--s) }
+.col li.w { font-weight: 650 }
+.col li small { display: block; color: var(--s); font-size: .62rem; font-weight: 700 }
+.dt-bot { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1.2rem; border-top: 1px solid var(--line); padding-top: .9rem }
+.dt-bot h3 { margin: 0 0 .55rem; font: 650 .85rem var(--disp) }
+.parts { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem }
+.parts > div { display: flex; align-items: center; gap: .7rem; padding: .7rem; border-radius: .9rem; background: #f6f8fb }
+.parts svg { width: 3.6rem; height: 3.6rem; transform: rotate(-90deg); flex: none }
+.parts circle { fill: none; stroke-width: 5 }
+.parts .v { stroke-dasharray: var(--len) 100; animation: draw 1s cubic-bezier(.2, .8, .2, 1) .45s both }
+.parts b { display: block; font: 700 1.25rem var(--disp) }
+.parts span { font-size: .72rem; color: var(--ink2) }
+.parts em { font-style: normal; color: var(--delayed); font-weight: 650 }
+.tl { display: flex; flex-direction: column; max-height: 9.5rem; overflow-y: auto; scrollbar-width: thin }
+.tl div { display: grid; grid-template-columns: 5.4rem 5.2rem 1fr auto; gap: .6rem; align-items: center; padding: .35rem .1rem; border-top: 1px solid var(--line); font-size: .76rem }
+.tl div:first-child { border-top: 0 }
+.tl .fl { font-weight: 650; color: var(--ink2) } .tl .fl.o { color: var(--delayed) }
+.tl .ty { font-size: .66rem; font-weight: 700; padding: .05rem .45rem; border-radius: .35rem; justify-self: start; background: #eef2f7; color: var(--ink2) }
+.tl .ty.c { background: #e6edf9; color: var(--brand) }
+.tl small { color: var(--ink3) }
+</style></head><body>
+<div class="aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="tb"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation"><nav><a>Overview</a><a class="on">Phases</a><a>Actions</a></nav><button class="login">Login</button></header>
+<main>
+  <div class="hd"><h1>Projects by phase</h1><div class="dsw" id="dsw"></div>
+    <div class="key"><span><i style="--c:#9fb0c8"></i>Part done (in the phase colour)</span><span><i style="--c:repeating-linear-gradient(135deg,#d9413f 0 3px,#f0a3a2 3px 6px)"></i>In progress (in the project's status colour)</span><span><i style="--c:var(--todo)"></i>Not started</span></div></div>
+  <div class="stage" id="stage"></div>
+</main>
+<div class="ov" id="ov" hidden><div class="ov-bg" data-close></div><article class="dt" id="dt" role="dialog" aria-modal="true" tabindex="-1"></article></div>
+<script src="../../js/data.js"></script>
+<script>
+/* The brief's parts inside each phase. Their status, and the part counts, are SAMPLE: worked out from each
+   project's current phase and % (data.js), since the real data has none yet. Tasks come from the Actions sample tasks. */
+const PH = [
+  { name: 'Customer Requirements', short: 'Req.', items: ['Machine spec', 'Customer product sample', 'Material sample', 'Requirement details', 'FAT spec'] },
+  { name: 'Design', short: 'Design', items: ['Mechanical', 'Electrical', 'Software', 'Manufacturing'] },
+  { name: 'EBOM to MBOM', short: 'BOM', items: ['BOM & Routing in ERP'] },
+  { name: 'Purchasing', short: 'Purch.', items: ['Parts availability'] },
+  { name: 'Production', short: 'Prod.', items: ['Base structure', 'Modules assembly', 'Integration & Wiring', 'Burn-run', 'Accuracy alignment'] },
+  { name: 'Quality & FAT', short: 'FAT', items: ['Buy-off', 'FAT report'] },
+  { name: 'Shipping', short: 'Ship', items: ['Customs documents', 'Packing', 'Delivery', 'Arrival'] },
+];
+const PC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];   // the Overview's phase colours
+// SAMPLE part counts: [critical available, critical total, independent available, independent total]
+const PARTS = { X2605: [14, 16, 118, 120], X2608: [5, 18, 62, 140], X2602: [12, 12, 95, 96], X2611: [0, 14, 0, 80], X2614: [2, 10, 10, 70],
+  X2609: [9, 11, 88, 90], X2615: [0, 8, 0, 50], X2617: [7, 12, 60, 85], X2612: [1, 15, 5, 100], X2606: [10, 10, 74, 76], X2598: [9, 9, 64, 64], X2601: [11, 11, 72, 72] };
+const ST = { ontrack: 'On track', risk: 'At risk', delayed: 'Delayed', shipped: 'Shipped' };
+const N = PH.length, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtY = iso => { const x = new Date(iso + 'T00:00'); return `${x.getDate()} ${MON[x.getMonth()]} ${x.getFullYear()}`; };
+
+const status = p => p.done >= N ? 'shipped' : p.status;
+// each part: 2 done, 1 in progress, 0 not started
+function parts(p, k) {
+  const n = PH[k].items.length;
+  if (k < p.done) return PH[k].items.map(() => 2);
+  if (k > p.done) return PH[k].items.map(() => 0);
+  const d = Math.min(n - 1, Math.floor(p.pct / 100 * n));
+  return PH[k].items.map((_, j) => j < d ? 2 : j === d ? 1 : 0);
+}
+const T = TASKS.map(([team, pic, disc, area, pid, phase, d, h, c, ok, t]) => ({ team, pic, area, pid, d, c: !!c, ok: !!ok, t }));
+function tasksOf(p) {
+  const L = T.filter(t => t.pid === p.id && !t.ok).sort((a, b) => a.d - b.d);
+  return { L, crit: L.filter(t => t.c), ind: L.filter(t => !t.c) };
+}
+const PRJ = PIPELINE.map(p => ({ ...p, st: status(p), parts: PARTS[p.id] || [0, 0, 0, 0], tk: tasksOf(p) }));
+const ATT = PRJ.filter(p => p.st === 'delayed' || p.st === 'risk').sort((a, b) => (a.st === b.st ? b.slip - a.slip : a.st === 'delayed' ? -1 : 1));
+const OK = PRJ.filter(p => p.st === 'ontrack'), SHIP = PRJ.filter(p => p.st === 'shipped');
+const slip = p => p.slip > 0 ? `+${p.slip}d` : p.slip < 0 ? `${p.slip}d` : 'on plan';
+const nowTxt = p => { if (p.done >= N) return 'Shipped'; const s = parts(p, p.done), d = s.filter(x => x === 2).length; return `<b>${PH[p.done].name}</b>, ${d} of ${s.length} parts done`; };
+
+/* ---- shared pieces ---- */
+let kk = 0;
+function ribbon(p) {
+  kk = 0;
+  return `<div class="rib">${PH.map((ph, k) => `<div style="--n:${Math.max(2, ph.items.length)};--pc:${PC[k]}">${parts(p, k).map(s => `<i class="${s === 2 ? 'd' : s === 1 ? 'w' : ''}" style="--k:${kk++}"></i>`).join('')}</div>`).join('')}</div>
+    <div class="rib-l">${PH.map((ph, k) => `<span style="--n:${Math.max(2, ph.items.length)}" class="${k === p.done ? 'now' : ''}">${ph.short}</span>`).join('')}</div>`;
+}
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+function partsBars(p) {
+  const [ca, ct, ia, it] = p.parts;
+  return `<div class="ci"><span>Critical</span><div class="mb"><i style="--w:${pct(ca, ct)}%;--b:#19499d"></i></div><b>${ca}/${ct}${ct - ca ? ` <em>−${ct - ca}</em>` : ''}</b>
+    <span>Independent</span><div class="mb"><i style="--w:${pct(ia, it)}%;--b:#8fb0e6"></i></div><b>${ia}/${it}${it - ia ? ` <em>−${it - ia}</em>` : ''}</b></div>`;
+}
+const dots = (L, b) => L.length ? `<div class="dots">${L.map((t, k) => `<i class="${t.d < 0 ? 'o' : ''}" style="--b:${b};--k:${k}" title="${esc(t.t)}"></i>`).join('')}</div>` : '<div class="dots"><span class="none">none open</span></div>';
+function taskDots(p) {
+  const { crit, ind } = p.tk, o = L => L.filter(t => t.d < 0).length;
+  return `<div class="ci"><span>Critical</span>${dots(crit, '#19499d')}<b>${crit.length}${o(crit) ? ` <em>${o(crit)} late</em>` : ''}</b>
+    <span>Independent</span>${dots(ind, '#8fb0e6')}<b>${ind.length}${o(ind) ? ` <em>${o(ind)} late</em>` : ''}</b></div>`;
+}
+function mini(a, b, col) {
+  const v = pct(a, b);
+  return `<span class="mini"><svg viewBox="0 0 40 40"><circle r="15.9" cx="20" cy="20" stroke="#edf1f6"/><circle class="v" r="15.9" cx="20" cy="20" pathLength="100" stroke="${col}" style="--len:${v}"/></svg>${a}/${b}</span>`;
+}
+
+/* ======== the three designs ======== */
+const DES = [
+  { name: 'Two lanes', render(el) {
+    const card = (p, k) => `<button class="pc s-${p.st}" data-id="${p.id}" style="--k:${k}">
+        <header><b>${p.id}</b><span>${esc(p.cust)} · ${esc(p.pm)}</span><span class="chip">${ST[p.st]}</span><span class="slip">${slip(p)}</span></header>
+        <div>${ribbon(p)}</div><div class="now">${nowTxt(p)}</div>
+        <div class="two"><div><h4>Parts available</h4>${partsBars(p)}</div><div><h4>Open tasks</h4>${taskDots(p)}</div></div></button>`;
+    const nd = ATT.filter(p => p.st === 'delayed').length;
+    el.innerHTML = `<div class="A">
+      <section class="glass lane att"><header><b>${ATT.length}</b><h2>Need attention</h2><span>${nd} delayed, ${ATT.length - nd} at risk. Most late first.</span></header><div>${ATT.map(card).join('')}</div></section>
+      <section class="glass lane ok"><header><b>${OK.length}</b><h2>On track</h2></header><div>${OK.map((p, k) => card(p, k + ATT.length)).join('')}</div>
+        <p class="shipped">Shipped: ${SHIP.map(p => `<b>${p.id}</b> ${fmtY(p.forecast)}`).join(', ')}</p></section></div>`;
+  } },
+  { name: 'Matrix', render(el) {
+    let k = 0;
+    const row = p => { const [ca, ct, ia, it] = p.parts, { crit, ind } = p.tk, o = L => L.filter(t => t.d < 0).length;
+      let j = 0;
+      return `<tr class="row s-${p.st}" data-id="${p.id}" style="--k:${k++}"><td class="pj"><b>${p.id}</b><span>${esc(p.cust)}</span><span class="slip">${slip(p)}</span></td>
+        ${PH.map((ph, q) => { const s = parts(p, q), one = s.length === 1;
+          return `<td><div class="cell${q === p.done ? ' now' : ''}${one ? ' one' : ''}" style="--pc:${PC[q]};--p:${p.pct}%" title="${esc(ph.name)}: ${ph.items.map((it, i) => it + (s[i] === 2 ? ' ✓' : s[i] === 1 ? ' (in progress)' : '')).join(', ')}">${s.map(x => `<i class="${x === 2 ? 'd' : x === 1 ? 'w' : ''}" style="--k:${k * 6 + j++}"></i>`).join('')}</div></td>`; }).join('')}
+        <td class="num first">${mini(ca, ct, '#19499d')}</td><td class="num">${mini(ia, it, '#8fb0e6')}</td>
+        <td class="num first">${crit.length}${o(crit) ? ` <em>· ${o(crit)} late</em>` : ''}</td><td class="num">${ind.length}${o(ind) ? ` <em>· ${o(ind)} late</em>` : ''}</td></tr>`; };
+    const nd = ATT.filter(p => p.st === 'delayed').length;
+    el.innerHTML = `<div class="B glass"><div class="mx"><table>
+      <thead><tr><th rowspan="2">Project</th>${PH.map((ph, q) => `<th class="ph" rowspan="2" style="--pc:${PC[q]}" title="${esc(ph.items.join(', '))}"><b></b>${ph.name}<small>${ph.items.length} part${ph.items.length > 1 ? 's' : ''}</small></th>`).join('')}
+        <th class="grp" colspan="2">Parts available</th><th class="grp" colspan="2">Open tasks</th></tr>
+        <tr><th class="sub grp">Critical</th><th class="sub">Independent</th><th class="sub grp">Critical</th><th class="sub">Independent</th></tr></thead>
+      <tbody><tr class="band att"><td colspan="12"><b>${ATT.length}</b>Need attention<span>${nd} delayed, ${ATT.length - nd} at risk</span></td></tr>${ATT.map(row).join('')}
+        <tr class="band ok"><td colspan="12"><b>${OK.length}</b>On track<span>Shipped: ${SHIP.map(p => p.id).join(', ')}</span></td></tr>${OK.map(row).join('')}</tbody></table></div></div>`;
+  } },
+  { name: 'Dials', render(el) {
+    const R = 38, C = 50, gapP = 5, gapI = 1.6;
+    const pt = (a, r) => [C + r * Math.sin(a * Math.PI / 180), C - r * Math.cos(a * Math.PI / 180)];
+    const arc = (a0, a1) => { const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R); return `M${x0.toFixed(2)},${y0.toFixed(2)}A${R},${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`; };
+    const dial = p => { const span = (360 - N * gapP) / N; let a = gapP / 2, q = 0;
+      const segs = PH.map((ph, k) => { const s = parts(p, k), w = (span - (s.length - 1) * gapI) / s.length;
+        const out = s.map(x => { const d = arc(a, a + w); a += w + gapI; return `<path class="v ${x === 2 ? 'd' : x === 1 ? 'w' : ''}" d="${d}" style="--pc:${PC[k]};--k:${q++}"/>`; }).join('');
+        a += gapP - gapI; return out; }).join('');
+      const cur = p.done >= N ? null : parts(p, p.done);
+      return `<div class="dial"><svg viewBox="0 0 100 100">${segs}</svg><div>${cur ? `<small>${PH[p.done].name}</small><b>${cur.filter(x => x === 2).length}/${cur.length}</b><span>parts done</span>` : '<b>Shipped</b>'}</div></div>`; };
+    const card = (p, k) => { const [ca, ct, ia, it] = p.parts, { crit, ind } = p.tk;
+      return `<button class="dl s-${p.st}" data-id="${p.id}" style="--k:${k}">${dial(p)}<div class="cap"><b>${p.id}</b> <span class="chip">${ST[p.st]}</span><span>${esc(p.cust)} · ${slip(p)}</span></div>
+        <div class="ci"><span>Parts</span><span>critical <b>${ca}/${ct}</b></span><span>indep. <b>${ia}/${it}</b></span>
+          <span>Tasks</span><span>critical <b>${crit.length}</b></span><span>indep. <b>${ind.length}</b></span></div></button>`; };
+    const nd = ATT.filter(p => p.st === 'delayed').length;
+    el.innerHTML = `<div class="C">
+      <section class="glass lane att"><header><b>${ATT.length}</b><h2>Need attention</h2><span>${nd} delayed, ${ATT.length - nd} at risk</span></header><div>${ATT.map(card).join('')}</div></section>
+      <section class="glass lane ok"><header><b>${OK.length}</b><h2>On track</h2></header><div>${OK.map((p, k) => card(p, k + ATT.length)).join('')}</div>
+        <p class="shipped">Shipped: ${SHIP.map(p => `<b>${p.id}</b>`).join(', ')}</p></section></div>`;
+    el.querySelectorAll('.dl .ci').forEach(x => x.style.gridTemplateColumns = 'auto 1fr 1fr');
+  } },
+];
+
+/* ---- the details: the parts of every phase, parts available and open tasks ---- */
+const ov = document.getElementById('ov'), dt = document.getElementById('dt');
+function detail(p) {
+  const [ca, ct, ia, it] = p.parts;
+  const ring = (a, b, col, label) => `<div><svg viewBox="0 0 40 40"><circle r="15.9" cx="20" cy="20" stroke="#edf1f6"/><circle class="v" r="15.9" cx="20" cy="20" pathLength="100" stroke="${col}" style="--len:${pct(a, b)}"/></svg>
+    <div><b>${a} of ${b}</b><span>${label} available${b - a ? `<br><em>${b - a} still to come</em>` : ''}</span></div></div>`;
+  const flag = t => t.d < 0 ? `<span class="fl o">${-t.d}d overdue</span>` : t.d === 0 ? '<span class="fl">Due today</span>' : `<span class="fl">Due in ${t.d}d</span>`;
+  const L = [...p.tk.crit, ...p.tk.ind];
+  dt.className = `dt s-${p.st}`;
+  dt.innerHTML = `<div class="dt-in">
+    <header class="dt-hd" style="--k:0"><div><h2>${p.id} <span class="chip">${ST[p.st]}</span></h2><p>${esc(p.cust)} · PM ${esc(p.pm)} · forecast delivery ${fmtY(p.forecast)}, ${p.slip > 0 ? p.slip + ' days late' : p.slip < 0 ? -p.slip + ' days early' : 'on plan'}</p></div><button class="x" data-close aria-label="Close">✕</button></header>
+    <div class="cols" style="--k:1">${PH.map((ph, k) => { const s = parts(p, k), d = s.filter(x => x === 2).length;
+      return `<section class="col${k === p.done ? ' now' : ''}" style="--pc:${PC[k]};--k:${k}"><header><b>${ph.name}</b><span>${d} of ${s.length} done</span></header>
+        <ul>${ph.items.map((it, j) => `<li class="${s[j] === 2 ? 'd' : s[j] === 1 ? 'w' : ''}"><i>${s[j] === 2 ? '✓' : ''}</i><span>${esc(it)}${s[j] === 1 ? `<small>In progress${s.length === 1 ? ', ' + p.pct + '%' : ''}</small>` : ''}</span></li>`).join('')}</ul></section>`; }).join('')}</div>
+    <div class="dt-bot" style="--k:2"><div><h3>Parts available</h3><div class="parts">${ring(ca, ct, '#19499d', 'Critical parts')}${ring(ia, it, '#8fb0e6', 'Independent parts')}</div></div>
+      <div><h3>Open tasks: ${p.tk.crit.length} critical, ${p.tk.ind.length} independent</h3><div class="tl">${L.map(t => `<div>${flag(t)}<span class="ty ${t.c ? 'c' : ''}">${t.c ? 'Critical' : 'Independent'}</span><span>${esc(t.t)}</span><small>${esc(t.pic)} · ${esc(t.team)}</small></div>`).join('') || '<p class="muted">No open tasks.</p>'}</div></div></div></div>`;
+}
+let src = null;
+function open(id, el) {
+  const p = PRJ.find(x => x.id === id); if (!p) return;
+  detail(p); ov.hidden = false; src = el;
+  const r0 = el.getBoundingClientRect(), r1 = dt.getBoundingClientRect();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dt.animate([{ transform: `translate(${r0.left - r1.left}px,${r0.top - r1.top}px) scale(${r0.width / r1.width},${r0.height / r1.height})`, opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.2,.9,.25,1)' });
+    ov.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 });
+  }
+  el.style.visibility = 'hidden'; dt.focus({ preventScroll: true });
+}
+function close() {
+  if (ov.hidden) return;
+  const r1 = dt.getBoundingClientRect(), r0 = src.getBoundingClientRect();
+  const done = () => { ov.hidden = true; src.style.visibility = ''; dt.innerHTML = ''; };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  dt.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+  ov.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
+  const a = dt.animate([{ transform: 'none' }, { transform: `translate(${r0.left - r1.left}px,${r0.top - r1.top}px) scale(${r0.width / r1.width},${r0.height / r1.height})` }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
+  a.onfinish = () => { done(); a.cancel(); ov.firstElementChild.getAnimations().forEach(x => x.cancel()); };
+}
+ov.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+/* ---- wiring ---- */
+const stage = document.getElementById('stage');
+let design = Math.min(2, +(location.hash.slice(1) || 0)) || 0;
+document.getElementById('dsw').innerHTML = DES.map((d, i) => `<button data-d="${i}" aria-pressed="${i === design}"><span>${i + 1}</span>${d.name}</button>`).join('');
+document.getElementById('dsw').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; design = +b.dataset.d;
+  document.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); DES[design].render(stage); history.replaceState(null, '', '#' + design); });
+stage.addEventListener('click', e => { const c = e.target.closest('[data-id]'); if (c) open(c.dataset.id, c); });
+DES[design].render(stage);
+</script>
+</body></html>

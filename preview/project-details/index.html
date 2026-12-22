@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project details: three designs</title>
+<style>
+:root {
+  --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa; --line: #e5eaf1; --brand: #19499d; --orange: #f69320;
+  --delayed: #d9413f; --risk: #e49a1b; --ontrack: #2a9d5c; --todo: #e6ebf2;
+  --open: #19499d; --over: #d9413f; --done: #2a9d5c;
+  --disp: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+}
+* { box-sizing: border-box }
+html { font-size: clamp(12px, min(1.02vw, 1.9vh), 22px) }
+html, body { margin: 0; height: 100% }
+body { color: var(--ink); line-height: 1.35; display: flex; flex-direction: column; overflow: hidden; background: #eef2f8 }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+@keyframes up { from { opacity: 0; transform: translateY(.7rem) } }
+@keyframes grow { from { transform: scaleX(0) } }
+@keyframes growY { from { transform: scaleY(0) } }
+@keyframes pop { from { opacity: 0; transform: scale(.3) } }
+@keyframes draw { from { stroke-dasharray: 0 100 } }
+@keyframes fade { from { opacity: 0 } }
+.aur { position: fixed; inset: -10%; z-index: 0; pointer-events: none; opacity: .8 }
+.aur i { position: absolute; margin: -60px; padding: 60px; border-radius: 50%; background: radial-gradient(closest-side, var(--c) 55%, transparent); animation: drift 24s ease-in-out infinite alternate }
+.aur i:nth-child(1) { left: 6%; top: 14%; width: 40vw; height: 40vw; --c: #b3c7ef }
+.aur i:nth-child(2) { left: 55%; top: 2%; width: 34vw; height: 30vw; --c: #ffcf9e; animation-delay: -6s }
+.aur i:nth-child(3) { left: 62%; top: 50%; width: 36vw; height: 34vw; --c: #bfd0f2; animation-delay: -12s }
+.aur i:nth-child(4) { left: 20%; top: 60%; width: 30vw; height: 28vw; --c: #fed5ad; animation-delay: -3s }
+@keyframes drift { to { transform: translate(6vw, -4vh) scale(1.12) } }
+body > * { position: relative; z-index: 1 }
+
+.tb { flex: none; display: flex; align-items: center; margin: 1rem 2.4rem 0; padding: .5rem .6rem .5rem 1.5rem; background: #fff; border-radius: 999px; box-shadow: 0 10px 30px -18px rgba(15, 44, 94, .45) }
+.tb img { height: 1.9rem }
+.tb nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: .3rem }
+.tb nav a { padding: .42rem 1.1rem; border-radius: 999px; color: var(--ink2) }
+.tb nav a.on { background: #eaf0f9; color: var(--ink); font-weight: 600 }
+.tb .login { margin-left: auto; border: 0; background: var(--brand); color: #fff; font-weight: 600; padding: .5rem 1.3rem; border-radius: 999px }
+
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .7rem; padding: .9rem 2.6rem 1.1rem }
+.hd { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap }
+.back { border: 0; background: #fff; border-radius: 999px; padding: .38rem 1rem .38rem .75rem; cursor: pointer; font-weight: 600; color: var(--ink2); box-shadow: 0 .5rem 1.2rem -.9rem #0f2c5e66; transition: translate .2s }
+.back:hover { translate: -.15rem 0; color: var(--ink) }
+.dsw { display: flex; gap: .3rem; background: #fff; border-radius: 999px; padding: .22rem; box-shadow: 0 .5rem 1.2rem -.9rem #0f2c5e66 }
+.dsw button { border: 0; background: none; border-radius: 999px; padding: .36rem .95rem; cursor: pointer; color: var(--ink2) }
+.dsw button[aria-pressed="true"] { background: var(--ink); color: #fff }
+.dsw button span { opacity: .55; margin-right: .3rem }
+.smp { margin-left: auto; background: #fdebd5; color: #a35a00; font-size: .74rem; font-weight: 650; border-radius: 999px; padding: .2rem .8rem }
+.pick { display: flex; gap: .3rem; flex-wrap: wrap; align-items: center }
+.pick > span { font-size: .74rem; color: var(--ink3); margin-right: .3rem }
+.pick button { border: 0; background: rgba(255, 255, 255, .7); border-radius: 999px; padding: .2rem .7rem .2rem .55rem; font-size: .74rem; cursor: pointer; color: var(--ink2); display: flex; align-items: center; gap: .35rem; transition: background .2s }
+.pick button i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--s) }
+.pick button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 .4rem 1rem -.7rem #0f2c5e88 }
+.s-delayed { --c: #ab2226; --t: #f6d5d7; --s: var(--delayed) } .s-risk { --c: #8f5c00; --t: #f5e4c3; --s: var(--risk) } .s-ontrack, .s-shipped { --c: #0b7a20; --t: #d3ecd8; --s: var(--ontrack) }
+.chip { display: inline-block; font: 700 .7rem var(--disp); padding: .12rem .6rem; border-radius: 999px; background: var(--t); color: var(--c); white-space: nowrap; vertical-align: middle }
+.muted { color: var(--ink3) }
+.glass { background: rgba(255, 255, 255, .88); border: 1px solid #fff; border-radius: 1.2rem; box-shadow: 0 1.8rem 3rem -2.4rem #0f2c5e80 }
+.card { padding: .85rem 1rem 1rem; min-height: 0; display: flex; flex-direction: column; gap: .55rem; animation: up .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 80ms) }
+.card > h2 { margin: 0; font: 650 .95rem var(--disp); display: flex; align-items: baseline; gap: .6rem }
+.card > h2 small { font: 400 .72rem var(--disp); color: var(--ink3) }
+.card > h2 .g-key, .card > h2 .r-key { margin-left: auto; font: 400 .66rem var(--disp); gap: .8rem }
+.card > .body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin }
+
+/* ---- the project header: customer and machine first ---- */
+.pj-hd { display: flex; align-items: center; gap: 1.6rem; padding: .7rem 1.2rem; animation: up .45s cubic-bezier(.2, .8, .2, 1) both }
+.pj-hd .id h1 { margin: 0; font: 700 1.75rem/1.05 var(--disp); letter-spacing: -.02em; display: flex; align-items: center; gap: .6rem }
+.pj-hd .id p { margin: .2rem 0 0; font-size: .8rem; color: var(--ink2) }
+.pj-hd .id p b { color: var(--ink); font-weight: 650 }
+.kv { display: flex; gap: 1.6rem; margin-left: auto }
+.kv > div { display: flex; flex-direction: column; gap: .1rem; padding-left: .9rem; border-left: 1px solid var(--line) }
+.kv span { font-size: .68rem; color: var(--ink3) }
+.kv b { font: 650 1rem var(--disp) }
+.kv em { font-style: normal; font-size: .72rem; font-weight: 700; color: var(--c) }
+.kv em.over { color: var(--delayed) }
+
+/* ---- Gantt: plan as a thin grey baseline, forecast as the phase-coloured bar ---- */
+.gantt { position: relative; --lw: 12.2rem; --xw: 0rem; font-size: .76rem }
+.g-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--lw) + var(--xw)); right: .6rem; pointer-events: none }
+.g-grid > i { position: absolute; top: 1.3rem; bottom: 0; border-left: 1px dashed #dde4ee }
+.g-grid > i span { position: absolute; top: -1.25rem; left: .3rem; font-size: .66rem; color: var(--ink3); white-space: nowrap; font-style: normal }
+.g-grid .today { position: absolute; top: 1.1rem; bottom: 0; width: 2px; margin-left: -1px; background: var(--orange); transform-origin: top; animation: growY .7s cubic-bezier(.2, .8, .2, 1) .2s both; z-index: 2 }
+.g-grid .today span { position: absolute; top: -1.15rem; left: 50%; transform: translateX(-50%); font: 700 .62rem var(--disp); color: #fff; background: var(--orange); padding: .02rem .4rem; border-radius: 999px; white-space: nowrap }
+.g-hd, .g-row, .g-prow, .g-del { display: flex; align-items: center }
+.g-hd { height: 1.5rem; font-size: .66rem; color: var(--ink3) }
+.g-hd > span:first-child { width: var(--lw); flex: none }
+.g-lb { width: var(--lw); flex: none; display: flex; align-items: center; gap: .4rem; border: 0; background: none; padding: 0 .5rem 0 0; height: 2rem; text-align: left; cursor: pointer; min-width: 0 }
+.g-lb .chev { width: .9rem; flex: none; font-style: normal; color: var(--ink3); transition: rotate .25s; font-size: .7rem }
+.g-lb .chev::before { content: "›" ; font-size: 1rem; line-height: 1 }
+.g-lb[aria-expanded="true"] .chev { rotate: 90deg }
+.g-lb .sq { width: .7rem; height: .7rem; border-radius: .2rem; background: var(--pc); flex: none }
+.g-lb span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600 }
+.g-lb small { color: var(--ink3); font-variant-numeric: tabular-nums }
+.g-row.n .g-lb span { color: var(--ink) } .g-row.t .g-lb span { color: var(--ink2); font-weight: 500 }
+.g-x { width: var(--xw); flex: none; align-self: stretch }
+.g-tk { position: relative; flex: 1; height: 2rem; margin-right: .6rem }
+.g-row { border-radius: .5rem; transition: opacity .3s, background .3s }
+.g-row:hover { background: #f3f6fa }
+.g-row.dim { opacity: .28 }
+.g-tk .pl { position: absolute; top: 1.45rem; height: .22rem; border-radius: 999px; background: #b9c3d3; transform-origin: left; animation: grow .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--k) * 60ms) }
+.g-tk .fc { position: absolute; top: .35rem; height: .95rem; border-radius: .3rem; background: color-mix(in srgb, var(--pc) 26%, #fff); overflow: hidden; transform-origin: left; animation: grow .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.25s + var(--k) * 70ms); cursor: default }
+.g-row.d .fc { background: var(--pc) }
+.g-row.n .fc { box-shadow: inset 0 0 0 2px var(--s) }
+.g-row.n .fc i { position: absolute; inset: 0 auto 0 0; background: var(--pc); transform-origin: left; animation: grow .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.6s + var(--k) * 70ms) }
+.rl { font: 800 .6rem/1 var(--disp); font-style: normal; padding: .18rem .3rem; border-radius: .3rem; flex: none; animation: pop .3s cubic-bezier(.3, 1.5, .5, 1) both }
+/* parts under a phase, opened from its label */
+.g-parts { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1) }
+.g-parts.open { grid-template-rows: 1fr }
+.g-parts > div { overflow: hidden; min-height: 0 }
+.g-prow { height: 1.55rem }
+.g-prow .g-lb { height: 1.55rem; padding-left: 1.3rem; cursor: default; font-size: .7rem }
+.g-prow .g-lb span { font-weight: 500; color: var(--ink2) }
+.g-prow .g-lb .st { width: .7rem; height: .7rem; border-radius: 50%; flex: none; background: var(--todo) }
+.g-prow.d .g-lb .st { background: var(--pc) } .g-prow.w .g-lb .st { background: #fff; box-shadow: inset 0 0 0 2.5px var(--s) }
+.g-prow .g-tk { height: 1.55rem }
+.g-prow .g-tk b { position: absolute; top: .45rem; height: .6rem; border-radius: .2rem; background: color-mix(in srgb, var(--pc) 22%, #fff) }
+.g-prow.d .g-tk b { background: var(--pc) }
+.g-prow.w .g-tk b { background: repeating-linear-gradient(135deg, var(--pc) 0 3px, color-mix(in srgb, var(--pc) 45%, #fff) 3px 6px) }
+.g-parts.open .g-prow { animation: up .35s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--j) * 40ms) }
+/* delivery: planned against forecast */
+.g-del { height: 2.2rem; border-top: 1px solid var(--line); margin-top: .2rem }
+.g-del .g-lb { cursor: default; font-weight: 650 }
+.g-del .dm { position: absolute; z-index: 3; top: 50%; width: .75rem; height: .75rem; margin: -.375rem 0 0 -.375rem; rotate: 45deg; border-radius: .15rem; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) both }
+.g-del .dm.p { background: #fff; box-shadow: inset 0 0 0 2px #8b97aa; animation-delay: .9s }
+.g-del .dm.f { background: var(--s); animation-delay: 1.1s }
+.g-del .ln { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--s); transform-origin: left; animation: grow .5s ease 1s both }
+.g-del .lab { position: absolute; z-index: 3; top: 50%; transform: translate(-100%, -50%); margin-left: -.7rem; padding: .1rem .5rem; background: #fff; border-radius: 999px; box-shadow: 0 0 0 1px var(--line); white-space: nowrap; font-size: .7rem; color: var(--ink2); animation: fade .4s 1.2s both }
+.g-del .lab b { color: var(--c) }
+.g-key { display: flex; gap: 1rem; font-size: .68rem; color: var(--ink2); flex-wrap: wrap; align-items: center }
+.g-key i { display: inline-block; vertical-align: -.1rem; margin-right: .3rem }
+.g-key .k1 { width: 1.2rem; height: .55rem; border-radius: .15rem; background: #5470c6 }
+.g-key .k2 { width: 1.2rem; height: .22rem; border-radius: 999px; background: #b9c3d3; vertical-align: .1rem }
+.g-key .k3 { width: 1.2rem; height: .55rem; border-radius: .15rem; background: #dfe5f3; box-shadow: inset 0 0 0 2px var(--delayed) }
+.g-key .k4 { width: 2px; height: .8rem; background: var(--orange) }
+
+/* ---- RACI ---- */
+.r-R { background: var(--ink); color: #fff } .r-A { background: var(--orange); color: #fff }
+.r-AR { background: linear-gradient(90deg, var(--orange) 50%, var(--ink) 50%); color: #fff }
+.r-C { background: #dfe8f6; color: var(--brand) } .r-I { background: #fff; color: var(--ink3); box-shadow: inset 0 0 0 1px #d4dbe6 }
+.rc { width: 100%; border-collapse: separate; border-spacing: 0 2px; font-size: .74rem }
+.rc th, .rc td { padding: 0; height: 1.85rem }
+.rc thead th { font: 600 .66rem/1.15 var(--disp); color: var(--ink2); vertical-align: bottom; padding-bottom: .3rem; cursor: pointer }
+.rc thead th i { display: block; width: 1.4rem; height: .25rem; border-radius: 999px; background: var(--tc); margin: 0 auto .3rem }
+.rc thead th small { display: block; font: 400 .6rem var(--disp); color: var(--ink3); margin-top: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 5rem; margin-inline: auto }
+.rc tbody th { text-align: left; font-weight: 600; white-space: nowrap; padding-right: .6rem }
+.rc tbody th span { display: inline-block; width: .3rem; height: 1rem; border-radius: 999px; background: var(--pc); margin-right: .5rem; vertical-align: middle }
+.rc tbody tr.now th { color: var(--ink) } .rc tbody tr.now th::after { content: "now"; margin-left: .4rem; font: 700 .6rem var(--disp); color: var(--c); background: var(--t); padding: .05rem .4rem; border-radius: 999px }
+.rc td { text-align: center; transition: background .25s, opacity .25s }
+.rc td b, .rx b { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.4rem; padding: 0 .25rem; border-radius: .4rem; font: 800 .7rem var(--disp); animation: pop .35s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.3s + var(--q) * 14ms); cursor: default }
+.rc th[data-team], .rc td[data-team] { width: calc((100% - 11rem) / 7) }
+.lensed .rc [data-team]:not(.on) { opacity: .3 }
+.rc td.on, .rc th.on { background: color-mix(in srgb, var(--tc) 10%, #fff) }
+.rc thead th.on { border-radius: .6rem .6rem 0 0 }
+.r-key { display: flex; gap: .9rem; font-size: .68rem; color: var(--ink2); flex-wrap: wrap }
+.r-key b { display: inline-grid; place-items: center; min-width: 1.15rem; height: 1rem; border-radius: .3rem; font: 800 .6rem var(--disp); margin-right: .3rem }
+
+/* ---- tasks by team ---- */
+.tt-rows { display: flex; flex-direction: column; gap: .15rem }
+.tt-row { display: grid; grid-template-columns: 7.4rem 1fr auto; gap: .7rem; align-items: center; border: 0; background: none; padding: .3rem .4rem; border-radius: .6rem; cursor: pointer; text-align: left; font-size: .74rem; transition: background .2s, opacity .25s; animation: up .4s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.2s + var(--k) * 45ms) }
+.tt-row:hover { background: #f1f4f9 }
+.tt-row.on { background: color-mix(in srgb, var(--tc) 12%, #fff) }
+.lensed .tt-row:not(.on) { opacity: .45 }
+.tt-row .nm { display: flex; align-items: center; gap: .45rem; font-weight: 600; white-space: nowrap; overflow: hidden }
+.tt-row .nm i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--tc); flex: none }
+.stk { display: flex; gap: 2px; height: .75rem }
+.stk i { flex: 0 0 var(--w); border-radius: .2rem; transform-origin: left; animation: grow .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.35s + var(--k) * 45ms) }
+.stk .o, .key3 .o { background: var(--over) } .stk .p, .key3 .p { background: var(--open) } .stk .d, .key3 .d { background: var(--done) }
+.stk:empty::before { content: "No tasks"; font-size: .66rem; color: var(--ink3); line-height: .75rem }
+.tt-row .n { font-size: .7rem; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums }
+.tt-row .n b { color: var(--over) }
+.key3 { display: flex; gap: .9rem; font-size: .68rem; color: var(--ink2) }
+.key3 i { display: inline-block; width: .6rem; height: .6rem; border-radius: .15rem; margin-right: .3rem; vertical-align: -.05rem }
+/* the task list */
+.tl { display: flex; flex-direction: column }
+.tl > h3 { margin: .2rem 0 .3rem; font: 650 .78rem var(--disp); color: var(--ink2) }
+.tk { display: grid; grid-template-columns: 5.6rem 1fr auto; gap: .6rem; align-items: center; padding: .38rem .2rem; border-top: 1px solid var(--line); font-size: .74rem; animation: up .35s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k) * 35ms) }
+.tk .fl { font-weight: 650; color: var(--open); font-size: .7rem; display: flex; align-items: center; gap: .35rem; white-space: nowrap }
+.tk .fl::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; flex: none }
+.tk.o .fl { color: var(--over) } .tk.ok .fl { color: var(--done) }
+.tk.ok .tt { color: var(--ink3); text-decoration: line-through; text-decoration-color: #c5cdd9 }
+.tk .tt em { font-style: normal; font-size: .6rem; font-weight: 700; color: var(--brand); background: #e6edf9; padding: .02rem .4rem; border-radius: .3rem; margin-left: .4rem }
+.tk small { color: var(--ink3); white-space: nowrap; display: flex; align-items: center; gap: .35rem }
+.tk small i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--tc) }
+
+/* ======== 1 · Stacked: the timeline across the top, who and what below ======== */
+.D1 { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: .8rem; height: 100% }
+.D1 .gcard { grid-column: 1; grid-row: 1 } .D1 .rcard { grid-column: 1; grid-row: 2 } .D1 .tcard { grid-column: 2; grid-row: 1 / span 2 }
+.D1 .gcard .body { overflow: visible }
+.D1 .g-row .g-lb, .D1 .g-row .g-tk { height: 1.5rem } .D1 .g-tk .pl { top: 1.12rem } .D1 .g-tk .fc { top: .22rem; height: .8rem } .D1 .g-del { height: 1.8rem }
+.D1 .rc th, .D1 .rc td { height: 1.42rem } .D1 .rc td b { height: 1.2rem }
+.D1 .card { gap: .4rem; padding: .75rem 1rem .8rem }
+.D1 .rcard .rc thead th small { display: none }
+.D1 .tcard .body { display: flex; flex-direction: column; gap: .5rem }
+
+/* ======== 2 · One grid: RACI and Gantt share the phase rows; tasks sit under each team's column ======== */
+.D2 { height: 100%; padding: .8rem 1rem .9rem; display: flex; flex-direction: column; gap: .4rem; overflow-y: auto; scrollbar-width: thin; animation: up .5s cubic-bezier(.2, .8, .2, 1) both }
+.D2 .gantt { --lw: 11.8rem; --xw: 30.8rem }
+.D2 .g-x { display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; justify-items: center; margin-right: 1rem; transition: background .25s }
+.D2 .g-hd { height: 3.2rem; align-items: flex-end }
+.D2 .g-hd .g-x { align-self: stretch; align-items: end }
+.D2 .g-grid > i, .D2 .g-grid .today { top: 3.4rem }
+.D2 .g-grid > i span { top: -1.3rem } .D2 .g-grid .today span { top: -1.2rem }
+.D2 .g-row .g-x > *, .D2 .g-hd .g-x > * { transition: opacity .25s }
+.D2 .g-row .g-x > span, .D2 .g-hd .g-x > button, .D2 .g-x > i { width: 100%; height: 100%; display: grid; place-items: center }
+.th-t { border: 0; background: none; cursor: pointer; font: 600 .64rem/1.15 var(--disp); color: var(--ink2); padding: 0 .1rem .3rem; border-radius: .6rem .6rem 0 0; text-align: center }
+.th-t i { display: block; width: 1.3rem; height: .25rem; border-radius: 999px; background: var(--tc); margin: 0 auto .3rem }
+.th-t.on, .D2 .g-x > span.on { background: color-mix(in srgb, var(--tc) 11%, #fff) }
+.lensed .D2 .g-x > :not(.on) { opacity: .3 }
+.D2 .g-x b { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.4rem; padding: 0 .25rem; border-radius: .4rem; font: 800 .7rem var(--disp); animation: pop .35s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.3s + var(--q) * 14ms) }
+.d2-foot { display: flex; border-top: 1px solid var(--line); padding-top: .5rem; flex: 1; min-height: 10rem }
+.d2-foot > .lbl { width: 11.8rem; flex: none; display: flex; flex-direction: column; gap: .5rem; font-size: .72rem }
+.d2-foot > .lbl h3 { margin: 0; font: 650 .9rem var(--disp) }
+.d2-foot > .lbl .key3 { flex-direction: column; gap: .3rem }
+.d2-foot > .lbl .r-key { flex-direction: column; gap: .25rem; margin-top: auto }
+.cols7 { width: 30.8rem; flex: none; display: grid; grid-template-columns: repeat(7, 1fr); margin-right: 1rem; align-items: end }
+.vb { border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .3rem 0 .2rem; border-radius: 0 0 .6rem .6rem; height: 100%; justify-content: flex-end; transition: background .25s, opacity .25s }
+.vb.on { background: color-mix(in srgb, var(--tc) 11%, #fff) }
+.lensed .vb:not(.on) { opacity: .35 }
+.vb .col { display: flex; flex-direction: column-reverse; gap: 2px; width: 1.3rem; height: 6.5rem; justify-content: flex-start }
+.vb .col i { flex: 0 0 var(--h); border-radius: .2rem; transform-origin: bottom; animation: growY .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.5s + var(--k) * 50ms) }
+.vb .col .o { background: var(--over) } .vb .col .p { background: var(--open) } .vb .col .d { background: var(--done) }
+.vb b { font: 700 .95rem var(--disp) }
+.vb small { font-size: .6rem; color: var(--ink3); white-space: nowrap }
+.vb small em { font-style: normal; color: var(--over); font-weight: 700 }
+.d2-foot .tl { flex: 1; min-width: 0; overflow-y: auto; scrollbar-width: thin; padding-right: .3rem }
+
+/* ======== 3 · Team lens: pick a team, see its part in the timeline ======== */
+.D3 { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .8rem; height: 100% }
+.D3 .g-row .g-lb, .D3 .g-row .g-tk { height: 2.55rem } .D3 .g-tk .pl { top: 1.8rem } .D3 .g-tk .fc { top: .6rem; height: 1rem }
+.tiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .55rem }
+.tile { border: 0; background: rgba(255, 255, 255, .88); border-radius: 1rem; padding: .55rem .6rem; display: flex; align-items: center; gap: .55rem; cursor: pointer; text-align: left; box-shadow: 0 1rem 2rem -1.6rem #0f2c5e80; position: relative; overflow: hidden; transition: translate .25s, box-shadow .25s, background .25s; animation: up .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k) * 50ms) }
+.tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .28rem; background: var(--tc) }
+.tile:hover { translate: 0 -.15rem }
+.tile[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 2px var(--tc), 0 1.2rem 2rem -1.4rem #0f2c5e99 }
+.tile svg { width: 2.6rem; height: 2.6rem; flex: none; transform: rotate(-90deg) }
+.tile circle { fill: none; stroke-width: 5.5 }
+.tile .sg { animation: draw .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.3s + var(--k) * 50ms) }
+.tile div { min-width: 0; line-height: 1.2 }
+.tile div b { display: block; font: 650 .74rem var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tile div span { font-size: .64rem; color: var(--ink2); white-space: nowrap }
+.tile div span em { font-style: normal; color: var(--over); font-weight: 700 }
+.tile .all { width: 2.6rem; height: 2.6rem; flex: none; border-radius: 50%; display: grid; place-items: center; background: #eef2f7; font: 700 .95rem var(--disp) }
+.D3 .main { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: .8rem; min-height: 0 }
+.D3 .side .body > * { animation: up .4s cubic-bezier(.2, .8, .2, 1) both }
+.rx { display: flex; flex-direction: column; gap: .3rem }
+.rx > div { display: grid; grid-template-columns: 2rem 1fr; gap: .6rem; align-items: center; font-size: .76rem; padding: .3rem .4rem; border-radius: .6rem; background: #f6f8fb; animation: up .35s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--q) * 40ms) }
+.rx > div.none { background: none; color: var(--ink3) }
+.rx > div span small { display: block; color: var(--ink3); font-size: .66rem }
+.rx > div i { display: inline-block; width: .3rem; height: .8rem; border-radius: 999px; background: var(--pc); margin-right: .4rem; vertical-align: -.1rem }
+.ppl { display: flex; gap: .4rem; flex-wrap: wrap }
+.ppl span { display: flex; align-items: center; gap: .35rem; font-size: .72rem; background: #f3f6fa; border-radius: 999px; padding: .15rem .6rem .15rem .2rem }
+.ppl span i { width: 1.25rem; height: 1.25rem; border-radius: 50%; display: grid; place-items: center; background: var(--tc); color: #fff; font: 700 .55rem var(--disp); font-style: normal }
+.D3 .side .rc { font-size: .7rem } .D3 .side .rc th[data-team], .D3 .side .rc td[data-team] { width: auto }
+.D3 .side .rc thead th { font-size: .58rem } .D3 .side .rc td b { min-width: 1.35rem; height: 1.25rem; font-size: .62rem }
+.D3 .side .rc tbody th { font-size: .68rem; max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis }
+
+/* tooltip */
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: #fff; font-size: .72rem; line-height: 1.4; padding: .45rem .65rem; border-radius: .55rem; max-width: 18rem; box-shadow: 0 .8rem 1.6rem -.8rem #0f2c5ecc }
+#tip[hidden] { display: none }
+#tip b { font-weight: 700 }
+.stage { position: relative; flex: 1; min-height: 0 }
+</style></head><body>
+<div class="aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="tb"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation"><nav><a>Overview</a><a class="on">Phases</a><a>Actions</a></nav><button class="login">Login</button></header>
+<main>
+  <div class="hd"><button class="back" title="In the dashboard this goes back to Projects by phase">‹ Back</button><div class="dsw" id="dsw"></div></div>
+  <div class="pick" id="pick"></div>
+  <div class="glass pj-hd" id="pjhd"></div>
+  <div class="stage" id="stage"></div>
+</main>
+<div id="tip" hidden></div>
+<script src="../../js/data.js"></script>
+<script>
+/* Project details, opened from a project on Projects by phase: Gantt, RACI, and open / completed / overdue tasks by team.
+   SAMPLE: the RACI, the dates of the parts inside a phase (the phase window split evenly) and the tasks are made up. */
+const PH = [
+  { name: 'Customer Requirements', items: ['Machine spec', 'Customer product sample', 'Material sample', 'Requirement details', 'FAT spec'] },
+  { name: 'Design', items: ['Mechanical', 'Electrical', 'Software', 'Manufacturing'], parallel: true },
+  { name: 'EBOM to MBOM', items: ['BOM & Routing in ERP'] },
+  { name: 'Purchasing', items: ['Parts availability'] },
+  { name: 'Production', items: ['Base structure', 'Modules assembly', 'Integration & Wiring', 'Burn-run', 'Accuracy alignment'] },
+  { name: 'Quality & FAT', items: ['Buy-off', 'FAT report'] },
+  { name: 'Shipping', items: ['Customs documents', 'Packing', 'Delivery', 'Arrival'] },
+];
+const PC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];
+// SAMPLE RACI, one row per phase, one letter per team in TEAMS order (Sales, Product Development, PMO, Purchasing, Production, Quality, Logistics)
+const RACI = [
+  ['R', 'C', 'A', 'I', 'I', 'C', 'I'],
+  ['C', 'R', 'A', 'I', 'C', 'C', ''],
+  ['', 'C', 'AR', 'I', 'C', '', ''],
+  ['', 'C', 'A', 'R', 'I', '', ''],
+  ['', 'C', 'A', 'I', 'R', 'C', ''],
+  ['C', 'C', 'A', '', 'C', 'R', 'I'],
+  ['C', '', 'A', 'I', 'I', 'C', 'R'],
+];
+const ROLE = { R: 'Responsible, does the work', A: 'Accountable, signs it off', AR: 'Accountable and Responsible', C: 'Consulted', I: 'Informed' };
+const ST = { ontrack: 'On track', risk: 'At risk', delayed: 'Delayed', shipped: 'Shipped' };
+const SHORT = { 'Product Development': 'Product Dev.' };
+const N = PH.length, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NOW = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+const D = iso => new Date(iso + 'T00:00').getTime();
+const fmt = t => { const x = new Date(t); return `${x.getDate()} ${MON[x.getMonth()]}${x.getFullYear() !== new Date(NOW).getFullYear() ? ' ' + x.getFullYear() : ''}`; };
+const days = ms => Math.round(ms / 864e5);
+const tname = i => SHORT[TEAMS[i].k] || TEAMS[i].k;
+
+const status = p => p.done >= N ? 'shipped' : p.status;
+function parts(p, k) {   // 2 done, 1 in progress, 0 not started
+  const n = PH[k].items.length;
+  if (k < p.done) return PH[k].items.map(() => 2);
+  if (k > p.done) return PH[k].items.map(() => 0);
+  const d = Math.min(n - 1, Math.floor(p.pct / 100 * n));
+  return PH[k].items.map((_, j) => j < d ? 2 : j === d ? 1 : 0);
+}
+const T = TASKS.map(([team, pic, disc, area, pid, phase, d, h, c, ok, t]) => ({ team, pic, area, pid, phase, d, h: !!h, c: !!c, ok: !!ok, t }));
+const teamIx = k => TEAMS.findIndex(t => t.k === k);
+function counts(p) {
+  return TEAMS.map(tm => { const L = T.filter(t => t.pid === p.id && t.team === tm.k);
+    return { done: L.filter(t => t.ok).length, over: L.filter(t => !t.ok && t.d < 0).length, open: L.filter(t => !t.ok && t.d >= 0).length, n: L.length }; });
+}
+function people(p, i) {
+  if (TEAMS[i].k === 'PMO') return [p.pm];
+  const s = new Set(T.filter(t => t.pid === p.id && t.team === TEAMS[i].k).map(t => t.pic));
+  if (!s.size) { const f = T.find(t => t.team === TEAMS[i].k); if (f) s.add(f.pic); }
+  return [...s];
+}
+const PRJ = PIPELINE.map(p => ({ ...p, st: status(p) }));
+let cur = PRJ.find(p => p.id === 'X2602') || PRJ[0], lens = null;
+
+/* ---- tooltip ---- */
+const tip = document.getElementById('tip');
+addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (!el) { tip.hidden = true; return; } tip.innerHTML = el.dataset.tip; tip.hidden = false; });
+addEventListener('pointermove', e => { if (tip.hidden) return; const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(innerWidth - w - 8, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 18 + h > innerHeight ? e.clientY - h - 12 : e.clientY + 18) + 'px'; });
+
+/* ---- the project header ---- */
+function header(p) {
+  const L = T.filter(t => t.pid === p.id && !t.ok), over = L.filter(t => t.d < 0).length;
+  const meta = [`<b>${esc(p.cust)}</b>`, p.sector && esc(p.sector), p.model && `Model ${esc(p.model)}`, p.po && `PO ${fmt(D(p.po))}`, `PM ${esc(p.pm)}`].filter(Boolean).join(' · ');
+  const now = p.done >= N ? 'Shipped' : PH[p.done].name, s = p.done >= N ? null : parts(p, p.done);
+  return `<div class="id"><h1>${p.id} <span class="chip">${ST[p.st]}</span></h1><p>${p.name ? esc(p.name) + ' · ' : ''}${meta}</p></div>
+    <div class="kv"><div><span>Now in</span><b>${now}</b>${s ? `<em style="color:var(--ink2)">${s.filter(x => x === 2).length} of ${s.length} parts done</em>` : ''}</div>
+      <div><span>Forecast delivery</span><b>${fmt(D(p.forecast))}</b><em>${p.slip > 0 ? p.slip + ' days late' : p.slip < 0 ? -p.slip + ' days early' : 'On plan'}</em></div>
+      <div><span>Open tasks</span><b>${L.length}</b>${over ? `<em class="over">${over} overdue</em>` : '<em style="color:var(--ink3)">none overdue</em>'}</div></div>`;
+}
+
+/* ---- Gantt ---- */
+function gantt(p, o = {}) {
+  const all = [...p.plan, ...p.fc].flat().map(D);
+  let a = Math.min(...all, NOW), b = Math.max(...all, NOW); const pad = (b - a) * .02; a -= pad; b += pad;
+  const X = t => (t - a) / (b - a) * 100, pos = (s, e) => `left:${X(s).toFixed(2)}%;width:${Math.max(.5, X(e) - X(s)).toFixed(2)}%`;
+  const ticks = [], m = new Date(a); m.setHours(0, 0, 0, 0); m.setDate(1); m.setMonth(m.getMonth() + 1);
+  for (; m.getTime() < b; m.setMonth(m.getMonth() + 1)) ticks.push(new Date(m));
+  const st = k => k < p.done ? 'd' : k === p.done ? 'n' : 't', stTxt = k => k < p.done ? 'Done' : k === p.done ? `In progress, ${p.pct}%` : 'Not started';
+  const x = o.pre ? '<div class="g-x"></div>' : '';
+  const rows = PH.map((ph, k) => {
+    const [ps, pe] = p.plan[k].map(D), [fs, fe] = p.fc[k].map(D), s = parts(p, k), late = days(fe - pe);
+    const tipT = `<b>${ph.name}</b> · ${stTxt(k)}<br>Plan ${fmt(ps)} – ${fmt(pe)}<br>Forecast ${fmt(fs)} – ${fmt(fe)}${late > 0 ? `, ${late} days late` : late < 0 ? `, ${-late} days early` : ''}`;
+    const n = s.length, prow = s.map((v, j) => { const w = ph.parallel ? [fs + (fe - fs) * j * .08, fe - (fe - fs) * (n - 1 - j) * .06] : [fs + (fe - fs) * j / n, fs + (fe - fs) * (j + 1) / n];
+      return `<div class="g-prow ${v === 2 ? 'd' : v === 1 ? 'w' : ''}" style="--j:${j}"><div class="g-lb"><i class="st"></i><span>${esc(ph.items[j])}</span></div>${x}<div class="g-tk"><b style="${pos(...w)}" data-tip="${esc(`<b>${esc(ph.items[j])}</b> · ${v === 2 ? 'Done' : v === 1 ? 'In progress' : 'Not started'}<br>${fmt(w[0])} – ${fmt(w[1])}`)}"></b></div></div>`; }).join('');
+    const role = lens != null ? RACI[k][lens] : null;
+    return `<div class="g-row ${st(k)}${role === '' ? ' dim' : ''}" data-k="${k}" style="--pc:${PC[k]};--k:${k}">
+      <button class="g-lb" data-ph="${k}" aria-expanded="false" title="Show the parts of ${ph.name}"><i class="chev"></i><i class="sq"></i><span>${ph.name}</span><em class="rlw">${role ? `<i class="rl r-${role}">${role}</i>` : ''}</em><small>${s.filter(v => v === 2).length}/${n}</small></button>
+      ${o.pre ? `<div class="g-x">${o.pre(k)}</div>` : ''}
+      <div class="g-tk"><i class="pl" style="${pos(ps, pe)}"></i><b class="fc" style="${pos(fs, fe)}" data-tip="${esc(tipT)}">${st(k) === 'n' ? `<i style="width:${p.pct}%"></i>` : ''}</b></div></div>
+      <div class="g-parts" data-for="${k}" style="--pc:${PC[k]}"><div>${prow}</div></div>`;
+  }).join('');
+  const pe = D(p.plan[N - 1][1]), fe = D(p.forecast), slip = days(fe - pe), [l, r] = fe >= pe ? [pe, fe] : [fe, pe];
+  const del = `<div class="g-del"><div class="g-lb"><i class="chev" style="visibility:hidden"></i>Delivery</div>${x}<div class="g-tk">
+    <i class="ln" style="${pos(l, r)}"></i><i class="dm p" style="left:${X(pe).toFixed(2)}%" data-tip="Planned delivery ${fmt(pe)}"></i><i class="dm f" style="left:${X(fe).toFixed(2)}%" data-tip="Forecast delivery ${fmt(fe)}"></i>
+    <span class="lab" style="left:${X(l).toFixed(2)}%">Plan ${fmt(pe)} → forecast ${fmt(fe)}, <b>${slip > 0 ? '+' + slip + ' days' : slip < 0 ? slip + ' days' : 'on plan'}</b></span></div></div>`;
+  return `<div class="gantt">
+    <div class="g-grid" aria-hidden="true">${ticks.map(t => `<i style="left:${X(t.getTime()).toFixed(2)}%"><span>${MON[t.getMonth()]}${t.getMonth() === 0 ? ' ' + t.getFullYear() : ''}</span></i>`).join('')}<b class="today" style="left:${X(NOW).toFixed(2)}%"><span>Today</span></b></div>
+    <div class="g-hd"><span></span>${o.head ? `<div class="g-x">${o.head}</div>` : ''}</div>${rows}${del}</div>`;
+}
+const gKey = `<div class="g-key"><span><i class="k1"></i>Forecast, in the phase colour</span><span><i class="k2"></i>Plan</span><span><i class="k3"></i>Phase now, filled to its %</span><span><i class="k4"></i>Today</span></div>`;
+
+/* ---- RACI ---- */
+const roleTip = (p, k, i, r) => esc(`<b>${TEAMS[i].k}</b>: ${ROLE[r]}<br>for ${PH[k].name}<br>${people(p, i).map(esc).join(', ')}`);
+function raci(p) {
+  let q = 0;
+  return `<table class="rc"><thead><tr><th></th>${TEAMS.map((t, i) => `<th data-team="${i}" style="--tc:${t.c}" title="${esc(t.label || t.k)}"><i></i>${tname(i)}<small>${people(p, i).map(esc).join(', ')}</small></th>`).join('')}</tr></thead>
+    <tbody>${PH.map((ph, k) => `<tr class="${k === p.done ? 'now s-' + p.st : ''}"><th style="--pc:${PC[k]}"><span></span>${ph.name}</th>${RACI[k].map((r, i) => `<td data-team="${i}" style="--tc:${TEAMS[i].c}">${r ? `<b class="r-${r}" style="--q:${q++}" data-tip="${roleTip(p, k, i, r)}">${r === 'AR' ? 'A/R' : r}</b>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const rKey = `<div class="r-key"><span><b class="r-R">R</b>Responsible</span><span><b class="r-A">A</b>Accountable</span><span><b class="r-C">C</b>Consulted</span><span><b class="r-I">I</b>Informed</span></div>`;
+
+/* ---- tasks by team ---- */
+const key3 = `<div class="key3"><span><i class="o"></i>Overdue</span><span><i class="p"></i>Open</span><span><i class="d"></i>Completed</span></div>`;
+function teamRows(p) {
+  const C = counts(p), mx = Math.max(1, ...C.map(c => c.n));
+  const seg = (n, c, k) => n ? `<i class="${c}" style="--w:calc(${(n / mx * 100).toFixed(1)}% - 2px);--k:${k}"></i>` : '';
+  return `<div class="tt-rows">${TEAMS.map((t, i) => { const c = C[i];
+    return `<button class="tt-row" data-team="${i}" style="--tc:${t.c};--k:${i}"><span class="nm"><i></i>${tname(i)}</span><span class="stk">${seg(c.over, 'o', i)}${seg(c.open, 'p', i)}${seg(c.done, 'd', i)}</span>
+      <span class="n">${c.n ? `${c.open} open${c.over ? ` · <b>${c.over} overdue</b>` : ''} · ${c.done} done` : ''}</span></button>`; }).join('')}</div>`;
+}
+function taskList(p) {
+  const L = T.filter(t => t.pid === p.id && (lens == null || t.team === TEAMS[lens].k)).sort((a, b) => a.ok - b.ok || a.d - b.d);
+  const fl = t => t.ok ? 'Completed' : t.d < 0 ? `${-t.d}d overdue` : t.d === 0 ? 'Due today' : `Due ${fmt(NOW + t.d * 864e5)}`;
+  const head = `<h3>${lens == null ? 'All tasks on this project' : TEAMS[lens].k + ' tasks'} (${L.length})</h3>`;
+  return head + (L.length ? L.map((t, k) => `<div class="tk${t.ok ? ' ok' : t.d < 0 ? ' o' : ''}" style="--k:${k};--tc:${TEAMS[teamIx(t.team)].c}"><span class="fl">${fl(t)}</span><span class="tt">${esc(t.t)}${t.c ? '<em>Critical</em>' : ''}</span><small><i></i>${esc(t.pic)} · ${esc(t.area)}</small></div>`).join('')
+    : `<p class="muted">No tasks for ${lens == null ? 'this project' : TEAMS[lens].k} on ${p.id} yet.</p>`);
+}
+
+/* ======== the three designs ======== */
+const DES = [
+  { name: 'Stacked', render(el, p) {
+    el.innerHTML = `<div class="D1">
+      <section class="glass card gcard" style="--k:0"><h2>Timeline <small>click a phase for its parts</small>${gKey}</h2><div class="body">${gantt(p)}</div></section>
+      <section class="glass card rcard" style="--k:1"><h2>Who does what <small>RACI · click a team</small>${rKey}</h2><div class="body">${raci(p)}</div></section>
+        <section class="glass card tcard" style="--k:2"><h2>Tasks by team <small>click a team for its tasks</small></h2>${key3}<div class="body">${teamRows(p)}<div class="tl" id="tl">${taskList(p)}</div></div></section></div>`;
+  } },
+  { name: 'One grid', render(el, p) {
+    const C = counts(p), mx = Math.max(1, ...C.map(c => c.n)); let q = 0;
+    const head = TEAMS.map((t, i) => `<button class="th-t" data-team="${i}" style="--tc:${t.c}" title="${esc(t.label || t.k)}: ${people(p, i).map(esc).join(', ')}"><i></i>${tname(i)}</button>`).join('');
+    const pre = k => RACI[k].map((r, i) => `<span data-team="${i}" style="--tc:${TEAMS[i].c}">${r ? `<b class="r-${r}" style="--q:${q++}" data-tip="${roleTip(p, k, i, r)}">${r === 'AR' ? 'A/R' : r}</b>` : ''}</span>`).join('');
+    const seg = (n, c, i) => n ? `<i class="${c}" style="--h:calc(${(n / mx * 100).toFixed(1)}% - 2px);--k:${i}"></i>` : '';
+    el.innerHTML = `<div class="D2 glass">${gantt(p, { pre, head })}
+      <div class="d2-foot"><div class="lbl"><h3>Tasks by team</h3>${key3}<span class="muted">Click a team to see its part</span>${rKey}</div>
+        <div class="cols7">${TEAMS.map((t, i) => { const c = C[i];
+          return `<button class="vb" data-team="${i}" style="--tc:${t.c}" data-tip="${esc(`<b>${t.k}</b><br>${c.open} open, ${c.over} overdue, ${c.done} completed`)}"><span class="col">${seg(c.done, 'd', i)}${seg(c.open, 'p', i)}${seg(c.over, 'o', i)}</span><b>${c.n - c.done}</b><small>${c.n ? `open${c.over ? ` · <em>${c.over} late</em>` : ''}` : 'none'}</small></button>`; }).join('')}</div>
+        <div class="tl" id="tl">${taskList(p)}</div></div></div>`;
+  } },
+  { name: 'Team lens', render(el, p) {
+    const C = counts(p);
+    const ring = (c, i) => { const n = Math.max(1, c.n); let o = 0;
+      const arc = (v, col) => { if (!v) return ''; const len = v / n * 100, s = `<circle class="sg" r="15.9" cx="20" cy="20" pathLength="100" stroke="${col}" stroke-dasharray="${len} 100" stroke-dashoffset="${-o}" style="--k:${i}"/>`; o += len; return s; };
+      return `<svg viewBox="0 0 40 40"><circle r="15.9" cx="20" cy="20" stroke="#edf1f6"/>${arc(c.done, 'var(--done)')}${arc(c.open, 'var(--open)')}${arc(c.over, 'var(--over)')}</svg>`; };
+    const all = C.reduce((s, c) => ({ open: s.open + c.open, over: s.over + c.over, done: s.done + c.done }), { open: 0, over: 0, done: 0 });
+    el.innerHTML = `<div class="D3"><div class="tiles">
+        <button class="tile" data-team="all" aria-pressed="${lens == null}" style="--tc:var(--ink);--k:0"><span class="all">${all.open + all.over}</span><div><b>All teams</b><span>open${all.over ? `, <em>${all.over} late</em>` : ''}</span></div></button>
+        ${TEAMS.map((t, i) => { const c = C[i]; return `<button class="tile" data-team="${i}" aria-pressed="${lens === i}" style="--tc:${t.c};--k:${i + 1}" title="${esc(t.label || t.k)}">${ring(c, i)}<div><b>${tname(i)}</b><span>${c.n ? `${c.open} open${c.over ? `, <em>${c.over} late</em>` : ''}` : 'No tasks'}</span><br><span class="muted">${c.done} done</span></div></button>`; }).join('')}</div>
+      <div class="main"><section class="glass card" style="--k:1"><h2>Timeline <small>${lens == null ? 'every phase' : 'phases without a role for ' + TEAMS[lens].k + ' are faded'}</small>${gKey}</h2><div class="body" style="overflow:visible">${gantt(p)}</div></section>
+        <section class="glass card side" style="--k:2" id="side">${side(p)}</section></div></div>`;
+  }, lens(el, p) { el.querySelectorAll('.tile').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.team === (lens == null ? 'all' : String(lens)))));
+    el.querySelector('.main h2 small').textContent = lens == null ? 'every phase' : 'phases without a role for ' + TEAMS[lens].k + ' are faded';
+    el.querySelector('#side').innerHTML = side(p); } },
+];
+function side(p) {
+  if (lens == null) return `<h2>Who does what <small>RACI by phase</small></h2><div class="body">${raci(p)}</div>${rKey}`;
+  const i = lens, t = TEAMS[i];
+  return `<h2>${esc(t.label || t.k)} <small>on ${p.id}</small></h2><div class="body" style="display:flex;flex-direction:column;gap:.7rem">
+    <div class="ppl" style="--tc:${t.c}">${people(p, i).map(n => `<span><i>${esc(n.split(' ').map(w => w[0]).join('').slice(0, 2))}</i>${esc(n)}</span>`).join('')}</div>
+    <div class="rx">${PH.map((ph, k) => { const r = RACI[k][i]; return `<div class="${r ? '' : 'none'}" style="--q:${k};--pc:${PC[k]}">${r ? `<b class="r-${r}" style="--q:${k}">${r === 'AR' ? 'A/R' : r}</b>` : '<span></span>'}<span><i></i>${ph.name}<small>${r ? ROLE[r] : 'No role'}</small></span></div>`; }).join('')}</div>
+    <div class="tl" id="tl">${taskList(p)}</div></div>`;
+}
+
+/* ---- wiring ---- */
+const stage = document.getElementById('stage'), pjhd = document.getElementById('pjhd');
+const h = new URLSearchParams(location.hash.slice(1));
+let design = Math.min(2, +(h.get('d') || 0)) || 0;
+if (h.get('p')) cur = PRJ.find(p => p.id === h.get('p')) || cur;
+const save = () => history.replaceState(null, '', `#d=${design}&p=${cur.id}`);
+function render() { pjhd.className = `glass pj-hd s-${cur.st}`; stage.className = `stage s-${cur.st}`; pjhd.innerHTML = header(cur); pjhd.style.animation = 'none'; pjhd.offsetWidth; pjhd.style.animation = '';
+  document.body.classList.toggle('lensed', lens != null); DES[design].render(stage, cur); applyLens(); }
+function applyLens() {
+  document.body.classList.toggle('lensed', lens != null);
+  stage.querySelectorAll('[data-team]').forEach(el => el.classList.toggle('on', el.dataset.team === String(lens)));
+  stage.querySelectorAll('.g-row').forEach(r => { const k = +r.dataset.k, role = lens == null ? null : RACI[k][lens];
+    r.classList.toggle('dim', role === ''); r.querySelector('.rlw').innerHTML = role ? `<i class="rl r-${role}">${role === 'AR' ? 'A/R' : role}</i>` : ''; });
+  const tl = stage.querySelector('#tl'); if (tl && !DES[design].lens) tl.innerHTML = taskList(cur);
+}
+document.getElementById('dsw').innerHTML = DES.map((d, i) => `<button data-d="${i}" aria-pressed="${i === design}"><span>${i + 1}</span>${d.name}</button>`).join('');
+document.getElementById('dsw').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; design = +b.dataset.d;
+  document.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); save(); });
+const pick = document.getElementById('pick');
+pick.innerHTML = '<span>Project</span>' + PRJ.map(p => `<button class="s-${p.st}" data-p="${p.id}" aria-pressed="${p === cur}" title="${ST[p.st]}"><i></i>${p.id}</button>`).join('');
+pick.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; cur = PRJ.find(p => p.id === b.dataset.p);
+  pick.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); save(); });
+stage.addEventListener('click', e => {
+  const ph = e.target.closest('button.g-lb');
+  if (ph) { const k = ph.dataset.ph, open = ph.getAttribute('aria-expanded') !== 'true';
+    ph.setAttribute('aria-expanded', String(open)); ph.closest('.gantt').querySelector(`.g-parts[data-for="${k}"]`).classList.toggle('open', open); return; }
+  const t = e.target.closest('[data-team]'); if (!t || e.target.closest('td, .g-x > span')) return;
+  const i = t.dataset.team === 'all' ? null : +t.dataset.team; lens = lens === i ? null : i;
+  if (DES[design].lens) DES[design].lens(stage, cur); applyLens();
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && lens != null) { lens = null; if (DES[design].lens) DES[design].lens(stage, cur); applyLens(); } });
+render();
+</script>
+</body></html>

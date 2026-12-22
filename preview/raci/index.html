@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RACI chart: seven designs</title>
+<style>
+:root {
+  --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa; --line: #e5eaf1; --brand: #19499d; --orange: #f69320;
+  --delayed: #d9413f; --ontrack: #2a9d5c;
+  --disp: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+}
+* { box-sizing: border-box }
+html { font-size: clamp(12px, min(1.02vw, 1.9vh), 22px) }
+html, body { margin: 0; height: 100% }
+body { color: var(--ink); line-height: 1.35; display: flex; flex-direction: column; overflow: hidden; background: #eef2f8 }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+@keyframes up { from { opacity: 0; transform: translateY(.7rem) } }
+@keyframes pop { from { opacity: 0; scale: .3 } }
+@keyframes grow { from { transform: scaleX(0) } }
+@keyframes fade { from { opacity: 0 } }
+@keyframes spin { from { rotate: -25deg; opacity: 0; scale: .9 } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pc) 50%, transparent) } 50% { box-shadow: 0 0 0 .5rem transparent } }
+.aur { position: fixed; inset: -10%; z-index: 0; pointer-events: none; opacity: .8 }
+.aur i { position: absolute; margin: -60px; padding: 60px; border-radius: 50%; background: radial-gradient(closest-side, var(--c) 55%, transparent); animation: drift 24s ease-in-out infinite alternate }
+.aur i:nth-child(1) { left: 6%; top: 14%; width: 40vw; height: 40vw; --c: #b3c7ef }
+.aur i:nth-child(2) { left: 55%; top: 2%; width: 34vw; height: 30vw; --c: #ffcf9e; animation-delay: -6s }
+.aur i:nth-child(3) { left: 62%; top: 50%; width: 36vw; height: 34vw; --c: #bfd0f2; animation-delay: -12s }
+.aur i:nth-child(4) { left: 20%; top: 60%; width: 30vw; height: 28vw; --c: #fed5ad; animation-delay: -3s }
+@keyframes drift { to { transform: translate(6vw, -4vh) scale(1.12) } }
+body > * { position: relative; z-index: 1 }
+.tb { flex: none; display: flex; align-items: center; margin: 1rem 2.4rem 0; padding: .5rem .6rem .5rem 1.5rem; background: #fff; border-radius: 999px; box-shadow: 0 10px 30px -18px rgba(15, 44, 94, .45) }
+.tb img { height: 1.9rem }
+.tb nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: .3rem }
+.tb nav a { padding: .42rem 1.1rem; border-radius: 999px; color: var(--ink2) }
+.tb nav a.on { background: #eaf0f9; color: var(--ink); font-weight: 600 }
+.tb .login { margin-left: auto; border: 0; background: var(--brand); color: #fff; font-weight: 600; padding: .5rem 1.3rem; border-radius: 999px }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .7rem; padding: .9rem 2.6rem 1.1rem }
+.hd { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap }
+.hd h1 { margin: 0; font: 700 1.7rem/1 var(--disp); letter-spacing: -.02em }
+.hd h1 small { font: 500 .85rem var(--disp); color: var(--ink2); margin-left: .4rem; letter-spacing: 0 }
+.dsw { display: flex; gap: .2rem; background: #fff; border-radius: 999px; padding: .22rem; box-shadow: 0 .5rem 1.2rem -.9rem #0f2c5e66; align-items: center }
+.dsw button { border: 0; background: none; border-radius: 999px; padding: .34rem .8rem; cursor: pointer; color: var(--ink2); white-space: nowrap }
+.dsw button[aria-pressed="true"] { background: var(--ink); color: #fff }
+.dsw button span { opacity: .55; margin-right: .3rem }
+.dsw em { font: 700 .62rem var(--disp); font-style: normal; color: #a35a00; background: #fdebd5; border-radius: 999px; padding: .1rem .5rem; margin: 0 .2rem 0 .5rem }
+.stage { position: relative; flex: 1; min-height: 0 }
+.glass { background: rgba(255, 255, 255, .88); border: 1px solid #fff; border-radius: 1.3rem; box-shadow: 0 1.8rem 3rem -2.4rem #0f2c5e80 }
+.muted { color: var(--ink3) }
+.now-t { font: 700 .58rem var(--disp); color: #ab2226; background: #f6d5d7; padding: .05rem .4rem; border-radius: 999px; vertical-align: .1rem; margin-left: .3rem }
+.hlon [data-team]:not(.hl) { opacity: .22 }
+[data-team] { transition: opacity .25s }
+.key { display: flex; gap: 1.1rem; font-size: .72rem; color: var(--ink2); align-items: center; flex-wrap: wrap; margin-left: auto }
+
+/* ======== 1 · Bullseye ======== */
+.B1 { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem }
+.eye-w { display: grid; place-items: center; min-height: 0; animation: fade .5s both }
+.eye { position: relative; height: 100%; max-height: 100%; aspect-ratio: 1 }
+.eye svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.eye .band { animation: spin .9s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50px 50px; transform-box: view-box }
+.eye .rl { font: 600 2.1px var(--disp); fill: var(--ink3); letter-spacing: .02em; text-anchor: middle }
+.eye .spoke { stroke: #e3e9f2; stroke-width: .25; stroke-dasharray: .8 .8 }
+.tm { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: .15rem; transition: left .8s cubic-bezier(.3, .9, .3, 1), top .8s cubic-bezier(.3, .9, .3, 1), opacity .4s; cursor: default; animation: pop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(.4s + var(--k) * 60ms); z-index: 2 }
+.tm i { width: 2.7rem; height: 2.7rem; border-radius: 50%; background: var(--tc); color: #fff; display: grid; place-items: center; font: 700 .72rem var(--disp); font-style: normal; box-shadow: 0 0 0 3px #fff, 0 .5rem 1rem -.4rem #0f2c5e88; transition: width .6s, height .6s, box-shadow .4s }
+.tm b { font: 650 .7rem var(--disp); background: rgba(255, 255, 255, .9); padding: 0 .4rem; border-radius: 999px; white-space: nowrap }
+.tm small { font-size: .6rem; color: var(--ink2); white-space: nowrap; margin-top: -.15rem }
+.tm.A i { width: 3.6rem; height: 3.6rem; font-size: .9rem; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--orange), 0 .8rem 1.6rem -.5rem #0f2c5e99 }
+.tm.none { opacity: .38 } .tm.none i { width: 1.9rem; height: 1.9rem; font-size: .58rem; filter: grayscale(.6) }
+.side1 { display: flex; flex-direction: column; gap: .8rem; padding: 1rem 1.1rem; min-height: 0; animation: up .5s cubic-bezier(.2, .8, .2, 1) .1s both }
+.side1 h2 { margin: 0; font: 650 1rem var(--disp) }
+.phl { display: flex; flex-direction: column; gap: .25rem }
+.phl button { display: flex; align-items: center; gap: .55rem; border: 0; background: none; border-radius: .7rem; padding: .42rem .6rem; cursor: pointer; text-align: left; font-size: .8rem; transition: background .25s }
+.phl button i { width: .35rem; height: 1.1rem; border-radius: 999px; background: var(--pc) }
+.phl button.done span::after { content: " ✓"; color: var(--ontrack); font-weight: 700 }
+.phl button:hover { background: #f1f4f9 }
+.phl button[aria-pressed="true"] { background: color-mix(in srgb, var(--pc) 16%, #fff); font-weight: 650; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 55%, #fff) }
+.who { display: flex; flex-direction: column; gap: .45rem; border-top: 1px solid var(--line); padding-top: .7rem; font-size: .78rem }
+.who > div { display: grid; grid-template-columns: 6.6rem 1fr; gap: .5rem; align-items: baseline; animation: up .35s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--q) * 50ms) }
+.who > div > span:first-child { color: var(--ink3); font-size: .72rem }
+.who b { font-weight: 650 }
+.who em { font-style: normal; color: var(--ink2) }
+.arrows { display: flex; gap: .4rem; margin-top: auto; align-items: center; font-size: .7rem; color: var(--ink3) }
+.arrows button { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 0; background: #eef2f7; cursor: pointer; font-size: 1rem }
+
+/* ======== 2 · Relay ======== */
+.R2 { position: absolute; inset: 0; padding: 1rem 1.2rem 1rem; display: flex; flex-direction: column; gap: .6rem; animation: up .5s cubic-bezier(.2, .8, .2, 1) both }
+.rg { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 11.5rem repeat(7, minmax(0, 1fr)); grid-template-rows: 2.6rem repeat(7, minmax(0, 1fr)) }
+.rg > .ph { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 .5rem .45rem; font: 650 .74rem/1.15 var(--disp); border-bottom: 2px solid var(--pc); animation: fade .4s both; animation-delay: calc(var(--k) * 50ms) }
+.rg > .ph.now { background: linear-gradient(transparent, color-mix(in srgb, var(--pc) 14%, #fff)); border-radius: .6rem .6rem 0 0 }
+.rg > .ln { display: flex; align-items: center; gap: .55rem; padding-left: .2rem; border-bottom: 1px solid var(--line); font-size: .78rem }
+.rg > .ln i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--tc); flex: none }
+.rg > .ln b { font-weight: 650; display: block } .rg > .ln small { color: var(--ink3); font-size: .64rem }
+.rg > .c { position: relative; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center }
+.rg > .c.now { background: color-mix(in srgb, var(--pc) 7%, transparent) }
+.rg .bar { position: absolute; left: 8%; right: 8%; height: 1.15rem; border-radius: .4rem; background: var(--pc); transform-origin: left; animation: grow .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.35s + var(--k) * 220ms); display: grid; place-items: center; font: 700 .6rem var(--disp); color: #fff; text-shadow: 0 1px 2px #0003; z-index: 1 }
+.rg .dia { position: absolute; right: 3%; width: 1.25rem; height: 1.25rem; rotate: 45deg; border-radius: .25rem; background: var(--orange); box-shadow: 0 0 0 2.5px #fff; display: grid; place-items: center; z-index: 2; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.55s + var(--k) * 220ms) }
+.rg .dia::after { content: "✓"; rotate: -45deg; color: #fff; font: 800 .62rem var(--disp) }
+.rg .ring { width: 1.05rem; height: 1.05rem; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--pc); background: #fff; animation: pop .35s both; animation-delay: calc(.3s + var(--k) * 50ms) }
+.rg .dot { width: .45rem; height: .45rem; border-radius: 50%; background: #b9c3d3; animation: pop .35s both; animation-delay: calc(.3s + var(--k) * 50ms) }
+.rg svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3 }
+.rg svg path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linecap: round; opacity: .55 }
+.rg svg circle { fill: var(--ink) }
+.k-bar { display: inline-block; width: 1.6rem; height: .7rem; border-radius: .25rem; background: #5470c6; vertical-align: -.1rem; margin-right: .35rem }
+.k-dia { display: inline-block; width: .75rem; height: .75rem; rotate: 45deg; border-radius: .15rem; background: var(--orange); vertical-align: -.05rem; margin-right: .45rem }
+.k-ring { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; box-shadow: inset 0 0 0 2px #5470c6; vertical-align: -.1rem; margin-right: .35rem }
+.k-dot { display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: #b9c3d3; margin-right: .35rem }
+.k-line { display: inline-block; width: 1.6rem; border-top: 1.6px dashed var(--ink); opacity: .6; vertical-align: .2rem; margin-right: .35rem }
+
+/* ======== 3 · Bubble matrix ======== */
+.M3 { position: absolute; inset: 0; padding: 1rem 1.3rem; display: flex; flex-direction: column; gap: .5rem; animation: up .5s cubic-bezier(.2, .8, .2, 1) both }
+.mx { flex: 1; min-height: 0; display: grid; grid-template-columns: 12rem repeat(7, minmax(0, 1fr)) 6rem; grid-template-rows: 3.2rem repeat(7, minmax(0, 1fr)) auto }
+.mx > * { display: flex; align-items: center; justify-content: center; transition: background .2s, opacity .25s }
+.mx .th { flex-direction: column; justify-content: flex-end; padding-bottom: .4rem; font: 650 .72rem/1.15 var(--disp); text-align: center }
+.mx .th i { width: 1.4rem; height: .3rem; border-radius: 999px; background: var(--tc); margin-bottom: .3rem }
+.mx .th small { font: 400 .6rem var(--disp); color: var(--ink3) }
+.mx .rh { justify-content: flex-start; gap: .55rem; font-size: .8rem; font-weight: 600; padding-left: .3rem }
+.mx .rh i { width: .35rem; height: 1.2rem; border-radius: 999px; background: var(--pc) }
+.mx .cell { border-radius: .5rem }
+.mx .x-row, .mx .x-col { background: #f1f5fa }
+.mx .cell.x-row.x-col { background: #e4ebf5 }
+.bb { display: grid; place-items: center; border-radius: 50%; font: 800 .68rem var(--disp); animation: pop .45s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(.2s + var(--d) * 45ms); cursor: default }
+.bb.R { width: 2.1rem; height: 2.1rem; background: var(--ink); color: #fff }
+.bb.A { width: 2.1rem; height: 2.1rem; background: var(--orange); color: #fff; box-shadow: 0 0 0 3px #fde3c4 }
+.bb.AR { width: 2.1rem; height: 2.1rem; background: conic-gradient(var(--orange) 0 50%, var(--ink) 0); color: #fff; box-shadow: 0 0 0 3px #fde3c4; font-size: .58rem }
+.bb.C { width: 1.35rem; height: 1.35rem; box-shadow: inset 0 0 0 2.5px var(--brand); color: var(--brand); font-size: .55rem; background: #fff }
+.bb.I { width: .55rem; height: .55rem; background: #b9c3d3 }
+.mx .inv { font-size: .7rem; color: var(--ink2); gap: .2rem }
+.mx .inv b { font: 700 .95rem var(--disp); color: var(--ink) }
+.mx .ld { flex-direction: column; gap: .3rem; padding: .6rem .5rem 0; border-top: 1px solid var(--line) }
+.ldb { display: flex; gap: 2px; width: 100%; height: .5rem }
+.ldb span { flex: var(--n) 0 0; border-radius: 999px; transform-origin: left; animation: grow .6s cubic-bezier(.2, .8, .2, 1) .8s both }
+.ldb .R { background: var(--ink) } .ldb .A { background: var(--orange) } .ldb .C { background: #8fb0e6 } .ldb .I { background: #d3dae5 }
+.ld small { font-size: .62rem; color: var(--ink2); white-space: nowrap }
+.mx .ldh { justify-content: flex-start; padding: .6rem 0 0 .3rem; border-top: 1px solid var(--line); font-size: .72rem; color: var(--ink2); align-items: flex-start }
+.mx .rh.now { color: var(--ink) }
+
+/* ======== 4 · Phase cards ======== */
+.C4 { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .65rem; align-items: stretch }
+.pcd { display: flex; flex-direction: column; gap: .7rem; padding: 0 .8rem .9rem; overflow: hidden; animation: up .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k) * 70ms); transition: translate .3s }
+.pcd.now { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 70%, #fff), 0 1.8rem 3rem -2rem #0f2c5e99; translate: 0 -.35rem }
+.pcd > header { margin: 0 -.8rem; padding: .7rem .8rem .55rem; border-top: .35rem solid var(--pc); background: linear-gradient(color-mix(in srgb, var(--pc) 12%, #fff), transparent) }
+.pcd > header b { display: block; font: 700 .86rem/1.15 var(--disp) }
+.pcd > header small { font-size: .64rem; color: var(--ink3) }
+.pcd h4 { margin: 0 0 .5rem; font: 600 .68rem var(--disp); color: var(--ink3) }
+.av + .av { margin-top: .4rem }
+.av { display: flex; align-items: center; gap: .5rem; animation: pop .4s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(.3s + var(--k) * 70ms) }
+.av i { flex: none; border-radius: 50%; background: var(--tc); color: #fff; display: grid; place-items: center; font: 700 .7rem var(--disp); font-style: normal }
+.av.big i { width: 3.3rem; height: 3.3rem; font-size: .95rem; box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--orange) }
+.av.mid i { width: 2.6rem; height: 2.6rem; font-size: .8rem; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink) }
+.av div { min-width: 0; line-height: 1.2 }
+.av div b { display: block; font: 650 .82rem/1.2 var(--disp) }
+.av div span { font-size: .64rem; color: var(--ink2) }
+.pills { display: flex; flex-wrap: wrap; gap: .25rem }
+.pills span { display: flex; align-items: center; gap: .3rem; font-size: .72rem; padding: .12rem .5rem .12rem .3rem; border-radius: 999px; background: #f1f4f9; animation: pop .35s both; animation-delay: calc(.5s + var(--k) * 70ms) }
+.pills span i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--tc) }
+.tiny { display: flex; gap: .2rem; flex-wrap: wrap }
+.tiny i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: color-mix(in srgb, var(--tc) 22%, #fff); color: var(--tc); display: grid; place-items: center; font: 700 .58rem var(--disp); font-style: normal; animation: pop .35s both; animation-delay: calc(.6s + var(--k) * 70ms) }
+.pcd .none { font-size: .66rem; color: var(--ink3) }
+.pcd .grp { flex: 1; padding-top: .7rem; border-top: 1px dashed var(--line) }
+.pcd .grp:first-of-type { border-top: 0; padding-top: 0 }
+
+/* ======== 5 · Ribbons: each team a ribbon across the project, thick where it does the most ======== */
+.F5 { position: absolute; inset: 0; padding: .9rem 1.2rem; display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); grid-template-rows: 2.4rem repeat(7, minmax(0, 1fr)); animation: up .45s cubic-bezier(.2, .8, .2, 1) both }
+.F5 .phs { grid-column: 2; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) }
+.F5 .phs span { display: flex; align-items: flex-end; padding: 0 .4rem .4rem; font: 650 .74rem/1.15 var(--disp); border-bottom: 2px solid var(--pc) }
+.F5 .phs span.now { background: linear-gradient(transparent, color-mix(in srgb, var(--pc) 16%, #fff)); border-radius: .5rem .5rem 0 0 }
+.F5 .ln { display: flex; align-items: center; gap: .6rem; padding-left: .2rem; border-bottom: 1px solid var(--line) }
+.F5 .ln i { width: 2rem; height: 2rem; border-radius: 50%; background: var(--tc); color: #fff; display: grid; place-items: center; font: 700 .6rem var(--disp); font-style: normal; flex: none }
+.F5 .ln b { display: block; font: 650 .82rem var(--disp) } .F5 .ln small { color: var(--ink3); font-size: .64rem }
+.rib { position: relative; border-bottom: 1px solid var(--line) }
+.rib svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: wipe 1.3s cubic-bezier(.4, 0, .2, 1) both; animation-delay: calc(.15s + var(--k) * 90ms) }
+.rib .lb { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); pointer-events: none }
+.rib .lb span { display: grid; place-items: center; font: 700 .66rem var(--disp); color: #fff; text-shadow: 0 1px 2px #0003; animation: fade .4s both; animation-delay: calc(1s + var(--k) * 90ms) }
+.rib .lb span.C { color: var(--ink); text-shadow: none; font-weight: 600; font-size: .62rem }
+.rib .lb span.I { color: var(--ink3); text-shadow: none; font-weight: 500; font-size: .58rem; align-items: end; padding-bottom: .2rem }
+.rib .now { position: absolute; top: 0; bottom: 0; background: #fff6ea; z-index: -1 }
+.k-rib { display: inline-block; width: 2.4rem; height: .9rem; vertical-align: -.2rem; margin-right: .35rem }
+
+/* ======== 6 · Wheel: phases around, teams as rings ======== */
+.W6 { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem }
+.wh-w { position: relative; min-height: 0; animation: fade .4s both }
+.wh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.wh .cl { transform-origin: 50px 50px; transform-box: view-box; animation: pop .5s cubic-bezier(.3, 1.2, .5, 1) both; animation-delay: calc(.1s + var(--a) * 1.6ms + var(--r) * 40ms); cursor: pointer; transition: opacity .3s }
+.wh .cl.dim { opacity: .25 }
+.wh .tl { font: 650 1.75px var(--disp); fill: var(--ink2); text-anchor: middle; dominant-baseline: middle }
+.wh .cw { font: 700 1.6px var(--disp); fill: #fff; text-anchor: middle; dominant-baseline: middle; pointer-events: none }
+.wh .pl { font: 650 2.3px var(--disp); dominant-baseline: middle; cursor: pointer }
+.wh .ctr { font: 700 3px var(--disp); fill: var(--ink); text-anchor: middle }
+.wh .ctr2 { font: 500 1.9px var(--disp); fill: var(--ink2); text-anchor: middle }
+
+/* ======== 7 · Timeline: the work passed along the phases, with who is around it ======== */
+.T7 { position: absolute; inset: 0; padding: 1rem 1.2rem; display: grid; grid-template-columns: 8.5rem repeat(7, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.5fr) 5rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: .5rem; animation: up .45s cubic-bezier(.2, .8, .2, 1) both }
+.T7 .rl7 { font: 600 .78rem var(--disp); color: var(--ink3); display: flex; align-items: center; border-top: 1px dashed var(--line); padding: .55rem 0 }
+.T7 .rl7.top { border: 0 }
+.T7 .cell7 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; border-top: 1px dashed var(--line); padding: .55rem 0; text-align: center; min-width: 0 }
+.T7 .cell7.top { border: 0 }
+.T7 .track { grid-column: 2 / -1; grid-row: 2; position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: .5rem; align-items: center }
+.T7 .track::before { content: ""; position: absolute; left: calc(100% / 14); right: calc(100% / 14); top: 50%; height: .3rem; margin-top: -.15rem; border-radius: 999px; background: #e3e9f2 }
+.T7 .track .fill { position: absolute; left: calc(100% / 14); top: 50%; height: .3rem; margin-top: -.15rem; border-radius: 999px; background: linear-gradient(90deg, #5470c6, #9fc63b, #4c5175, #fc8452, #17a2d8, #f2c230); transform-origin: left; animation: grow 1.4s cubic-bezier(.3, .8, .3, 1) .2s both }
+.T7 .node { position: relative; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: .25rem }
+.T7 .node i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--pc); color: #fff; display: grid; place-items: center; font: 800 .7rem var(--disp); font-style: normal; box-shadow: 0 0 0 3px #fff; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.2s + var(--k) * 180ms) }
+.T7 .node.todo i { background: #fff; box-shadow: inset 0 0 0 2.5px var(--pc), 0 0 0 3px #fff }
+.T7 .node.now i { width: 2rem; height: 2rem; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1) both, pulse 2.4s ease-in-out 1.6s infinite; animation-delay: calc(.2s + var(--k) * 180ms), 1.6s }
+.T7 .node b { position: absolute; top: 100%; margin-top: .3rem; font: 650 .8rem/1.15 var(--disp); white-space: nowrap }
+.T7 .doer { display: flex; flex-direction: column; align-items: center; gap: .3rem; animation: up .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.3s + var(--k) * 180ms) }
+.T7 .doer i { width: 4rem; height: 4rem; border-radius: 50%; background: var(--tc); color: #fff; display: grid; place-items: center; font: 700 1.1rem var(--disp); font-style: normal; box-shadow: 0 .6rem 1.2rem -.6rem #0f2c5e99 }
+.T7 .doer b { font: 650 .9rem/1.15 var(--disp) } .T7 .doer small { font-size: .72rem; color: var(--ink2) }
+.T7 .sgn { display: inline-flex; align-items: center; gap: .4rem; background: #fff4e6; border-radius: 999px; padding: .25rem .85rem .25rem .3rem; font-size: .82rem; font-weight: 600; animation: pop .4s both; animation-delay: calc(.5s + var(--k) * 180ms) }
+.T7 .sgn i { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; font: 800 .62rem var(--disp); font-style: normal }
+.T7 .stack { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem }
+.T7 .stack i { width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; font: 700 .66rem var(--disp); font-style: normal; animation: pop .35s both; animation-delay: calc(.6s + var(--k) * 180ms) }
+.T7 .stack.c i { background: color-mix(in srgb, var(--tc) 22%, #fff); color: var(--tc); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tc) 55%, #fff) }
+.T7 .stack.n i { width: 1.8rem; height: 1.8rem; font-size: .56rem; background: #f1f4f8; color: var(--ink3) }
+.T7 .stack .no { font-size: .64rem; color: var(--ink3) }
+
+/* ======== 8 · Standard RACI: activities down, teams across, one letter per box ======== */
+.S8 { position: absolute; inset: 0; padding: .6rem 1rem 1rem; display: flex; flex-direction: column; animation: up .45s cubic-bezier(.2, .8, .2, 1) both }
+.S8 .scr { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin }
+.rt { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: .76rem; table-layout: fixed }
+.rt col.act { width: 15rem }
+.rt thead th { position: sticky; top: 0; z-index: 2; background: #fff; padding: .45rem .3rem .4rem; font: 650 .76rem/1.15 var(--disp); text-align: center; border-bottom: 2px solid var(--line) }
+.rt thead th:first-child { text-align: left; padding-left: .6rem; color: var(--ink2) }
+.rt thead th i { display: block; width: 1.5rem; height: .28rem; border-radius: 999px; background: var(--tc); margin: 0 auto .3rem }
+.rt thead th small { display: block; font: 400 .62rem var(--disp); color: var(--ink3); margin-top: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rt tr.grp td { padding: .55rem .6rem .2rem; font: 700 .78rem var(--disp); color: var(--ink) }
+.rt tr.grp td span { display: inline-block; width: .3rem; height: .95rem; border-radius: 999px; background: var(--pc); vertical-align: -.15rem; margin-right: .5rem }
+.rt tr.grp td em { font: 600 .6rem var(--disp); font-style: normal; color: var(--ink3); margin-left: .5rem }
+.rt tr.act td { height: 1.55rem; padding: 0; text-align: center; border-radius: .35rem; transition: background .15s, box-shadow .15s }
+.rt tr.act td:first-child { text-align: left; padding-left: 1.4rem; color: var(--ink); background: #f6f8fb; border-left: 3px solid var(--pc); border-radius: 0 .35rem .35rem 0 }
+.rt tr.act { animation: fade .4s both; animation-delay: calc(var(--n) * 25ms) }
+.rt td.r-A { background: var(--orange); color: #fff; font-weight: 800 }
+.rt td.r-R { background: var(--ink); color: #fff; font-weight: 800 }
+.rt td.r-AR { background: linear-gradient(90deg, var(--orange) 50%, var(--ink) 50%); color: #fff; font-weight: 800 }
+.rt td.r-C { background: #dce6f7; color: var(--brand); font-weight: 700 }
+.rt td.r-I { background: #eef1f5; color: var(--ink2); font-weight: 600 }
+.rt td.r-0 { background: #fafbfd }
+.rt tr.now td:first-child { background: #fff1de; font-weight: 600 }
+.rt td.xh { box-shadow: inset 0 0 0 2px #0f2c5e55 }
+.rt tr.act:hover td:first-child { background: #e9eef6 }
+.std-key { display: flex; gap: 1.2rem; font-size: .72rem; color: var(--ink2); align-items: center; padding: 0 .3rem .5rem }
+.std-key b { display: inline-grid; place-items: center; width: 1.4rem; height: 1.2rem; border-radius: .3rem; margin-right: .35rem; font: 800 .66rem var(--disp) }
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: #fff; font-size: .72rem; line-height: 1.4; padding: .45rem .65rem; border-radius: .55rem; max-width: 18rem; box-shadow: 0 .8rem 1.6rem -.8rem #0f2c5ecc }
+#tip[hidden] { display: none }
+</style></head><body>
+<div class="aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="tb"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation"><nav><a>Overview</a><a class="on">Phases</a><a>Actions</a></nav><button class="login">Login</button></header>
+<main>
+  <div class="hd"><h1 id="ttl"></h1><div class="dsw" id="dsw"></div><div class="key" id="key"></div></div>
+  <div class="stage" id="stage"></div>
+</main>
+<div id="tip" hidden></div>
+<script src="../../js/data.js"></script>
+<script>
+/* Who does what in each phase. The roles are not real yet. */
+const PH = ['Customer Requirements', 'Design', 'EBOM to MBOM', 'Purchasing', 'Production', 'Quality & FAT', 'Shipping'];
+const PC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];
+const RACI = [   // teams in TEAMS order: Sales, Product Development, PMO, Purchasing, Production, Quality, Logistics
+  ['R', 'C', 'A', 'I', 'I', 'C', 'I'],
+  ['C', 'R', 'A', 'I', 'C', 'C', ''],
+  ['', 'C', 'AR', 'I', 'C', '', ''],
+  ['', 'C', 'A', 'R', 'I', '', ''],
+  ['', 'C', 'A', 'I', 'R', 'C', ''],
+  ['C', 'C', 'A', '', 'C', 'R', 'I'],
+  ['C', '', 'A', 'I', 'I', 'C', 'R'],
+];
+const SAY = { R: 'Does the work', A: 'Signs it off', AR: 'Signs off and does the work', C: 'Consulted', I: 'Kept informed', '': 'Not involved' };
+const CODE = ['S', 'PD', 'PMO', 'PU', 'PR', 'Q', 'L'];
+const SHORT = { 'Product Development': 'Product Dev.' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tn = i => SHORT[TEAMS[i].k] || TEAMS[i].k;
+const ini = n => n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const PJ = PIPELINE.find(p => p.id === 'X2602'), NOWK = PJ.done;
+const T = TASKS.map(([team, pic, , , pid]) => ({ team, pic, pid }));
+const PPL = TEAMS.map((tm, i) => {
+  if (tm.k === 'PMO') return [PJ.pm];
+  const s = new Set(T.filter(t => t.pid === PJ.id && t.team === tm.k).map(t => t.pic));
+  if (!s.size) { const f = T.find(t => t.team === tm.k); if (f) s.add(f.pic); }
+  return [...s];
+});
+const tipOf = (k, i) => esc(`<b>${TEAMS[i].k}</b>: ${SAY[RACI[k][i]]}<br>in ${PH[k]}<br>${PPL[i].join(', ')}`);
+const byR = (k, r) => TEAMS.map((_, i) => i).filter(i => r.includes(RACI[k][i]));
+const roleKey = '<span><b style="color:var(--orange)">A</b> signs it off</span><span><b>R</b> does the work</span><span><b style="color:var(--brand)">C</b> consulted</span><span><b class="muted">I</b> kept informed</span>';
+const mix = (hex, w) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (255 - v) * w)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); };
+function whoLines(k) {
+  const line = (lab, L, q) => `<div style="--q:${q}"><span>${lab}</span><span>${L.length ? L.map(i => `<b>${tn(i)}</b> <em>${esc(PPL[i].join(', '))}</em>`).join('<br>') : '<span class="muted">nobody</span>'}</span></div>`;
+  return line('Signs it off', byR(k, ['A', 'AR']), 0) + line('Does the work', byR(k, ['R', 'AR']), 1) + line('Consulted', byR(k, ['C']), 2) + line('Kept informed', byR(k, ['I']), 3);
+}
+
+let ph = NOWK;
+const DES = [
+  { name: 'Bullseye', key: '<span>The closer to the centre, the more the team owns the phase</span>', render(el) {
+    const bands = [[0, 9, '#fff0de'], [9, 20, '#e3eaf7'], [20, 31, '#edf2fa'], [31, 41, '#f5f8fc']];
+    const labs = [['Signs off', 4.5], ['Does the work', 14.5], ['Consulted', 25.5], ['Kept informed', 36]];
+    const ang = i => ((i + .5) / 7 * 360 - 90) * Math.PI / 180;
+    el.innerHTML = `<div class="B1"><div class="eye-w"><div class="eye">
+      <svg viewBox="0 0 100 100" aria-hidden="true">${bands.slice().reverse().map(([a, b, c], j) => `<circle class="band" cx="50" cy="50" r="${(a + b) / 2}" fill="none" stroke="${c}" stroke-width="${b - a}" style="animation-delay:${j * 90}ms"/>`).join('')}
+        <circle cx="50" cy="50" r="41" fill="none" stroke="#dbe3ee" stroke-width=".3"/>
+        ${TEAMS.map((_, i) => `<line class="spoke" x1="${50 + 9 * Math.cos(ang(i))}" y1="${50 + 9 * Math.sin(ang(i))}" x2="${50 + 47 * Math.cos(ang(i))}" y2="${50 + 47 * Math.sin(ang(i))}"/>`).join('')}
+        ${labs.slice(1).map(([t, r]) => `<text class="rl" x="50" y="${50 - r + .7}">${t}</text>`).join('')}</svg>
+      ${TEAMS.map((t, i) => `<div class="tm" data-team="${i}" data-i="${i}" style="--tc:${t.c};--k:${i}"><i>${CODE[i]}</i><b>${tn(i)}</b><small>${esc(PPL[i].join(', '))}</small></div>`).join('')}</div></div>
+      <aside class="glass side1"><h2>Pick a phase</h2><div class="phl">${PH.map((n, k) => `<button data-ph="${k}" class="${k < NOWK ? 'done' : ''}" style="--pc:${PC[k]}"><i></i><span>${n}</span>${k === NOWK ? '<em class="now-t">now</em>' : ''}</button>`).join('')}</div>
+        <div class="who" id="who"></div><div class="arrows"><button data-step="-1" aria-label="Previous phase">‹</button><button data-step="1" aria-label="Next phase">›</button><span>or ← → keys</span></div></aside></div>`;
+    this.go(el, ph);
+  }, go(el, k) {
+    ph = k;
+    const R = { A: 0, AR: 0, R: 14.5, C: 25.5, I: 36, '': 47 };
+    el.querySelectorAll('.tm').forEach(m => { const i = +m.dataset.i, r = RACI[k][i], a = ((i + .5) / 7 * 360 - 90) * Math.PI / 180;
+      m.style.setProperty('--x', (50 + R[r] * Math.cos(a)) + '%'); m.style.setProperty('--y', (50 + R[r] * Math.sin(a)) + '%');
+      m.className = 'tm ' + (r === 'AR' ? 'A' : r === '' ? 'none' : r); m.title = `${TEAMS[i].k}: ${SAY[r]}`; });
+    el.querySelectorAll('.phl button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.ph === k)));
+    el.querySelector('#who').innerHTML = whoLines(k);
+  } },
+  { name: 'Relay', key: '<span><i class="k-bar"></i>does the work</span><span><i class="k-dia"></i>signs it off</span><span><i class="k-ring"></i>consulted</span><span><i class="k-dot"></i>kept informed</span><span><i class="k-line"></i>hand-over</span>', render(el) {
+    let h = `<div class="ph" style="border:0"></div>` + PH.map((n, k) => `<div class="ph${k === NOWK ? ' now' : ''}" style="--pc:${PC[k]};--k:${k}">${n}${k === NOWK ? '<span><em class="now-t" style="margin:0">now</em></span>' : ''}</div>`).join('');
+    TEAMS.forEach((t, i) => {
+      h += `<div class="ln" data-team="${i}" style="--tc:${t.c}"><i></i><span><b>${tn(i)}</b><small>${esc(PPL[i].join(', '))}</small></span></div>`;
+      h += PH.map((_, k) => { const r = RACI[k][i];
+        const m = r === 'R' || r === 'AR' ? `<span class="bar" data-r="${k}" style="--k:${k}">${esc(PPL[i][0] || '')}</span>` : r === 'C' ? `<span class="ring" style="--k:${k}"></span>` : r === 'I' ? `<span class="dot" style="--k:${k}"></span>` : '';
+        const a = r === 'A' || r === 'AR' ? `<span class="dia" style="--k:${k}"></span>` : '';
+        return `<div class="c${k === NOWK ? ' now' : ''}" data-team="${i}" style="--pc:${PC[k]}"${r ? ` data-tip="${tipOf(k, i)}"` : ''}>${m}${a}</div>`; }).join('');
+    });
+    el.innerHTML = `<div class="R2 glass"><div class="rg" id="rg">${h}<svg id="baton"></svg></div></div>`;
+    requestAnimationFrame(() => this.baton(el));
+  }, baton(el) {
+    const g = el.querySelector('#rg'), svg = el.querySelector('#baton'); if (!g) return;
+    const o = g.getBoundingClientRect(), pts = PH.map((_, k) => { const b = g.querySelector(`.bar[data-r="${k}"]`).getBoundingClientRect(); return { l: b.left - o.left, r: b.right - o.left, y: b.top - o.top + b.height / 2 }; });
+    let d = '', dots = '';
+    for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1], mx = (a.r + b.l) / 2;
+      d += `M${a.r},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.l},${b.y} `; dots += `<circle cx="${a.r}" cy="${a.y}" r="2.6"/>`; }
+    svg.setAttribute('viewBox', `0 0 ${o.width} ${o.height}`);
+    svg.innerHTML = `<path d="${d}"/>${dots}`;
+    const p = svg.querySelector('path'), len = p.getTotalLength();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) p.animate([{ strokeDashoffset: len, opacity: 0 }, { strokeDashoffset: 0, opacity: .55 }], { duration: 1600, delay: 1500, easing: 'ease-out', fill: 'backwards' });
+  } },
+  { name: 'Bubble matrix', key: roleKey + '<span class="muted">Size shows how involved</span>', render(el) {
+    let h = '<div></div>' + TEAMS.map((t, i) => `<div class="th" data-team="${i}" data-c="${i}" style="--tc:${t.c}"><i></i>${tn(i)}<small>${esc(PPL[i].join(', '))}</small></div>`).join('') + '<div class="th">Teams<small>involved</small></div>';
+    PH.forEach((n, k) => {
+      h += `<div class="rh${k === NOWK ? ' now' : ''}" data-r="${k}" style="--pc:${PC[k]}"><i></i>${n}${k === NOWK ? '<em class="now-t">now</em>' : ''}</div>`;
+      h += RACI[k].map((r, i) => `<div class="cell" data-r="${k}" data-c="${i}">${r ? `<span class="bb ${r}" style="--d:${k + i}" data-tip="${tipOf(k, i)}">${r === 'I' ? '' : r === 'AR' ? 'A/R' : r}</span>` : ''}</div>`).join('');
+      h += `<div class="inv" data-r="${k}"><b>${RACI[k].filter(Boolean).length}</b> of 7</div>`;
+    });
+    h += '<div class="ldh">Each team\'s load</div>' + TEAMS.map((t, i) => { const n = r => RACI.filter(row => row[i] === r || (r !== 'C' && r !== 'I' && row[i] === 'AR')).length;
+      const [R, A, C, I] = ['R', 'A', 'C', 'I'].map(n);
+      return `<div class="ld" data-team="${i}"><div class="ldb">${R ? `<span class="R" style="--n:${R}"></span>` : ''}${A ? `<span class="A" style="--n:${A}"></span>` : ''}${C ? `<span class="C" style="--n:${C}"></span>` : ''}${I ? `<span class="I" style="--n:${I}"></span>` : ''}</div><small>${[R && R + ' R', A && A + ' A', C && C + ' C', I && I + ' I'].filter(Boolean).join(' · ')}</small></div>`; }).join('') + '<div class="ld" style="border-top:1px solid var(--line)"></div>';
+    el.innerHTML = `<div class="M3 glass"><div class="mx" id="mx">${h}</div></div>`;
+    const mx = el.querySelector('#mx');
+    mx.addEventListener('pointerover', e => { const c = e.target.closest('.cell'); mx.querySelectorAll('.x-row,.x-col').forEach(x => x.classList.remove('x-row', 'x-col')); if (!c) return;
+      mx.querySelectorAll(`[data-r="${c.dataset.r}"]`).forEach(x => x.classList.add('x-row')); mx.querySelectorAll(`[data-c="${c.dataset.c}"]`).forEach(x => x.classList.add('x-col')); });
+    mx.addEventListener('pointerleave', () => mx.querySelectorAll('.x-row,.x-col').forEach(x => x.classList.remove('x-row', 'x-col')));
+  } },
+  { name: 'Phase cards', key: '<span>Hover a team to follow it through the phases</span>', render(el) {
+    el.innerHTML = `<div class="C4">${PH.map((n, k) => {
+      const av = (i, cls) => `<div class="av ${cls}" data-team="${i}" style="--tc:${TEAMS[i].c};--k:${k}" data-tip="${tipOf(k, i)}"><i>${esc(ini(PPL[i][0] || CODE[i]))}</i><div><b>${esc(PPL[i].join(', '))}</b><span>${tn(i)}</span></div></div>`;
+      const A = byR(k, ['A', 'AR']), R = byR(k, ['R', 'AR']), C = byR(k, ['C']), I = byR(k, ['I']);
+      return `<section class="glass pcd${k === NOWK ? ' now' : ''}" style="--pc:${PC[k]};--k:${k}"><header><b>${n}</b><small>${k < NOWK ? 'Done ✓' : k === NOWK ? 'Now' : 'Coming up'}</small></header>
+        <div class="grp"><h4>Signs it off</h4>${A.map(i => av(i, 'big')).join('')}</div>
+        <div class="grp"><h4>Does the work</h4>${R.map(i => av(i, 'mid')).join('')}</div>
+        <div class="grp"><h4>Consulted</h4>${C.length ? `<div class="pills">${C.map(i => `<span data-team="${i}" style="--tc:${TEAMS[i].c}" data-tip="${tipOf(k, i)}"><i></i>${tn(i)}</span>`).join('')}</div>` : '<span class="none">Nobody</span>'}</div>
+        <div class="grp"><h4>Kept informed</h4>${I.length ? `<div class="tiny">${I.map(i => `<i data-team="${i}" style="--tc:${TEAMS[i].c}" data-tip="${tipOf(k, i)}">${CODE[i]}</i>`).join('')}</div>` : '<span class="none">Nobody</span>'}</div></section>`; }).join('')}</div>`;
+  } },
+  { name: 'Ribbons', fresh: true, key: '<span><svg class="k-rib" viewBox="0 0 48 18"><path d="M0,6 C12,6 12,1 24,1 L48,1 L48,17 L24,17 C12,17 12,12 0,12Z" fill="#5470c6"/></svg>thicker = more involved</span><span><b style="color:var(--orange)">orange</b> signs it off</span><span>team colour does the work</span><span class="muted">pale: consulted · thin: informed</span>', render(el) {
+    const TH = { R: 1, AR: 1, A: .72, C: .44, I: .1, '': 0 };
+    const col = (r, c) => r === 'R' || r === 'AR' ? c : r === 'A' ? '#f69320' : r === 'C' ? mix(c, .62) : '#c3ccd8';
+    const lab = { R: 'Does the work', AR: 'Signs off, does it', A: '✓ Signs off', C: 'Consulted', I: 'Informed', '': '' };
+    let h = `<div></div><div class="phs">${PH.map((n, k) => `<span class="${k === NOWK ? 'now' : ''}" style="--pc:${PC[k]}">${n}</span>`).join('')}</div>`;
+    TEAMS.forEach((t, i) => {
+      const th = PH.map((_, k) => TH[RACI[k][i]] * 42), xs = PH.map((_, k) => k * 100 + 50);
+      // each phase a flat stretch at its thickness, joined by smooth curves; top edge left to right, bottom edge back
+      const edge = (sg, back) => { const y = k => (50 + sg * th[k]).toFixed(1), K = back ? [6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6], dir = back ? -1 : 1;
+        let d = `${back ? 'L' : 'M'}${back ? 700 : 0},${y(K[0])} L${xs[K[0]] + 22 * dir},${y(K[0])}`;
+        for (let j = 1; j < 7; j++) { const p = K[j - 1], k = K[j], x0 = xs[p] + 22 * dir, x1 = xs[k] - 22 * dir;
+          d += ` C${x0 + 28 * dir},${y(p)} ${x1 - 28 * dir},${y(k)} ${x1},${y(k)} L${xs[k] + 22 * dir},${y(k)}`; }
+        return d + ` L${back ? 0 : 700},${y(K[6])}`; };
+      const path = edge(-1, false) + ' ' + edge(1, true) + ' Z';
+      const stops = PH.map((_, k) => { const c = col(RACI[k][i], t.c); return `<stop offset="${(k * 100 + 22) / 700}" stop-color="${c}"/><stop offset="${(k * 100 + 78) / 700}" stop-color="${c}"/>`; }).join('');
+      h += `<div class="ln" data-team="${i}" style="--tc:${t.c}"><i>${CODE[i]}</i><span><b>${tn(i)}</b><small>${esc(PPL[i].join(', '))}</small></span></div>
+        <div class="rib" data-team="${i}" style="--k:${i}"><span class="now" style="left:${NOWK / 7 * 100}%;width:${100 / 7}%"></span>
+          <svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rg${i}">${stops}</linearGradient></defs><path d="${path}" fill="url(#rg${i})"/></svg>
+          <div class="lb">${PH.map((_, k) => { const r = RACI[k][i]; return `<span class="${r}" ${r ? `data-tip="${tipOf(k, i)}" style="pointer-events:auto"` : ''}>${lab[r]}</span>`; }).join('')}</div></div>`;
+    });
+    el.innerHTML = `<div class="F5 glass">${h}</div>`;
+  } },
+  { name: 'Wheel', fresh: true, key: '<span>Phases around the wheel, one ring per team. Click a phase</span>', render(el) {
+    const ORDER = [0, 2, 5, 6, 3, 4, 1];   // inner to outer ring; long names outside
+    const GAP = 40, SPAN = (360 - GAP) / 7, R0 = 12, RW = 4.6;
+    const pt = (a, r) => { const t = (a - 90) * Math.PI / 180; return [50 + r * Math.cos(t), 50 + r * Math.sin(t)]; };
+    const sector = (a0, a1, r0, r1) => { const [x0, y0] = pt(a0, r1), [x1, y1] = pt(a1, r1), [x2, y2] = pt(a1, r0), [x3, y3] = pt(a0, r0);
+      return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r1},${r1} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} L${x2.toFixed(2)},${y2.toFixed(2)} A${r0},${r0} 0 0 0 ${x3.toFixed(2)},${y3.toFixed(2)} Z`; };
+    const fill = (r, c) => r === 'R' || r === 'AR' ? c : r === 'A' ? '#f69320' : r === 'C' ? mix(c, .6) : r === 'I' ? '#dfe5ee' : '#f5f7fa';
+    let cells = '', words = '', labels = '';
+    PH.forEach((n, k) => {
+      const a0 = GAP / 2 + k * SPAN + .5, a1 = a0 + SPAN - 1;
+      ORDER.forEach((i, j) => { const r = RACI[k][i], r0 = R0 + j * RW, r1 = r0 + RW - .5;
+        cells += `<path class="cl" data-k="${k}" d="${sector(a0, a1, r0, r1)}" fill="${fill(r, TEAMS[i].c)}" style="--a:${a0};--r:${j}"${r ? ` data-tip="${tipOf(k, i)}"` : ''}/>`;
+        if (r === 'R' || r === 'A' || r === 'AR') { const [x, y] = pt((a0 + a1) / 2, (r0 + r1) / 2); words += `<text class="cw" x="${x.toFixed(2)}" y="${y.toFixed(2)}">${r === 'A' ? 'Signs' : 'Does'}</text>`; } });
+      const am = (a0 + a1) / 2, [x, y] = pt(am, R0 + 7 * RW + 3.2), side = am < 170 ? 'start' : am > 190 ? 'end' : 'middle';
+      labels += `<text class="pl" data-k="${k}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="${side}" fill="${k === NOWK ? 'var(--ink)' : 'var(--ink2)'}"><tspan fill="${PC[k]}">● </tspan>${n}${k === NOWK ? ' (now)' : ''}</text>`;
+    });
+    const tlab = ORDER.map((i, j) => `<text class="tl" x="50" y="${(50 - (R0 + j * RW + RW / 2 - .25)).toFixed(2)}" fill="${TEAMS[i].c}">${tn(i)}</text>`).join('');
+    el.innerHTML = `<div class="W6"><div class="wh-w"><svg class="wh" viewBox="-8 -4 116 108">${cells}${words}${tlab}${labels}<text class="ctr" id="wc1" x="50" y="49.5"></text><text class="ctr2" id="wc2" x="50" y="53"></text></svg></div>
+      <aside class="glass side1"><h2 id="wtt"></h2><div class="who" id="who" style="border:0;padding:0"></div><div class="arrows"><button data-wstep="-1" aria-label="Previous phase">‹</button><button data-wstep="1" aria-label="Next phase">›</button><span>or click the wheel</span></div></aside></div>`;
+    this.go(el, ph);
+  }, go(el, k) {
+    ph = k;
+    el.querySelectorAll('.wh .cl').forEach(c => c.classList.toggle('dim', +c.dataset.k !== k));
+    el.querySelector('#wc1').textContent = PH[k].length > 14 ? PH[k].split(' ')[0] : PH[k];
+    el.querySelector('#wc2').textContent = k < NOWK ? 'done' : k === NOWK ? 'now' : 'coming up';
+    el.querySelector('#wtt').innerHTML = `${PH[k]}${k === NOWK ? '<em class="now-t">now</em>' : ''}`;
+    el.querySelector('#who').innerHTML = whoLines(k);
+  } },
+  { name: 'Timeline', fresh: true, key: '<span>The work passes along the phases. Hover a team to follow it</span>', render(el) {
+    let h = '<div class="rl7 top">Does the work</div>';
+    h += PH.map((_, k) => { const L = byR(k, ['R', 'AR']);
+      return `<div class="cell7 top">${L.map(i => `<div class="doer" data-team="${i}" style="--tc:${TEAMS[i].c};--k:${k}" data-tip="${tipOf(k, i)}"><i>${esc(ini(PPL[i][0] || CODE[i]))}</i><b>${esc(PPL[i].join(', '))}</b><small>${tn(i)}</small></div>`).join('')}</div>`; }).join('');
+    h += `<div></div><div class="track"><span class="fill" style="width:calc(${NOWK / 7 * 100}% )"></span>${PH.map((n, k) => `<div class="node ${k < NOWK ? 'done' : k === NOWK ? 'now' : 'todo'}" style="--pc:${PC[k]};--k:${k}"><i>${k < NOWK ? '✓' : ''}</i><b>${n}</b></div>`).join('')}</div>`;
+    h += '<div class="rl7" style="padding-top:1.6rem">Signs it off</div>' + PH.map((_, k) => `<div class="cell7" style="padding-top:1.6rem">${byR(k, ['A', 'AR']).map(i => `<span class="sgn" data-team="${i}" style="--k:${k}" data-tip="${tipOf(k, i)}"><i>✓</i>${esc(PPL[i][0])}</span>`).join('')}</div>`).join('');
+    h += '<div class="rl7">Consulted</div>' + PH.map((_, k) => { const L = byR(k, ['C']); return `<div class="cell7"><div class="stack c">${L.length ? L.map(i => `<i data-team="${i}" style="--tc:${TEAMS[i].c};--k:${k}" data-tip="${tipOf(k, i)}">${CODE[i]}</i>`).join('') : '<span class="no">Nobody</span>'}</div></div>`; }).join('');
+    h += '<div class="rl7">Kept informed</div>' + PH.map((_, k) => { const L = byR(k, ['I']); return `<div class="cell7"><div class="stack n">${L.length ? L.map(i => `<i data-team="${i}" style="--k:${k}" data-tip="${tipOf(k, i)}">${CODE[i]}</i>`).join('') : '<span class="no">Nobody</span>'}</div></div>`; }).join('');
+    el.innerHTML = `<div class="T7 glass">${h}</div>`;
+  } },
+  { name: 'Standard', fresh: true, key: '<span>One row per activity, one A per row</span>', render(el) {
+    // SAMPLE roles for every part of every phase; teams in TEAMS order
+    const L = {
+      'Customer Requirements': [['Machine spec', 'R C A I I C .'], ['Customer product sample', 'R C A . . C I'], ['Material sample', 'R C A I . C .'], ['Requirement details', 'R C A I C C I'], ['FAT spec', 'C C A . . R .']],
+      'Design': [['Mechanical', 'C R A I C C .'], ['Electrical', 'C R A I C C .'], ['Software', '. R A . C C .'], ['Manufacturing', '. R A I C C .']],
+      'EBOM to MBOM': [['BOM & Routing in ERP', '. C AR I C . .']],
+      'Purchasing': [['Parts availability', '. C A R I . .']],
+      'Production': [['Base structure', '. C A I R C .'], ['Modules assembly', '. C A I R C .'], ['Integration & Wiring', '. C A I R C .'], ['Burn-run', '. C A . R C .'], ['Accuracy alignment', '. C A . R C .']],
+      'Quality & FAT': [['Buy-off', 'C C A . C R I'], ['FAT report', 'I C A . C R .']],
+      'Shipping': [['Customs documents', 'I . A I . . R'], ['Packing', '. . A . C C R'], ['Delivery', 'C . A . . . R'], ['Arrival', 'C . A . . C R']],
+    };
+    let n = 0;
+    const body = PH.map((p, k) => `<tr class="grp" style="--pc:${PC[k]}"><td colspan="8"><span></span>${p}${k === NOWK ? '<em class="now-t">now</em>' : k < NOWK ? '<em>done</em>' : ''}</td></tr>` +
+      L[p].map(([a, roles]) => `<tr class="act${k === NOWK ? ' now' : ''}" style="--pc:${PC[k]};--n:${n++}"><td>${esc(a)}</td>${roles.split(' ').map((r, i) => r === '.' ? `<td class="r-0" data-c="${i}"></td>`
+        : `<td class="r-${r}" data-c="${i}" data-tip="${esc(`<b>${TEAMS[i].k}</b>: ${SAY[r]}<br>${esc(a)} (${p})<br>${PPL[i].join(', ')}`)}">${r === 'AR' ? 'A/R' : r}</td>`).join('')}</tr>`).join('')).join('');
+    el.innerHTML = `<div class="S8 glass"><div class="std-key"><span><b class="r-R" style="background:var(--ink);color:#fff">R</b>Responsible: does the work</span><span><b style="background:var(--orange);color:#fff">A</b>Accountable: signs it off</span><span><b style="background:#dce6f7;color:var(--brand)">C</b>Consulted: asked before</span><span><b style="background:#eef1f5;color:var(--ink2)">I</b>Informed: told after</span></div>
+      <div class="scr"><table class="rt" id="rt"><colgroup><col class="act">${TEAMS.map(() => '<col>').join('')}</colgroup>
+      <thead><tr><th>Activity</th>${TEAMS.map((t, i) => `<th style="--tc:${t.c}" title="${esc(t.label || t.k)}"><i></i>${tn(i)}<small>${esc(PPL[i].join(', '))}</small></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+    const rt = el.querySelector('#rt');   // hover a box: outline its column
+    rt.addEventListener('pointerover', e => { const c = e.target.closest('td[data-c]'); rt.querySelectorAll('.xh').forEach(x => x.classList.remove('xh')); if (c) rt.querySelectorAll(`td[data-c="${c.dataset.c}"]`).forEach(x => x.classList.add('xh')); });
+    rt.addEventListener('pointerleave', () => rt.querySelectorAll('.xh').forEach(x => x.classList.remove('xh')));
+  } },
+];
+
+/* ---- wiring ---- */
+const stage = document.getElementById('stage'), tip = document.getElementById('tip');
+let design = Math.min(DES.length - 1, +(location.hash.slice(1) || 0)) || 0;
+function render() { document.getElementById('ttl').innerHTML = `Who does what <small>${PJ.id}</small>`; document.getElementById('key').innerHTML = DES[design].key; DES[design].render(stage); }
+document.getElementById('dsw').innerHTML = DES.map((d, i) => `${d.fresh && !DES[i - 1].fresh ? '<em>New</em>' : ''}<button data-d="${i}" aria-pressed="${i === design}"><span>${i + 1}</span>${d.name}</button>`).join('');
+document.getElementById('dsw').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; design = +b.dataset.d;
+  document.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); history.replaceState(null, '', '#' + design); });
+stage.addEventListener('click', e => {
+  const b = e.target.closest('[data-ph]'), s = e.target.closest('[data-step]'), w = e.target.closest('[data-wstep]'), wk = e.target.closest('.wh [data-k]');
+  if (b) DES[0].go(stage, +b.dataset.ph); else if (s) DES[0].go(stage, (ph + +s.dataset.step + 7) % 7);
+  else if (w) DES[5].go(stage, (ph + +w.dataset.wstep + 7) % 7); else if (wk) DES[5].go(stage, +wk.dataset.k);
+});
+addEventListener('keydown', e => { const d = design === 0 ? DES[0] : design === 5 ? DES[5] : null; if (!d) return;
+  if (e.key === 'ArrowRight') d.go(stage, (ph + 1) % 7); if (e.key === 'ArrowLeft') d.go(stage, (ph + 6) % 7); });
+stage.addEventListener('pointerover', e => { const t = e.target.closest('[data-team]'); stage.classList.toggle('hlon', !!t);
+  stage.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); if (t) stage.querySelectorAll(`[data-team="${t.dataset.team}"]`).forEach(x => x.classList.add('hl')); });
+stage.addEventListener('pointerleave', () => { stage.classList.remove('hlon'); stage.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); });
+addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (!el) { tip.hidden = true; return; } tip.innerHTML = el.dataset.tip; tip.hidden = false; });
+addEventListener('pointermove', e => { if (tip.hidden) return; const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(innerWidth - w - 8, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 18 + h > innerHeight ? e.clientY - h - 12 : e.clientY + 18) + 'px'; });
+addEventListener('resize', () => { if (design === 1) DES[1].baton(stage); });
+render();
+</script>
+</body></html>
