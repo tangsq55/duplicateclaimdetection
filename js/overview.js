@@ -89,15 +89,21 @@
       p.setAttribute('d', sector(Math.max(g.r0 + .5, r), ang(i) + .012, ang(i + 1) - .012));
     });
   }
+  let playId = 0;
   function play() {
+    const my = ++playId;
     cancelAnimationFrame(anim);
     // restart the panels' opening (their CSS animations run under .go)
     cover.classList.remove('go'); void cover.offsetWidth; if (!STILL) cover.classList.add('go');
     countUp();
     if (STILL) { prog = 1; draw(1); rose.classList.add('shown'); return; }
     prog = 0; rose.classList.remove('shown'); draw(0);
-    const t0 = performance.now() + 350;
-    (function f(now) { prog = Math.max(0, (now - t0) / 1500); draw(prog); if (prog < 1) anim = requestAnimationFrame(f); else { prog = 1; rose.classList.add('shown'); } })(t0);
+    // the petals grow once the page has landed (app.js), not while it is still sliding in
+    (window.whenSettled || (f => f()))(() => {
+      if (my !== playId || !cover.classList.contains('on')) return;
+      const t0 = performance.now() + 200;
+      (function f(now) { prog = Math.max(0, (now - t0) / 1500); draw(prog); if (prog < 1) anim = requestAnimationFrame(f); else { prog = 1; rose.classList.add('shown'); } })(t0);
+    });
   }
 
   /* ---- pointing at a petal or a phase brings that phase forward in both ---- */

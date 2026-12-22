@@ -44,18 +44,22 @@ function moveInd(y) {
 const finePointer = matchMedia('(pointer: fine)').matches;
 const paged = () => finePointer && hts.length > 0 && hts.every(h => h <= innerHeight + 2);
 let turn = null, lastWheel = 0, wheelSum = 0, needQuiet = false;
+// a page's heavier opening (the rose growing, the dials sweeping) waits until a turn has landed, so it never competes with the slide
+let settled = [];
+window.whenSettled = f => { if (turn) settled.push(f); else f(); };
+const land = () => { const L = settled; settled = []; L.forEach(f => f()); };
 const easeTurn = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 function turnTo(y) {
   y = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(y)));
   if (turn) { cancelAnimationFrame(turn.raf); turn = null; }
-  if (RM || !paged()) { window.scrollTo({ top: y, behavior: RM ? 'instant' : 'smooth' }); return; }
+  if (RM || !paged()) { window.scrollTo({ top: y, behavior: RM ? 'instant' : 'smooth' }); land(); return; }
   const from = scrollY, t0 = performance.now(), dur = Math.min(1100, 760 + Math.abs(y - from) / innerHeight * 120);
-  if (Math.abs(y - from) < 1) return;
+  if (Math.abs(y - from) < 1) { land(); return; }
   turn = { to: y };
   const step = now => {
     const u = Math.min(1, (now - t0) / dur);
     window.scrollTo({ top: from + (y - from) * easeTurn(u), behavior: 'instant' });
-    if (u < 1) turn.raf = requestAnimationFrame(step); else { turn = null; restI = nearest(); }
+    if (u < 1) turn.raf = requestAnimationFrame(step); else { turn = null; restI = nearest(); land(); }
   };
   turn.raf = requestAnimationFrame(step);
 }

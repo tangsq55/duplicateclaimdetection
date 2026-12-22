@@ -417,7 +417,7 @@
   let wasOn = false;
   new MutationObserver(() => {
     const on = sec.classList.contains('on');
-    if (on && !wasOn) shown().forEach((c, k) => intro(c, k));
+    if (on && !wasOn) (window.whenSettled || (f => f()))(() => { if (sec.classList.contains('on')) shown().forEach((c, k) => intro(c, k)); });   // once the page has landed
     if (!on && wasOn) reset();
     wasOn = on;
   }).observe(sec, { attributes: true, attributeFilter: ['class'] });
