@@ -45,7 +45,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   const av = (name, c, big) => `<i class="ta-av${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true">${esc(ini(name))}</i>`;
   const task = (t, k = 0) => `<article class="ta-tk${over(t) ? ' over' : ''}" style="--k:${k}" data-i="${t.i}" tabindex="0" role="button" aria-label="${esc(t.t)}: details">
       <div class="ta-tags">${over(t) ? `<b class="ta-tg od">${-t.d}d overdue</b>` : ''}${t.d > 6 && !t.ok ? `<b class="ta-tg dt">${fmt(t.d)}</b>` : ''}${t.h ? '<b class="ta-tg hi">High</b>' : ''}${t.c ? '<b class="ta-tg cr">Critical</b>' : ''}</div>
-      <p>${esc(t.t)}</p><div class="ta-ft">${av(t.pic, TC[t.team])}<b>${esc(t.pic)}</b><span>${esc(t.pid)} · ${esc(t.area)}</span></div></article>`;
+      <p>${esc(t.t)}</p><div class="ta-ft">${av(t.pic, TC[t.team])}<b>${esc(t.pic)}</b><span>${esc(t.pid)}</span></div></article>`;
   const flag = t => t.d < 0 ? `<span class="ta-fl o">${-t.d}d overdue</span>` : t.d === 0 ? '<span class="ta-fl s">Due today</span>'
     : t.d <= 6 ? `<span class="ta-fl s">Due in ${t.d}d</span>` : `<span class="ta-fl">${fmt(t.d)}</span>`;
   const openRow = (t, k) => `<div class="ta-or" style="--k:${k}" data-i="${t.i}" tabindex="0" role="button" aria-label="${esc(t.t)}: details">${flag(t)}<div><p>${esc(t.t)}</p>

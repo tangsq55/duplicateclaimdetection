@@ -65,7 +65,7 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-areas [aria-pressed="true"] > i { opacity: .85; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) }
 
 /* ---------- the two cards ---------- */
-.ta-stage { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.1em }
+.ta-stage { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr); gap: 1.1em }
 .ta-card { display: flex; flex-direction: column; gap: .9em; min-height: 0; padding: 1.1em 1.2em; background: rgba(255, 255, 255, .88); border: 1px solid #fff; border-radius: 1.3em; box-shadow: 0 1.8em 3em -2.4em #0f2c5e80 }
 .ta-card > header { display: flex; align-items: flex-start; gap: 1em }
 .ta-card h2 { margin: 0; font: 700 1.2em/1.15 var(--display) }
@@ -86,7 +86,8 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-stat.hi { background: #fff6e8 } .ta-stat.hi b { color: var(--ta-hi) }
 
 /* the lanes: overdue, then one per working day */
-.ta-lanes { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .55em }
+.ta-lanes { flex: 1; min-height: 0; display: flex; gap: .55em }
+.ta-lanes > .ta-lane { flex: 1 1 0; min-width: 0 }
 .ta-lane { display: flex; flex-direction: column; gap: .45em; min-height: 0; padding: .55em; border-radius: .9em; background: #f4f6fa }
 .ta-lane > header { display: flex; justify-content: space-between; align-items: baseline; font-size: .8em; color: var(--ink3); padding: 0 .15em .35em; border-bottom: 1px solid #e3e8ef }
 .ta-lane > header b { color: var(--ink); font-size: 1.12em }
@@ -111,7 +112,7 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-tg.dt { background: #eef2f7; color: var(--ink2) }
 .ta-ft { display: flex; align-items: center; gap: .4em; font-size: .72em; color: var(--ink3); min-width: 0 }
 .ta-ft b { color: var(--ink); font-weight: 600; white-space: nowrap }
-.ta-ft span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ta-ft span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums }
 .ta-av { flex: none; display: inline-grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; letter-spacing: -.04em; background: var(--c); color: #fff; font: 700 .9em var(--display); font-style: normal }
 .ta-av.big { width: 2.3em; height: 2.3em; font-size: .9em }
 
