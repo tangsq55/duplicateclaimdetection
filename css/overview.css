@@ -258,13 +258,14 @@ body.presenting .slide.cover {
   color: var(--ink2)
 }
 
-/* three panels */
+/* the rose large on the left; the summary and the phases share the right */
 .ov-grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 20em minmax(0, 1fr) 22em;
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 34em;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "mid sum" "mid side";
   gap: 1em 1.2em
 }
 
@@ -283,19 +284,24 @@ body.presenting .slide.cover {
   color: var(--ink)
 }
 
-/* left: the total, the health split and overall progress */
+/* top right: the total and the health counts side by side, overall progress under them */
 .ov-sum {
-  padding: 1.4em 1.5em;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.2em
+  grid-area: sum;
+  padding: 1.2em 1.4em;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "tot hl" "prog prog";
+  gap: 1em 1.4em
 }
 
 .ov-tot {
+  grid-area: tot;
   display: flex;
-  align-items: center;
-  gap: .8em
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .4em;
+  padding-right: 1.4em;
+  border-right: 1px solid rgba(15, 44, 94, .08)
 }
 
 .ov-tot b {
@@ -318,11 +324,10 @@ body.presenting .slide.cover {
   color: var(--ink3)
 }
 
+/* on track, at risk, delayed: the three counts in their colours */
 .ov-hl {
-  display: grid;
-  grid-template-columns: 5.6em 1fr;
-  gap: .9em;
-  align-items: center
+  grid-area: hl;
+  align-self: center
 }
 
 .ov-hl ul {
@@ -331,7 +336,7 @@ body.presenting .slide.cover {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: .55em
+  gap: .3em
 }
 
 .ov-hl li {
@@ -342,9 +347,8 @@ body.presenting .slide.cover {
 }
 
 .ov-hl li b {
-  font: 600 1.6em/1 var(--display);
+  font: 600 1.9em/1 var(--display);
   color: var(--c);
-  grid-row: span 2;
   min-width: 1.1em
 }
 
@@ -354,33 +358,12 @@ body.presenting .slide.cover {
 }
 
 .ov-hl li small {
-  font-size: .72em;
-  color: var(--ink3);
-  white-space: nowrap
-}
-
-.ov-donut {
-  display: block;
-  width: 5.6em;
-  height: 5.6em;
-  transform: rotate(-90deg)
-}
-
-.ov-donut circle {
-  fill: none
-}
-
-.ov-donut .tr {
-  stroke: rgba(15, 44, 94, .07)
-}
-
-.ov-donut .dv {
-  stroke-dasharray: var(--p) 100;
-  stroke-dashoffset: var(--o)
+  display: none
 }
 
 .ov-prog {
-  padding-top: 1.1em;
+  grid-area: prog;
+  padding-top: .9em;
   border-top: 1px solid rgba(15, 44, 94, .08)
 }
 
@@ -391,7 +374,7 @@ body.presenting .slide.cover {
 }
 
 .ov-prog .row b {
-  font: 600 2em/1 var(--display)
+  font: 600 1.6em/1 var(--display)
 }
 
 .ov-prog .row span {
@@ -404,7 +387,7 @@ body.presenting .slide.cover {
   height: .6em;
   border-radius: 999px;
   background: rgba(15, 44, 94, .08);
-  margin: .7em 0 .45em;
+  margin: .5em 0 .3em;
   overflow: hidden
 }
 
@@ -422,8 +405,9 @@ body.presenting .slide.cover {
   font-size: .76em
 }
 
-/* centre: the rose */
+/* left: the rose */
 .ov-mid {
+  grid-area: mid;
   display: flex;
   flex-direction: column;
   padding: 1.1em 1.4em
@@ -449,17 +433,12 @@ body.presenting .slide.cover {
   overflow: visible
 }
 
-.ov-rose .rg circle {
-  fill: none;
-  stroke: #cdd7e5;
-  stroke-width: 1;
-  stroke-dasharray: 2 4
+/* the pale petal tracks behind */
+.ov-rose .rg path {
+  opacity: .07
 }
 
 .ov-pet {
-  stroke: #fff;
-  stroke-width: 3;
-  stroke-linejoin: round;
   cursor: pointer;
   transition: transform .3s cubic-bezier(.3, 1.4, .5, 1), opacity .25s
 }
@@ -503,17 +482,20 @@ body.presenting .slide.cover {
   fill: var(--ink)
 }
 
-/* right: every phase */
+/* bottom right: every phase, two columns */
 .ov-side {
-  padding: .9em .7em;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
+  grid-area: side;
+  padding: .8em .7em;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto repeat(4, minmax(0, 1fr));
+  gap: 0 .5em;
   overflow: hidden
 }
 
 .ov-side h2 {
-  margin: 0 0 .3em .75em
+  grid-column: 1 / -1;
+  margin: 0 0 .2em .7em
 }
 
 .ov-it {
@@ -523,7 +505,7 @@ body.presenting .slide.cover {
   grid-template-columns: .8em minmax(0, 1fr) auto;
   gap: .75em;
   align-items: center;
-  padding: .3em .75em;
+  padding: .3em .7em;
   border-radius: .8em;
   cursor: pointer;
   transform-origin: 100% 50%;
@@ -575,8 +557,12 @@ body.presenting .slide.cover {
 }
 
 .ov-it b {
+  display: block;
   font-weight: 600;
-  font-size: .95em
+  font-size: .95em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
 }
 
 .ov-it small {
@@ -623,14 +609,9 @@ body.presenting .slide.cover {
   animation: ov-rise .7s cubic-bezier(.2, .8, .2, 1) both
 }
 
-.cover.go .ov-sum { animation-delay: .05s }
-.cover.go .ov-mid { animation-delay: .12s }
+.cover.go .ov-mid { animation-delay: .05s }
+.cover.go .ov-sum { animation-delay: .12s }
 .cover.go .ov-side { animation-delay: .19s }
-
-.cover.go .ov-donut .dv {
-  animation: ov-draw 1s cubic-bezier(.2, .8, .2, 1) both;
-  animation-delay: calc(.35s + var(--d))
-}
 
 .cover.go .ov-bar i,
 .cover.go .ov-stk i {
@@ -638,7 +619,6 @@ body.presenting .slide.cover {
 }
 
 @keyframes ov-rise { from { opacity: 0; transform: translateY(1em) } }
-@keyframes ov-draw { from { stroke-dasharray: 0 100 } }
 @keyframes ov-grow { from { transform: scaleX(0) } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -649,5 +629,5 @@ body.presenting .slide.cover {
 /* narrow screens: one column, and the page scrolls inside */
 @media (max-width: 900px) {
   .slide.cover { overflow-y: auto }
-  .ov-grid { flex: none; grid-template-columns: 1fr; grid-template-rows: auto 26em auto }
+  .ov-grid { flex: none; grid-template-columns: 1fr; grid-template-rows: auto 26em auto; grid-template-areas: "sum" "mid" "side" }
 }

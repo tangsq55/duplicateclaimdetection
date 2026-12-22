@@ -1,5 +1,5 @@
-/* Page 1, Overview: the total and health, overall progress, the phase rose, every phase, on frosted
-   panels. All figures come from OVERVIEW in data.js. */
+/* Page 1, Overview: the phase rose on the left; the total, health and overall progress, and every phase
+   on the right, on frosted panels. All figures come from OVERVIEW in data.js. */
 
 (function () {
   const cover = $('.cover'), rose = $('#ovRose'), side = $('#ovSide');
@@ -19,17 +19,13 @@
 
   /* ---- title line: today's date ---- */
   $('#ovDate').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  /* ---- left: the total, the health donut, overall progress ---- */
-  let at = 0;
-  const donut = `<svg class="ov-donut" viewBox="0 0 40 40" aria-hidden="true"><circle class="tr" cx="20" cy="20" r="16.5" stroke-width="7"/>` +
-    O.health.map((h, k) => { const s = `<circle class="dv" cx="20" cy="20" r="16.5" stroke-width="7" stroke="${HC[h.k]}" pathLength="100"
-      style="--p:${(h.n / T * 100 - 1.6).toFixed(2)};--o:${(-at).toFixed(2)};--d:${k * .18}s"/>`; at += h.n / T * 100; return s; }).join('') + '</svg>';
+  /* ---- top right: the total, the health counts, overall progress ---- */
   $('#ovSum').innerHTML = `<div class="ov-tot"><b data-n="${T}">${T}</b><span>active projects<small>${esc(O.note)}</small></span></div>
-    <div class="ov-hl">${donut}<ul>${O.health.map(h => `<li style="--c:${HC[h.k]}"><b data-n="${h.n}">${h.n}</b><span>${esc(h.name)}</span><small>${esc(h.note)}</small></li>`).join('')}</ul></div>
+    <div class="ov-hl"><ul>${O.health.map(h => `<li style="--c:${HC[h.k]}"><b data-n="${h.n}">${h.n}</b><span>${esc(h.name)}</span><small>${esc(h.note)}</small></li>`).join('')}</ul></div>
     <div class="ov-prog"><div class="row"><b data-n="${PCT}" data-suf="%">${PCT}%</b><span>of all phase work<br>is complete</span></div>
       <div class="ov-bar"><i style="--w:${PCT}%"></i></div><small>${DONE} of ${STEPS} phase steps done across all projects</small></div>`;
 
-  /* ---- right: every phase, with its states as a split bar ---- */
+  /* ---- bottom right: every phase, with its states as a split bar ---- */
   const stack = ph => `<span class="ov-stk">${STATES.map(s => ph[s] ? `<i style="--f:${ph[s]};--c:${SC[s]}"></i>` : '').join('')}</span>`;
   side.innerHTML = `<h2>Phases</h2>` + PH.map((ph, i) => `<button class="ov-it" data-i="${i}" style="--c:${PC[i]}" title="${esc(ph.name)}: ${brief(ph)}"><i></i>
     <span><b>${esc(ph.name)}</b><small>${brief(ph)}</small>${stack(ph)}</span><em>${ph.done}<small>/${T}</small></em></button>`).join('');
@@ -70,8 +66,8 @@
     g.cy = H / 2 - (lo + hi) / 2;
     rose.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g class="rg"></g><g class="ov-rot"></g><g class="ov-lab"></g>
       <text class="ov-c1" x="${g.cx}" y="${g.cy + g.r0 * .14}" font-size="${g.r0 * .6}"></text><text class="ov-c2" x="${g.cx}" y="${g.cy + g.r0 * .5}" font-size="${Math.min(fs * .75, g.r0 * .19)}"></text></svg>`;
-    // faint guide rings at a quarter, half, three quarters and all of the projects
-    rose.querySelector('.rg').innerHTML = [1, 2, 3, 4].map(k => `<circle cx="${g.cx}" cy="${g.cy}" r="${rad(T * k / 4)}"/>`).join('');
+    // behind each petal, a pale track in its colour running out to all the projects: how far that phase has to go
+    rose.querySelector('.rg').innerHTML = PH.map((ph, i) => `<path fill="${PC[i]}" d="${sector(g.R, ang(i) + .012, ang(i + 1) - .012)}"/>`).join('');
     const rot = rose.querySelector('.ov-rot');
     petals = PH.map((ph, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'ov-pet'); p.setAttribute('fill', PC[i]); p.dataset.i = i; rot.appendChild(p); return p; });
     // labels on short lines, on the side the petal points to
