@@ -55,21 +55,24 @@
       lbls += `<text class="lbl${kind === 'act' ? ' act' : ''}" x="${f2(lx)}" y="${f2(ly)}">${esc(ph.short)}</text>`;
     });
     const [m0x, m0y] = pt(RO - 7, 0), [m1x, m1y] = pt(RO + 7, 0);
-    return `<svg class="dial" viewBox="-168 -168 336 336" aria-hidden="true">
+    return `<svg class="dial" viewBox="-168 -154 336 308" aria-hidden="true">
       <circle class="ctr-ring" r="${R0 - 9}"/>${segs}
       <circle class="tip-dot" r="5.2" cx="0" cy="${-RMID}" style="opacity:0"/>
       <g class="ov" style="opacity:0"><line class="pmark" x1="${f2(m0x)}" y1="${f2(m0y)}" x2="${f2(m1x)}" y2="${f2(m1y)}"/>
         <path class="over" d=""/><circle class="fdot" r="4.6" cx="0" cy="${-RO}"/><path class="over-hit" d="${arc(RO, 0, Math.max(4, overDeg(p)))}"/></g>
       ${lbls}
-      <g class="ctr"><text class="ctr-ph" y="-30">${esc(shipped(p) ? 'Shipped' : PHASES[p.done].name)}</text>
+      <g class="ctr"><text class="ctr-ph${(shipped(p) ? 8 : PHASES[p.done].name.length) > 14 ? ' long' : ''}" y="-30">${esc(shipped(p) ? 'Shipped' : PHASES[p.done].name)}</text>
         <text class="ctr-pc" y="16">${shipped(p) ? '✓' : '0%'}</text>
         <text class="ctr-dt" y="44">${fmt(day(p.forecast))}</text><text class="ctr-sl" y="64">${slipTxt(0)}</text></g>
     </svg>`;
   }
 
-  wrap.innerHTML = PIPELINE.map(p => `<div class="dc s-${statusOf(p)}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.id)}, open detail">
+  // the latest first: delayed, then at risk, on track and shipped, the biggest slip first within each
+  const RANK = { delayed: 0, risk: 1, ontrack: 2, shipped: 3 };
+  const ORDERED = PIPELINE.slice().sort((a, b) => RANK[statusOf(a)] - RANK[statusOf(b)] || b.slip - a.slip);
+  wrap.innerHTML = ORDERED.map(p => `<div class="dc s-${statusOf(p)}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.id)}, open detail">
     <div class="flip"><div class="face">${dialSVG(p)}
-      <div class="cap"><b>${esc(p.id)}</b><span>${esc(p.cust)} · ${esc(p.pm)}</span><br><span class="chip">${ST[statusOf(p)]}</span></div></div></div></div>`).join('');
+      <div class="cap"><b>${esc(p.id)}</b><span class="chip">${ST[statusOf(p)]}</span><span class="who">${esc(p.cust)} · ${esc(p.pm)}</span></div></div></div></div>`).join('');
   const cards = [...wrap.children], shown = () => cards.filter(c => !c.hidden);
 
   // the fill, the travelling tip, the % and slip counting up, the overrun growing
@@ -433,14 +436,16 @@
   // size the dials to the space: at most five in a row, as big as the rows allow
   function fit() {
     const n = shown().length; if (!n || !wrap.clientWidth) return;
-    const fs = parseFloat(getComputedStyle(wrap).fontSize), gap = 1.5 * fs, W = wrap.clientWidth, H = wrap.clientHeight;
+    const fs = parseFloat(getComputedStyle(wrap).fontSize), gx = 3 * fs, gy = 2 * fs, W = wrap.clientWidth, H = wrap.clientHeight;   // gx, gy: the gaps between columns and rows, as in .ph-dials
     const cols = Math.min(5, n), rows = Math.ceil(n / cols);
-    // a card is its dial (as wide as the card) plus the caption, and its text scales with its width (never under .72): height = w + 5.2em at that scale
-    const rowH = (H - gap * (rows - 1)) / rows;
-    let hw = rowH / (1 + 5.2 / 21); if (hw / (21 * fs) < .72) hw = rowH - 5.2 * .72 * fs;
-    const w = Math.floor(Math.min((W - gap * (cols - 1)) / cols, hw, 21 * fs));
-    wrap.style.setProperty('--dw', w + 'px');
-    wrap.style.setProperty('--rw', Math.ceil(cols * w + (cols - 1) * gap + 2) + 'px');   // the row holds cols dials
+    // a card is its dial (308/336 as tall as the card is wide) plus the caption, and its text scales with its width (never under .72): height = .917w + 4.3em at that scale
+    const rowH = (H - gy * (rows - 1)) / rows;
+    let hw = rowH / (308 / 336 + 4.3 / 21); if (hw / (21 * fs) < .72) hw = (rowH - 4.3 * .72 * fs) * 336 / 308;
+    const w = Math.floor(Math.min((W - gx * (cols - 1)) / cols, hw, 21 * fs));
+    // the spare width goes into the gaps (up to 6em, 4em in a single row), so a full row spans the page under the title
+    const g = Math.max(gx, Math.min((W - cols * w) / Math.max(1, cols - 1), (rows > 1 || n >= 5 ? 6 : 4) * fs));
+    wrap.style.setProperty('--dw', w + 'px'); wrap.style.setProperty('--gx', g + 'px');
+    wrap.style.setProperty('--rw', Math.ceil(cols * w + (cols - 1) * g + 2) + 'px');   // the row holds cols dials
   }
   function reset() {
     clearTimeout(fT); closeDetail(true); hideTip();

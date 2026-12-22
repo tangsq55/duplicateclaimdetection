@@ -58,7 +58,7 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .ph-empty b { display: block; color: var(--ink); font-size: 1.15em; margin-bottom: .2em }
 
 /* ---------- the dials ---------- */
-.ph-dials { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 1.5em; padding: 0 max(0px, calc((100% - var(--rw, 100%)) / 2)); perspective: 70em; transition: opacity .35s }
+.ph-dials { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 2em var(--gx, 3em); padding: 0 max(0px, calc((100% - var(--rw, 100%)) / 2)); perspective: 70em; transition: opacity .35s }
 
 .dc { position: relative; flex: 0 0 var(--dw, 21em); font-size: clamp(.72em, calc(var(--dw, 21em) / 21), 1em); min-width: 0; cursor: pointer; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .4s; outline: none }
 .dc.sel { transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .4s }
@@ -73,7 +73,7 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 
 .dial { display: block; width: 100%; height: auto; overflow: visible }
 .dial text { font-family: var(--sans); fill: var(--ink) }
-.dial .lbl { font-size: 13.5px; fill: var(--ink2); text-anchor: middle; dominant-baseline: middle }
+.dial .lbl { font-size: 16px; fill: var(--ink2); text-anchor: middle; dominant-baseline: middle }
 .dial .lbl.act { fill: var(--c); font-weight: 700 }
 
 .dial .seg { transform-box: view-box; transform-origin: 0 0 }
@@ -94,16 +94,18 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .dial .pmark { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round }
 .dial .fdot { fill: var(--c); stroke: #fff; stroke-width: 2 }
 
-.dial .ctr-ph { font-size: 15px; fill: var(--ink2); text-anchor: middle }
+.dial .ctr-ph { font-size: 17px; fill: var(--ink2); text-anchor: middle }
+.dial .ctr-ph.long { font-size: 13px }
 .dial .ctr-pc { font-size: 46px; font-weight: 700; text-anchor: middle; fill: var(--c); letter-spacing: -1px }
-.dial .ctr-dt { font-size: 15.5px; font-weight: 700; text-anchor: middle }
-.dial .ctr-sl { font-size: 14.5px; font-weight: 700; text-anchor: middle; fill: var(--c) }
+.dial .ctr-dt { font-size: 18px; font-weight: 700; text-anchor: middle }
+.dial .ctr-sl { font-size: 17px; font-weight: 700; text-anchor: middle; fill: var(--c) }
 .dial .ctr-ring { fill: none; stroke: #eef1f6; stroke-width: 1 }
 
-.dc .cap { text-align: center; margin-top: .25em }
-.dc .cap b { display: block; font-size: 1.25em; letter-spacing: .01em }
-.dc .cap span { color: var(--ink2); font-size: .95em }
-.dc .cap .chip { display: inline-block; margin-top: .45em; background: var(--t); color: var(--c); font-weight: 650; font-size: .82em; border-radius: 999px; padding: .12em .7em }
+/* the number and its status on one line, the customer and person below */
+.dc .cap { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .15em .55em; text-align: center; margin-top: .3em }
+.dc .cap b { font-size: 1.3em; letter-spacing: .01em }
+.dc .cap .who { flex: 0 0 100%; color: var(--ink2); font-size: .95em }
+.dc .cap .chip { background: var(--t); color: var(--c); font-weight: 650; font-size: .82em; border-radius: 999px; padding: .12em .7em }
 
 /* sweep in: segment by segment, dial after dial (class go, every visit) */
 .dial .seg, .dial .lbl, .dial .ctr > *, .dc .cap > * { opacity: 0 }
