@@ -70,7 +70,7 @@
 
   wrap.innerHTML = PIPELINE.map(p => `<div class="dc s-${statusOf(p)}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.id)}, open detail">
     <div class="flip"><div class="face">${dialSVG(p)}
-      <div class="cap"><b>${esc(p.id)}</b><span>${esc(p.cust)} · ${esc(p.pm)}</span><br><span class="chip">${ST[statusOf(p)]}</span>${p.demo ? '<span class="chip demo" title="A made-up project in data.js">Sample</span>' : ''}</div></div></div></div>`).join('');
+      <div class="cap"><b>${esc(p.id)}</b><span>${esc(p.cust)} · ${esc(p.pm)}</span><br><span class="chip">${ST[statusOf(p)]}</span></div></div></div></div>`).join('');
   const cards = [...wrap.children], shown = () => cards.filter(c => !c.hidden);
 
   // the fill, the travelling tip, the % and slip counting up, the overrun growing
@@ -190,7 +190,7 @@
         <i class="ga-bar ${k}" style="left:${f2(X(fs))}%;width:${f2(X(fe) - X(fs))}%;--dx:${f2(X(ps) - X(fs))}">${k === 'act' ? `<i class="f" style="--f:${p.pct / 100}"></i>` : ''}${s > 0 ? `<i class="ga-late" style="left:${f2(late)}%"></i>` : ''}</i>
         ${s > 0 ? `<span class="ga-sl" style="left:${f2(X(fe))}%">+${s}d</span>` : ''}</div></div>`;
     }).join('');
-    return `<p class="ga-key"><i class="k-pl"></i>planned<i class="k-fc"></i>forecast<i class="k-late"></i>later than planned${p.sample ? '<b class="ga-sample" title="These phase dates are placeholders in data.js, not the real plan">Sample dates</b>' : ''}</p>
+    return `<p class="ga-key"><i class="k-pl"></i>planned<i class="k-fc"></i>forecast<i class="k-late"></i>later than planned</p>
       <div class="ga"><div class="ga-bands">${bands}<div class="ga-today" style="left:${f2(X(+TODAY))}%"><span>Today</span></div></div><div class="ga-rows">${rows}</div></div>`;
   }
 

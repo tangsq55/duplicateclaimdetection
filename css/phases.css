@@ -95,7 +95,6 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .dc .cap { text-align: center; margin-top: .25em }
 .dc .cap b { display: block; font-size: 1.25em; letter-spacing: .01em }
 .dc .cap span { color: var(--ink2); font-size: .95em }
-.dc .cap .chip.demo { margin-left: .35em; background: #fdebd5; color: #a35a00 }
 .dc .cap .chip { display: inline-block; margin-top: .45em; background: var(--t); color: var(--c); font-weight: 650; font-size: .82em; border-radius: 999px; padding: .12em .7em }
 
 /* sweep in: segment by segment, dial after dial (class go, every visit) */
@@ -200,7 +199,6 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .ga-key i:first-child { margin-left: 0 }
 .ga-key .k-pl { border: 1.5px dashed #9fabbb }
 .ga-key .k-fc { background: #c8cdd6 }
-.ga-sample { float: right; background: #fdebd5; color: #a35a00; font-weight: 650; border-radius: 999px; padding: .1em .7em; cursor: help }
 .ga-key .k-late { background: repeating-linear-gradient(135deg, #ab222670 0 3px, #fff 3px 7px) }
 .ga { --nw: 10.6em; position: relative; flex: 1 1 auto; min-height: 0 }
 .ga-bands { position: absolute; left: var(--nw); right: 0; top: 0; bottom: 0 }
