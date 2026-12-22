@@ -19,9 +19,8 @@
   const ease = u => 1 - Math.pow(1 - u, 3);
   const now0 = new Date(), TODAY = new Date(Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()));
 
-  stage.insertAdjacentHTML('beforeend', '<div class="ph-dials" id="phDials"></div><div class="ph-tt" id="phTt"></div>' +
-    '<div class="ph-tt" id="phPdTip"></div>');
-  sec.insertAdjacentHTML('beforeend', '<div class="pd" id="phPd" role="region" aria-label="Project details"></div>' +
+  stage.insertAdjacentHTML('beforeend', '<div class="ph-dials" id="phDials"></div><div class="ph-tt" id="phTt"></div>');
+  sec.insertAdjacentHTML('beforeend', '<div class="pd" id="phPd" role="region" aria-label="Project details"></div><div class="ph-tt" id="phPdTip"></div>' +   // the details tip sits above the card
     '<button class="ph-back" id="phBack" tabindex="-1"><span aria-hidden="true">‹</span>Back</button>');   // Back sits on top of the open dial
   const wrap = $('#phDials'), tt = $('#phTt'), pd = $('#phPd'), pdTip = $('#phPdTip'), back = $('#phBack');
 
@@ -338,7 +337,7 @@
       if (!cell.dataset.r) return;
       const t = TEAMS[+cell.dataset.c], pp = peopleOf(byId[cur], t);
       pdTip.innerHTML = `<b>${esc(t.k)}</b><span class="ts">${ROLE[cell.dataset.r]}</span><span class="sub">${cell.dataset.a}</span><span class="sub">${esc(pp.join(', '))}</span>`;
-      const r = cell.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      const r = cell.getBoundingClientRect(), s = sec.getBoundingClientRect();
       pdTip.style.left = (r.left + r.width / 2 - s.left) + 'px'; pdTip.style.top = (r.top - s.top) + 'px'; pdTip.classList.add('show');
       return;
     }
@@ -348,7 +347,7 @@
     const [ps, pe] = p.plan[i].map(day), [fs, fe] = p.fc[i].map(day);
     pdTip.innerHTML = `<b>${esc(PHASES[i].name)}</b><span class="ts">${k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `${ST[p.status]}, ${p.pct}% complete`}</span>
       <span class="sub">Planned ${fmt(ps)} → ${fmt(pe)}</span><span class="sub">Forecast ${fmt(fs)} → ${fmt(fe)}</span>`;
-    const r = bar.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    const r = bar.getBoundingClientRect(), s = sec.getBoundingClientRect();
     pdTip.style.left = (r.left + r.width / 2 - s.left) + 'px'; pdTip.style.top = (r.top - s.top) + 'px'; pdTip.classList.add('show');
   });
   pd.addEventListener('pointerout', e => { const row = e.target.closest('.ga-row'); if (row && !row.contains(e.relatedTarget)) pdTip.classList.remove('show'); });

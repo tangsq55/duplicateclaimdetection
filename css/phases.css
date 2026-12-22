@@ -110,6 +110,8 @@ body.presenting .slide.phases { padding-top: 4.5vh }
   opacity: 0; transform: translate(-50%, calc(-100% - .5em)) scale(.92); transform-origin: 50% 100%;
   transition: opacity .16s, transform .25s cubic-bezier(.3, 1.5, .5, 1)
 }
+/* the details tip sits in the page itself, above the details card (.slide.phases > beats the general ".slide > *" rule) */
+.slide.phases > .ph-tt { position: absolute; z-index: 30; width: max-content }
 .ph-tt.show { opacity: 1; transform: translate(-50%, calc(-100% - .75em)) scale(1) }
 .ph-tt::after { content: ''; position: absolute; left: 50%; bottom: -.35em; width: .7em; height: .7em; background: #0f2c5e; transform: translateX(-50%) rotate(45deg) }
 .ph-tt .ts { color: #c9d5ea; margin-left: .5em }
