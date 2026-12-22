@@ -206,14 +206,49 @@
     }).join('')}</div>`;
   }
 
+  // RACI tab: who does what for each part of each phase (RACI_CHART in data.js), with the people on this project
+  const ROLE = { R: 'Responsible, does the work', A: 'Accountable, signs it off', AR: 'Accountable and responsible', C: 'Consulted', I: 'Informed' };
+  function peopleOf(p, t) {
+    if (t.k === 'PMO') return [p.pm];
+    const s = new Set(TASKS.filter(r => r[4] === p.id && r[0] === t.k).map(r => r[1]));
+    if (!s.size) { const f = TASKS.find(r => r[0] === t.k); if (f) s.add(f[1]); }
+    return [...s];
+  }
+  function raciHTML(p) {
+    const ppl = TEAMS.map(t => peopleOf(p, t)), short = t => t.k === 'Product Development' ? 'Product Dev.' : t.k;
+    const tag = k => kindOf(p, k) === 'done' ? 'done' : kindOf(p, k) === 'act' ? 'now' : '';
+    const mark = r => r === '.' ? '<b class="m Z"></b>' : `<b class="m ${r}">${r === 'AR' ? 'A/R' : r}</b>`;
+    let n = 0;
+    const rows = PHASES.map((ph, k) => `<tr class="rc-g ${kindOf(p, k)}" style="--pc:${PHC[k]};--n:${n++}"><td colspan="8"><span>${esc(ph.name)}</span><em>${tag(k)}</em></td></tr>` +
+      (RACI_CHART[k] || []).map(([a, roles]) => `<tr class="rc-r${kindOf(p, k) === 'act' ? ' now' : ''}" style="--n:${n++}"><td>${esc(a)}</td>${roles.split(' ').map((r, i) => r === '.' ? `<td data-c="${i}">${mark(r)}</td>`
+        : `<td data-c="${i}" data-r="${r}" data-a="${esc(a)}">${mark(r)}</td>`).join('')}</tr>`).join('')).join('');
+    return `<div class="rc-key"><span><b class="m R">R</b>Responsible: does the work</span><span><b class="m A">A</b>Accountable: signs it off</span><span><b class="m C">C</b>Consulted: asked before</span><span><b class="m I">I</b>Informed: told after</span></div>
+      <div class="rc-scr"><table class="rc"><colgroup><col class="rc-act">${TEAMS.map(() => '<col>').join('')}</colgroup>
+        <thead><tr><th>Activity</th>${TEAMS.map((t, i) => `<th style="--tc:${t.c}" title="${esc(t.label || t.k)}"><i></i>${esc(short(t))}<small>${esc(ppl[i].join(', '))}</small></th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody></table></div>`;
+  }
+  const PHC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];   // the Overview's phase colours
+  let tab = 'phases';   // the tab stays as it is from project to project
+  function bodyHTML(p) {
+    return tab === 'raci' ? `<section class="pd-card pd-raci">${raciHTML(p)}</section>`
+      : `<div class="pd-row2"><section class="pd-card"><h3>Phase timeline</h3>${phasesHTML(p)}</section>
+        <section class="pd-card"><h3>Design progress</h3>${discHTML(p)}</section></div>`;
+  }
+
   function pdHTML(p) {
     const L = shown().map(c => c.dataset.id), k = L.indexOf(p.id);
     return `<div class="pd-top" style="--k:0"><h2 class="pd-title">${esc(p.id)}${p.name ? ` · ${esc(p.name)}` : ''}</h2>
+        <div class="pd-tabs" role="group" aria-label="Show"><button data-tab="phases" aria-pressed="${tab === 'phases'}">Phases &amp; design</button><button data-tab="raci" aria-pressed="${tab === 'raci'}">RACI</button></div>
         <div class="pd-nav">${L.length > 1 ? `<button data-act="prev" aria-label="Previous project">‹</button><span>${k + 1} / ${L.length}</span><button data-act="next" aria-label="Next project">›</button>` : ''}</div></div>
       <section class="pd-card pd-info" style="--k:1" aria-label="Customer and machine">${infoHTML(p)}</section>
-      <div class="pd-row2" style="--k:2">
-        <section class="pd-card"><h3>Phase timeline</h3>${phasesHTML(p)}</section>
-        <section class="pd-card"><h3>Design progress</h3>${discHTML(p)}</section></div>`;
+      <div class="pd-body" style="--k:2">${bodyHTML(p)}</div>`;
+  }
+  function setTab(t) {
+    const p = cur && byId[cur]; if (!p || t === tab) return;
+    tab = t; pdTip.classList.remove('show');
+    pd.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+    const body = pd.querySelector('.pd-body'); body.innerHTML = bodyHTML(p);
+    if (!RM) body.firstElementChild.animate([{ opacity: 0, transform: 'translateY(.8em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
 
   // the slip counts up once the details are in
@@ -283,6 +318,7 @@
   }
   back.addEventListener('click', () => closeDetail());
   pd.addEventListener('click', e => {
+    const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'close') closeDetail(); else stepDetail(b.dataset.act === 'next' ? 1 : -1);
   });
@@ -292,8 +328,20 @@
     const c = e.target.closest('.dc');
     if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); c.dataset.id === cur ? closeDetail() : openDetail(c); }
   });
-  // hover a phase: its planned and forecast windows
+  // hover a phase: its planned and forecast windows. Hover a RACI box: the team, its role and its people, and its column lights up
   pd.addEventListener('pointerover', e => {
+    const cell = e.target.closest('.rc td[data-c]');
+    if (cell || e.target.closest('.rc')) {
+      pd.querySelectorAll('.rc .xc').forEach(x => x.classList.remove('xc')); pdTip.classList.remove('show');
+      if (!cell) return;
+      pd.querySelectorAll(`.rc td[data-c="${cell.dataset.c}"]`).forEach(x => x.classList.add('xc'));
+      if (!cell.dataset.r) return;
+      const t = TEAMS[+cell.dataset.c], pp = peopleOf(byId[cur], t);
+      pdTip.innerHTML = `<b>${esc(t.k)}</b><span class="ts">${ROLE[cell.dataset.r]}</span><span class="sub">${cell.dataset.a}</span><span class="sub">${esc(pp.join(', '))}</span>`;
+      const r = cell.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      pdTip.style.left = (r.left + r.width / 2 - s.left) + 'px'; pdTip.style.top = (r.top - s.top) + 'px'; pdTip.classList.add('show');
+      return;
+    }
     const row = e.target.closest('.ga-row'), p = cur && byId[cur];
     if (!row || !p || !p.plan || !p.fc) return;
     const i = +row.dataset.i, k = kindOf(p, i), bar = row.querySelector('.ga-bar');
@@ -304,6 +352,8 @@
     pdTip.style.left = (r.left + r.width / 2 - s.left) + 'px'; pdTip.style.top = (r.top - s.top) + 'px'; pdTip.classList.add('show');
   });
   pd.addEventListener('pointerout', e => { const row = e.target.closest('.ga-row'); if (row && !row.contains(e.relatedTarget)) pdTip.classList.remove('show'); });
+  pd.addEventListener('pointerleave', () => { pdTip.classList.remove('show'); pd.querySelectorAll('.rc .xc').forEach(x => x.classList.remove('xc')); });
+  pd.addEventListener('scroll', () => pdTip.classList.remove('show'), true);
 
 
   /* ---------------- filters: dials not in the list spin away, the rest glide to the centre ---------------- */

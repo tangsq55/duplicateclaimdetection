@@ -282,3 +282,16 @@ const TASKS = [
   ['Logistics', 'Wei Jie', 'Logistics', 'Delivery', 'X2601', 'Shipping', -12, 0, 0, 1, 'Ship the machine'],
   ['Logistics', 'Zul', 'Logistics', 'Packing', 'X2601', 'Shipping', -14, 0, 0, 1, 'Pack the spare parts kit'],
 ];
+
+// Page 2, a project's details, RACI tab: who does what for each part of each phase. SAMPLE: the real roles are not in yet.
+// One row per part, in PHASES order. Its letters are for the teams in TEAMS order (Sales, Product Development, PMO,
+// Purchasing, Production, Quality, Logistics): R does the work, A signs it off, AR both, C consulted, I informed, . no part.
+const RACI_CHART = [
+  [['Machine spec', 'R C A I I C .'], ['Customer product sample', 'R C A . . C I'], ['Material sample', 'R C A I . C .'], ['Requirement details', 'R C A I C C I'], ['FAT spec', 'C C A . . R .']],
+  [['Mechanical', 'C R A I C C .'], ['Electrical', 'C R A I C C .'], ['Software', '. R A . C C .'], ['Manufacturing', '. R A I C C .']],
+  [['BOM & Routing in ERP', '. C AR I C . .']],
+  [['Parts availability', '. C A R I . .']],
+  [['Base structure', '. C A I R C .'], ['Modules assembly', '. C A I R C .'], ['Integration & Wiring', '. C A I R C .'], ['Burn-run', '. C A . R C .'], ['Accuracy alignment', '. C A . R C .']],
+  [['Buy-off', 'C C A . C R I'], ['FAT report', 'I C A . C R .']],
+  [['Customs documents', 'I . A I . . R'], ['Packing', '. . A . C C R'], ['Delivery', 'C . A . . . R'], ['Arrival', 'C . A . . C R']],
+];

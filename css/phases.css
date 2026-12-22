@@ -158,6 +158,44 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .slide.phases > .ph-back:hover { border-color: #b9c6da }
 .slide.phases > .ph-back:hover span { transform: translateX(-3px) }
 
+/* the tab switch: phases and design, or the RACI */
+.pd-tabs { flex: none; display: flex; gap: .2em; background: #eef2f7; border-radius: 999px; padding: .22em }
+.pd-tabs button { border: 0; background: none; border-radius: 999px; padding: .38em 1em; cursor: pointer; color: var(--ink2); font: inherit; font-size: .9em; transition: background .25s, color .25s, box-shadow .25s }
+.pd-tabs button:hover { color: var(--ink) }
+.pd-tabs button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 .3em .8em -.4em #0f2c5e66 }
+.pd-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column }
+
+/* RACI: activities down, teams across, one round mark per role, hairlines between the rows */
+.pd-raci { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: .8em 1em 1em }
+.rc-key { display: flex; flex-wrap: wrap; gap: .4em 1.3em; font-size: .78em; color: var(--ink2); padding: 0 .2em .65em }
+.rc-key > span { display: inline-flex; align-items: center; gap: .45em }
+.rc-scr { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #d3dbe6 transparent }
+.rc { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .8em }
+.rc col.rc-act { width: 13.5em }
+.rc thead th { position: sticky; top: 0; z-index: 2; background: #fff; padding: .2em .2em .6em; font-family: var(--display); font-weight: 600; font-size: .95em; line-height: 1.15; text-align: center; vertical-align: bottom; box-shadow: inset 0 -1px 0 #e5eaf1 }
+.rc thead th:first-child { text-align: left; padding-left: .4em; color: #8b97aa; font-weight: 500 }
+.rc thead th i { display: block; width: .55em; height: .55em; border-radius: 50%; background: var(--tc); margin: 0 auto .4em }
+.rc thead th small { display: block; font-weight: 400; font-size: .8em; color: #8b97aa; margin-top: .15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rc-g td { padding: 1.1em .4em .35em; font-family: var(--display); font-weight: 650; font-size: .92em; color: var(--ink) }
+.rc-g td::before { content: ""; display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: var(--pc); margin-right: .55em; vertical-align: .05em }
+.rc-g em { font-style: normal; font-weight: 500; font-size: .85em; margin-left: .6em; color: #8b97aa }
+.rc-g.act em { color: #a35a00 }
+.rc-r td { height: 2.25em; padding: 0; border-top: 1px solid #eef1f5; text-align: center; transition: background .15s }
+.rc-r td:first-child { text-align: left; padding-left: 1.45em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rc-r.now td { background: #fffaf2 }
+.rc-r.now td:first-child { font-weight: 600 }
+.rc-r:hover td, .rc td.xc { background: #f3f6fb }
+/* the round marks: the letter sits dead centre (cap height trimmed so it is centred by its capitals, not the line box) */
+.pd .m { display: inline-flex; align-items: center; justify-content: center; width: 1.75em; height: 1.75em; border-radius: 50%; font-family: var(--display); font-weight: 700; font-size: .9em; line-height: 1; text-box: trim-both cap alphabetic; vertical-align: middle; transition: transform .2s }
+.rc td:hover > .m { transform: scale(1.15) }
+.pd .m.A { background: var(--orange, #f69320); color: #fff; box-shadow: 0 .3em .6em -.3em #f6932099 }
+.pd .m.R { background: var(--ink); color: #fff; box-shadow: 0 .3em .6em -.3em #0f2c5e88 }
+.pd .m.AR { background: conic-gradient(var(--orange, #f69320) 0 50%, var(--ink) 0); color: #fff; font-size: .72em; width: 2.2em; height: 2.2em }
+.pd .m.C { box-shadow: inset 0 0 0 1.5px #7d9bd2; color: #19499d }
+.pd .m.I { color: #8b97aa; font-weight: 600 }
+.pd .m.Z { width: .3em; height: .3em; background: #dde3ec }
+.pd.in .rc-r, .pd.in .rc-g { animation: phFade .4s ease-out both; animation-delay: calc(.1s + var(--n) * 18ms) }
+
 .pd-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 1.1em; box-shadow: 0 1em 2em -1.7em #0f2c5e59 }
 .pd-card h3 { margin: 0 0 .5em; font-family: var(--display); font-weight: 600; font-size: 1.08em }
 .pd-na { margin: .3em 0 0; color: #8d98a8; font-size: .85em }
