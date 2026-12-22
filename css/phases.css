@@ -25,19 +25,27 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .ph-sub { margin: .35em 0 0; color: var(--ink2); font-size: 1.02em }
 
 .ph-bar { display: flex; justify-content: space-between; align-items: center; gap: 1em; margin: 1.5vh 0 1.7vh; z-index: 5 }
-.ph-filters { position: relative; display: flex; gap: .55em }
+/* one white track: a coloured dot and a count on every filter; a soft pill in the chosen one's colour slides to it */
+.ph-filters { position: relative; display: flex; gap: .1em; padding: .22em; font-size: .88em; background: #fff; border: 1px solid #e2e7ef; border-radius: 999px; box-shadow: 0 .8em 1.8em -1.3em #0f2c5e88 }
+.ph-filters [data-f="active"] { --c: #19499d; --t: #dbe5f6 }
+.ph-filters [data-f="ontrack"] { --c: #0b7a20; --t: #d3ecd8 }
+.ph-filters [data-f="risk"] { --c: #8f5c00; --t: #f5e4c3 }
+.ph-filters [data-f="delayed"] { --c: #ab2226; --t: #f6d5d7 }
+.ph-filters [data-f="shipped"] { --c: #3f6f7d; --t: #d6e6ea }
 .ph-filters button {
-  position: relative; z-index: 1; border: 1px solid #dfe5ee; background: #fff; border-radius: 999px; padding: .5em 1.15em;
-  cursor: pointer; color: var(--ink); transition: color .35s, border-color .35s, background-color .35s, transform .15s
+  position: relative; z-index: 1; display: flex; align-items: center; gap: .45em; border: 0; background: none; border-radius: 999px; padding: .36em .85em;
+  cursor: pointer; color: var(--ink2); white-space: nowrap; transition: color .35s, transform .15s
 }
-.ph-filters button:hover { border-color: #b9c6da }
+.ph-filters button:hover { color: var(--ink) }
 .ph-filters button:active { transform: scale(.96) }
-.ph-filters button[aria-pressed="true"] { color: #fff; border-color: transparent; background-color: transparent }
-/* the navy pill slides to the chosen filter */
+.ph-filters .d { width: .5em; height: .5em; border-radius: 50%; background: var(--c) }
+.ph-filters .n { min-width: 1.6em; padding: .05em .45em; border-radius: 999px; background: #eef2f8; font-size: .85em; font-weight: 600; color: var(--ink2); text-align: center; font-variant-numeric: tabular-nums; transition: background-color .35s, color .35s }
+.ph-filters button[aria-pressed="true"] { color: var(--c); font-weight: 600 }
+.ph-filters button[aria-pressed="true"] .n { background: var(--c); color: #fff }
+.ph-sep { width: 1px; margin: .35em .25em; background: #e2e7ef }
 .ph-pill {
-  position: absolute; z-index: 0; top: 0; left: 0; height: 100%; width: 0; border-radius: 999px;
-  background: linear-gradient(180deg, #2459b3, #19499d); box-shadow: 0 .45em 1em -.45em #19499dcc;
-  transition: transform .55s cubic-bezier(.3, 1.35, .5, 1), width .55s cubic-bezier(.3, 1.35, .5, 1)
+  position: absolute; z-index: 0; top: .22em; bottom: .22em; left: 0; width: 0; border-radius: 999px; background: var(--t, #dbe5f6);
+  transition: transform .55s cubic-bezier(.3, 1.35, .5, 1), width .55s cubic-bezier(.3, 1.35, .5, 1), background-color .4s
 }
 .slide.phases button:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
 .slide.on.phases .ph-bar { animation: phIn .6s cubic-bezier(.2, .8, .2, 1) .05s backwards }

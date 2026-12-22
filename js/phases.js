@@ -362,7 +362,9 @@
   function movePill() {
     const b = fBtns.find(x => x.dataset.f === filter); if (!b || !b.offsetWidth) return;
     pill.style.transform = `translateX(${b.offsetLeft}px)`; pill.style.width = b.offsetWidth + 'px';
+    pill.style.setProperty('--t', getComputedStyle(b).getPropertyValue('--t'));   // the pill takes the chosen filter's tint
   }
+  fBtns.forEach(b => { b.querySelector('.n').textContent = PIPELINE.filter(p => match(p, b.dataset.f)).length; });
   function showEmpty(L) { empty.hidden = L.length > 0; empty.innerHTML = L.length ? '' : `<div><b>${EMPTY[filter]}</b>Choose another filter to see the rest.</div>`; }
   function setFilter(f) {
     if (!EMPTY[f] || f === filter) return;
