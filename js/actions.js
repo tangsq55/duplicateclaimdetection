@@ -53,7 +53,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   const stats = w => `<div class="ta-stat over"><b data-n="${w.over.length}">${w.over.length}</b><span><strong>Overdue</strong>Past due: act first</span></div>
       <div class="ta-stat hi"><b data-n="${w.hi.length}">${w.hi.length}</b><span><strong>High priority</strong>Due in the next 7 days</span></div>
       <div class="ta-stat"><b data-n="${w.all.length}">${w.all.length}</b><span><strong>All due this week</strong>Any priority</span></div>`;
-  const seg = () => `<div class="ta-seg" role="group" aria-label="Priority"><i aria-hidden="true"></i>
+  const seg = w => `<div class="ta-seg ta-track" role="group" aria-label="Priority"><i class="ta-pill" aria-hidden="true"></i>
       <button data-p="high" aria-pressed="${prio === 'high'}">High priority</button><button data-p="all" aria-pressed="${prio === 'all'}">All priorities</button></div>`;
   function lanes(w) {
     const ov = w.over.length ? `<section class="ta-lane over"><header><b>Overdue</b><span>${w.over.length}</span></header><div>${w.over.map(task).join('')}</div></section>` : '';
@@ -98,7 +98,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
 
   function render() {
     const w = weekList(), G = groups(), sel = G.find(g => g.n === who), open = openOf(sel);
-    stage.innerHTML = `<section class="ta-card ta-wk"><header><div><h2>This week</h2><p class="ta-note">Due ${fmt(0)} to ${fmt(6)}. Overdue tasks first and later ones at the end, whatever their priority.</p></div>${seg()}</header>
+    stage.innerHTML = `<section class="ta-card ta-wk"><header><div><h2>This week</h2><p class="ta-note">Due ${fmt(0)} to ${fmt(6)}. Overdue tasks first and later ones at the end, whatever their priority.</p></div>${seg(w)}</header>
         <div class="ta-stats">${stats(w)}</div><div class="ta-lanes">${lanes(w)}</div></section>
       <section class="ta-card ta-pp"><header><div><h2>Everyone, overall</h2><p class="ta-note">Every task: completed, open and overdue. Pick ${team === 'all' ? 'a team' : 'a person'} to list their open tasks.${area ? ' Showing ' + esc(area) + ' only.' : ''}</p></div></header>
         <div class="ta-top">${ring(G)}</div>
@@ -211,7 +211,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   // the sliding pill under the chosen team or priority
   function pill(el) {
     const b = el.querySelector('[aria-pressed="true"]'), p = el.querySelector(':scope > i');
-    if (b && p && b.offsetWidth) { p.style.width = b.offsetWidth + 'px'; p.style.transform = `translateX(${b.offsetLeft}px)`; }
+    if (b && p && b.offsetWidth) { p.style.width = b.offsetWidth + 'px'; p.style.transform = `translateX(${b.offsetLeft}px)`; p.style.setProperty('--c', getComputedStyle(b).getPropertyValue('--c')); }
   }
   // the numbers count up, only while the page is on screen
   function countUp() {
@@ -232,8 +232,9 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   }).observe(sec, { attributes: true, attributeFilter: ['class'] });
 
   /* ---- wiring ---- */
-  teamsEl.insertAdjacentHTML('beforeend', `<button data-t="all" aria-pressed="true">All teams</button>`
-    + TEAMS.map(t => `<button data-t="${esc(t.k)}" aria-pressed="false">${esc(t.label || t.k)}</button>`).join(''));
+  const openN = k => T.filter(t => !t.ok && (k === 'all' || t.team === k)).length;   // open actions, for the counts on the team buttons
+  teamsEl.insertAdjacentHTML('beforeend', `<button data-t="all" aria-pressed="true"><i class="d"></i>All teams<span class="n">${openN('all')}</span></button>`
+    + TEAMS.map(t => `<button data-t="${esc(t.k)}" aria-pressed="false" style="--c:${t.c}"><i class="d"></i>${esc(t.label || t.k)}<span class="n">${openN(t.k)}</span></button>`).join(''));
   function setTeam(k) {
     closeDetail(true);
     team = k; area = null; who = null;
