@@ -104,7 +104,7 @@ addEventListener('scrollend', () => {
 });
 // the parts of a 3D page that move on their own while it slides in
 const arrive = slides.map(s => ({ cv: s.querySelector(':scope > .w3d'), hero: s.querySelector(':scope > .ta-head, :scope > .cv-hero, :scope > .ph-head'), last: '' }));
-const countEl = $('#count'), ptop = $('#ptop'), dotBtns = [...document.querySelectorAll('#dots button')], linkBtns = [...document.querySelectorAll('#cvLinks button')], indEl = $('#cvInd');
+let seen = false; const ptop = $('#ptop'), dotBtns = [...document.querySelectorAll('#dots button')], linkBtns = [...document.querySelectorAll('#cvLinks button')], indEl = $('#cvInd');
 function onScroll() {
   ticking = false;
   const y = scrollY, vh = innerHeight, last = slides.length - 1;
@@ -139,9 +139,8 @@ function onScroll() {
       if (!s.classList.contains('on')) { s.classList.add('on'); }
     } else if (top >= vh || bottom <= 0) s.classList.remove('on');
   }
-  if (now !== cur || !countEl.dataset.init) {
-    cur = now; countEl.dataset.init = 1;
-    countEl.textContent = `${cur + 1} / ${slides.length}`;
+  if (now !== cur || !seen) {
+    cur = now; seen = true;
     dotBtns.forEach((b, i) => b.setAttribute('aria-current', String(i === cur)));
     linkBtns.forEach((b, i) => { if (i === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
@@ -160,8 +159,6 @@ addEventListener('load', () => { measure(); onScroll(); });
 measure(); onScroll();
 if (document.fonts) document.fonts.ready.then(() => { measure(); lastInd = ''; onScroll(); });
 
-function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
-$('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1); $('#fs').onclick = toggleFS;
 $('#dots').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
 // the top bar: page links, and Present
 $('#cvLinks').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
@@ -252,7 +249,6 @@ document.addEventListener('keydown', e => {
   else if (prevKeys.includes(e.key)) { e.preventDefault(); go(cur - 1); }
   else if (e.key === 'Home') { e.preventDefault(); go(0); }
   else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
-  else if (e.key === 'f' || e.key === 'F') toggleFS();
   else if (e.key === 'Enter' && e.target.matches('[data-open]')) openDrawer(e.target.dataset.open);
 });
 // hide the controls while presenting; any mouse movement brings them back
@@ -299,7 +295,7 @@ function openStage(s) {
 }
 function closeDrawer() { $('#drawer').classList.remove('open'); $('#backdrop').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); }
 document.addEventListener('click', e => {
-  if (e.target.closest('input,label,.nav,.dots')) return;
+  if (e.target.closest('input,label,.dots')) return;
   const o = e.target.closest('[data-open]'); if (o) openDrawer(o.dataset.open);
 });
 $('#dx').addEventListener('click', closeDrawer); $('#backdrop').addEventListener('click', closeDrawer);
