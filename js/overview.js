@@ -27,7 +27,9 @@
 
   /* ---- bottom right: every phase, with its states as a split bar ---- */
   const stack = ph => `<span class="ov-stk">${STATES.map(s => ph[s] ? `<i style="--f:${ph[s]};--c:${SC[s]}"></i>` : '').join('')}</span>`;
-  side.innerHTML = `<h2>Phases</h2>` + PH.map((ph, i) => `<button class="ov-it" data-i="${i}" style="--c:${PC[i]}" title="${esc(ph.name)}: ${brief(ph)}"><i></i>
+  // one key for the colours of every bar, at the top
+  const KEY = [['done', 'Done'], ['ontrack', 'On track'], ['risk', 'At risk'], ['delayed', 'Delayed'], ['todo', 'Not started']];
+  side.innerHTML = `<header><h2>Phases</h2><ul class="ov-key">${KEY.map(([k, t]) => `<li style="--c:${SC[k]}">${t}</li>`).join('')}</ul></header>` + PH.map((ph, i) => `<button class="ov-it" data-i="${i}" style="--c:${PC[i]}" title="${esc(ph.name)}: ${brief(ph)}"><i></i>
     <span><b>${esc(ph.name)}</b><small>${brief(ph)}</small>${stack(ph)}</span><em>${ph.done}<small>/${T}</small></em></button>`).join('');
 
   /* ---- numbers count up ---- */
