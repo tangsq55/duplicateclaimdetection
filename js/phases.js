@@ -265,14 +265,47 @@
     const s = sec.getBoundingClientRect(), cs = getComputedStyle(sec), pl = parseFloat(cs.paddingLeft), pt0 = parseFloat(cs.paddingTop);
     return { sec: s, left: s.left + pl, top: s.top + pt0, width: s.width - pl - parseFloat(cs.paddingRight), height: s.height - pt0 - parseFloat(cs.paddingBottom) };
   }
-  function place(card) {
-    const g = region(), w0 = wrap.getBoundingClientRect();
-    // the card's own place in the row (offsets ignore its transform)
-    const r = { left: w0.left + card.offsetLeft, top: w0.top + card.offsetTop, width: card.offsetWidth, height: card.offsetHeight };
+  // the open dial is laid out at its real, bigger size from the start and shown shrunk to where it was, then
+  // grows to scale 1: smooth all the way and sharp when it lands (nothing is swapped at the end).
+  // Closing runs the same the other way, and only goes back to the small layout once it is home.
+  const GROW = { duration: 600, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+  const home = card => { const w0 = wrap.getBoundingClientRect(); return { left: w0.left + card.offsetLeft, top: w0.top + card.offsetTop, width: card.offsetWidth, height: card.offsetHeight }; };
+  // how the dial looks right now: its top-left from its place in the row, and its size as times the small dial
+  function seen(card, r) {
+    const b = card.getBoundingClientRect();
+    return { x: b.left - r.left, y: b.top - r.top, v: b.width / r.width * (card.classList.contains('big') ? +card.dataset.k : 1) };
+  }
+  function setBig(card, on, r, k) {
+    const f = card.querySelector('.flip');
+    card.classList.toggle('big', on); card.dataset.k = on ? k : '';
+    card.style.height = on ? r.height + 'px' : ''; f.style.width = on ? r.width * k + 'px' : ''; f.style.fontSize = on ? k + 'em' : '';
+  }
+  function jump(card, t) { card.style.transition = 'none'; card.style.transform = t; void card.offsetWidth; card.style.transition = ''; }
+  const stop = card => card.getAnimations().forEach(a => { if (a.id === 'grow') a.cancel(); });
+  function glide(card, from, to) {
+    const a = card.animate({ transform: [from, to] }, GROW); a.id = 'grow'; return a;
+  }
+  // back to its place in the row (now = no motion)
+  function small(card, now) {
+    if (!card) return;
+    if (!card.classList.contains('big')) { stop(card); card.style.transform = ''; return; }
+    const r = home(card), s = seen(card, r), k = +card.dataset.k, to = `translate(0px, 0px) scale(${1 / k})`;
+    stop(card);
+    const done = () => { setBig(card, false); jump(card, ''); };
+    if (now || RM) { done(); return; }
+    jump(card, to);
+    glide(card, `translate(${s.x}px, ${s.y}px) scale(${s.v / k})`, to).onfinish = done;
+  }
+  function place(card, now) {
+    const g = region(), r = home(card);
     // as big as a full-size dial grown by 1.3, whatever size it has in the grid
     const em = parseFloat(getComputedStyle(wrap).fontSize), k = Math.min(21 * em * 1.3 / r.width, g.height * .92 / r.height, g.width * .3 / r.width), w = r.width * k;
-    const tx = g.left + w / 2 - (r.left + r.width / 2), ty = g.top + g.height / 2 - (r.top + r.height / 2);
-    card.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(3)})`;
+    // its top-left once open (whole pixels, so it lands sharp)
+    const X = Math.round(g.left - r.left), Y = Math.round(g.top + g.height / 2 - r.height * k / 2 - r.top);
+    const s = seen(card, r), to = `translate(${X}px, ${Y}px) scale(1)`;
+    stop(card); setBig(card, true, r, k); jump(card, to);
+    if (!now && !RM && (Math.abs(s.x - X) > .5 || Math.abs(s.y - Y) > .5 || Math.abs(s.v - k) > .002))
+      glide(card, `translate(${s.x}px, ${s.y}px) scale(${s.v / k})`, to);
     pd.style.left = (g.left - g.sec.left + w + g.width * .035).toFixed(1) + 'px';
     // Back: just above the dial's top-left corner (never above the top of the page area)
     const top = g.top + g.height / 2 - r.height * k / 2, bh = back.offsetHeight || 0;
@@ -285,7 +318,7 @@
     hideTip(); pdTip.classList.remove('show'); clearTimeout(selT); clearTimeout(swapT);
     const p = byId[card.dataset.id], prev = cur && cardOf(cur), stepping = !!prev;
     cur = p.id;
-    cards.forEach(c => { if (c !== card) { c.style.transform = ''; c.classList.remove('sel'); } });
+    cards.forEach(c => { if (c !== card) { small(c); c.classList.remove('sel'); } });
     card.classList.add('sel'); sec.classList.add('ph-focus'); back.tabIndex = 0;
     place(card);
     const fill = () => {
@@ -304,7 +337,7 @@
     if (!cur) return;
     const card = cardOf(cur); cur = null;
     clearTimeout(selT); clearTimeout(swapT); pdTip.classList.remove('show');
-    pd.classList.remove('in'); sec.classList.remove('ph-focus'); back.tabIndex = -1; card.style.transform = '';
+    pd.classList.remove('in'); sec.classList.remove('ph-focus'); back.tabIndex = -1; small(card, instant);
     const end = () => { card.classList.remove('sel'); pd.classList.remove('show'); pd.innerHTML = ''; };
     if (instant || RM) { end(); return; }
     selT = setTimeout(end, 650);
@@ -412,7 +445,7 @@
   function reset() {
     clearTimeout(fT); closeDetail(true); hideTip();
     filter = 'active'; fBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === 'active'))); movePill();
-    cards.forEach(c => { c.hidden = !match(byId[c.dataset.id], 'active'); c.getAnimations().forEach(a => a.cancel()); c.style.transform = ''; hush(c); });
+    cards.forEach(c => { c.hidden = !match(byId[c.dataset.id], 'active'); c.getAnimations().forEach(a => a.cancel()); small(c, true); hush(c); });
     showEmpty(PIPELINE.filter(p => match(p, 'active')));
     fit();
   }
@@ -425,7 +458,7 @@
   }).observe(sec, { attributes: true, attributeFilter: ['class'] });
   reset();
   if (sec.classList.contains('on')) { wasOn = true; shown().forEach((c, k) => intro(c, k)); }
-  addEventListener('resize', () => { movePill(); hideTip(); pdTip.classList.remove('show'); fit(); if (cur) place(cardOf(cur)); });
+  addEventListener('resize', () => { movePill(); hideTip(); pdTip.classList.remove('show'); fit(); if (cur) place(cardOf(cur), true); });
   if (document.fonts) document.fonts.ready.then(movePill);
 
   // keys while a project is open: ← → step, Esc goes back (app.js asks this first)

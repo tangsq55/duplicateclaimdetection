@@ -134,6 +134,12 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .ph-focus .dc { transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .35s }
 .ph-focus .dc:not(.sel) { opacity: 0; transform: translateY(1.2em) scale(.92); pointer-events: none }
 .dc.sel { z-index: 3 }
+/* the open dial is drawn again at its new size, not blown up from the small one: no 3D (the hover tilt) while it is open */
+.ph-focus .ph-dials { perspective: none }
+.dc.sel, .dc.sel .flip { transform-style: flat }
+.dc.sel .face { backface-visibility: visible }
+.dc.big { transform-origin: 0 0 }
+.dc.big .flip { position: absolute; left: 0; top: 0 }
 .dc.sel .face { box-shadow: 0 2em 3.6em -2em #0f2c5e66, 0 .15em .4em -.15em #0f2c5e14 }
 
 /* (.slide.phases > so the general ".slide > *" rule in controls.css can't put it back in the flow) */
