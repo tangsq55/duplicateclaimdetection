@@ -59,7 +59,7 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-areas [aria-pressed="true"] > i { opacity: .85; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) }
 
 /* ---------- the two cards ---------- */
-.ta-stage { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 1.1em }
+.ta-stage { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.1em }
 .ta-card { display: flex; flex-direction: column; gap: .9em; min-height: 0; padding: 1.1em 1.2em; background: rgba(255, 255, 255, .88); border: 1px solid #fff; border-radius: 1.3em; box-shadow: 0 1.8em 3em -2.4em #0f2c5e80 }
 .ta-card > header { display: flex; align-items: flex-start; gap: 1em }
 .ta-card h2 { margin: 0; font: 700 1.2em/1.15 var(--display) }
@@ -87,7 +87,10 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-lane > header { display: flex; justify-content: space-between; align-items: baseline; font-size: .8em; color: var(--ink3); padding: 0 .15em .35em; border-bottom: 1px solid #e3e8ef }
 .ta-lane > header b { color: var(--ink); font-size: 1.12em }
 .ta-lane.over { background: #fdf1f0 } .ta-lane.over > header b { color: var(--ta-over) }
-.ta-lane.today > header b::after { content: " · today"; color: #f69320; font-weight: 600; font-size: .85em }
+.ta-lane.later { background: #eef3fb } .ta-lane.later > header b { color: var(--brand) }
+.ta-lane.today > header b { color: #c46d00 }
+.ta-lane > header > * { white-space: nowrap }
+.ta-tg { white-space: nowrap }
 .ta-lane > div { display: flex; flex-direction: column; gap: .45em; overflow-y: auto; min-height: 0; scrollbar-width: thin }
 .ta-empty { margin: 0; font-size: .78em; color: var(--ink3); text-align: center; padding: .8em .2em }
 
@@ -101,6 +104,7 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-tg.hi { background: #fff1dc; color: var(--ta-hi) }
 .ta-tg.cr { background: #e6edf9; color: var(--brand) }
 .ta-tg.od { background: #fdecea; color: var(--ta-over) }
+.ta-tg.dt { background: #eef2f7; color: var(--ink2) }
 .ta-ft { display: flex; align-items: center; gap: .4em; font-size: .72em; color: var(--ink3); min-width: 0 }
 .ta-ft b { color: var(--ink); font-weight: 600; white-space: nowrap }
 .ta-ft span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }

@@ -37,14 +37,14 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   }
   function weekList() {
     const L = pool();
-    return { over: L.filter(over).sort((a, b) => a.d - b.d), week: L.filter(t => inWeek(t) && (prio === 'all' || t.h)), all: L.filter(inWeek), hi: L.filter(t => inWeek(t) && t.h) };
+    return { over: L.filter(over).sort((a, b) => a.d - b.d), later: L.filter(t => !t.ok && t.d > 6).sort((a, b) => a.d - b.d), week: L.filter(t => inWeek(t) && (prio === 'all' || t.h)), all: L.filter(inWeek), hi: L.filter(t => inWeek(t) && t.h) };
   }
   const openOf = g => (g ? g.L : pool()).filter(t => !t.ok).sort((a, b) => a.d - b.d);
 
   /* ---- pieces ---- */
   const av = (name, c, big) => `<i class="ta-av${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true">${esc(ini(name))}</i>`;
   const task = (t, k = 0) => `<article class="ta-tk${over(t) ? ' over' : ''}" style="--k:${k}" data-i="${t.i}" tabindex="0" role="button" aria-label="${esc(t.t)}: details">
-      <div class="ta-tags">${over(t) ? `<b class="ta-tg od">${-t.d}d overdue</b>` : ''}${t.h ? '<b class="ta-tg hi">High</b>' : ''}${t.c ? '<b class="ta-tg cr">Critical</b>' : ''}</div>
+      <div class="ta-tags">${over(t) ? `<b class="ta-tg od">${-t.d}d overdue</b>` : ''}${t.d > 6 && !t.ok ? `<b class="ta-tg dt">${fmt(t.d)}</b>` : ''}${t.h ? '<b class="ta-tg hi">High</b>' : ''}${t.c ? '<b class="ta-tg cr">Critical</b>' : ''}</div>
       <p>${esc(t.t)}</p><div class="ta-ft">${av(t.pic, TC[t.team])}<b>${esc(t.pic)}</b><span>${esc(t.pid)} · ${esc(t.area)}</span></div></article>`;
   const flag = t => t.d < 0 ? `<span class="ta-fl o">${-t.d}d overdue</span>` : t.d === 0 ? '<span class="ta-fl s">Due today</span>'
     : t.d <= 6 ? `<span class="ta-fl s">Due in ${t.d}d</span>` : `<span class="ta-fl">${fmt(t.d)}</span>`;
@@ -59,9 +59,10 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     const ov = w.over.length ? `<section class="ta-lane over"><header><b>Overdue</b><span>${w.over.length}</span></header><div>${w.over.map(task).join('')}</div></section>` : '';
     return ov + DAYS.map(d => {
       const L = w.week.filter(t => laneOf(t) === d);
-      return `<section class="ta-lane${d === 0 ? ' today' : ''}"><header><b>${WD[at(d).getDay()]}</b><span>${at(d).getDate()} ${MON[at(d).getMonth()]}</span></header>
+      return `<section class="ta-lane${d === 0 ? ' today' : ''}"><header><b>${d === 0 ? 'Today' : WD[at(d).getDay()]}</b><span>${at(d).getDate()} ${MON[at(d).getMonth()]}</span></header>
         <div>${L.map((t, k) => task(t, k + 2)).join('') || `<p class="ta-empty">No ${prio === 'high' ? 'high-priority ' : ''}task</p>`}</div></section>`;
-    }).join('');
+    }).join('') + `<section class="ta-lane later"><header><b>Later</b><span>${w.later.length}</span></header>
+      <div>${w.later.map((t, k) => task(t, k + 4)).join('') || '<p class="ta-empty">Nothing later</p>'}</div></section>`;
   }
   // the ring of every task: completed, open (not yet due), overdue
   function ring(G) {
@@ -97,7 +98,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
 
   function render() {
     const w = weekList(), G = groups(), sel = G.find(g => g.n === who), open = openOf(sel);
-    stage.innerHTML = `<section class="ta-card ta-wk"><header><div><h2>This week</h2><p class="ta-note">Due ${fmt(0)} to ${fmt(6)}. Overdue tasks come first, whatever their priority.</p></div>${seg()}</header>
+    stage.innerHTML = `<section class="ta-card ta-wk"><header><div><h2>This week</h2><p class="ta-note">Due ${fmt(0)} to ${fmt(6)}. Overdue tasks first and later ones at the end, whatever their priority.</p></div>${seg()}</header>
         <div class="ta-stats">${stats(w)}</div><div class="ta-lanes">${lanes(w)}</div></section>
       <section class="ta-card ta-pp"><header><div><h2>Everyone, overall</h2><p class="ta-note">Every task: completed, open and overdue. Pick ${team === 'all' ? 'a team' : 'a person'} to list their open tasks.${area ? ' Showing ' + esc(area) + ' only.' : ''}</p></div></header>
         <div class="ta-top">${ring(G)}</div>
@@ -154,7 +155,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
     if (dt) closeDetail(true);
     const lane = el.closest('.ta-lane'), cont = el.closest('.ta-lane > div, .ta-list');
     const list = cont ? all('[data-i]', cont).map(x => +x.dataset.i) : [i];
-    const ctx = lane ? lane.querySelector('header b').textContent + (lane.classList.contains('over') ? '' : ' ' + lane.querySelector('header span').textContent) : 'Open tasks' + (who ? ': ' + who : '');
+    const ctx = lane ? lane.querySelector('header b').textContent + (lane.matches('.over, .later') ? '' : ' ' + lane.querySelector('header span').textContent) : 'Open tasks' + (who ? ': ' + who : '');
     dt = { list, k: Math.max(0, list.indexOf(i)), ctx, cont, src: null };
     fillDetail(0);
     dtEl.hidden = false;
@@ -232,7 +233,7 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
 
   /* ---- wiring ---- */
   teamsEl.insertAdjacentHTML('beforeend', `<button data-t="all" aria-pressed="true">All teams</button>`
-    + TEAMS.map(t => `<button data-t="${esc(t.k)}" aria-pressed="false">${esc(t.k)}${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</button>`).join(''));
+    + TEAMS.map(t => `<button data-t="${esc(t.k)}" aria-pressed="false">${esc(t.label || t.k)}</button>`).join(''));
   function setTeam(k) {
     closeDetail(true);
     team = k; area = null; who = null;
