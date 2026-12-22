@@ -194,12 +194,12 @@
       <div class="ga"><div class="ga-bands">${bands}<div class="ga-today" style="left:${f2(X(+TODAY))}%"><span>Today</span></div></div><div class="ga-rows">${rows}</div></div>`;
   }
 
-  // a ring per discipline
+  // a ring per discipline: the four design disciplines, an empty ring for any not in the data yet
   function discHTML(p) {
-    // not in the data yet: the three disciplines with empty rings
-    if (!p.disc) return `<div class="dr none">${['Mechanical', 'Electrical', 'Software'].map((n, i) => `<div class="dr-i" style="--i:${i}"><span class="dr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" class="t"/></svg><b>–</b></span><span class="dr-n">${n}<small>Not in the data yet</small></span></div>`).join('')}</div>`;
-    return `<div class="dr">${p.disc.map(([n, v], i) => {
-      const short = n.replace(/\s*\(.*\)/, ''), team = (n.match(/\((.*)\)/) || [, ''])[1];
+    return `<div class="dr">${['Mechanical', 'Electrical', 'Software', 'Manufacturing'].map((name, i) => {
+      const hit = (p.disc || []).find(([n]) => n.replace(/\s*\(.*\)/, '') === name);
+      if (!hit) return `<div class="dr-i none" style="--i:${i}"><span class="dr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" class="t"/></svg><b>–</b></span><span class="dr-n">${name}<small>Not in the data yet</small></span></div>`;
+      const [n, v] = hit, short = name, team = (n.match(/\((.*)\)/) || [, ''])[1];
       return `<div class="dr-i" style="--i:${i}"><span class="dr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" class="t"/>` +
         `<circle r="16" cx="20" cy="20" class="v" pathLength="100" style="--p:${v}"/></svg><b>${v}%</b></span>` +
         `<span class="dr-n">${esc(short)}<small>${team ? esc(team) + ' · ' : ''}${v >= 100 ? 'Complete' : 'In progress'}</small></span></div>`;

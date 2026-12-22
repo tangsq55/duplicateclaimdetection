@@ -241,9 +241,9 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .dr-ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
 .dr-ring circle { fill: none; stroke-width: 4.2 }
 .dr-ring .t { stroke: #e9eef5 }
-.dr.none .dr-ring .t { stroke: #c9cfd8; stroke-width: 1.6; stroke-dasharray: 3 2.4 }
-.dr.none .dr-ring b { color: #a3adbb; font-weight: 400 }
-.dr.none .dr-n { color: var(--ink2); font-weight: 500 }
+.dr-i.none .dr-ring .t { stroke: #c9cfd8; stroke-width: 1.6; stroke-dasharray: 3 2.4 }
+.dr-i.none .dr-ring b { color: #a3adbb; font-weight: 400 }
+.dr-i.none .dr-n { color: var(--ink2); font-weight: 500 }
 .dr-ring .v { stroke: #2459b3; stroke-linecap: round; stroke-dasharray: var(--p) 100 }
 .dr-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: .85em; font-variant-numeric: tabular-nums }
 .dr-n { font-weight: 600; font-size: .95em }
