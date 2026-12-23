@@ -74,14 +74,16 @@
     const fs = parseFloat(getComputedStyle(rose).fontSize);
     // the labels stand in two columns, left and right of the rose: a long name goes on two lines (split at the
     // space nearest its middle), so the columns stay narrow and the rose can be big; measure the widest line
-    const meas = t => { rose.innerHTML = `<svg aria-hidden="true"><g class="ov-lab"><text>${esc(t)}</text></g></svg>`; return rose.querySelector('text').getComputedTextLength(); };
+    const meas = (t, c) => { rose.innerHTML = `<svg aria-hidden="true"><g class="ov-lab"><text${c ? ` class="${c}"` : ''}>${esc(t)}</text></g></svg>`; return rose.querySelector('text').getComputedTextLength(); };
     const lines = PH.map(ph => {
       const w = ph.name.split(' '); if (w.length < 2 || meas(ph.name) <= fs * 8) return [ph.name];
       let k = 1, best = 1e9;
       for (let j = 1; j < w.length; j++) { const m = Math.max(w.slice(0, j).join(' ').length, w.slice(j).join(' ').length); if (m < best) { best = m; k = j; } }
       return [w.slice(0, k).join(' '), w.slice(k).join(' ')];
     });
-    const lw = Math.max(...lines.flat().map(meas));
+    const lw = Math.max(...lines.flat().map(t => meas(t)));
+    // each label's own width (its name or its count, the wider), so the line from its petal reaches just short of it
+    const lwi = PH.map((ph, i) => Math.max(...lines[i].map(t => meas(t)), meas(ph.done + '/' + T + ' complete', 'ct')));
     const gap = fs * 1.9;   // from the rose to its label column
     // the rose in the middle of its drawing area (from under the card title down to the card's bottom edge),
     // as big as fits beside its labels
@@ -94,14 +96,14 @@
     const rot = rose.querySelector('.ov-rot');
     petals = PH.map((ph, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'ov-pet'); p.setAttribute('fill', PC[i]); p.dataset.i = i; rot.appendChild(p); return p; });
     // labels in two columns beside the rose, each at the height its petal points to: the name, and under it
-    // how many have completed it; a line runs from the petal's tip out to its label
+    // how many have completed it, centred on the column's middle; a line runs from the petal's tip out to its label
     rose.querySelector('.ov-lab').innerHTML = PH.map((ph, i) => {
       const a = mid(i), r = rad(ph.done), right = Math.sin(a) >= 0, sx = right ? 1 : -1;
-      const [x0, y0] = pt(r + 4, a), yl = g.cy - R * .9 * Math.cos(a), xc = g.cx + sx * (R + gap);
+      const [x0, y0] = pt(r + 4, a), yl = g.cy - R * .9 * Math.cos(a), xc = g.cx + sx * (R + gap + lw / 2);
       const x1 = g.cx + sx * Math.max(Math.abs(x0 - g.cx) + fs * .8, R * .92);
-      return `<polyline points="${x0},${y0} ${x1},${yl} ${xc - sx * fs * .5},${yl}" stroke="${PC[i]}"/>
-        ${lines[i].map((t, k) => `<text x="${xc}" y="${yl - fs * .2 - (lines[i].length - 1 - k) * fs * 1.1}" text-anchor="${right ? 'start' : 'end'}">${esc(t)}</text>`).join('')}
-        <text class="ct" x="${xc}" y="${yl + fs * 1.05}" text-anchor="${right ? 'start' : 'end'}"><tspan class="d">${ph.done}</tspan><tspan>/${T} complete</tspan></text>`;
+      return `<polyline points="${x0},${y0} ${x1},${yl} ${xc - sx * (lwi[i] / 2 + fs * .5)},${yl}" stroke="${PC[i]}"/>
+        ${lines[i].map((t, k) => `<text x="${xc}" y="${yl - fs * .2 - (lines[i].length - 1 - k) * fs * 1.1}" text-anchor="middle">${esc(t)}</text>`).join('')}
+        <text class="ct" x="${xc}" y="${yl + fs * 1.05}" text-anchor="middle"><tspan class="d">${ph.done}</tspan><tspan>/${T} complete</tspan></text>`;
     }).join('');
     draw(prog); focus(focused);
     rose.classList.toggle('shown', prog >= 1);
