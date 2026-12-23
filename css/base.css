@@ -182,3 +182,14 @@ body > .cv-bar {
   --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
 }
+
+/* every scrollbar on the dashboard: a slim rounded thumb in the pages' blue-grey, no track and no arrows;
+ darker under the pointer, the logo blue while dragged */
+::-webkit-scrollbar { width: 10px; height: 10px }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent }
+::-webkit-scrollbar-button { display: none }
+::-webkit-scrollbar-thumb { min-height: 36px; border: 3px solid transparent; border-radius: 999px; background: #c6d0de padding-box; transition: background-color .2s }
+::-webkit-scrollbar-thumb:hover { background-color: #94a6c0 }
+::-webkit-scrollbar-thumb:active { background-color: #19499d }
+/* browsers without these (Firefox): the closest they allow */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: #c6d0de transparent } }

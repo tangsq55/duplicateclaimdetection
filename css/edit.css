@@ -52,7 +52,7 @@ body.ed-open .ed-sheet { transform: none; visibility: visible; transition: trans
 /* the three tabs: the same track as the switches on pages 2 and 3 */
 .ed-tabs { align-self: flex-start; margin: 0 1.4em .8em; font-size: .9em }
 
-.ed-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 1em 1em; scrollbar-width: thin }
+.ed-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 1em 1em }
 
 .ed-tools { display: flex; align-items: center; gap: .8em; padding: .2em .4em .7em }
 .ed-tools > p { margin: 0; flex: 1; color: var(--ink2); font-size: .84em; line-height: 1.35 }
