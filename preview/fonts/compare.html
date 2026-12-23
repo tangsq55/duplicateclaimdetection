@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: font 17 or 18</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; color: #0f2c5e; background: #e9eef6 }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .5em 1.2em; padding: .8em 1.4em }
+  header h1 { margin: 0; font-size: 1.15em }
+  .grp { display: flex; gap: .35em }
+  .grp button { all: unset; cursor: pointer; padding: .4em .9em; border-radius: 999px; background: #fff; font-size: .9em; box-shadow: inset 0 0 0 1px #d6deea }
+  .grp button[aria-pressed=true] { background: #19499d; color: #fff; box-shadow: none; font-weight: 600 }
+  .grp button:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; padding: 0 1.4em 1.4em }
+  h2 { margin: 0 0 .2em; font-size: 1em }
+  p { margin: 0 0 .6em; font-size: .85em; color: #55637d }
+  .box { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 1px 4px rgba(15, 44, 94, .15) }
+  .box iframe { position: absolute; left: 0; top: 0; width: 1536px; height: 830px; border: 0; transform-origin: 0 0; background: #eef2f8 }
+</style>
+</head>
+<body>
+<header>
+  <h1>Font 17 or 18, on the real dashboard</h1>
+  <div class="grp" id="pages"><button data-p="0" aria-pressed="true">Overview</button><button data-p="1">Phases</button><button data-p="2">Actions</button></div>
+</header>
+<main>
+  <section>
+    <h2>17. Albert Sans + Bricolage Grotesque</h2>
+    <p>Everything is sans-serif. Titles and numbers are bold and a little quirky; the whole page feels modern and techy.</p>
+    <div class="box"><iframe data-f="17" src="../../project-dashboard.html" title="Dashboard with font 17"></iframe></div>
+  </section>
+  <section>
+    <h2>18. Instrument Sans + Newsreader (the dashboard now)</h2>
+    <p>Text is sans-serif, but titles and numbers are a serif, like a printed report. Calmer and more formal.</p>
+    <div class="box"><iframe data-f="18" src="../../project-dashboard.html" title="Dashboard with font 18"></iframe></div>
+  </section>
+</main>
+<script>
+  // The dashboard uses "Instrument Sans" (text) and "Newsreader" (titles and numbers). For 17, point those
+  // names at Albert Sans and Bricolage Grotesque; same weight ranges, so these later rules win.
+  const F17 = `
+    @font-face { font-family: "Instrument Sans"; src: url("/preview/fonts/files/albert-sans.woff2") format("woff2"); font-weight: 400 700 }
+    @font-face { font-family: "Newsreader"; src: url("/preview/fonts/files/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800 }`;
+  const frames = [...document.querySelectorAll('iframe')];
+  let page = 0;
+  function fit() {
+    frames.forEach(f => {
+      const w = f.parentElement.clientWidth, s = w / 1536;
+      f.style.transform = `scale(${s})`;
+      f.parentElement.style.height = 830 * s + 'px';
+    });
+  }
+  function goPage(f) { try { f.contentWindow.go(page); } catch (e) { } }
+  frames.forEach(f => f.addEventListener('load', () => {
+    const d = f.contentDocument;
+    if (f.dataset.f === '17') { const st = d.createElement('style'); st.textContent = F17; d.head.append(st); }
+    // once the fonts are in, let the page lay itself out again (page 1 measures its labels)
+    d.fonts.ready.then(() => f.contentWindow.dispatchEvent(new Event('resize')));
+    setTimeout(() => goPage(f), 300);
+  }));
+  document.getElementById('pages').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    page = +b.dataset.p;
+    document.querySelectorAll('#pages button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    frames.forEach(goPage);
+  });
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

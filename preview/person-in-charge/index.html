@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: person in charge</title>
+<style>
+  :root { --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa; --line: #dfe6f0; --blue: #19499d; --org: #f69320 }
+  * { box-sizing: border-box }
+  body { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #eef2f8;
+    background-image: radial-gradient(60em 30em at 10% -10%, rgba(25, 73, 157, .10), transparent 70%), radial-gradient(50em 30em at 100% 0, rgba(246, 147, 32, .10), transparent 70%) }
+  main { max-width: 1240px; margin: 0 auto; padding: 2.2em 2em 7em }
+  h1 { margin: 0 0 .25em; font-size: 1.9em; letter-spacing: -.01em }
+  .lead { margin: 0 0 2em; color: var(--ink2); max-width: 46em; line-height: 1.5 }
+  section.q { margin: 0 0 2.6em }
+  .q > h2 { margin: 0 0 .2em; font-size: 1.25em }
+  .q > p { margin: 0 0 1em; color: var(--ink2); font-size: .95em }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.1em }
+  .opt { position: relative; background: rgba(255, 255, 255, .82); border-radius: 18px; padding: 1.1em 1.2em 1.2em; box-shadow: 0 1px 2px rgba(15, 44, 94, .06), 0 8px 24px rgba(15, 44, 94, .06); outline: 2px solid transparent; transition: outline-color .25s, box-shadow .25s }
+  .opt.on { outline-color: var(--blue); box-shadow: 0 2px 4px rgba(25, 73, 157, .1), 0 12px 30px rgba(25, 73, 157, .12) }
+  .opt header { display: flex; align-items: flex-start; gap: .7em; margin-bottom: .9em }
+  .opt header b { display: block; font-size: 1.02em }
+  .opt header small { display: block; margin-top: .2em; color: var(--ink2); font-size: .86em; line-height: 1.45 }
+  .tag { flex: none; font-size: .72em; font-weight: 700; color: var(--ink2); background: #eef2f7; border-radius: 999px; padding: .2em .6em; margin-left: auto }
+  .pick { all: unset; cursor: pointer; flex: none; display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; box-shadow: inset 0 0 0 2px #c3cede; transition: box-shadow .2s, background-color .2s }
+  .pick::after { content: ""; width: .6em; height: .6em; border-radius: 50%; background: #fff; transform: scale(0); transition: transform .25s cubic-bezier(.2, .8, .2, 1.3) }
+  .opt.on .pick { background: var(--blue); box-shadow: none }
+  .opt.on .pick::after { transform: scale(1) }
+  .pick:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px }
+
+  /* the little edit forms, same look as edit mode */
+  .form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75em .8em; background: #f7f9fc; border-radius: 12px; padding: .9em }
+  .f { display: flex; flex-direction: column; gap: .3em; min-width: 0 }
+  .f.w { grid-column: 1 / -1 }
+  .f > span { display: flex; align-items: baseline; gap: .5em; font-size: .78em; font-weight: 600; color: var(--ink2) }
+  .f input[type=text], .f select { font: inherit; font-size: .95em; color: var(--ink); background: #fff; border: 0; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--line); padding: .55em .7em; min-width: 0; width: 100% }
+  .f input:focus, .f select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--blue) }
+  .lk { all: unset; cursor: pointer; color: var(--blue); font-weight: 500 }
+  .lk:hover { text-decoration: underline }
+  .note { grid-column: 1 / -1; margin: 0; font-size: .8em; color: var(--ink3); line-height: 1.45 }
+  .note.warn { color: #b26a00 }
+  .sw { display: flex; align-items: center; gap: .5em; font-size: .9em; cursor: pointer; align-self: end; padding-bottom: .5em }
+  .sw input { width: 1.05em; height: 1.05em; accent-color: var(--blue) }
+
+  /* option C: the people list */
+  .people { margin-top: .8em; border-top: 1px dashed var(--line); padding-top: .8em }
+  .people > span { display: block; font-size: .78em; font-weight: 600; color: var(--ink2); margin-bottom: .45em }
+  .chips { display: flex; flex-wrap: wrap; gap: .35em }
+  .chip { display: inline-flex; align-items: center; gap: .3em; background: #fff; border-radius: 999px; padding: .25em .35em .25em .7em; font-size: .85em; box-shadow: inset 0 0 0 1px var(--line); animation: pop .3s cubic-bezier(.2, .8, .2, 1.2) }
+  .chip button { all: unset; cursor: pointer; width: 1.3em; height: 1.3em; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); font-size: .8em }
+  .chip button:hover { background: #fde8e8; color: #c8383c }
+  .add { display: flex; gap: .4em; margin-top: .5em }
+  .add input { flex: 1; font: inherit; font-size: .85em; border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); padding: .4em .8em; background: #fff; color: var(--ink) }
+  .add input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--blue) }
+  .add button { all: unset; cursor: pointer; font-size: .85em; font-weight: 600; color: #fff; background: var(--blue); border-radius: 999px; padding: .4em .9em }
+  @keyframes pop { from { transform: scale(.7); opacity: 0 } }
+
+  /* the choices so far */
+  .bar { position: fixed; left: 50%; bottom: 1.2em; transform: translateX(-50%); display: flex; align-items: center; gap: 1em; background: #fff; border-radius: 999px; padding: .55em .6em .55em 1.3em; box-shadow: 0 10px 30px rgba(15, 44, 94, .18); font-size: .95em; max-width: calc(100% - 2em) }
+  .bar b { color: var(--blue) }
+  .bar button { all: unset; cursor: pointer; background: var(--blue); color: #fff; font-weight: 600; border-radius: 999px; padding: .55em 1.1em; white-space: nowrap }
+  .bar button:focus-visible { outline: 2px solid var(--org); outline-offset: 2px }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Person in charge: pick what to use</h1>
+  <p class="lead">Four questions, each with a few ways to do it. Every box works, so try it, then click the circle on the one you want. The names are the real ones from data.js. Nothing here changes the dashboard.</p>
+
+  <section class="q" data-q="1">
+    <h2>1. A task's person in charge</h2>
+    <p>How you fill in who does the task.</p>
+    <div class="opts">
+      <div class="opt" data-o="A">
+        <header><button class="pick" aria-label="Use this"></button><div><b>Type the name</b><small>A text box that suggests names as you type. A typo makes a new person.</small></div><span class="tag">Now</span></header>
+        <div class="form" data-demo="type"></div>
+      </div>
+      <div class="opt" data-o="B">
+        <header><button class="pick" aria-label="Use this"></button><div><b>Pick from the team</b><small>A list of the people who already have this team's tasks, plus “New person…” to type a name.</small></div></header>
+        <div class="form" data-demo="pick"></div>
+      </div>
+      <div class="opt" data-o="C">
+        <header><button class="pick" aria-label="Use this"></button><div><b>Pick from a kept people list</b><small>Each team has its own list of names, kept in one place (a People tab in edit mode). The dropdown only shows those names.</small></div></header>
+        <div class="form" data-demo="kept"></div>
+        <div class="people" data-people></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="q" data-q="2">
+    <h2>2. A project's project manager</h2>
+    <p>The field on each project in edit mode.</p>
+    <div class="opts">
+      <div class="opt" data-o="A">
+        <header><button class="pick" aria-label="Use this"></button><div><b>“Project manager”, typed</b><small>As it is: a text box.</small></div><span class="tag">Now</span></header>
+        <div class="form" data-demo="pm-type"></div>
+      </div>
+      <div class="opt" data-o="B">
+        <header><button class="pick" aria-label="Use this"></button><div><b>“Project manager”, picked from PMO</b><small>Same name, but chosen from the PMO people.</small></div></header>
+        <div class="form" data-demo="pm-pick"></div>
+      </div>
+      <div class="opt" data-o="C">
+        <header><button class="pick" aria-label="Use this"></button><div><b>Call it “Person in charge”</b><small>The same word as on tasks, chosen from the PMO people.</small></div></header>
+        <div class="form" data-demo="pm-pic"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="q" data-q="3">
+    <h2>3. Person in charge of PMO tasks</h2>
+    <p>PMO tasks (BOM in ERP, Routing in ERP) are done by the project's project manager.</p>
+    <div class="opts">
+      <div class="opt" data-o="A">
+        <header><button class="pick" aria-label="Use this"></button><div><b>Filled in from the project</b><small>Pick the project and the person in charge follows: it is that project's PM. Change the PM and their PMO tasks move with them.</small></div></header>
+        <div class="form" data-demo="pmo-auto"></div>
+      </div>
+      <div class="opt" data-o="B">
+        <header><button class="pick" aria-label="Use this"></button><div><b>Chosen like any other team</b><small>PMO tasks get a person in charge of their own, picked the same way as the other teams.</small></div></header>
+        <div class="form" data-demo="pmo-free"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="q" data-q="4">
+    <h2>4. A task's phase</h2>
+    <p>Which phases the Phase box offers.</p>
+    <div class="opts">
+      <div class="opt" data-o="A">
+        <header><button class="pick" aria-label="Use this"></button><div><b>All seven phases</b><small>Any phase. A task in a phase that doesn't fit gets a “Check” warning.</small></div><span class="tag">Now</span></header>
+        <div class="form" data-demo="ph-all"></div>
+      </div>
+      <div class="opt" data-o="B">
+        <header><button class="pick" aria-label="Use this"></button><div><b>Only the phases that fit</b><small>An open task: the project's current phase or the next. A completed one: any phase already reached.</small></div></header>
+        <div class="form" data-demo="ph-fit"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bar" role="status"><span id="sum">Nothing picked yet</span><button type="button" id="copy">Copy my choices</button></div>
+
+<script src="../../js/data.js"></script>
+<script>
+(function () {
+  const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const N = PHASES.length;
+  const teamNames = TEAMS.map(t => t.k);
+  const byTeam = k => TEAMS.find(t => t.k === k);
+  // people per team, as the tasks have them now
+  const fromTasks = k => [...new Set(TASKS.filter(r => r[0] === k).map(r => r[1]))].sort();
+  const pms = [...new Set(PIPELINE.map(p => p.pm))].sort();
+  // option C's kept list, starting from today's names
+  const kept = Object.fromEntries(teamNames.map(k => [k, k === 'PMO' ? [...new Set([...fromTasks(k), ...pms])].sort() : fromTasks(k)]));
+  const projects = PIPELINE.filter(p => p.done < N);
+
+  const opt = (v, cur) => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`;
+  const sel = (label, f, v, list, w) => `<label class="f${w ? ' w' : ''}"><span>${label}</span><select data-f="${f}">${list.map(x => opt(x, v)).join('')}</select></label>`;
+  const txt = (label, f, v, list, w, extra) => `<label class="f${w ? ' w' : ''}"><span>${label}${extra || ''}</span><input type="text" data-f="${f}" value="${esc(v)}"${list ? ` list="${list}"` : ''}></label>`;
+
+  // a little state per demo
+  const S = {};
+  const first = k => TASKS.find(r => r[0] === k);
+  function start(team) { const r = first(team); return { team, area: r[2], pic: r[1], pid: r[3], typing: false, ok: false }; }
+
+  const drawers = {
+    type(s) {
+      return sel('Team', 'team', s.team, teamNames) + sel('Work area', 'area', s.area, byTeam(s.team).areas)
+        + txt('Person in charge', 'pic', s.pic, 'dlAll', 1)
+        + `<p class="note">Try typing “Kumr”: it is taken as a new person.</p>`;
+    },
+    pick(s) {
+      const L = fromTasks(s.team);
+      const pic = s.typing ? txt('Person in charge', 'pic', s.pic, '', 1, ' <button type="button" class="lk" data-act="list">Pick from the list</button>')
+        : `<label class="f w"><span>Person in charge</span><select data-f="pic">${s.pic ? '' : '<option value="" selected disabled>Choose a person</option>'}${L.map(x => opt(x, s.pic)).join('')}<option value="__new">+ New person…</option></select></label>`;
+      return sel('Team', 'team', s.team, teamNames) + sel('Work area', 'area', s.area, byTeam(s.team).areas) + pic
+        + `<p class="note">The list is whoever already has a ${esc(s.team)} task.</p>`;
+    },
+    kept(s) {
+      const L = kept[s.team];
+      return sel('Team', 'team', s.team, teamNames) + sel('Work area', 'area', s.area, byTeam(s.team).areas)
+        + `<label class="f w"><span>Person in charge</span><select data-f="pic">${L.includes(s.pic) ? '' : '<option value="" selected disabled>Choose a person</option>'}${L.map(x => opt(x, s.pic)).join('')}</select></label>`
+        + `<p class="note">Add or remove a name below and the list follows.</p>`;
+    },
+    'pm-type'(s) { return txt('Project no.', 'x', s.pid) + txt('Customer', 'x', s.cust) + txt('Project manager', 'pm', s.pm, 'dlAll', 1); },
+    'pm-pick'(s) { return txt('Project no.', 'x', s.pid) + txt('Customer', 'x', s.cust) + sel('Project manager', 'pm', s.pm, kept.PMO, 1); },
+    'pm-pic'(s) { return txt('Project no.', 'x', s.pid) + txt('Customer', 'x', s.cust) + sel('Person in charge', 'pm', s.pm, kept.PMO, 1); },
+    'pmo-auto'(s) {
+      const p = PIPELINE.find(x => x.id === s.pid);
+      return sel('Team', 'x', 'PMO', ['PMO']) + sel('Work area', 'area', s.area, byTeam('PMO').areas)
+        + sel('Project', 'pid', s.pid, PIPELINE.map(x => x.id)) + `<label class="f"><span>Person in charge</span><input type="text" value="${esc(p.pm)}" disabled></label>`
+        + `<p class="note">${esc(p.pm)} is ${esc(p.id)}'s project manager. Pick another project to see it change.</p>`;
+    },
+    'pmo-free'(s) {
+      return sel('Team', 'x', 'PMO', ['PMO']) + sel('Work area', 'area', s.area, byTeam('PMO').areas)
+        + sel('Project', 'pid', s.pid, PIPELINE.map(x => x.id)) + sel('Person in charge', 'pic', s.pic, kept.PMO);
+    },
+    'ph-all'(s) { return phaseForm(s, PHASES.map(p => p.name)); },
+    'ph-fit'(s) {
+      const p = PIPELINE.find(x => x.id === s.pid);
+      const L = PHASES.filter((x, i) => s.ok ? i <= Math.min(p.done, N - 1) : i === p.done || i === p.done + 1).map(x => x.name);
+      return phaseForm(s, L);
+    },
+  };
+  function phaseForm(s, list) {
+    const p = PIPELINE.find(x => x.id === s.pid), cur = p.done < N ? PHASES[p.done].name : 'Shipped';
+    if (!list.includes(s.phase)) s.phase = list[0];
+    const ph = PHASES.findIndex(x => x.name === s.phase);
+    const bad = !s.ok ? (ph < p.done ? `Check: ${p.id} has finished ${s.phase}.` : ph > p.done + 1 ? `Check: too early for a ${s.phase} task.` : '') : (ph > p.done ? `Check: ${p.id} has not reached ${s.phase}.` : '');
+    return sel('Project', 'pid', s.pid, projects.map(x => x.id)) + sel('Phase', 'phase', s.phase, list)
+      + `<label class="sw"><input type="checkbox" data-f="ok"${s.ok ? ' checked' : ''}>Completed</label><span></span>`
+      + `<p class="note${bad ? ' warn' : ''}">${bad || `${esc(p.id)} is in ${esc(cur)} now.`}</p>`;
+  }
+
+  function init(name) {
+    if (name.startsWith('pm-')) { const p = PIPELINE[0]; return { pid: p.id, cust: p.cust, pm: p.pm }; }
+    if (name.startsWith('pmo')) { const r = first('PMO'); return { area: r[2], pid: r[3], pic: r[1] }; }
+    if (name.startsWith('ph')) { const p = projects.find(x => x.done === 1) || projects[0]; return { pid: p.id, phase: PHASES[p.done].name, ok: false }; }
+    return start('Production');
+  }
+  function draw(box) { const k = box.dataset.demo; box.innerHTML = drawers[k](S[k]); }
+  all('[data-demo]').forEach(b => { S[b.dataset.demo] = init(b.dataset.demo); draw(b); });
+  document.body.insertAdjacentHTML('beforeend', `<datalist id="dlAll">${[...new Set(TASKS.map(r => r[1]).concat(pms))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>`);
+
+  // option C's people list, for the team picked in its form
+  function drawPeople() {
+    const s = S.kept, L = kept[s.team];
+    $('[data-people]').innerHTML = `<span>People tab: ${esc(s.team)}</span><div class="chips">${L.map(n => `<span class="chip">${esc(n)}<button type="button" data-rm="${esc(n)}" aria-label="Remove ${esc(n)}">✕</button></span>`).join('')}</div>
+      <form class="add"><input placeholder="Add a name to ${esc(s.team)}" aria-label="New name"><button>Add</button></form>`;
+  }
+  drawPeople();
+  $('[data-people]').addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    const L = kept[S.kept.team]; L.splice(L.indexOf(b.dataset.rm), 1);
+    if (S.kept.pic === b.dataset.rm) S.kept.pic = '';
+    drawPeople(); draw($('[data-demo="kept"]'));
+  });
+  $('[data-people]').addEventListener('submit', e => {
+    e.preventDefault(); const i = e.target.querySelector('input'), n = i.value.trim(); if (!n) return;
+    const L = kept[S.kept.team]; if (!L.includes(n)) { L.push(n); L.sort(); }
+    drawPeople(); draw($('[data-demo="kept"]')); $('[data-people] input').focus();
+  });
+
+  // typing and choosing in the forms
+  document.addEventListener('change', e => {
+    const el = e.target, box = el.closest('[data-demo]'); if (!box || !el.dataset.f) return;
+    const k = box.dataset.demo, s = S[k], f = el.dataset.f;
+    if (f === 'pic' && el.value === '__new') { s.typing = true; s.pic = ''; draw(box); box.querySelector('[data-f=pic]').focus(); return; }
+    s[f] = el.type === 'checkbox' ? el.checked : el.value;
+    if (f === 'team') {
+      s.area = byTeam(s.team).areas[0];
+      const L = k === 'kept' ? kept[s.team] : fromTasks(s.team);
+      if (k !== 'type' && !s.typing && !L.includes(s.pic)) s.pic = '';
+      if (k === 'kept') drawPeople();
+    }
+    if (f === 'pid' && k.startsWith('ph')) { const p = PIPELINE.find(x => x.id === s.pid); s.phase = PHASES[Math.min(p.done, N - 1)].name; }
+    if (el.tagName === 'SELECT' || el.type === 'checkbox') draw(box);
+  });
+  document.addEventListener('input', e => {
+    const el = e.target, box = el.closest('[data-demo]'); if (!box || el.tagName !== 'INPUT' || el.type !== 'text') return;
+    S[box.dataset.demo][el.dataset.f] = el.value;
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act=list]'); if (!b) return;
+    const box = b.closest('[data-demo]'), s = S[box.dataset.demo];
+    s.typing = false; if (!fromTasks(s.team).includes(s.pic)) s.pic = ''; draw(box);
+  });
+
+  // picking an option
+  const titles = { '1': 'Task person', '2': 'Project manager', '3': 'PMO tasks', '4': 'Phase' };
+  const chosen = {};
+  all('.opt').forEach(o => o.querySelector('.pick').addEventListener('click', () => {
+    const q = o.closest('[data-q]').dataset.q;
+    all('.opt', o.parentNode).forEach(x => x.classList.toggle('on', x === o));
+    chosen[q] = o.dataset.o + ' (' + o.querySelector('header b').textContent + ')';
+    summary();
+  }));
+  function summary() {
+    const ks = Object.keys(chosen).sort();
+    $('#sum').innerHTML = ks.length ? ks.map(q => `${titles[q]}: <b>${q}${chosen[q][0]}</b>`).join(' · ') : 'Nothing picked yet';
+  }
+  $('#copy').addEventListener('click', () => {
+    const ks = Object.keys(chosen).sort();
+    const t = ks.length ? ks.map(q => `${q}. ${titles[q]}: ${chosen[q]}`).join('\n') : 'Nothing picked yet';
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy my choices', 1600); }, () => prompt('Copy this:', t));
+  });
+})();
+</script>
+</body>
+</html>

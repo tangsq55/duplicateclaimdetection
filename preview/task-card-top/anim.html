@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: ticket and paper stack, moving</title>
+<link rel="stylesheet" href="../../css/actions.css">
+<style>
+  body { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 15px; background: #e9eef6 }
+  .pv { --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa; --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --ta-done: #2a9d5c; --ta-open: #3b6fd0; --ta-over: #d9413f; --ta-hi: #b26c00; --ta-line: #e5eaf1; --bg: #e9eef6; --e: cubic-bezier(.2, .8, .2, 1);
+    color: var(--ink); max-width: 1280px; margin: 0 auto; padding: 2em 2em 4em }
+  h1 { margin: 0 0 .2em; font: 700 1.8em var(--display) }
+  .lead { margin: 0 0 1.4em; color: var(--ink2) }
+  .teams { display: flex; flex-wrap: wrap; gap: .4em; margin: 0 0 2.2em }
+  .teams button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .45em; padding: .4em .85em; border-radius: 999px; background: #fff; font-size: .9em; box-shadow: inset 0 0 0 1px #dde4ee }
+  .teams button i { width: .6em; height: .6em; border-radius: 50%; background: var(--t) }
+  .teams button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--t); font-weight: 600 }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 34em), 1fr)); gap: 3em }
+  .col > header { display: flex; align-items: center; gap: .6em; margin-bottom: 1.6em }
+  .col > header b { font: 700 1.2em var(--display); margin-right: auto }
+  .ctl { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; background: #fff; font-size: .9em; font-weight: 600; color: #19499d; box-shadow: inset 0 0 0 1px #d6deea }
+  .ctl.main { background: #19499d; color: #fff; box-shadow: none }
+  .ctl:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+  .stage { position: relative; min-height: 40em }
+  .ta-dt-card { width: 100%; max-height: none }
+  .ta-dt-card::before { display: none }
+  .ta-dt-in { position: relative; z-index: 1 }
+  .ta-dt-nav { display: none }
+  .hide { visibility: hidden }
+
+  /* the card opening, as on page 3: it grows in, then its parts arrive one after another */
+  .open .ta-dt-card { animation: cardIn .5s var(--e) both }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(1.2em) scale(.96) } }
+
+  /* ---------- 1. Work ticket ---------- */
+  .v-ticket .ta-dt-card { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, #fff) var(--cut), #fff var(--cut)) }
+  .v-ticket .ta-dt-sec.first { border-top: 0; position: relative }
+  .v-ticket .ta-dt-sec.first::before { content: ""; position: absolute; left: -1.5em; right: -1.5em; top: -1px; border-top: 2px dashed color-mix(in srgb, var(--c) 35%, #d8e0eb) }
+  .v-ticket .notch { position: absolute; z-index: 2; top: var(--cut); width: 1.3em; height: 1.3em; margin-top: -.65em; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px #0f2c5e10 }
+  .v-ticket .notch.l { left: -.65em } .v-ticket .notch.r { right: -.65em }
+  .v-ticket .no { position: absolute; z-index: 2; top: 1.55em; right: 6.6em; font: 650 .72em/1.3 var(--display); letter-spacing: .06em; color: color-mix(in srgb, var(--c) 70%, var(--ink)); text-align: right }
+  .v-ticket .no i { display: block; height: 1.5em; margin-top: .3em; background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px, currentColor 3px 5px, transparent 5px 6px, currentColor 6px 7px, transparent 7px 10px); opacity: .5 }
+  /* the stub torn off: a copy of the top lifts and falls away */
+  .v-ticket .torn { position: absolute; z-index: 5; left: 0; top: 0; overflow: hidden; border-radius: 1.4em 1.4em 0 0; pointer-events: none; transform-origin: 0 100%;
+    background: color-mix(in srgb, var(--c) 9%, #fff); box-shadow: 0 .8em 1.6em -1em #0f2c5e66; animation: tearOff .75s cubic-bezier(.5, 0, .7, .4) forwards }
+  .v-ticket .torn > .ta-dt-in { pointer-events: none }
+  @keyframes tearOff { 0% { transform: none } 25% { transform: rotate(-2.5deg) } 70% { opacity: 1 } 100% { transform: translate(-6%, -55%) rotate(-11deg); opacity: 0 } }
+  .open.v-ticket .ta-dt-sec.first::before, .step.v-ticket .ta-dt-sec.first::before { animation: perf .7s var(--e) .3s both }
+  .open.v-ticket .notch, .step.v-ticket .notch { animation: notch .45s cubic-bezier(.2, .8, .2, 1.4) .25s both }
+  .open.v-ticket .no i, .step.v-ticket .no i { animation: bars .6s var(--e) .55s both }
+  .step.v-ticket .ta-dt-who, .step.v-ticket .ta-dt-in > div:nth-child(2) { animation: stubIn .5s var(--e) .25s both }
+  @keyframes perf { from { clip-path: inset(0 100% 0 0) } }
+  @keyframes notch { from { transform: scale(0) } }
+  @keyframes bars { from { clip-path: inset(0 100% 0 0) } }
+  @keyframes stubIn { from { opacity: 0; transform: translateY(-.8em) } }
+
+  /* ---------- 2. Paper stack ---------- */
+  .v-stack .stage { padding-top: 1.3em }
+  .v-stack .sheet { position: absolute; left: 0; right: 0; top: 0; height: 8em; border-radius: 1.4em; background: color-mix(in srgb, var(--c) 30%, #fff); transform-origin: 50% 0; transform: scale(.9) }
+  .v-stack .sheet.s2 { top: .65em; background: color-mix(in srgb, var(--c) 15%, #fff); transform: scale(.95); box-shadow: 0 -1px 0 #0f2c5e0d }
+  .v-stack .count { position: absolute; z-index: 6; top: -.05em; left: 50%; transform: translateX(-50%); font: 650 .74em var(--display); color: color-mix(in srgb, var(--c) 75%, var(--ink)); background: #fff; padding: .15em .75em; border-radius: 999px; box-shadow: 0 1px 3px #0f2c5e1f; font-variant-numeric: tabular-nums }
+  .v-stack .ta-dt-card { position: relative; z-index: 2 }
+  .open.v-stack .sheet { animation: sheetIn .6s var(--e) both } .open.v-stack .s1 { animation-delay: .2s } .open.v-stack .s2 { animation-delay: .3s }
+  .open.v-stack .count, .step.v-stack .count { animation: pop .4s cubic-bezier(.2, .8, .2, 1.4) .45s both }
+  @keyframes sheetIn { from { transform: translateY(2.5em) scale(.9); opacity: 0 } }
+  @keyframes pop { from { transform: translateX(-50%) scale(.5); opacity: 0 } }
+  /* stepping: the top sheet is dealt off to the side, the next one rises from the stack to take its place */
+  .v-stack .dealt { position: absolute; z-index: 4; left: 0; right: 0; top: 1.3em; pointer-events: none; animation: deal .6s cubic-bezier(.4, 0, .6, 1) forwards }
+  .v-stack .dealt.back { animation-name: dealBack }
+  .step.v-stack .ta-dt-card.dealt { animation: deal .6s cubic-bezier(.4, 0, .6, 1) forwards }
+  .step.v-stack .ta-dt-card.dealt.back { animation-name: dealBack }
+  .dealt .ta-dt-in > *, .torn .ta-dt-in > * { animation: none !important }
+  @keyframes deal { 65% { opacity: 1 } to { transform: translate(-70%, 2em) rotate(-9deg); opacity: 0 } }
+  @keyframes dealBack { 65% { opacity: 1 } to { transform: translate(70%, 2em) rotate(9deg); opacity: 0 } }
+  .step.v-stack .ta-dt-card { animation: rise .55s var(--e) .08s both }
+  @keyframes rise { from { transform: translateY(-.65em) scale(.95); filter: brightness(.97) } }
+  .step.v-stack .s2 { animation: sheetIn .5s var(--e) .25s both }
+
+  @media (prefers-reduced-motion: reduce) { .pv *, .pv *::before { animation: none !important } .torn, .dealt { display: none } }
+</style>
+</head>
+<body>
+<div class="pv">
+  <h1>Work ticket and paper stack, moving</h1>
+  <p class="lead">Open plays the card opening. ‹ › steps to the previous or next task, as on page 3. The ticket shows the project number.</p>
+  <div class="teams" id="teams"></div>
+  <div class="cols">
+    <section class="col v-ticket" data-k="ticket"><header><b>1. Work ticket</b><button class="ctl" data-a="prev" aria-label="Previous task">‹</button><button class="ctl" data-a="next" aria-label="Next task">›</button><button class="ctl main" data-a="open">Open</button></header><div class="stage"></div></section>
+    <section class="col v-stack" data-k="stack"><header><b>2. Paper stack</b><button class="ctl" data-a="prev" aria-label="Previous task">‹</button><button class="ctl" data-a="next" aria-label="Next task">›</button><button class="ctl main" data-a="open">Open</button></header><div class="stage"></div></section>
+  </div>
+</div>
+<script>
+  const CARD = `<article class="ta-dt-card" tabindex="-1"><div class="ta-dt-in"><header class="ta-dt-who" style="--k:0"><i class="ta-av big" aria-hidden="true">P</i><div><b>Priya</b><span>Product Development · Electrical</span></div><button class="ta-dt-x" data-close="" aria-label="Close">✕</button></header><div style="--k:1"><div class="ta-dt-tags"><b class="ta-tg od">8 days overdue</b><b class="ta-tg hi">High priority</b><b class="ta-tg cr">Critical project</b></div><h3 class="ta-dt-t">Freeze the PLC I/O list</h3></div><section class="ta-dt-sec" style="--k:2"><h4>When</h4><div class="ta-trk late" style="--col:var(--ta-over)"><i class="ln"></i><i class="gap" style="left:21.428571428571427%;width:28.571428571428573%;transform-origin:right"></i><span class="tdy" style="left:50%"><i></i><em>Today</em></span><span class="due" style="left:21.428571428571427%"><i></i><em>Due Tue 15 Dec</em></span></div><p class="ta-dt-sum">Was due <b>Tue 15 Dec</b>, 8 days ago.</p></section><section class="ta-dt-sec" style="--k:3"><h4>Project</h4><div class="ta-dt-pj"><b>X2611</b><span>Customer C</span><em class="ta-st s-delayed">Delayed</em><button class="ta-dt-go" data-pj="X2611">Open project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div><p class="ta-dt-sum">Forecast delivery <b>12 Apr 2027</b>, 9 days late. This task is in <b>Design</b>.</p><div class="ta-phs" style="--sc:#d9413f"><div class="d" style="--k:0" title="Customer Requirements"><i></i><span>Req.</span></div><div class="c me" style="--k:1" title="Design"><i></i><span>Design</span></div><div class="" style="--k:2" title="EBOM to MBOM"><i></i><span>BOM</span></div><div class="" style="--k:3" title="Purchasing"><i></i><span>Purch.</span></div><div class="" style="--k:4" title="Assembly"><i></i><span>Assy</span></div><div class="" style="--k:5" title="Quality &amp; FAT"><i></i><span>FAT</span></div><div class="" style="--k:6" title="Shipping"><i></i><span>Ship</span></div></div></section></div></article>`;
+  const TEAMS = [['Sales', '#7a5cc7'], ['Product Development', '#13a0a8'], ['PMO', '#f69320'], ['Purchasing', '#1f5bbd'], ['Production', '#008a17'], ['Quality', '#c2417a'], ['Logistics', '#5a6b85']];
+  // Priya's open tasks, as page 3 steps through them
+  const TASKS = [
+    ['Freeze the PLC I/O list', 'X2611', '<b class="ta-tg od">8 days overdue</b><b class="ta-tg hi">High priority</b><b class="ta-tg cr">Critical project</b>'],
+    ['Add the cable parts to the EBOM', 'X2612', '<b class="ta-tg od">2 days overdue</b><b class="ta-tg ind">Independent</b>'],
+    ['Release electrical schematic rev B', 'X2612', '<b class="ta-tg">Due in 1 day</b><b class="ta-tg hi">High priority</b><b class="ta-tg ind">Independent</b>'],
+    ['Release the cabinet layout', 'X2611', '<b class="ta-tg">Due in 2 days</b><b class="ta-tg cr">Critical project</b>'],
+  ];
+  let team = TEAMS[1];
+  const S = { ticket: 0, stack: 0 };
+  const cols = [...document.querySelectorAll('.col')];
+  function fill(card, k) {
+    const [t, pid, tags] = TASKS[k];
+    card.querySelector('.ta-dt-t').textContent = t;
+    card.querySelector('.ta-dt-tags').innerHTML = tags;
+    card.querySelector('.ta-dt-pj b').textContent = pid;
+    card.querySelector('.ta-dt-who span').textContent = team[0] + ' · Electrical';
+    const no = card.querySelector('.no'); if (no) no.firstChild.textContent = pid;
+    card.style.setProperty('--c', team[1]); card.querySelector('.ta-av').style.setProperty('--c', team[1]);
+  }
+  function build(col) {
+    const k = col.dataset.k, st = col.querySelector('.stage');
+    st.innerHTML = (k === 'stack' ? '<i class="sheet s1"></i><i class="sheet s2"></i><span class="count"></span>' : '') + CARD;
+    const card = st.querySelector('.ta-dt-card');
+    if (k === 'ticket') { card.insertAdjacentHTML('beforeend', '<i class="notch l"></i><i class="notch r"></i><span class="no">X<i></i></span>'); card.querySelector('.ta-dt-sec').classList.add('first'); }
+    fill(card, S[k]); cut(card); count(col);
+  }
+  const cut = card => { const s = card.querySelector('.ta-dt-sec'); if (s && card.closest('.v-ticket')) card.style.setProperty('--cut', s.offsetTop + 'px'); };
+  const count = col => { const c = col.querySelector('.count'); if (c) c.textContent = (S.stack + 1) + ' of ' + TASKS.length; };
+  function play(col, cls) { col.classList.remove('open', 'step'); void col.offsetWidth; col.classList.add(cls); }
+  function step(col, d) {
+    const k = col.dataset.k, st = col.querySelector('.stage'), card = st.querySelector('.ta-dt-card');
+    if (k === 'ticket') {
+      // a copy of the stub (the part above the perforation) is torn off, then the new task's stub drops in
+      const h = card.querySelector('.ta-dt-sec').offsetTop, copy = document.createElement('div');
+      copy.className = 'torn'; copy.style.height = h + 'px'; copy.innerHTML = card.querySelector('.ta-dt-in').outerHTML + '<span class="no">' + card.querySelector('.no').innerHTML + '</span>';
+      copy.style.width = card.offsetWidth + 'px'; st.append(copy); setTimeout(() => copy.remove(), 800);
+    } else {
+      // the top sheet is dealt off; the card underneath rises into place
+      const copy = card.cloneNode(true); copy.classList.add('dealt'); if (d < 0) copy.classList.add('back');
+      copy.style.width = card.offsetWidth + 'px'; st.append(copy); setTimeout(() => copy.remove(), 650);
+    }
+    S[k] = (S[k] + d + TASKS.length) % TASKS.length; fill(card, S[k]); cut(card); count(col);
+    play(col, 'step');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const col = b.closest('.col');
+    if (b.dataset.a === 'open') { build(col); play(col, 'open'); }
+    else step(col, b.dataset.a === 'next' ? 1 : -1);
+  });
+  const tb = document.getElementById('teams');
+  tb.innerHTML = TEAMS.map(([n, c]) => `<button type="button" style="--t:${c}" data-c="${c}"><i></i>${n}</button>`).join('');
+  tb.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    team = TEAMS.find(t => t[1] === b.dataset.c);
+    tb.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    cols.forEach(c => { c.style.setProperty('--c', team[1]); build(c); play(c, 'open'); });
+  });
+  tb.children[1].click();
+</script>
+</body>
+</html>

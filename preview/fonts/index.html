@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: fonts</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #0f2c5e; background: #e9eef6; height: 100vh; display: flex; flex-direction: column }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .5em 1.2em; padding: .8em 1.4em }
+  header h1 { margin: 0; font-size: 1.15em }
+  .grp { display: flex; flex-wrap: wrap; gap: .35em }
+  .grp button { all: unset; cursor: pointer; padding: .4em .9em; border-radius: 999px; background: #fff; font-size: .9em; box-shadow: inset 0 0 0 1px #d6deea }
+  .grp button[aria-pressed=true] { background: #19499d; color: #fff; box-shadow: none; font-weight: 600 }
+  .grp button:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+  .note { flex-basis: 100%; margin: 0; font-size: .85em; color: #55637d }
+  iframe { flex: 1; border: 0; width: 100%; background: #eef2f8 }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fonts</h1>
+  <div class="grp" id="fonts"></div>
+  <div class="grp" id="pages"><button data-p="0" aria-pressed="true">Overview</button><button data-p="1">Phases</button><button data-p="2">Actions</button></div>
+  <p class="note" id="note"></p>
+</header>
+<iframe id="f" src="../../project-dashboard.html" title="The dashboard"></iframe>
+<script>
+  // [name, text font, heading and number font, what it is]
+  // [name, text font, heading and number font, what it is]. A name in files/ is a downloaded open-licence font
+  // (kept in the project, so testers' computers get it from this PC); any other name is a font that comes with Windows.
+  const FONTS = [
+    ['Old', 'Segoe UI Variable Text', 'Segoe UI Variable Display', 'Segoe UI: the Windows system font, as the dashboard was before.'],
+    ['9. Geist', 'geist', 'geist', 'Geist: crisp and precise, a modern developer-tool look.'],
+    ['10. DM Sans', 'dm-sans', 'dm-sans', 'DM Sans: low-contrast and geometric, calm and tidy.'],
+    ['11. Sora', 'sora', 'sora', 'Sora: wide and techy, made for screens. Strong numbers.'],
+    ['12. Rubik', 'rubik', 'rubik', 'Rubik: slightly rounded corners, soft but solid.'],
+    ['13. Red Hat', 'red-hat-text', 'red-hat-display', 'Red Hat Text and Display: open and confident, a corporate feel.'],
+    ['14. Saira', 'saira', 'saira', 'Saira: squarish and industrial, like machine panels and dashboards in a car.'],
+    ['15. Onest', 'onest', 'onest', 'Onest: clean and straightforward, a little warmer than Inter.'],
+    ['16. Lexend', 'lexend', 'lexend', 'Lexend: wide letter spacing, made to be read easily.'],
+    ['17. Albert + Bricolage', 'albert-sans', 'bricolage-grotesque', 'Albert Sans for text, Bricolage Grotesque for titles and numbers: headings with character.'],
+    ['18. Instrument + Newsreader', 'instrument-sans', 'newsreader', 'Instrument Sans for text, Newsreader (a serif) for titles and numbers: editorial, like a report. The dashboard now.'],
+  ];
+  const f = document.getElementById('f'), fontsEl = document.getElementById('fonts'), note = document.getElementById('note');
+  let cur = FONTS.length - 1, page = 0;
+  fontsEl.innerHTML = FONTS.map((x, i) => `<button data-i="${i}" aria-pressed="${i === cur}">${x[0]}</button>`).join('');
+  // the dashboard names its fonts "Instrument Sans" (text) and "Newsreader" (titles, numbers): point those names at the font tried
+  function apply() {
+    const d = f.contentDocument; if (!d || !d.head) return;
+    const [, text, disp, what] = FONTS[cur];
+    note.textContent = what;
+    let st = d.getElementById('pvFont'); if (!st) { st = d.createElement('style'); st.id = 'pvFont'; d.head.append(st); }
+    const face = (name, f) => !f ? '' : `@font-face { font-family: "${name}"; src: ${/^[a-z-]+$/.test(f) ? `url("/preview/fonts/files/${f}.woff2") format("woff2")` : `local("${f}")`}; font-weight: ${name === 'Newsreader' ? '200 800' : '400 700'} }`;
+    st.textContent = [face('Instrument Sans', text), face('Newsreader', disp)].join('\n');
+    // once the font is in, let the page lay itself out again (page 1 measures its labels)
+    d.fonts.ready.then(() => f.contentWindow.dispatchEvent(new Event('resize')));
+  }
+  function goPage() { try { f.contentWindow.go(page); } catch (e) { } }
+  f.addEventListener('load', () => { apply(); setTimeout(goPage, 300); });
+  fontsEl.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cur = +b.dataset.i; fontsEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    // fonts are picked when the page draws: reload it with the new one
+    f.contentWindow.location.reload();
+  });
+  document.getElementById('pages').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    page = +b.dataset.p; document.querySelectorAll('#pages button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    goPage();
+  });
+</script>
+</body>
+</html>
