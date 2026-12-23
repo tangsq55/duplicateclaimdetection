@@ -1,8 +1,8 @@
 /* Edit mode: an Edit button in the top bar opens a side panel to change the projects (page 2; page 1 is counted
    from them) and the team tasks (page 3), to see how the pages look with other data.
-   Saving keeps the edits in this browser (localStorage) and reloads; edit-load.js puts them in before the pages draw.
-   "Undo all edits" goes back to data.js. "Copy as data.js" puts the projects and tasks on the clipboard,
-   written as data.js writes them, to paste in and keep. Nothing is sent anywhere and data.js is not changed. */
+   Saving reloads the page with the edits; edit-load.js puts them in before the pages draw. data.js is not changed.
+   Served by preview-server.js, a save goes to the shared test data on the server, for everyone who opens the dashboard;
+   opened as a plain file, it stays in this browser (localStorage). "Undo all edits" goes back to data.js. */
 (function () {
   const KEY = 'nsw-preview-edits-v1', STATE = 'nsw-preview-edit-state';
   const now = new Date(), TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -28,24 +28,30 @@
     };
     dirty = false;
   }
-  const hasSaved = () => !!localStorage.getItem(KEY);
+  const SHARED = window.EDIT_STORE === 'shared';
+  const hasSaved = () => SHARED ? !!window.EDITED : !!localStorage.getItem(KEY);
+  // the shared test data on the server: save it (from the version this page has) or clear it
+  async function store(method, data) {
+    const r = await fetch('__shared', { method, headers: { 'Content-Type': 'application/json' }, body: data ? JSON.stringify({ base: window.EDIT_REV || 0, data }) : undefined });
+    return r.status;
+  }
 
   /* ---------------- the button and the panel ---------------- */
   const pencil = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   const btn = document.createElement('button');
   btn.className = 'ed-btn' + (hasSaved() ? ' has' : ''); btn.type = 'button'; btn.id = 'edBtn';
-  btn.innerHTML = pencil + '<span>Edit</span>'; btn.title = hasSaved() ? 'Edit (showing your edits)' : 'Edit';
+  btn.innerHTML = pencil + '<span>Edit</span>'; btn.title = hasSaved() ? (SHARED ? 'Edit (showing the shared test data)' : 'Edit (showing your edits)') : 'Edit';
   $('.cv-acts').prepend(btn);
 
   document.body.insertAdjacentHTML('beforeend', `<div class="ed-scrim" id="edScrim"></div>
     <section class="ed-sheet" id="edSheet" role="dialog" aria-modal="true" aria-labelledby="edTitle" aria-hidden="true" tabindex="-1">
-      <header class="ed-hd"><div><h2 id="edTitle">Edit data</h2><p>Changes stay in this browser only, to try out the pages. data.js is not changed.</p></div>
+      <header class="ed-hd"><div><h2 id="edTitle">Edit data</h2><p>${SHARED ? 'Saved changes are shared test data: everyone who opens the dashboard sees them. data.js is not changed.' : 'Changes stay in this browser only, to try out the pages. data.js is not changed.'}</p></div>
         <button class="ed-x" id="edX" type="button" aria-label="Close">✕</button></header>
       <div class="ta-track ed-tabs" id="edTabs" role="tablist"><i class="ta-pill" aria-hidden="true"></i>
         <button type="button" data-tab="projects" style="--c:#19499d"><i class="d"></i>Projects<span class="n" id="edNP"></span></button>
         <button type="button" data-tab="tasks" style="--c:#13a0a8"><i class="d"></i>Tasks<span class="n" id="edNT"></span></button></div>
       <div class="ed-body" id="edBody"></div>
-      <footer class="ed-ft"><button type="button" class="ed-undo" id="edUndo">Undo all edits</button><button type="button" class="ed-undo" id="edCopy" title="Copy the projects and tasks, to paste over PIPELINE and TASKS in js/data.js">Copy as data.js</button><span class="ed-msg" id="edMsg"></span>
+      <footer class="ed-ft"><button type="button" class="ed-undo" id="edUndo">Undo all edits</button><span class="ed-msg" id="edMsg"></span>
         <button type="button" class="ed-ghost" id="edDiscard">Discard</button><button type="button" class="ed-save" id="edSave">Save and show</button></footer>
     </section>
     <div class="ed-toast" id="edToast" role="status"></div>`);
@@ -229,40 +235,7 @@
       tasks: W.tasks.map(t => [t.team, t.pic.trim(), t.area, ren[t.pid] || t.pid, t.phase, t.due, t.h ? 1 : 0, t.ok ? 1 : 0, t.t.trim()]),
     };
   }
-  // written the way data.js is: one line per project (its phase dates below it) and one per task
-  const lit = v => typeof v === 'string' ? `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'` : Array.isArray(v) ? `[${v.map(lit).join(', ')}]`
-    : v && typeof v === 'object' ? `{ ${Object.entries(v).map(([k, x]) => `${/^[a-z_$][\w$]*$/i.test(k) ? k : lit(k)}: ${lit(x)}`).join(', ')} }` : String(v);
-  function asDataJs({ pipeline, tasks }) {
-    const proj = p => {
-      const { plan, fc, disc, ...head } = p, more = Object.entries({ plan, fc, disc }).filter(([, v]) => v != null);
-      return '  ' + lit(head).slice(0, -2) + (more.length ? ',\n' + more.map(([k, v]) => `    ${k}: ${lit(v)}`).join(',\n') : '') + ' },';
-    };
-    return `// From edit mode, ${iso(new Date())}: paste over PIPELINE and TASKS in js/data.js (the comments there stay as they are).
-const PIPELINE = [
-${pipeline.map(proj).join('\n')}
-];
-const TASKS = [
-${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
-];
-`;
-  }
-  async function copyOut() {
-    const pb = problem();
-    if (pb) { tab = pb.tab; teamF = 'all'; open = pb.k; render(); msg.textContent = pb.t; msg.classList.add('err'); return; }
-    const text = asDataJs(snapshot());
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
-      const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; sheet.append(ta); ta.select();
-      try { ok = document.execCommand('copy'); } catch (e2) { } ta.remove();
-    }
-    if (!ok) {   // no clipboard here: save it as a file instead
-      const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a2.download = 'data-from-edit-mode.js'; a2.click();
-      setTimeout(() => URL.revokeObjectURL(a2.href), 1000);
-    }
-    const t = $('#edToast'); t.textContent = (ok ? 'Copied. ' : 'Saved as data-from-edit-mode.js. ') + 'Paste it over PIPELINE and TASKS in js/data.js.';
-    t.classList.add('show'); clearTimeout(copyOut.t); copyOut.t = setTimeout(() => t.classList.remove('show'), 4500);
-  }
-  function save() {
+  async function save() {
     const pb = problem();
     if (pb) { tab = pb.tab; teamF = 'all'; open = pb.k; render(); msg.textContent = pb.t; msg.classList.add('err'); const r = rowEl(pb.k); if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     // tasks that do not fit their project's phase: shown once to fix; a second Save keeps them as they are
@@ -271,18 +244,28 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
       warnAck = true; tab = 'tasks'; teamF = 'check'; open = null; render(); body.scrollTop = 0;
       msg.textContent = `${nW} task${nW === 1 ? ' does' : 's do'} not fit ${nW === 1 ? 'its' : 'their'} project’s phase.`; msg.classList.add('warn'); return;
     }
-    localStorage.setItem(KEY, JSON.stringify({ v: 2, sig: window.DATA_SIG, ...snapshot() }));
+    const data = { v: 2, sig: window.DATA_SIG, ...snapshot() };
+    if (SHARED) {
+      const sb = $('#edSave'); sb.disabled = true;
+      let code = 0; try { code = await store('POST', data); } catch (e) { }
+      sb.disabled = false;
+      if (code !== 200) {
+        msg.textContent = code === 409 ? 'Someone else saved test data just now, so this wasn’t saved. Discard, reload to see theirs, then make yours again.' : 'Could not reach the dashboard’s server, so nothing was saved.';
+        msg.classList.add('err'); return;
+      }
+    } else localStorage.setItem(KEY, JSON.stringify(data));
     const L = tab === 'projects' ? W.pipeline : W.tasks, oi = L.findIndex(x => x._k === open);
-    sessionStorage.setItem(STATE, JSON.stringify({ page: curPage(), tab, teamF, open: oi >= 0 ? oi : null, toast: 'Saved. The pages now show your edits.' }));
+    sessionStorage.setItem(STATE, JSON.stringify({ page: curPage(), tab, teamF, open: oi >= 0 ? oi : null, toast: SHARED ? 'Saved. Everyone who opens the dashboard now sees these test edits.' : 'Saved. The pages now show your edits.' }));
     leave();
   }
   function discard() { open = null; load(); render(); }
   let undoArm = 0;
-  function undo() {
+  async function undo() {
     const b = $('#edUndo');
     if (Date.now() - undoArm > 3000) { undoArm = Date.now(); b.textContent = 'Click again to undo all'; b.classList.add('arm'); setTimeout(() => { b.textContent = 'Undo all edits'; b.classList.remove('arm'); }, 3000); return; }
-    localStorage.removeItem(KEY);
-    sessionStorage.setItem(STATE, JSON.stringify({ page: curPage(), toast: 'All edits undone. The pages show data.js again.' }));
+    if (SHARED) { let code = 0; try { code = await store('DELETE'); } catch (e) { } if (code !== 200) { msg.textContent = 'Could not reach the dashboard’s server, so nothing was undone.'; msg.classList.add('err'); return; } }
+    else localStorage.removeItem(KEY);
+    sessionStorage.setItem(STATE, JSON.stringify({ page: curPage(), toast: SHARED ? 'Test data cleared. Everyone sees data.js again.' : 'All edits undone. The pages show data.js again.' }));
     leave();
   }
   // fade the page out, then reload it with the new data
@@ -295,7 +278,6 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
   $('#edSave').addEventListener('click', save);
   $('#edDiscard').addEventListener('click', discard);
   $('#edUndo').addEventListener('click', undo);
-  $('#edCopy').addEventListener('click', copyOut);
   tabsEl.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === tab) return; tab = b.dataset.tab; open = null; render(); body.scrollTop = 0; });
 
   let delArm = 0;
@@ -396,8 +378,9 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
   addEventListener('resize', pill);
 
   if (window.EDITS_STALE) {
-    localStorage.removeItem(KEY); btn.classList.remove('has');
-    const t = $('#edToast'); t.textContent = 'data.js was updated, so your old edits were cleared.';
+    if (SHARED) store('DELETE').catch(() => { }); else localStorage.removeItem(KEY);
+    btn.classList.remove('has');
+    const t = $('#edToast'); t.textContent = SHARED ? 'data.js was updated, so the old test data was cleared.' : 'data.js was updated, so your old edits were cleared.';
     setTimeout(() => t.classList.add('show'), 500); setTimeout(() => t.classList.remove('show'), 5000);
   }
 

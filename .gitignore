@@ -1,2 +1,5 @@
 # editor settings (personal)
 .vscode/
+
+# shared test data saved from edit mode (preview-server.js)
+test-data/
