@@ -1,9 +1,21 @@
 /* Page 1, Overview: the phase rose on the left; the total, health and overall progress, and every phase
-   on the right, on frosted panels. All figures come from OVERVIEW in data.js. */
+   on the right, on frosted panels. Every figure is counted from PIPELINE in data.js (the projects on page 2
+   not yet shipped), so the two pages always agree; OVERVIEW only holds the words. */
 
 (function () {
   const cover = $('.cover'), rose = $('#ovRose'), side = $('#ovSide');
-  const O = OVERVIEW, T = O.total, PH = O.phases, N = PH.length;
+  // the active projects; in each phase a project is done, in its status (the phase it is on), or not started
+  const A = PIPELINE.filter(p => p.done < PHASES.length);
+  const O = {
+    note: OVERVIEW.note,
+    health: OVERVIEW.health.map(h => ({ ...h, n: A.filter(p => p.status === h.k).length })),
+    phases: PHASES.map((ph, i) => {
+      const r = { name: ph.name, done: 0, ontrack: 0, risk: 0, delayed: 0, todo: 0 };
+      A.forEach(p => { if (p.done > i) r.done++; else if (p.done === i) r[p.status]++; else r.todo++; });
+      return r;
+    }),
+  };
+  const T = A.length, PH = O.phases, N = PH.length;
   const STILL = RM || /[?&]still\b/.test(location.search);   // no motion: reduced motion, or ?still for testing
   // one colour per phase; one per health state
   const PC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];

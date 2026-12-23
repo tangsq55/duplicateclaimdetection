@@ -182,23 +182,14 @@ const PIPELINE = [
     fc: [['2026-07-07', '2026-07-17'], ['2026-07-17', '2026-08-28'], ['2026-08-28', '2026-09-11'], ['2026-09-11', '2026-10-23'], ['2026-10-23', '2026-11-20'], ['2026-11-20', '2026-12-04'], ['2026-12-04', '2026-12-11']] },
 ];
 
-// Page 1, Overview: the headline numbers and the health of each phase across the active projects.
-// Each phase row adds up to the total: done + ontrack + risk + delayed + todo (not started).
+// Page 1, Overview: its numbers are counted from PIPELINE (the projects not yet shipped), so pages 1 and 2 always agree.
+// Here only the words: what the total is, and what each health state means.
 const OVERVIEW = {
-  total: 13, note: 'Open POs not yet shipped',
+  note: 'Open POs not yet shipped',
   health: [
-    { k: 'ontrack', name: 'On track', n: 6, note: 'Forecast delivery on plan' },
-    { k: 'risk', name: 'At risk', n: 3, note: 'Delivery slip 1–7 days' },
-    { k: 'delayed', name: 'Delayed', n: 4, note: 'Delivery slip over 7 days' },
-  ],
-  phases: [
-    { name: 'Customer Requirements', done: 13, ontrack: 0, risk: 0, delayed: 0, todo: 0 },
-    { name: 'Design', done: 9, ontrack: 3, risk: 0, delayed: 1, todo: 0 },
-    { name: 'EBOM to MBOM', done: 9, ontrack: 1, risk: 0, delayed: 0, todo: 3 },
-    { name: 'Purchasing', done: 6, ontrack: 1, risk: 1, delayed: 1, todo: 4 },
-    { name: 'Assembly', done: 3, ontrack: 1, risk: 1, delayed: 1, todo: 7 },
-    { name: 'Quality & FAT', done: 1, ontrack: 0, risk: 1, delayed: 1, todo: 10 },
-    { name: 'Shipping', done: 0, ontrack: 1, risk: 0, delayed: 0, todo: 12 },
+    { k: 'ontrack', name: 'On track', note: 'Forecast delivery on plan' },
+    { k: 'risk', name: 'At risk', note: 'Delivery slip 1–7 days' },
+    { k: 'delayed', name: 'Delayed', note: 'Delivery slip over 7 days' },
   ],
 };
 
