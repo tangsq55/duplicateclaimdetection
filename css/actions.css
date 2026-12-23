@@ -243,7 +243,7 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-dt-pj b { font: 700 1.05em var(--display) }
 .ta-dt-pj > span { color: var(--ink2); font-size: .88em }
 .ta-st { font-style: normal; font-size: .74em; font-weight: 650; padding: .18em .65em; border-radius: 999px; background: var(--t); color: var(--c) }
-.ta-st.s-delayed { --c: #ab2226; --t: #f6d5d7 } .ta-st.s-risk { --c: #8f5c00; --t: #f5e4c3 } .ta-st.s-ontrack, .ta-st.s-shipped { --c: #0b7a20; --t: #d3ecd8 }
+.ta-st.s-delayed { --c: #ab2226; --t: #f6d5d7 } .ta-st.s-risk { --c: #c2621a; --t: #fde8d4 } .ta-st.s-ontrack, .ta-st.s-shipped { --c: #0b7a20; --t: #d3ecd8 }
 .ta-phs { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3em; margin-top: .7em }
 .ta-phs > div { display: flex; flex-direction: column; align-items: center; gap: .35em; min-width: 0 }
 .ta-phs i { position: relative; display: block; width: 100%; height: .5em; border-radius: 999px; background: #e9eef5; overflow: hidden }

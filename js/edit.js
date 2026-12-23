@@ -15,7 +15,7 @@
   const fmt = s => { const x = fromIso(s); return `${x.getDate()} ${MON[x.getMonth()]}`; };
   const clone = o => JSON.parse(JSON.stringify(o));
   const N = PHASES.length;
-  const ST = { ontrack: ['On track', '#16a34a'], risk: ['At risk', '#e0a010'], delayed: ['Delayed', '#d9413f'] };
+  const ST = { ontrack: ['On track', '#16a34a'], risk: ['At risk', '#f29c4b'], delayed: ['Delayed', '#d9413f'] };
   const TEAM = Object.fromEntries(TEAMS.map(t => [t.k, t]));
   let seq = 0; const uid = () => 'k' + (++seq);
 

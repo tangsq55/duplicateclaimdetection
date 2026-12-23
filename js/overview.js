@@ -17,9 +17,9 @@
   };
   const T = A.length, PH = O.phases, N = PH.length;
   const STILL = RM || /[?&]still\b/.test(location.search);   // no motion: reduced motion, or ?still for testing
-  // one colour per phase; one per health state
-  const PC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];
-  const HC = { ontrack: '#2a9d5c', risk: '#e49a1b', delayed: '#d9413f' };
+  // one colour per phase (shared.js); one per health state
+  const PC = PHASE_C;
+  const HC = { ontrack: '#2a9d5c', risk: '#f29c4b', delayed: '#d9413f' };
   const STATES = ['done', 'ontrack', 'risk', 'delayed', 'todo'];
   const SC = { done: '#b9c6d8', ontrack: HC.ontrack, risk: HC.risk, delayed: HC.delayed, todo: '#eef2f7' };   // not started paler, well apart from done
   const WORD = { delayed: 'delayed', risk: 'at risk', ontrack: 'on track', done: 'done', todo: 'not started' };
