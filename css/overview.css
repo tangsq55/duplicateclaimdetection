@@ -191,7 +191,7 @@
   --late: #d9413f;
   --ink3: #8b97aa;
   background: #eef2f8;
-  padding: calc(var(--bar-end) + .2vh) 5vw 2.4vh;   /* the same side margins as the other pages */
+  padding: calc(var(--bar-end) + .2vh) 5vw 3.6vh;   /* the same side margins as the other pages; the key hint fits under the cards */
   gap: .9em
 }
 
@@ -263,7 +263,7 @@ body.presenting .slide.cover {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 34em;
+  grid-template-columns: minmax(0, 1fr) 31em;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: "mid sum" "mid side";
   gap: 1em 1.2em
@@ -284,10 +284,17 @@ body.presenting .slide.cover {
   color: var(--ink)
 }
 
-/* top right: the total and the health counts side by side, overall progress under them */
+/* top right: the total and the health counts side by side, overall progress under them; on the page itself,
+   no card, so the rose card and the phase list are the only boxes */
+.ov-sum.ov-glass {
+  background: none;
+  border-color: transparent;
+  box-shadow: none
+}
+
 .ov-sum {
   grid-area: sum;
-  padding: 1.2em 1.4em;
+  padding: .4em .4em .9em;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: "tot hl" "prog prog";
@@ -301,7 +308,7 @@ body.presenting .slide.cover {
   align-items: flex-start;
   gap: .4em;
   padding-right: 1.4em;
-  border-right: 1px solid rgba(15, 44, 94, .08)
+  border-right: 1px solid rgba(15, 44, 94, .12)
 }
 
 .ov-tot b {
@@ -365,7 +372,7 @@ body.presenting .slide.cover {
 .ov-prog {
   grid-area: prog;
   padding-top: .9em;
-  border-top: 1px solid rgba(15, 44, 94, .08)
+  border-top: 1px solid rgba(15, 44, 94, .12)
 }
 
 .ov-prog .row {
@@ -387,7 +394,8 @@ body.presenting .slide.cover {
 .ov-bar {
   height: .6em;
   border-radius: 999px;
-  background: rgba(15, 44, 94, .08);
+  background: rgba(255, 255, 255, .75);
+  box-shadow: inset 0 0 0 1px rgba(15, 44, 94, .06);
   margin: .5em 0 .3em;
   overflow: hidden
 }
@@ -420,10 +428,12 @@ body.presenting .slide.cover {
   font-size: .82em
 }
 
+/* the drawing runs down to the card's bottom edge, so the rose sits midway between the title and that edge */
 .ov-rose {
   position: relative;
   flex: 1;
-  min-height: 0
+  min-height: 0;
+  margin-bottom: -1.1em
 }
 
 .ov-rose svg {
@@ -434,9 +444,12 @@ body.presenting .slide.cover {
   overflow: visible
 }
 
-/* the pale petal tracks behind */
+/* the pale petal tracks behind, each outlined in its phase colour, dashed like the phases still to do on page 2 */
 .ov-rose .rg path {
-  opacity: .07
+  fill-opacity: .07;
+  stroke-opacity: .45;
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3
 }
 
 .ov-pet {
@@ -459,11 +472,24 @@ body.presenting .slide.cover {
 
 .ov-lab polyline {
   fill: none;
-  stroke-width: 1.2
+  stroke-width: 1.1;
+  stroke-opacity: .8
 }
 
+/* a label: the phase name, and under it how many have completed it */
 .ov-lab text {
-  font-size: .86em;
+  font-size: .9em;
+  font-weight: 600;
+  fill: var(--ink)
+}
+
+.ov-lab text.ct {
+  font-size: .8em;
+  font-weight: 400
+}
+
+.ov-lab text.ct .d {
+  font-weight: 700;
   fill: var(--ink)
 }
 
@@ -480,16 +506,17 @@ body.presenting .slide.cover {
 
 .ov-c1 {
   font-weight: 600;
+  letter-spacing: -.02em;
   fill: var(--ink)
 }
 
-/* bottom right: every phase in one column, its name in full and a wide bar of its states; one colour key on top */
+/* bottom right: every phase in one column, its name in full and a wide bar of its states; one colour key under them */
 .ov-side {
   grid-area: side;
   padding: .8em .7em;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(7, minmax(0, 1fr)) auto;
   overflow: hidden
 }
 
@@ -503,11 +530,13 @@ body.presenting .slide.cover {
 
 .ov-key {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: .45em .7em 0;
+  padding: .55em 0 0;
+  border-top: 1px solid rgba(15, 44, 94, .08);
   display: flex;
+  justify-content: space-between;
   gap: .9em;
-  font-size: .74em;
+  font-size: .8em;
   color: var(--ink2)
 }
 
@@ -520,8 +549,8 @@ body.presenting .slide.cover {
 
 .ov-key li::before {
   content: "";
-  width: .75em;
-  height: .75em;
+  width: .9em;
+  height: .9em;
   border-radius: 3px;
   background: var(--c)
 }

@@ -31,7 +31,7 @@
 .hint {
   position: fixed;
   left: 50%;
-  bottom: 2vh;
+  bottom: .7vh;
   transform: translateX(-50%);
   font-size: .75em;
   color: var(--text3);

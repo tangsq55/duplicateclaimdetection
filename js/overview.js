@@ -1,4 +1,4 @@
-/* Page 1, Overview: the phase rose on the left; the total, health and overall progress, and every phase
+/* Page 1, Overview: the phase rose on the left (its labels in two columns beside it, how much is complete in its middle); the total, health and overall progress, and every phase
    on the right, on frosted panels. Every figure is counted from PIPELINE in data.js (the projects on page 2
    not yet shipped), so the two pages always agree; OVERVIEW only holds the words. */
 
@@ -21,7 +21,7 @@
   const PC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];
   const HC = { ontrack: '#2a9d5c', risk: '#e49a1b', delayed: '#d9413f' };
   const STATES = ['done', 'ontrack', 'risk', 'delayed', 'todo'];
-  const SC = { done: '#b9c6d8', ontrack: HC.ontrack, risk: HC.risk, delayed: HC.delayed, todo: '#e3e9f2' };
+  const SC = { done: '#b9c6d8', ontrack: HC.ontrack, risk: HC.risk, delayed: HC.delayed, todo: '#eef2f7' };   // not started paler, well apart from done
   const WORD = { delayed: 'delayed', risk: 'at risk', ontrack: 'on track', done: 'done', todo: 'not started' };
   // "1 delayed, 3 on track, 9 done"
   const brief = ph => ['delayed', 'risk', 'ontrack', 'done', 'todo'].filter(s => ph[s]).map(s => `${ph[s]} ${WORD[s]}`).join(', ');
@@ -39,10 +39,11 @@
 
   /* ---- bottom right: every phase, with its states as a split bar ---- */
   const stack = ph => `<span class="ov-stk">${STATES.map(s => ph[s] ? `<i style="--f:${ph[s]};--c:${SC[s]}"></i>` : '').join('')}</span>`;
-  // one key for the colours of every bar, at the top
+  // one key for the colours of every bar, under the list
   const KEY = [['done', 'Done'], ['ontrack', 'On track'], ['risk', 'At risk'], ['delayed', 'Delayed'], ['todo', 'Not started']];
-  side.innerHTML = `<header><h2>Phases</h2><ul class="ov-key">${KEY.map(([k, t]) => `<li style="--c:${SC[k]}">${t}</li>`).join('')}</ul></header>` + PH.map((ph, i) => `<button class="ov-it" data-i="${i}" style="--c:${PC[i]}" title="${esc(ph.name)}: ${brief(ph)}. Click to see the projects in it now."><i></i>
-    <span><b>${esc(ph.name)}</b><small>${brief(ph)}</small>${stack(ph)}</span><em>${ph.done}<small>/${T}</small></em></button>`).join('');
+  side.innerHTML = `<header><h2>Phases</h2></header>` + PH.map((ph, i) => `<button class="ov-it" data-i="${i}" style="--c:${PC[i]}" title="${esc(ph.name)}: ${brief(ph)}. Click to see the projects in it now."><i></i>
+    <span><b>${esc(ph.name)}</b><small>${brief(ph)}</small>${stack(ph)}</span><em>${ph.done}<small>/${T}</small></em></button>`).join('')
+    + `<ul class="ov-key">${KEY.map(([k, t]) => `<li class="k-${k}" style="--c:${SC[k]}">${t}</li>`).join('')}</ul>`;
 
   /* ---- numbers count up ---- */
   function countUp() {
@@ -62,33 +63,45 @@
   const rad = v => v ? Math.sqrt(g.r0 * g.r0 + (g.R * g.R - g.r0 * g.r0) * v / T) : g.r0 + g.R * .04;
   const ang = i => i / N * 2 * Math.PI, mid = i => (ang(i) + ang(i + 1)) / 2;
   const pt = (r, a) => [g.cx + r * Math.sin(a), g.cy - r * Math.cos(a)];
+  // a petal from a0 to a1, its sides moved in by half the gap, so the gap between petals is the same width all the way out
   function sector(r, a0, a1) {
-    const [x0, y0] = pt(g.r0, a0), [x1, y1] = pt(r, a0), [x2, y2] = pt(r, a1), [x3, y3] = pt(g.r0, a1);
+    const h = g.gap2, i0 = Math.asin(Math.min(.99, h / g.r0)), i1 = Math.asin(Math.min(.99, h / r));
+    const [x0, y0] = pt(g.r0, a0 + i0), [x1, y1] = pt(r, a0 + i1), [x2, y2] = pt(r, a1 - i1), [x3, y3] = pt(g.r0, a1 - i0);
     return `M${x0},${y0} L${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2} L${x3},${y3} A${g.r0},${g.r0} 0 0 0 ${x0},${y0}Z`;
   }
   function build() {
     const W = rose.clientWidth, H = rose.clientHeight; if (!W || !H) return;
     const fs = parseFloat(getComputedStyle(rose).fontSize);
-    const R = Math.max(50, Math.min(W / 2 - fs * 10, H / 2 - fs * 1.7));
-    g = { cx: W / 2, cy: H / 2, R, r0: R * .27, fs };
-    // centre the whole drawing (petals, guide rings and labels) top to bottom
-    let lo = -R, hi = R;
-    PH.forEach((ph, i) => {
-      const r = rad(ph.done), yl = -(Math.max(r, R * .8) + fs * 1.5) * Math.cos(mid(i));
-      lo = Math.min(lo, yl - fs * .9); hi = Math.max(hi, yl + fs * .6);
+    // the labels stand in two columns, left and right of the rose: a long name goes on two lines (split at the
+    // space nearest its middle), so the columns stay narrow and the rose can be big; measure the widest line
+    const meas = t => { rose.innerHTML = `<svg aria-hidden="true"><g class="ov-lab"><text>${esc(t)}</text></g></svg>`; return rose.querySelector('text').getComputedTextLength(); };
+    const lines = PH.map(ph => {
+      const w = ph.name.split(' '); if (w.length < 2 || meas(ph.name) <= fs * 8) return [ph.name];
+      let k = 1, best = 1e9;
+      for (let j = 1; j < w.length; j++) { const m = Math.max(w.slice(0, j).join(' ').length, w.slice(j).join(' ').length); if (m < best) { best = m; k = j; } }
+      return [w.slice(0, k).join(' '), w.slice(k).join(' ')];
     });
-    g.cy = H / 2 - (lo + hi) / 2;
+    const lw = Math.max(...lines.flat().map(meas));
+    const gap = fs * 1.9;   // from the rose to its label column
+    // the rose in the middle of its drawing area (from under the card title down to the card's bottom edge),
+    // as big as fits beside its labels
+    const R = Math.max(50, Math.min(W / 2 - lw - gap - fs * .5, H / 2 - fs * 1.6));
+    g = { cx: W / 2, cy: H / 2, R, r0: R * .27, fs, gap, gap2: fs * .3 };
     rose.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g class="rg"></g><g class="ov-rot"></g><g class="ov-lab"></g>
       <text class="ov-c1" x="${g.cx}" y="${g.cy + g.r0 * .14}" font-size="${g.r0 * .6}"></text><text class="ov-c2" x="${g.cx}" y="${g.cy + g.r0 * .5}" font-size="${Math.min(fs * .75, g.r0 * .19)}"></text></svg>`;
     // behind each petal, a pale track in its colour running out to all the projects: how far that phase has to go
-    rose.querySelector('.rg').innerHTML = PH.map((ph, i) => `<path fill="${PC[i]}" d="${sector(g.R, ang(i) + .012, ang(i + 1) - .012)}"/>`).join('');
+    rose.querySelector('.rg').innerHTML = PH.map((ph, i) => `<path fill="${PC[i]}" stroke="${PC[i]}" d="${sector(g.R, ang(i), ang(i + 1))}"/>`).join('');
     const rot = rose.querySelector('.ov-rot');
     petals = PH.map((ph, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'ov-pet'); p.setAttribute('fill', PC[i]); p.dataset.i = i; rot.appendChild(p); return p; });
-    // labels on short lines, on the side the petal points to
+    // labels in two columns beside the rose, each at the height its petal points to: the name, and under it
+    // how many have completed it; a line runs from the petal's tip out to its label
     rose.querySelector('.ov-lab').innerHTML = PH.map((ph, i) => {
-      const a = mid(i), r = rad(ph.done), [x0, y0] = pt(r + 4, a), [x1, y1] = pt(Math.max(r, R * .8) + fs * 1.5, a);
-      const right = Math.sin(a) >= 0, x2 = x1 + (right ? 1 : -1) * fs * 1.4;
-      return `<polyline points="${x0},${y0} ${x1},${y1} ${x2},${y1}" stroke="${PC[i]}"/><text x="${x2 + (right ? 1 : -1) * fs * .4}" y="${y1 + fs * .32}" text-anchor="${right ? 'start' : 'end'}">${esc(ph.name)} <tspan>${ph.done}/${T}</tspan></text>`;
+      const a = mid(i), r = rad(ph.done), right = Math.sin(a) >= 0, sx = right ? 1 : -1;
+      const [x0, y0] = pt(r + 4, a), yl = g.cy - R * .9 * Math.cos(a), xc = g.cx + sx * (R + gap);
+      const x1 = g.cx + sx * Math.max(Math.abs(x0 - g.cx) + fs * .8, R * .92);
+      return `<polyline points="${x0},${y0} ${x1},${yl} ${xc - sx * fs * .5},${yl}" stroke="${PC[i]}"/>
+        ${lines[i].map((t, k) => `<text x="${xc}" y="${yl - fs * .2 - (lines[i].length - 1 - k) * fs * 1.1}" text-anchor="${right ? 'start' : 'end'}">${esc(t)}</text>`).join('')}
+        <text class="ct" x="${xc}" y="${yl + fs * 1.05}" text-anchor="${right ? 'start' : 'end'}"><tspan class="d">${ph.done}</tspan><tspan>/${T} complete</tspan></text>`;
     }).join('');
     draw(prog); focus(focused);
     rose.classList.toggle('shown', prog >= 1);
@@ -100,7 +113,7 @@
     rose.querySelector('.ov-rot').setAttribute('transform', `rotate(${(-100 * (1 - ease(t))).toFixed(2)} ${g.cx} ${g.cy})`);
     petals.forEach((p, i) => {
       const r = g.r0 + (rad(PH[i].done) - g.r0) * ease((t - i * .07) / .55);
-      p.setAttribute('d', sector(Math.max(g.r0 + .5, r), ang(i) + .012, ang(i + 1) - .012));
+      p.setAttribute('d', sector(Math.max(g.r0 + .5, r), ang(i), ang(i + 1)));
     });
   }
   let playId = 0;
@@ -123,8 +136,8 @@
   /* ---- pointing at a petal or a phase brings that phase forward in both ---- */
   function centre(i) {
     if (!g) return;
-    rose.querySelector('.ov-c1').textContent = i == null ? T : PH[i].done;
-    rose.querySelector('.ov-c2').textContent = i == null ? 'active projects' : `of ${T} complete`;
+    rose.querySelector('.ov-c1').textContent = i == null ? PCT + '%' : PH[i].done;
+    rose.querySelector('.ov-c2').textContent = i == null ? 'complete' : `of ${T} complete`;
   }
   function focus(i, fromChart) {
     focused = i;
