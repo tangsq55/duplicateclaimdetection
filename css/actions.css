@@ -113,8 +113,9 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-ft { display: flex; align-items: center; gap: .4em; font-size: .72em; color: var(--ink3); min-width: 0 }
 .ta-ft b { color: var(--ink); font-weight: 600; white-space: nowrap }
 .ta-ft span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums }
-.ta-av { flex: none; display: inline-grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; letter-spacing: -.04em; background: var(--c); color: #fff; font: 700 .9em var(--display); font-style: normal }
+.ta-av { flex: none; display: inline-grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; letter-spacing: -.04em; background: color-mix(in srgb, var(--c) 16%, #fff); color: color-mix(in srgb, var(--c) 75%, #0f2c5e); font: 700 .9em var(--display); font-style: normal }   /* soft tint: a pale circle in the colour, the letter a deeper shade of it */
 .ta-av.big { width: 2.3em; height: 2.3em; font-size: .9em }
+.ta-dt-who .ta-av { background: color-mix(in srgb, var(--c) 26%, #fff) }   /* on the tinted ticket stub: a little deeper, so it still stands out */
 
 /* everyone, overall: the ring and its key */
 .ta-top { display: flex; align-items: center; gap: 1.2em }
