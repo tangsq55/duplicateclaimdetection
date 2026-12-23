@@ -70,22 +70,37 @@
     }).join('') + `<section class="ta-lane later"><header><b>Later</b><span>${w.later.length}</span></header>
       <div>${w.later.map((t, k) => task(t, k + 4)).join('') || '<p class="ta-empty">Nothing later</p>'}</div></section>`;
   }
-  // the ring of every task: completed, open (not yet due), overdue
-  function ring(G) {
-    const d = G.reduce((a, g) => a + g.done, 0), o = G.reduce((a, g) => a + g.open, 0), v = G.reduce((a, g) => a + g.over, 0), n = d + o + v || 1, pc = Math.round(d / n * 100);
-    let s = 0;
-    const arcs = [[d, 'var(--ta-done)'], [o, 'var(--ta-open)'], [v, 'var(--ta-over)']].map(([x, c], k) => {
-      const len = x / n * 100, r = x ? `<circle class="v" r="16" cx="20" cy="20" pathLength="100" stroke="${c}" style="stroke-dasharray:${Math.max(0, len - 1.2).toFixed(2)} 100;stroke-dashoffset:${(-s).toFixed(2)};--k:${k}"/>` : '';
-      s += len; return r;
-    }).join('');
-    return `<div class="ta-ring" role="img" aria-label="${pc}% of ${d + o + v} tasks completed"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" stroke="#eef2f7"/>${arcs}</svg>
-        <div><b data-n="${pc}" data-suf="%">${pc}%</b><span>completed</span></div></div>
-      <div class="ta-lg"><i style="--c:var(--ta-done)"></i>Completed<b>${d}</b><i style="--c:var(--ta-open)"></i>Open, not yet due<b>${o}</b>
-        <i style="--c:var(--ta-over)"></i>Overdue<b>${v}</b><span class="tot">Total tasks</span><b>${d + o + v}</b></div>`;
+  const bar = (g, k) => `<div class="ta-sb"><i style="--n:${g.done};--c:var(--ta-done);--k:${k}"></i><i style="--n:${g.open};--c:var(--ta-open);--k:${k}"></i><i style="--n:${g.over};--c:var(--ta-over);--k:${k}"></i></div>`;
+  // a card for everyone (or the whole team picked), then one per team (or person); the arrows and dots slide between them, and the open tasks follow
+  const ARR = d => `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${d}"/></svg>`;
+  function slides(G) {
+    const sum = k => G.reduce((a, g) => a + g[k], 0);
+    const S = { n: area || (team === 'all' ? 'Everyone' : team), c: team === 'all' ? '#0f2c5e' : TC[team], done: sum('done'), open: sum('open'), over: sum('over'),
+      sub: team === 'all' ? G.length + ' teams' : G.length + (G.length === 1 ? ' person' : ' people') };
+    const L = [S, ...G], i = Math.max(0, G.findIndex(g => g.n === who) + 1);
+    const card = (g, k) => { const n = g.done + g.open + g.over, pc = Math.round(g.done / (n || 1) * 100);
+      return `<div class="ta-sl" style="--c:${g.c}" aria-hidden="${k !== i}"><span class="ta-sl-n"><i></i>${esc(g.n)}<small>${esc(g.sub)}</small></span>
+        <span class="ta-sl-big"><b data-n="${g.done}">${g.done}</b>of ${n} tasks done</span>${bar(g, 0)}
+        <span class="ta-sl-k"><span><b>${g.open}</b>open</span><span class="${g.over ? 'r' : ''}"><b>${g.over}</b>overdue</span><span><b>${pc}%</b>done</span></span></div>`; };
+    return `<div class="ta-cr"><button class="ta-cr-ar" data-step="-1" aria-label="Previous">${ARR('M6.5 2 3.5 5 6.5 8')}</button>
+        <div class="ta-cr-vp"><div class="ta-cr-tr" style="transform:translateX(${-i * 100}%)">${L.map(card).join('')}</div></div>
+        <button class="ta-cr-ar" data-step="1" aria-label="Next">${ARR('M3.5 2 6.5 5 3.5 8')}</button></div>
+      <div class="ta-dots">${L.map((g, k) => `<button data-slide="${k}" aria-label="${esc(g.n)}" aria-pressed="${k === i}" style="--c:${g.c}"></button>`).join('')}</div>`;
   }
-  const bar = (g, k) => `<div class="ta-sb"><i style="--n:${g.done};--c:var(--ta-done);--k:${k}"></i><i style="--n:${g.open};--c:var(--ta-open);--k:${k}"></i><i style="--n:${g.over};--c:var(--ta-over);--k:${k}"></i></div>
-      <div class="ta-sbn"><b>${g.done}</b> completed · <b>${g.open}</b> open · <b class="${g.over ? 'r' : ''}">${g.over}</b> overdue</div>`;
-  const person = (g, k) => `<button class="ta-pr" data-g="${esc(g.n)}" aria-pressed="${who === g.n}">${av(g.n, g.c, true)}<span class="ta-nm">${esc(g.n)}<small>${esc(g.sub)}</small></span><span>${bar(g, k)}</span></button>`;
+  const openPart = sel => { const open = openOf(sel);
+    return `<header><h3>Open tasks${sel ? ': ' + esc(sel.n) : ''}</h3><span class="ta-note">${open.length}, overdue first</span>${sel ? '<button data-clear>Show all</button>' : ''}</header>
+          <div class="ta-list">${open.map(openRow).join('')}</div>`; };
+  // slide to card i (0: everyone) and list its open tasks, without redrawing the rest
+  function slideTo(i) {
+    const G = groups(), n = G.length + 1; i = (i + n) % n;
+    who = i ? G[i - 1].n : null;
+    const tr = $('.ta-cr-tr', stage); if (!tr) return render();
+    tr.style.transform = `translateX(${-i * 100}%)`;
+    all('.ta-sl', tr).forEach((x, k) => x.setAttribute('aria-hidden', String(k !== i)));
+    all('[data-slide]', stage).forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
+    $('.ta-open', stage).innerHTML = openPart(G[i - 1]);
+  }
+  const slideAt = () => { const G = groups(); return Math.max(0, G.findIndex(g => g.n === who) + 1); };
 
   // the work areas of the team picked: open tasks in each, overdue in red, and a thin bar of completed / open / overdue
   function renderAreas() {
@@ -103,14 +118,12 @@
   }
 
   function render() {
-    const w = weekList(), G = groups(), sel = G.find(g => g.n === who), open = openOf(sel);
+    const w = weekList(), G = groups(), sel = G.find(g => g.n === who);
     stage.innerHTML = `<section class="ta-card ta-wk"><header><div><h2>This week</h2><p class="ta-note">Due ${fmt(0)} to ${fmt(6)}. Overdue tasks first and later ones at the end, whatever their priority.</p></div>${seg(w)}</header>
         <div class="ta-stats">${stats(w)}</div><div class="ta-lanes">${lanes(w)}</div></section>
-      <section class="ta-card ta-pp"><header><div><h2>Everyone, overall</h2><p class="ta-note">Every task: completed, open and overdue. Pick ${team === 'all' ? 'a team' : 'a person'} to list their open tasks.${area ? ' Showing ' + esc(area) + ' only.' : ''}</p></div></header>
-        <div class="ta-top">${ring(G)}</div>
-        <div class="ta-people">${G.map(person).join('')}</div>
-        <div class="ta-open"><header><h3>Open tasks${sel ? ': ' + esc(sel.n) : ''}</h3><span class="ta-note">${open.length}, overdue first</span>${sel ? '<button data-clear>Show all</button>' : ''}</header>
-          <div class="ta-list">${open.map(openRow).join('')}</div></div></section>`;
+      <section class="ta-card ta-pp"><header><div><h2>Everyone, overall</h2><p class="ta-note">Every task: completed, open and overdue. Slide to ${team === 'all' ? 'a team' : 'a person'} to list their open tasks.${area ? ' Showing ' + esc(area) + ' only.' : ''}</p></div></header>
+        ${slides(G)}
+        <div class="ta-open">${openPart(sel)}</div></section>`;
     all('.ta-seg', stage).forEach(pill);
     countUp();
   }
@@ -276,10 +289,11 @@
   stage.addEventListener('click', e => {
     const it = e.target.closest('[data-i]');
     if (it) { openDetail(+it.dataset.i, it); return; }
-    const p = e.target.closest('[data-p]'), g = e.target.closest('[data-g]'), c = e.target.closest('[data-clear]');
+    const p = e.target.closest('[data-p]'), st = e.target.closest('[data-step]'), d = e.target.closest('[data-slide]'), c = e.target.closest('[data-clear]');
     if (p) { if (p.dataset.p !== prio) { prio = p.dataset.p; render(); } }
-    else if (g) { who = who === g.dataset.g ? null : g.dataset.g; render(); }
-    else if (c) { who = null; render(); }
+    else if (st) slideTo(slideAt() + +st.dataset.step);
+    else if (d) slideTo(+d.dataset.slide);
+    else if (c) slideTo(0);
   });
   areasEl.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -291,6 +305,11 @@
   stage.addEventListener('keydown', e => {
     const it = e.target.closest && e.target.matches('[data-i]') ? e.target : null;
     if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); openDetail(+it.dataset.i, it); }
+    // ← → on the arrows or dots slide the cards
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.closest && e.target.closest('.ta-cr, .ta-dots')) {
+      e.preventDefault(); e.stopPropagation(); slideTo(slideAt() + (e.key === 'ArrowLeft' ? -1 : 1));
+      const f = e.target.closest('.ta-dots') ? $('.ta-dots [aria-pressed="true"]', stage) : null; if (f) f.focus();
+    }
   });
   addEventListener('resize', () => { pill(teamsEl); all('.ta-seg', stage).forEach(pill); });
   if (document.fonts) document.fonts.ready.then(() => { pill(teamsEl); all('.ta-seg', stage).forEach(pill); });
@@ -307,7 +326,7 @@
       return true;
     }
     if (e.key !== 'Escape' || !who || !sec.classList.contains('on')) return false;
-    who = null; render(); return true;
+    slideTo(0); return true;
   };
   // from page 2: a project's task opens once this page has landed, lifting out of its card if one is showing
   let pending = null;
