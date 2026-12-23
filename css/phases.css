@@ -60,12 +60,13 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 /* ---------- the dials ---------- */
 .ph-dials { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 2em var(--gx, 3em); padding: 0 var(--px, 0px); perspective: 70em; transition: opacity .35s }
 
-.dc { position: relative; flex: 0 0 var(--dw, 21em); font-size: clamp(.72em, calc(var(--dw, 21em) / 21), 1em); min-width: 0; cursor: pointer; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .4s; outline: none }
+.dc { position: relative; flex: 0 0 var(--cw, var(--dw, 21em)); font-size: clamp(.72em, calc(var(--dw, 21em) / 21), 1em); min-width: 0; cursor: pointer; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .4s; outline: none }
 .dc.sel { transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .4s }
 .dc[hidden] { display: none }
 .dc .flip { position: relative; transform-style: preserve-3d }
 .dc .face {
-  background: #fff; border: 1px solid #e2e7ef; border-radius: 1.3em; padding: .7em .8em 1.1em;
+  min-height: var(--dh, 0); display: flex; flex-direction: column; justify-content: center;
+  background: #fff; border: 1px solid #e2e7ef; border-radius: 1.3em; padding: .7em var(--pi, .8em) 1.1em;
   box-shadow: 0 1.6em 3em -2em #0f2c5e45, 0 .15em .4em -.15em #0f2c5e14; backface-visibility: hidden; transition: box-shadow .3s
 }
 .dc:hover .face { box-shadow: 0 2em 3.4em -2em #0f2c5e5c, 0 .15em .4em -.15em #0f2c5e14 }

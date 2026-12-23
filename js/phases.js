@@ -519,25 +519,37 @@
   filters.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.classList.contains('ph-tmp') && b.dataset.f === filter ? 'active' : b.dataset.f); });
 
   /* ---------------- every visit: the dials sweep in; leaving resets the page ---------------- */
-  // size the dials to the space: at most five in a row and two rows to a screen, as big as that allows;
-  // a third row and more scroll (.scroll)
+  // size the dials to the space: always sized for five to a row and two rows to a screen, whatever the filter
+  // shows (a short list stays the same size, in the middle); a third row and more scroll (.scroll)
   function fit() {
     const n = shown().length; if (!n || !wrap.clientWidth) return;
-    const cols = Math.min(5, n), rows0 = Math.ceil(n / cols), rows = Math.min(2, rows0);
-    wrap.classList.toggle('scroll', rows0 > 2);
+    const cols = 5, rows = 2;
+    wrap.classList.toggle('scroll', n > cols * rows);
     const cs = getComputedStyle(wrap), fs = parseFloat(cs.fontSize), gx = 3 * fs, gy = 2 * fs;   // gx, gy: the gaps between columns and rows, as in .ph-dials
-    // the space inside the stage (not the open list, which is taller), less the scrollbar and the padding
+    // the space inside the stage (not the open list, which is taller), less the scrollbar and the padding;
+    // the width in whole pixels, rounded down, so five always fit when the page width is not a whole number
     const sb = frozen() ? sbw : wrap.offsetWidth - wrap.clientWidth;
-    const W = stage.clientWidth - sb, H = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    // a card is its dial (308/336 as tall as the card is wide) plus the caption, and its text scales with its width (never under .72): height = .917w + 4.3em at that scale
+    const W = Math.floor(stage.getBoundingClientRect().width) - 1 - sb, H = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    // the card takes its share of the row (cw) and the dial inside it (w) is as big as the row's height allows:
+    // a dial is 308/336 as tall as it is wide, plus the caption, and its text scales with it (never under .72): .917w + 4.3em at that scale
     const rowH = (H - gy * (rows - 1)) / rows;
     let hw = rowH / (308 / 336 + 4.3 / 21); if (hw / (21 * fs) < .72) hw = (rowH - 4.3 * .72 * fs) * 336 / 308;
-    const w = Math.floor(Math.min((W - gx * (cols - 1)) / cols, hw, 21 * fs));
-    // the spare width goes into the gaps (up to 6em, 4em in a single row), so a full row spans the page under the title
-    const g = Math.max(gx, Math.min((W - cols * w) / Math.max(1, cols - 1), (rows > 1 || n >= 5 ? 6 : 4) * fs));
-    wrap.style.setProperty('--dw', w + 'px'); wrap.style.setProperty('--gx', g + 'px');
-    const rw = Math.ceil(cols * w + (cols - 1) * g + 2);   // the row holds cols dials
+    const cw = Math.floor(Math.min((W - gx * (cols - 1)) / cols, 26 * fs)), w = Math.floor(Math.min(cw, hw, 21 * fs));
+    // on a very wide page the spare width goes into the gaps (up to 6em)
+    const g = Math.max(gx, Math.min((W - cols * cw) / (cols - 1), 6 * fs));
+    const fc = Math.min(fs, Math.max(.72 * fs, w / 21));   // the card's text size, as .dc works it out
+    wrap.style.setProperty('--dw', w + 'px'); wrap.style.setProperty('--cw', cw + 'px'); wrap.style.setProperty('--gx', g + 'px');
+    wrap.style.setProperty('--pi', ((cw - w) / 2 / fc + .8).toFixed(3) + 'em');   // the dial in the middle of a wider card
+    const rw = Math.ceil(cols * cw + (cols - 1) * g + 2);   // a row holds five cards
     wrap.style.setProperty('--px', Math.max(0, (W - rw) / 2) + 'px');
+    // the card's height: it fills its row (up to 1.4 times what it needs), the dial in the middle;
+    // in em of the card, so an open dial keeps the same shape
+    const c0 = shown().find(c => !c.classList.contains('big'));
+    if (c0) {
+      wrap.style.removeProperty('--dh');
+      const f0 = c0.querySelector('.face'), h0 = f0.offsetHeight;
+      wrap.style.setProperty('--dh', (Math.max(h0, Math.min(rowH, h0 * 1.4)) / fc).toFixed(3) + 'em');
+    }
     edges();
   }
   // a list at once, no motion: on leaving the page, and before arriving from another page
