@@ -26,7 +26,6 @@ const RULES = {
     if (ids.has(p.id)) bad(w, 'Two projects have this id.'); ids.set(p.id, p);
     if (!p.cust || !p.pm) bad(w, 'Needs a customer (cust) and a project manager (pm).');
     if (!(p.done >= 0 && p.done <= N)) bad(w, `done should be 0 to ${N} (${N} is shipped).`);
-    if (!(p.pct >= 0 && p.pct <= 100)) bad(w, 'pct should be 0 to 100.');
     if (!ISO.test(p.forecast || '')) bad(w, 'forecast should be a date like 2027-02-04.');
     if (!['ontrack', 'risk', 'delayed'].includes(p.status)) bad(w, 'status should be ontrack, risk or delayed.');
     else if (p.done < N && p.status !== RULES.statusOf(p.slip)) bad(w, `status is ${p.status}, but a slip of ${p.slip} days makes it ${RULES.statusOf(p.slip)}.`);

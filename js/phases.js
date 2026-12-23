@@ -69,9 +69,8 @@
       <g class="ov" style="opacity:0"><line class="pmark" x1="${f2(m0x)}" y1="${f2(m0y)}" x2="${f2(m1x)}" y2="${f2(m1y)}"/>
         <path class="over" d=""/><circle class="fdot" r="4.6" cx="0" cy="${-RO}"/><path class="over-hit" d="${arc(RO, 0, Math.max(4, overDeg(p)))}"/></g>
       ${lbls}
-      <g class="ctr"><text class="ctr-ph${(shipped(p) ? 8 : PHASES[p.done].name.length) > 14 ? ' long' : ''}" y="-30">${esc(shipped(p) ? 'Shipped' : PHASES[p.done].name)}</text>
-        <text class="ctr-pc" y="16">${shipped(p) ? '✓' : '0%'}</text>
-        <text class="ctr-dt" y="44">${fmt(day(p.forecast))}</text><text class="ctr-sl" y="64">${slipTxt(0)}</text></g>
+      <g class="ctr"><text class="ctr-ph${(shipped(p) ? 8 : PHASES[p.done].name.length) > 14 ? ' long' : ''}" y="-12">${esc(shipped(p) ? 'Shipped' : PHASES[p.done].name)}</text>
+        <text class="ctr-dt" y="20">${fmt(day(p.forecast))}</text><text class="ctr-sl" y="42">${slipTxt(0)}</text></g>
     </svg>`;
   }
 
@@ -83,16 +82,15 @@
       <div class="cap"><b>${esc(p.id)}</b><span class="chip">${ST[statusOf(p)]}</span><span class="who">${esc(p.cust)} · ${esc(p.pm)}</span></div></div></div></div>`).join('');
   const cards = [...wrap.children], shown = () => cards.filter(c => !c.hidden);
 
-  // the fill, the travelling tip, the % and slip counting up, the overrun growing
+  // the current phase filling, the travelling tip, the slip counting up, the overrun growing
   const anims = new Map();
   function draw(card, u, v) {   // u: fill progress 0..1, v: overrun progress 0..1
     const p = byId[card.dataset.id], svg = card.querySelector('.dial');
     if (!shipped(p)) {
-      const i = p.done, a0 = i * SEG + GAP, a1 = (i + 1) * SEG - GAP, a = a0 + (a1 - a0) * p.pct / 100 * u;
+      const i = p.done, a0 = i * SEG + GAP, a1 = (i + 1) * SEG - GAP, a = a0 + (a1 - a0) * u;
       svg.querySelector('.seg.act .fill').setAttribute('d', sector(a0, a));
       const [tx, ty] = pt(RMID, a), dot = svg.querySelector('.tip-dot');
       dot.setAttribute('cx', f2(tx)); dot.setAttribute('cy', f2(ty)); dot.style.opacity = u > 0 ? 1 : 0;
-      svg.querySelector('.ctr-pc').textContent = Math.round(p.pct * u) + '%';
     }
     const od = overDeg(p) * v, g = svg.querySelector('.ov');
     g.style.opacity = v > 0 ? 1 : 0;
@@ -151,7 +149,7 @@
       const i = +seg.dataset.i, kind = kindOf(p, i);
       const st = kind === 'done' ? 'Complete' : kind === 'todo' ? 'Not started' : ST[p.status];
       const w = p.fc && p.fc[i] ? `<span class="sub">${fmt(day(p.fc[i][0]))} → ${fmt(day(p.fc[i][1]))}</span>` : '';
-      tipAt(seg, `<b>${esc(PHASES[i].name)}</b><span class="ts">${st}</span>${kind === 'act' ? `<span class="sub">${p.pct}% complete</span>` : ''}${w}`);
+      tipAt(seg, `<b>${esc(PHASES[i].name)}</b><span class="ts">${st}</span>${w}`);
     } else if (ov) {
       tipAt(c.querySelector('.over-hit'), `<b>Delivery</b><span class="ts">${slipTxt(p.slip)}</span><span class="sub">Planned ${fmt(planned(p))} → forecast ${fmt(day(p.forecast))}</span>`);
     } else hideTip();
@@ -180,7 +178,7 @@
   function phasesHTML(p) {
     if (!p.plan || !p.fc) {   // no dates yet: the phases as a list
       return `<ol class="pr">${PHASES.map((ph, i) => {
-        const k = kindOf(p, i), st = k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `${p.pct}%`;
+        const k = kindOf(p, i), st = k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : 'In progress';
         return `<li class="${k}" style="--i:${i}"><i class="pr-dot"></i><span class="pr-nm">${esc(ph.name)}</span><em>${st}</em></li>`;
       }).join('')}</ol><p class="pd-na">Phase dates are not in the data yet.</p>`;
     }
@@ -197,7 +195,7 @@
       const k = kindOf(p, i), [ps, pe] = PL[i], [fs, fe] = FC[i], s = Math.round((fe - pe) / DAY), late = (Math.max(pe, fs) - fs) / Math.max(DAY, fe - fs) * 100;
       return `<div class="ga-row ${k}" data-i="${i}" style="--i:${i}"><span class="ga-nm">${esc(ph.name)}</span><div class="ga-trk">
         <i class="ga-pl" style="left:${f2(X(ps))}%;width:${f2(X(pe) - X(ps))}%"></i>
-        <i class="ga-bar ${k}" style="left:${f2(X(fs))}%;width:${f2(X(fe) - X(fs))}%;--dx:${f2(X(ps) - X(fs))}">${k === 'act' ? `<i class="f" style="--f:${p.pct / 100}"></i>` : ''}${s > 0 ? `<i class="ga-late" style="left:${f2(late)}%"></i>` : ''}</i>
+        <i class="ga-bar ${k}" style="left:${f2(X(fs))}%;width:${f2(X(fe) - X(fs))}%;--dx:${f2(X(ps) - X(fs))}">${s > 0 ? `<i class="ga-late" style="left:${f2(late)}%"></i>` : ''}</i>
         ${s > 0 ? `<span class="ga-sl" style="left:${f2(X(fe))}%">+${s}d</span>` : ''}</div></div>`;
     }).join('');
     return `<p class="ga-key"><i class="k-pl"></i>planned<i class="k-fc"></i>forecast<i class="k-late"></i>later than planned</p>
@@ -457,7 +455,7 @@
     if (!row || !p || !p.plan || !p.fc) return;
     const i = +row.dataset.i, k = kindOf(p, i), bar = row.querySelector('.ga-bar');
     const [ps, pe] = p.plan[i].map(day), [fs, fe] = p.fc[i].map(day);
-    pdTip.innerHTML = `<b>${esc(PHASES[i].name)}</b><span class="ts">${k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `${ST[p.status]}, ${p.pct}% complete`}</span>
+    pdTip.innerHTML = `<b>${esc(PHASES[i].name)}</b><span class="ts">${k === 'done' ? 'Complete' : k === 'todo' ? 'Not started' : `In progress, ${ST[p.status]}`}</span>
       <span class="sub">Planned ${fmt(ps)} → ${fmt(pe)}</span><span class="sub">Forecast ${fmt(fs)} → ${fmt(fe)}</span>`;
     const r = bar.getBoundingClientRect(), s = sec.getBoundingClientRect();
     pdTip.style.left = (r.left + r.width / 2 - s.left) + 'px'; pdTip.style.top = (r.top - s.top) + 'px'; pdTip.classList.add('show');

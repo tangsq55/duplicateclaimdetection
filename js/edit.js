@@ -63,7 +63,7 @@
     <div class="ed-rb"><div>${open === k ? form() : ''}</div></div></div>`;
 
   /* ---------------- Projects ---------------- */
-  const phaseTxt = p => p.done >= N ? 'Shipped' : `${PHASES[p.done].short} ${p.pct}%`;
+  const phaseTxt = p => p.done >= N ? 'Shipped' : PHASES[p.done].short;
   const projHead = p => `<i class="ed-dot" style="--c:${p.done >= N ? '#3f6f7d' : ST[p.status][1]}"></i><span class="ed-t"><b>${a(p.id || 'No project number')}</b><small>${a(p.cust || '–')} · ${a(p.pm || '–')}</small></span><span class="ed-side">${phaseTxt(p)}</span>`;
   // the status follows the slip (rules.js)
   const statusOf = RULES.statusOf;
@@ -90,7 +90,6 @@
       ${txt('Project manager', 'pm', p.pm, { list: 'edPeople', w: 1 })}
       <div class="ed-f w"><span>Current phase</span>${stepsHTML(p)}</div>
       ${leftHTML(p)}
-      <label class="ed-f w${shipped ? ' off' : ''}"><span>Progress in ${a(shipped ? 'the phase' : PHASES[p.done].name)} <output>${p.pct}%</output></span><input type="range" min="0" max="100" step="1" data-f="pct" value="${p.pct}"${shipped ? ' disabled' : ''}></label>
       <div class="ed-f w${shipped ? ' off' : ''}"><span>Status <em>follows the slip: 1–7 days late is At risk, over 7 is Delayed</em></span><div class="ed-seg ed-ro">${Object.entries(ST).map(([k, [t, c]]) => `<button type="button" data-status="${k}" style="--c:${c}" aria-pressed="${p.status === k}" disabled><i></i>${t}</button>`).join('')}</div></div>
       ${date('Forecast delivery', 'forecast', p.forecast)}${num('Slip, days', 'slip', p.slip, 'forecast minus planned')}
       <div class="ed-f w ed-end"><button type="button" class="ed-del" data-act="del">Delete this project</button></div></div>`;
@@ -226,7 +225,7 @@
   function snapshot() {
     const ren = Object.fromEntries(W.pipeline.filter(p => p._id0 && p._id0 !== p.id.trim()).map(p => [p._id0, p.id.trim()]));
     return {
-      pipeline: W.pipeline.map(({ _k, _id0, _new, ...p }) => ({ ...p, id: p.id.trim(), cust: p.cust.trim(), pm: p.pm.trim(), pct: +p.pct || 0, slip: +p.slip || 0 })),
+      pipeline: W.pipeline.map(({ _k, _id0, _new, ...p }) => ({ ...p, id: p.id.trim(), cust: p.cust.trim(), pm: p.pm.trim(), slip: +p.slip || 0 })),
       tasks: W.tasks.map(t => [t.team, t.pic.trim(), t.area, ren[t.pid] || t.pid, t.phase, t.due, t.h ? 1 : 0, t.ok ? 1 : 0, t.t.trim()]),
     };
   }
@@ -307,7 +306,7 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
     const act = t.closest('[data-act]')?.dataset.act;
     if (act === 'add-p') {
       const ids = new Set(W.pipeline.map(p => p.id)); let n = 1; while (ids.has('NEW-' + n)) n++;
-      const p = { _k: uid(), _new: true, id: 'NEW-' + n, cust: '', pm: '', done: 0, pct: 0, status: 'ontrack', forecast: iso(addDays(TODAY, 120)), slip: 0 };
+      const p = { _k: uid(), _new: true, id: 'NEW-' + n, cust: '', pm: '', done: 0, status: 'ontrack', forecast: iso(addDays(TODAY, 120)), slip: 0 };
       W.pipeline.unshift(p); open = p._k; touch(); render(); body.scrollTop = 0; setTimeout(() => body.querySelector('[data-f="id"]')?.select(), 80); return;
     }
     if (act === 'add-t') {
@@ -338,7 +337,7 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
       else redrawRow(x._k, true);
       return;
     }
-    const st = t.closest('[data-done]'); if (st) { stepFrom.set(x._k, x.done); x.done = +st.dataset.done; if (x.done >= N) x.pct = 0; touch(); redrawRow(x._k, true); return; }
+    const st = t.closest('[data-done]'); if (st) { stepFrom.set(x._k, x.done); x.done = +st.dataset.done; touch(); redrawRow(x._k, true); return; }
     const sb = t.closest('[data-status]'); if (sb && !sb.disabled) { x.status = sb.dataset.status; touch(); redrawRow(x._k, true); return; }
   });
   body.addEventListener('input', e => {
@@ -346,7 +345,7 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
     const row = el.closest('.ed-row'); if (!row || !el.dataset.f) return;
     const x = item(row.dataset.k), f = el.dataset.f;
     if (el.type === 'checkbox') x[f] = el.checked;
-    else if (f === 'pct' || f === 'slip') x[f] = el.value === '' ? '' : +el.value;
+    else if (f === 'slip') x[f] = el.value === '' ? '' : +el.value;
     else if (f === 'pm') {
       // the project's PMO tasks are the PM's: they move to the new PM
       W.tasks.forEach(k => { if (k.team === 'PMO' && projOf(k.pid) === x && k.pic === x.pm) k.pic = el.value; });
@@ -360,7 +359,6 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
       x.forecast = el.value;
     }
     else x[f] = el.value;
-    if (f === 'pct') { const o = row.querySelector('output'); if (o) o.textContent = el.value + '%'; }
     if (tab === 'projects' && (f === 'slip' || f === 'forecast')) syncStatus(row, x);
     if (f === 'due') { const w = row.querySelector('.ed-when p'); if (w && el.value) w.textContent = whenTxt(el.value); }
     touch();

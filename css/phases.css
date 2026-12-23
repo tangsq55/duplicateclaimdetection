@@ -95,10 +95,9 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .dial .pmark { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round }
 .dial .fdot { fill: var(--c); stroke: #fff; stroke-width: 2 }
 
-.dial .ctr-ph { font-size: 17px; fill: var(--ink2); text-anchor: middle }
+.dial .ctr-ph { font-size: 19px; font-weight: 700; fill: var(--ink); text-anchor: middle; letter-spacing: -.2px }
 .dial .ctr-ph.long { font-size: 13px }
-.dial .ctr-pc { font-size: 46px; font-weight: 700; text-anchor: middle; fill: var(--c); letter-spacing: -1px }
-.dial .ctr-dt { font-size: 18px; font-weight: 700; text-anchor: middle }
+.dial .ctr-dt { font-size: 17px; font-weight: 500; fill: var(--ink2); text-anchor: middle }
 .dial .ctr-sl { font-size: 17px; font-weight: 700; text-anchor: middle; fill: var(--c) }
 .dial .ctr-ring { fill: none; stroke: #eef1f6; stroke-width: 1 }
 
@@ -290,7 +289,6 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .ga-bar { position: absolute; top: 20%; height: 60%; min-width: 4px; border-radius: .5em; background: #c8cdd6; overflow: hidden; transition: filter .2s }
 .ga-bar.act { background: var(--t); box-shadow: inset 0 0 0 1.5px var(--c) }
 .ga-bar.todo { background: #fff; box-shadow: inset 0 0 0 1.5px #c3cad5 }
-.ga-bar .f { position: absolute; inset: 0; background: var(--c); transform-origin: left; transform: scaleX(var(--f)) }
 .ga-late { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, #ab222650 0 3px, transparent 3px 7px) }
 .ga-row:hover .ga-bar { filter: brightness(.93) }
 .ga-sl { position: absolute; top: 50%; translate: .4em -50%; font-family: var(--display); font-weight: 700; font-size: .72em; color: var(--c); white-space: nowrap }
@@ -300,7 +298,6 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .pd.in .ga-nm { animation: phSlide .4s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.3s + var(--i) * 45ms) }
 .pd.in .ga-pl { animation: phFade .4s ease-out both; animation-delay: calc(.35s + var(--i) * 60ms) }
 .pd.in .ga-bar { animation: phDrift 1.1s cubic-bezier(.3, .9, .3, 1) both; animation-delay: calc(.5s + var(--i) * 70ms) }
-.pd.in .ga-bar .f { animation: phGrow .8s cubic-bezier(.3, .8, .3, 1) 1.75s both }
 .pd.in .ga-sl { animation: phFade .4s ease-out both; animation-delay: calc(1.5s + var(--i) * 70ms) }
 .pd.in .ga-today { animation: phDrop .5s ease-out 1.1s both }
 @keyframes phDrift {
@@ -332,7 +329,6 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 @keyframes phSlide { from { opacity: 0; transform: translateX(-.8em) } to { opacity: 1; transform: none } }
 @keyframes phCtr { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 @keyframes phSeg { from { opacity: 0; transform: rotate(-24deg) scale(.7) } to { opacity: 1; transform: none } }
-@keyframes phGrow { from { transform: scaleX(0) } }
 @keyframes phDrop { from { transform: scaleY(0) } }
 @keyframes phPop { from { opacity: 0; scale: .4 } }
 @keyframes phDot { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.35) } }
