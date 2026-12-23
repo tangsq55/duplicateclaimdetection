@@ -10,7 +10,10 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
   const sec = $('.slide.acts'), stage = $('#taStage'), teamsEl = $('#taTeams'), areasEl = $('#taAreas');
   const all = (s, r) => [...r.querySelectorAll(s)];
   const TC = Object.fromEntries(TEAMS.map(t => [t.k, t.c]));
-  const T = TASKS.map(([team, pic, disc, area, pid, phase, d, h, c, ok, t], i) => ({ i, team, pic, disc, area, pid, phase, d, h: !!h, c: !!c, ok: !!ok, t }));
+  // a task is on a critical project when its project is Delayed on page 2
+  const PJ = Object.fromEntries(PIPELINE.map(p => [p.id, p]));
+  const crit = pid => { const p = PJ[pid]; return !!p && p.done < PHASES.length && p.status === 'delayed'; };
+  const T = TASKS.map(([team, pic, disc, area, pid, phase, d, h, ok, t], i) => ({ i, team, pic, disc, area, pid, phase, d, h: !!h, c: crit(pid), ok: !!ok, t }));
 
   /* ---- dates: d is days from today ---- */
   const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -111,7 +114,6 @@ let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } cat
 
   /* ---- a task's details: the card lifts out of its column and grows into the middle ---- */
   const dtEl = $('#taDt'), dtCard = $('#taDtCard');
-  const PJ = Object.fromEntries(PIPELINE.map(p => [p.id, p]));
   const ST = { ontrack: 'On track', risk: 'At risk', delayed: 'Delayed', shipped: 'Shipped' };
   const fmtY = iso => { const x = new Date(iso + 'T00:00'); return x.getDate() + ' ' + MON[x.getMonth()] + ' ' + x.getFullYear(); };
   const days = n => n + (n === 1 ? ' day' : ' days');
