@@ -58,7 +58,7 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .ph-empty b { display: block; color: var(--ink); font-size: 1.15em; margin-bottom: .2em }
 
 /* ---------- the dials ---------- */
-.ph-dials { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 2em var(--gx, 3em); padding: 0 max(0px, calc((100% - var(--rw, 100%)) / 2)); perspective: 70em; transition: opacity .35s }
+.ph-dials { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 2em var(--gx, 3em); padding: 0 var(--px, 0px); perspective: 70em; transition: opacity .35s }
 
 .dc { position: relative; flex: 0 0 var(--dw, 21em); font-size: clamp(.72em, calc(var(--dw, 21em) / 21), 1em); min-width: 0; cursor: pointer; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .4s; outline: none }
 .dc.sel { transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .4s }
@@ -138,6 +138,24 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .dc.sel { z-index: 3 }
 /* the open dial is drawn again at its new size, not blown up from the small one: no 3D (the hover tilt) while it is open */
 .ph-focus .ph-dials { perspective: none }
+
+/* more than two rows: two rows to a screen, the rest scroll up row by row, with a soft edge where there is more */
+@property --ft { syntax: "<length>"; inherits: false; initial-value: 0px }
+@property --fb { syntax: "<length>"; inherits: false; initial-value: 0px }
+.ph-dials.scroll {
+  overflow: hidden scroll; align-content: flex-start; padding-top: 1em; padding-bottom: 1.6em;
+  scroll-snap-type: y mandatory; scroll-padding-top: 1em; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #c3ccdb transparent;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - var(--fb)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - var(--fb)), transparent);
+  transition: opacity .35s, --ft .3s, --fb .3s
+}
+.ph-dials.scroll.fade-t { --ft: 1.4em }
+.ph-dials.scroll.fade-b { --fb: 2.4em }
+.ph-dials.scroll .dc { scroll-snap-align: start }
+/* while a project is open the list stands still where it was scrolled, so the chosen dial can grow out of it */
+.ph-dials.scroll.frozen { overflow: visible; padding-right: calc(var(--px, 0px) + var(--sb, 0px)); -webkit-mask-image: none; mask-image: none }
+.dc.off { visibility: hidden }
 .dc.sel, .dc.sel .flip { transform-style: flat }
 .dc.sel .face { backface-visibility: visible }
 .dc.big { transform-origin: 0 0 }

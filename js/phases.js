@@ -296,8 +296,7 @@
   const GROW = { duration: 600, easing: 'cubic-bezier(.2, .8, .2, 1)' };
   const home = card => { const w0 = wrap.getBoundingClientRect(); return { left: w0.left + card.offsetLeft, top: w0.top + card.offsetTop, width: card.offsetWidth, height: card.offsetHeight }; };
   // how the dial looks right now: its top-left from its place in the row, and its size as times the small dial
-  function seen(card, r) {
-    const b = card.getBoundingClientRect();
+  function seen(card, r, b = card.getBoundingClientRect()) {
     return { x: b.left - r.left, y: b.top - r.top, v: b.width / r.width * (card.classList.contains('big') ? +card.dataset.k : 1) };
   }
   function setBig(card, on, r, k) {
@@ -310,11 +309,11 @@
   function glide(card, from, to) {
     const a = card.animate({ transform: [from, to] }, GROW); a.id = 'grow'; return a;
   }
-  // back to its place in the row (now = no motion)
-  function small(card, now) {
+  // back to its place in the row (now = no motion; b: where it was seen, if the list has moved since)
+  function small(card, now, b) {
     if (!card) return;
     if (!card.classList.contains('big')) { stop(card); card.style.transform = ''; return; }
-    const r = home(card), s = seen(card, r), k = +card.dataset.k, to = `translate(0px, 0px) scale(${1 / k})`;
+    const r = home(card), s = seen(card, r, b), k = +card.dataset.k, to = `translate(0px, 0px) scale(${1 / k})`;
     stop(card);
     const done = () => { setBig(card, false); jump(card, ''); };
     if (now || RM) { done(); return; }
@@ -338,12 +337,64 @@
     back.style.top = (Math.max(g.top, top - bh - bh * .35) - g.sec.top).toFixed(1) + 'px';
   }
 
+  /* ---- more than two rows: the list scrolls; while a project is open it stands still (frozen) ---- */
+  // frozen: the list no longer scrolls but is moved up by S, so the chosen dial can grow out of it unclipped;
+  // the other dials are cut to the part that was in view, as the scrolling list showed them
+  let S = 0, sbw = 0;
+  const frozen = () => wrap.classList.contains('frozen');
+  // the soft top and bottom edges, where more dials are out of view
+  function edges() {
+    const on = wrap.classList.contains('scroll') && !frozen();
+    wrap.classList.toggle('fade-t', on && wrap.scrollTop > 2);
+    wrap.classList.toggle('fade-b', on && wrap.scrollTop + wrap.clientHeight < wrap.scrollHeight - 2);
+  }
+  wrap.addEventListener('scroll', () => { hideTip(); edges(); }, { passive: true });
+  // the scroll that shows the whole card (a row's start, as the rows snap), or s if it is already in view
+  function showS(card, s) {
+    const cs = getComputedStyle(wrap), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+    const H = stage.clientHeight, top = card.offsetTop, h = card.offsetHeight, max = Math.max(0, wrap.scrollHeight - H);
+    if (top - pt >= s && top + h <= s + H - pb) return s;
+    const starts = [...new Set(shown().map(c => c.offsetTop - pt))].map(x => Math.min(max, Math.max(0, x))).sort((a, b) => a - b);
+    const fits = starts.filter(x => x <= top - pt && x + H - pb >= top + h);
+    return fits.length ? fits.reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a) : Math.min(max, Math.max(0, top - pt));
+  }
+  // cut the other dials to what is in view at scroll S
+  function cutOthers(sel) {
+    const H = stage.clientHeight;
+    shown().forEach(c => {
+      if (c === sel) { c.classList.remove('off'); c.style.clipPath = ''; return; }
+      const t = c.offsetTop - S, h = c.offsetHeight, a = Math.max(0, -t), b = Math.max(0, t + h - H);
+      c.classList.toggle('off', a + b >= h);
+      c.style.clipPath = a + b > 0 && a + b < h ? `inset(${a}px -4em ${b}px -4em)` : '';
+    });
+  }
+  function freeze(card) {
+    if (!wrap.classList.contains('scroll') || frozen()) return;
+    wrap.scrollTop = showS(card, wrap.scrollTop); S = wrap.scrollTop;   // the chosen dial in full view first
+    sbw = wrap.offsetWidth - wrap.clientWidth; wrap.style.setProperty('--sb', sbw + 'px');
+    cutOthers(card);
+    wrap.classList.add('frozen'); wrap.style.top = -S + 'px'; edges();
+  }
+  // closing: the list moves (at once, behind the fade) so the dial going home lands in view
+  function reframe(card) {
+    if (!frozen()) return;
+    S = showS(card, S); wrap.style.top = -S + 'px'; cutOthers(null);
+    card.classList.remove('off'); card.style.clipPath = '';
+  }
+  function thaw() {
+    if (!frozen()) return;
+    wrap.classList.remove('frozen'); wrap.style.top = '';
+    cards.forEach(c => { c.classList.remove('off'); c.style.clipPath = ''; });
+    wrap.scrollTop = S; edges();
+  }
+
   function openDetail(card) {
     if (!card || card.dataset.id === cur) return;
     hideTip(); pdTip.classList.remove('show'); clearTimeout(selT); clearTimeout(swapT);
     const p = byId[card.dataset.id], prev = cur && cardOf(cur), stepping = !!prev;
     cur = p.id;
     cards.forEach(c => { if (c !== card) { small(c); c.classList.remove('sel'); } });
+    freeze(card); if (frozen()) cutOthers(card);
     card.classList.add('sel'); sec.classList.add('ph-focus'); back.tabIndex = 0;
     place(card);
     const fill = () => {
@@ -362,8 +413,9 @@
     if (!cur) return;
     const card = cardOf(cur); cur = null;
     clearTimeout(selT); clearTimeout(swapT); pdTip.classList.remove('show');
-    pd.classList.remove('in'); sec.classList.remove('ph-focus'); back.tabIndex = -1; small(card, instant);
-    const end = () => { card.classList.remove('sel'); pd.classList.remove('show'); pd.innerHTML = ''; };
+    const b = card.getBoundingClientRect(); reframe(card);
+    pd.classList.remove('in'); sec.classList.remove('ph-focus'); back.tabIndex = -1; small(card, instant, b);
+    const end = () => { card.classList.remove('sel'); pd.classList.remove('show'); pd.innerHTML = ''; thaw(); };
     if (instant || RM) { end(); return; }
     selT = setTimeout(end, 650);
     card.focus({ preventScroll: true });
@@ -448,7 +500,7 @@
       const before = new Map(stay.map(c => [c, c.getBoundingClientRect()]));
       leaving.forEach(c => { c.hidden = true; c.getAnimations().forEach(a => a.cancel()); });
       coming.forEach(c => { c.hidden = false; });
-      fit();
+      fit(); wrap.scrollTop = 0; edges();
       // the dials that stay glide (and grow or shrink) to their new places
       stay.forEach(c => {
         const a = before.get(c), b = c.getBoundingClientRect(), dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2, s = a.width / b.width;
@@ -467,11 +519,16 @@
   filters.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.classList.contains('ph-tmp') && b.dataset.f === filter ? 'active' : b.dataset.f); });
 
   /* ---------------- every visit: the dials sweep in; leaving resets the page ---------------- */
-  // size the dials to the space: at most five in a row, as big as the rows allow
+  // size the dials to the space: at most five in a row and two rows to a screen, as big as that allows;
+  // a third row and more scroll (.scroll)
   function fit() {
     const n = shown().length; if (!n || !wrap.clientWidth) return;
-    const fs = parseFloat(getComputedStyle(wrap).fontSize), gx = 3 * fs, gy = 2 * fs, W = wrap.clientWidth, H = wrap.clientHeight;   // gx, gy: the gaps between columns and rows, as in .ph-dials
-    const cols = Math.min(5, n), rows = Math.ceil(n / cols);
+    const cols = Math.min(5, n), rows0 = Math.ceil(n / cols), rows = Math.min(2, rows0);
+    wrap.classList.toggle('scroll', rows0 > 2);
+    const cs = getComputedStyle(wrap), fs = parseFloat(cs.fontSize), gx = 3 * fs, gy = 2 * fs;   // gx, gy: the gaps between columns and rows, as in .ph-dials
+    // the space inside the stage (not the open list, which is taller), less the scrollbar and the padding
+    const sb = frozen() ? sbw : wrap.offsetWidth - wrap.clientWidth;
+    const W = stage.clientWidth - sb, H = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     // a card is its dial (308/336 as tall as the card is wide) plus the caption, and its text scales with its width (never under .72): height = .917w + 4.3em at that scale
     const rowH = (H - gy * (rows - 1)) / rows;
     let hw = rowH / (308 / 336 + 4.3 / 21); if (hw / (21 * fs) < .72) hw = (rowH - 4.3 * .72 * fs) * 336 / 308;
@@ -479,7 +536,9 @@
     // the spare width goes into the gaps (up to 6em, 4em in a single row), so a full row spans the page under the title
     const g = Math.max(gx, Math.min((W - cols * w) / Math.max(1, cols - 1), (rows > 1 || n >= 5 ? 6 : 4) * fs));
     wrap.style.setProperty('--dw', w + 'px'); wrap.style.setProperty('--gx', g + 'px');
-    wrap.style.setProperty('--rw', Math.ceil(cols * w + (cols - 1) * g + 2) + 'px');   // the row holds cols dials
+    const rw = Math.ceil(cols * w + (cols - 1) * g + 2);   // the row holds cols dials
+    wrap.style.setProperty('--px', Math.max(0, (W - rw) / 2) + 'px');
+    edges();
   }
   // a list at once, no motion: on leaving the page, and before arriving from another page
   function showNow(f) {
@@ -488,7 +547,7 @@
     filter = f; fBtns().forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f))); movePill();
     cards.forEach(c => { c.hidden = !match(byId[c.dataset.id], f); c.getAnimations().forEach(a => a.cancel()); small(c, true); hush(c); });
     showEmpty(PIPELINE.filter(p => match(p, f)));
-    fit();
+    fit(); wrap.scrollTop = 0; edges();
   }
   const reset = () => showNow('active');
   // from another page: the list is set while this page is still on its way, and a project opens once it has landed
