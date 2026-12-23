@@ -10,10 +10,7 @@
   if (!E) return;
   // v2: tasks no longer carry their own "critical" flag; older saves are set aside like a changed data.js
   if (E.v !== 2 || (E.sig && E.sig !== window.DATA_SIG)) { window.EDITS_STALE = true; return; }
-  const now = new Date(), TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  // a task's due date is kept as a date; the pages want days from today
-  const daysTo = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((new Date(y, m - 1, d) - TODAY) / 864e5); };
   if (Array.isArray(E.pipeline)) PIPELINE.splice(0, PIPELINE.length, ...E.pipeline);
-  if (Array.isArray(E.tasks)) TASKS.splice(0, TASKS.length, ...E.tasks.map(r => { const t = r.slice(); t[6] = daysTo(r[6]); return t; }));
+  if (Array.isArray(E.tasks)) TASKS.splice(0, TASKS.length, ...E.tasks);
   window.EDITED = true;
 })();

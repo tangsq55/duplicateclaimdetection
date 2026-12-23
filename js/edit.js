@@ -23,7 +23,7 @@
   function load() {
     W = {
       pipeline: clone(PIPELINE).map(p => ({ ...p, _k: uid(), _id0: p.id })),
-      tasks: TASKS.map(r => ({ _k: uid(), team: r[0], pic: r[1], disc: r[2], area: r[3], pid: r[4], phase: r[5], due: iso(addDays(TODAY, r[6])), h: !!r[7], ok: !!r[8], t: r[9] })),
+      tasks: TASKS.map(r => ({ _k: uid(), team: r[0], pic: r[1], disc: r[2], area: r[3], pid: r[4], phase: r[5], due: r[6], h: !!r[7], ok: !!r[8], t: r[9] })),
     };
     dirty = false;
   }

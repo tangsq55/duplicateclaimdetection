@@ -10,7 +10,10 @@
   // a task is on a critical project when its project is Delayed on page 2
   const PJ = Object.fromEntries(PIPELINE.map(p => [p.id, p]));
   const crit = pid => { const p = PJ[pid]; return !!p && p.done < PHASES.length && p.status === 'delayed'; };
-  const T = TASKS.map(([team, pic, disc, area, pid, phase, d, h, ok, t], i) => ({ i, team, pic, disc, area, pid, phase, d, h: !!h, c: crit(pid), ok: !!ok, t }));
+  // a task's due date as days from today (negative: in the past)
+  const n0 = new Date(), T0 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
+  const daysTo = s => { const [y, m, d] = String(s).split('-').map(Number); return Math.round((new Date(y, m - 1, d) - T0) / 864e5); };
+  const T = TASKS.map(([team, pic, disc, area, pid, phase, due, h, ok, t], i) => ({ i, team, pic, disc, area, pid, phase, due, d: daysTo(due), h: !!h, c: crit(pid), ok: !!ok, t }));
 
   /* ---- dates: d is days from today ---- */
   const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
