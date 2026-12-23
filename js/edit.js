@@ -1,7 +1,8 @@
 /* Edit mode: an Edit button in the top bar opens a side panel to change the projects (page 2; page 1 is counted
    from them) and the team tasks (page 3), to see how the pages look with other data.
    Saving keeps the edits in this browser (localStorage) and reloads; edit-load.js puts them in before the pages draw.
-   "Undo all edits" goes back to data.js. Nothing is sent anywhere and data.js is not changed. */
+   "Undo all edits" goes back to data.js. "Copy as data.js" puts the projects and tasks on the clipboard,
+   written as data.js writes them, to paste in and keep. Nothing is sent anywhere and data.js is not changed. */
 (function () {
   const KEY = 'nsw-preview-edits-v1', STATE = 'nsw-preview-edit-state';
   const now = new Date(), TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -44,7 +45,7 @@
         <button type="button" data-tab="projects" style="--c:#19499d"><i class="d"></i>Projects<span class="n" id="edNP"></span></button>
         <button type="button" data-tab="tasks" style="--c:#13a0a8"><i class="d"></i>Tasks<span class="n" id="edNT"></span></button></div>
       <div class="ed-body" id="edBody"></div>
-      <footer class="ed-ft"><button type="button" class="ed-undo" id="edUndo">Undo all edits</button><span class="ed-msg" id="edMsg"></span>
+      <footer class="ed-ft"><button type="button" class="ed-undo" id="edUndo">Undo all edits</button><button type="button" class="ed-undo" id="edCopy" title="Copy the projects and tasks, to paste over PIPELINE and TASKS in js/data.js">Copy as data.js</button><span class="ed-msg" id="edMsg"></span>
         <button type="button" class="ed-ghost" id="edDiscard">Discard</button><button type="button" class="ed-save" id="edSave">Save and show</button></footer>
     </section>
     <div class="ed-toast" id="edToast" role="status"></div>`);
@@ -213,6 +214,47 @@
     const badT = W.tasks.find(t => !/^\d{4}-\d{2}-\d{2}$/.test(t.due)); if (badT) return { tab: 'tasks', k: badT._k, t: 'A task has no due date.' };
     return null;
   }
+  // the projects and tasks as data.js holds them; a renamed project takes its tasks with it
+  function snapshot() {
+    const ren = Object.fromEntries(W.pipeline.filter(p => p._id0 && p._id0 !== p.id.trim()).map(p => [p._id0, p.id.trim()]));
+    return {
+      pipeline: W.pipeline.map(({ _k, _id0, _new, ...p }) => ({ ...p, id: p.id.trim(), cust: p.cust.trim(), pm: p.pm.trim(), pct: +p.pct || 0, slip: +p.slip || 0 })),
+      tasks: W.tasks.map(t => [t.team, t.pic.trim(), t.disc, t.area, ren[t.pid] || t.pid, t.phase, t.due, t.h ? 1 : 0, t.ok ? 1 : 0, t.t.trim()]),
+    };
+  }
+  // written the way data.js is: one line per project (its phase dates below it) and one per task
+  const lit = v => typeof v === 'string' ? `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'` : Array.isArray(v) ? `[${v.map(lit).join(', ')}]`
+    : v && typeof v === 'object' ? `{ ${Object.entries(v).map(([k, x]) => `${/^[a-z_$][\w$]*$/i.test(k) ? k : lit(k)}: ${lit(x)}`).join(', ')} }` : String(v);
+  function asDataJs({ pipeline, tasks }) {
+    const proj = p => {
+      const { plan, fc, disc, ...head } = p, more = Object.entries({ plan, fc, disc }).filter(([, v]) => v != null);
+      return '  ' + lit(head).slice(0, -2) + (more.length ? ',\n' + more.map(([k, v]) => `    ${k}: ${lit(v)}`).join(',\n') : '') + ' },';
+    };
+    return `// From edit mode, ${iso(new Date())}: paste over PIPELINE and TASKS in js/data.js (the comments there stay as they are).
+const PIPELINE = [
+${pipeline.map(proj).join('\n')}
+];
+const TASKS = [
+${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
+];
+`;
+  }
+  async function copyOut() {
+    const pb = problem();
+    if (pb) { tab = pb.tab; teamF = 'all'; open = pb.k; render(); msg.textContent = pb.t; msg.classList.add('err'); return; }
+    const text = asDataJs(snapshot());
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; sheet.append(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { } ta.remove();
+    }
+    if (!ok) {   // no clipboard here: save it as a file instead
+      const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a2.download = 'data-from-edit-mode.js'; a2.click();
+      setTimeout(() => URL.revokeObjectURL(a2.href), 1000);
+    }
+    const t = $('#edToast'); t.textContent = (ok ? 'Copied. ' : 'Saved as data-from-edit-mode.js. ') + 'Paste it over PIPELINE and TASKS in js/data.js.';
+    t.classList.add('show'); clearTimeout(copyOut.t); copyOut.t = setTimeout(() => t.classList.remove('show'), 4500);
+  }
   function save() {
     const pb = problem();
     if (pb) { tab = pb.tab; teamF = 'all'; open = pb.k; render(); msg.textContent = pb.t; msg.classList.add('err'); const r = rowEl(pb.k); if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
@@ -222,14 +264,7 @@
       warnAck = true; tab = 'tasks'; teamF = 'check'; open = null; render(); body.scrollTop = 0;
       msg.textContent = `${nW} task${nW === 1 ? ' does' : 's do'} not fit ${nW === 1 ? 'its' : 'their'} project’s phase.`; msg.classList.add('warn'); return;
     }
-    const ren = Object.fromEntries(W.pipeline.filter(p => p._id0 && p._id0 !== p.id.trim()).map(p => [p._id0, p.id.trim()]));
-    W.tasks.forEach(t => { if (ren[t.pid]) t.pid = ren[t.pid]; });
-    const out = {
-      v: 2, sig: window.DATA_SIG,
-      pipeline: W.pipeline.map(({ _k, _id0, _new, ...p }) => ({ ...p, id: p.id.trim(), cust: p.cust.trim(), pm: p.pm.trim(), pct: +p.pct || 0, slip: +p.slip || 0 })),
-      tasks: W.tasks.map(t => [t.team, t.pic.trim(), t.disc, t.area, t.pid, t.phase, t.due, t.h ? 1 : 0, t.ok ? 1 : 0, t.t.trim()]),
-    };
-    localStorage.setItem(KEY, JSON.stringify(out));
+    localStorage.setItem(KEY, JSON.stringify({ v: 2, sig: window.DATA_SIG, ...snapshot() }));
     const L = tab === 'projects' ? W.pipeline : W.tasks, oi = L.findIndex(x => x._k === open);
     sessionStorage.setItem(STATE, JSON.stringify({ page: curPage(), tab, teamF, open: oi >= 0 ? oi : null, toast: 'Saved. The pages now show your edits.' }));
     leave();
@@ -253,6 +288,7 @@
   $('#edSave').addEventListener('click', save);
   $('#edDiscard').addEventListener('click', discard);
   $('#edUndo').addEventListener('click', undo);
+  $('#edCopy').addEventListener('click', copyOut);
   tabsEl.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === tab) return; tab = b.dataset.tab; open = null; render(); body.scrollTop = 0; });
 
   let delArm = 0;
