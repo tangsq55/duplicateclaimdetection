@@ -78,7 +78,7 @@
     const shipped = p.done >= N;
     return `<div class="ed-form">
       ${txt('Project no.', 'id', p.id)}${txt('Customer', 'cust', p.cust)}
-      ${txt('Project manager', 'pm', p.pm, { list: 'edPeople' })}${txt('Machine', 'name', p.name, { ph: 'Optional' })}
+      ${txt('Project manager', 'pm', p.pm, { list: 'edPeople', w: 1 })}
       <div class="ed-f w"><span>Current phase</span><div class="ed-steps">${PHASES.map((ph, i) => `<button type="button" data-done="${i}" class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}" style="--c:${shipped ? '#3f6f7d' : ST[p.status][1]}" title="${a(ph.name)}">${a(ph.short)}</button>`).join('')}<button type="button" data-done="${N}" class="ship${shipped ? ' c' : ''}">Shipped</button></div></div>
       ${leftHTML(p)}
       <label class="ed-f w${shipped ? ' off' : ''}"><span>Progress in ${a(shipped ? 'the phase' : PHASES[p.done].name)} <output>${p.pct}%</output></span><input type="range" min="0" max="100" step="1" data-f="pct" value="${p.pct}"${shipped ? ' disabled' : ''}></label>
