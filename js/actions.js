@@ -132,28 +132,48 @@
     const when = t.d < 0 ? 'Was due <b>' + fmt(t.d) + '</b>, ' + days(-t.d) + ' ago.' : t.d === 0 ? 'Due <b>today</b>, ' + fmt(0) + '.' : 'Due <b>' + fmt(t.d) + '</b>, in ' + days(t.d) + '.';
     const tag = t.d < 0 ? '<b class="ta-tg od">' + days(-t.d) + ' overdue</b>' : t.d === 0 ? '<b class="ta-tg hi">Due today</b>' : '';
     const st = p ? (p.done >= PHASES.length ? 'shipped' : p.status) : null;
+    // the card takes its project's status colour, as its Project section shows it: red Delayed, orange At risk, green On track
+    const pc = st === 'delayed' ? '#d9413f' : st === 'risk' ? '#f29c4b' : st ? '#2a9d5c' : TC[t.team];
     const plan = p ? (p.slip > 0 ? days(p.slip) + ' late' : p.slip < 0 ? days(-p.slip) + ' early' : 'on plan') : '';
     const more = T.filter(x => x.pic === t.pic && x !== t && !x.ok).sort((x, y) => x.d - y.d).slice(0, 3);
-    dtCard.style.setProperty('--c', TC[t.team]);
+    dtCard.style.setProperty('--c', pc);
     dtCard.style.setProperty('--dx', dir ? dir * 2 + 'em' : '0px');
     dtCard.style.setProperty('--dy', dir ? '0px' : '.7em');
     dtCard.innerHTML = '<div class="ta-dt-in">'
-      + '<header class="ta-dt-who" style="--k:0">' + av(t.pic, TC[t.team], true) + '<div><b>' + esc(t.pic) + '</b><span>' + esc(t.team) + ' · ' + esc(t.area) + '</span></div><button class="ta-dt-x" data-close aria-label="Close">✕</button></header>'
-      + '<div style="--k:1"><div class="ta-dt-tags">' + tag + (t.h ? '<b class="ta-tg hi">High priority</b>' : '') + (t.c ? '<b class="ta-tg cr">Critical project</b>' : '<b class="ta-tg ind">Independent</b>') + '</div>'
-      + '<h3 class="ta-dt-t" id="taDtTitle">' + esc(t.t) + '</h3></div>'
-      + '<section class="ta-dt-sec" style="--k:2"><h4>When</h4><div class="ta-trk' + (over(t) ? ' late' : '') + '" style="--col:' + col + '"><i class="ln"></i>'
+      + '<header class="ta-dt-who" style="--k:0">' + av(t.pic, pc, true) + '<div><b>' + esc(t.pic) + '</b><span>' + esc(t.team) + ' · ' + esc(t.area) + '</span></div><button class="ta-dt-x" data-close aria-label="Close">✕</button></header>'
+      + '<div class="ta-dt-head" style="--k:1"><div class="ta-dt-tags">' + tag + (t.h ? '<b class="ta-tg hi">High priority</b>' : '') + (t.c ? '<b class="ta-tg cr">Critical project</b>' : '<b class="ta-tg ind">Independent</b>') + '</div>'
+      + '<h3 class="ta-dt-t" id="taDtTitle">' + esc(t.t) + '</h3><span class="ta-dt-no" aria-hidden="true">' + esc(t.pid) + '<i></i></span></div>'
+      + '<section class="ta-dt-sec ta-cut" style="--k:2"><h4>When</h4><div class="ta-trk' + (over(t) ? ' late' : '') + '" style="--col:' + col + '"><i class="ln"></i>'
       + (t.d ? '<i class="gap" style="left:' + Math.min(a, b) + '%;width:' + Math.abs(b - a) + '%;transform-origin:' + (t.d < 0 ? 'right' : 'left') + '"></i>' : '')
       + '<span class="tdy' + side(a) + '" style="left:' + a + '%"><i></i><em>Today</em></span>'
       + '<span class="due' + side(b) + '" style="left:' + b + '%"><i></i><em>' + (t.d === 0 ? 'Due today' : 'Due ' + fmt(t.d)) + '</em></span></div>'
       + '<p class="ta-dt-sum">' + when + '</p></section>'
       + '<section class="ta-dt-sec" style="--k:3"><h4>Project</h4><div class="ta-dt-pj"><b>' + esc(t.pid) + '</b>' + (p ? '<span>' + esc(p.cust) + '</span><em class="ta-st s-' + st + '">' + ST[st] + '</em><button class="ta-dt-go" data-pj="' + esc(t.pid) + '">Open project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') + '</div>'
       + '<p class="ta-dt-sum">' + (p ? 'Forecast delivery <b>' + fmtY(p.forecast) + '</b>, ' + plan + '.' : 'No delivery forecast for this project yet.') + ' This task is in <b>' + esc(t.phase) + '</b>.</p>'
-      + '<div class="ta-phs" style="--sc:' + (st === 'delayed' ? '#d9413f' : st === 'risk' ? '#e0a020' : '#2a9d5c') + '">'
+      + '<div class="ta-phs" style="--sc:' + pc + '">'
       + PHASES.map((x, k) => '<div class="' + (p && k < p.done ? 'd' : p && k === p.done ? 'c' : '') + (k === ph ? ' me' : '') + '" style="--k:' + k + '" title="' + esc(x.name) + '"><i></i><span>' + esc(x.short) + '</span></div>').join('') + '</div></section>'
       + (more.length ? '<section class="ta-dt-sec" style="--k:4"><h4>Also open for ' + esc(t.pic) + '</h4><div class="ta-dt-more">'
         + more.map(m => '<button data-j="' + m.i + '">' + flag(m) + '<span>' + esc(m.t) + '</span><small>' + esc(m.pid) + '</small></button>').join('') + '</div></section>' : '')
       + (n > 1 ? '<footer class="ta-dt-nav" style="--k:5"><button data-step="-1" aria-label="Previous task">‹</button><span>' + (dt.k + 1) + ' of ' + n + '<small>' + esc(dt.ctx) + '</small></span><button data-step="1" aria-label="Next task">›</button></footer>' : '')
       + '</div>';
+    cutLine();
+  }
+  // where the ticket's stub ends: the perforation, at the top of the first section
+  function cutLine() {
+    const s = dtEl.hidden ? null : dtCard.querySelector('.ta-cut');
+    if (s) dtCard.firstElementChild.style.setProperty('--cut', s.offsetTop + 'px');
+  }
+  new ResizeObserver(cutLine).observe(dtCard);
+  // stepping to another task: a copy of the stub (what shows of it above the perforation) is torn off and falls away
+  function tear() {
+    const s = dtCard.querySelector('.ta-cut'); if (RM || !s) return;
+    const r = dtCard.getBoundingClientRect(), h = s.getBoundingClientRect().top - r.top, o = dtEl.getBoundingClientRect();
+    if (h < 24) return;
+    const c = document.createElement('div'), inn = dtCard.firstElementChild.cloneNode(true);
+    c.className = 'ta-dt-torn'; c.style.cssText = 'left:' + (r.left - o.left) + 'px;top:' + (r.top - o.top) + 'px;width:' + r.width + 'px;height:' + h + 'px;--c:' + dtCard.style.getPropertyValue('--c');
+    c.append(inn); inn.scrollTop = 0; dtEl.append(c);
+    inn.scrollTop = dtCard.firstElementChild.scrollTop;
+    setTimeout(() => c.remove(), 800);
   }
 
   // el: the card it lifts out of (none: it rises in the middle). list, ctx: the tasks to step through and their name,
@@ -165,7 +185,7 @@
     const ctx = ctx0 || (lane ? lane.querySelector('header b').textContent + (lane.matches('.over, .later') ? '' : ' ' + lane.querySelector('header span').textContent) : 'Open tasks' + (who ? ': ' + who : ''));
     dt = { list, k: Math.max(0, list.indexOf(i)), ctx, cont: list0 ? null : cont, src: null };
     fillDetail(0);
-    dtEl.hidden = false;
+    dtEl.hidden = false; cutLine();
     if (!RM && !el) dtCard.animate([{ transform: 'translateY(1.5em) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: EASE });
     if (!RM && el) {
       const r0 = el.getBoundingClientRect(), r1 = dtCard.getBoundingClientRect();
@@ -196,7 +216,7 @@
     if (!dt || dt.list.length < 2) return;
     dt.k = (dt.k + dir + dt.list.length) % dt.list.length;
     hideSrc(srcOf(dt.list[dt.k]));
-    fillDetail(dir);
+    tear(); fillDetail(dir);
     dtCard.querySelector('[data-step="' + dir + '"]')?.focus({ preventScroll: true });
   }
   // a task from "Also open for": its person's open tasks become the list to step through
@@ -204,7 +224,7 @@
     const t = T[i], L = T.filter(x => x.pic === t.pic && !x.ok).sort((x, y) => x.d - y.d).map(x => x.i);
     dt.list = L; dt.k = L.indexOf(i); dt.ctx = 'Open for ' + t.pic; dt.cont = null;
     hideSrc(srcOf(i));
-    fillDetail(1);
+    tear(); fillDetail(1);
   }
   dtEl.addEventListener('click', e => {
     const s = e.target.closest('[data-step]'), j = e.target.closest('[data-j]');

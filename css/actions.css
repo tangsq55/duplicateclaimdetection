@@ -166,7 +166,7 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .slide.on.acts .ta-ring .v { animation: taDraw 1.1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.1s + var(--k) * .2s) }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide.acts *, .slide.acts *::before { animation: none !important; transition: none !important }
+  .slide.acts *, .slide.acts *::before, .slide.acts *::after { animation: none !important; transition: none !important }
 }
 
 /* ---------- a task's details: the clicked card lifts out and grows into this ---------- */
@@ -180,8 +180,28 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .slide.acts > .ta-dt[hidden] { display: none }
 .ta-dt-bg { position: absolute; inset: 0; background: rgba(229, 236, 246, .74) }
 .ta-dt-card { position: relative; width: min(40em, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 1.4em; box-shadow: 0 2.4em 5em -2em #0f2c5e8c, 0 0 0 1px #0f2c5e10; transform-origin: 0 0; outline: none }
-.ta-dt-card::before { content: ""; flex: none; height: .4em; background: var(--c) }
-.ta-dt-in { display: flex; flex-direction: column; gap: 1.05em; padding: 1.1em 1.5em 1.2em; overflow-y: auto; scrollbar-width: thin }
+/* the card as a job ticket: the top is its stub (tinted in the team colour, the project number and a barcode),
+   torn along a perforation with a notch cut in each side. --cut is where the first section starts (actions.js).
+   The tint is part of the scrolling content, so it scrolls with it. */
+.ta-dt-card > .ta-dt-in { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, #fff) var(--cut, 0px), #fff var(--cut, 0px)) local }
+.ta-dt-sec.ta-cut { position: relative; border-top: 0 }
+.ta-dt-sec.ta-cut::before { content: ""; position: absolute; left: -1.5em; right: -1.5em; top: -1px; border-top: 2px dashed color-mix(in srgb, var(--c) 35%, #d8e0eb); animation: taPerf .7s cubic-bezier(.2, .8, .2, 1) .3s both }
+.ta-dt-sec.ta-cut::after { content: ""; position: absolute; left: -1.5em; right: -1.5em; top: -.7em; height: 1.3em; pointer-events: none;
+  background: radial-gradient(circle at 0 50%, #e6ecf5 .62em, transparent .67em), radial-gradient(circle at 100% 50%, #e6ecf5 .62em, transparent .67em); animation: taNotch .45s cubic-bezier(.2, .8, .2, 1.4) .25s both }
+/* the project number and barcode: the stub's bottom-right corner, beside the title */
+.ta-dt-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.2em }
+.ta-dt-head > :not(.ta-dt-no) { grid-column: 1 }
+.ta-dt-head .ta-dt-no { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-bottom: .35em; font: 650 .72em/1.3 var(--display); letter-spacing: .06em; text-align: right; color: color-mix(in srgb, var(--c) 70%, var(--ink)) }
+.ta-dt-head .ta-dt-no i { display: block; height: 1.5em; margin-top: .3em; opacity: .5; background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px, currentColor 3px 5px, transparent 5px 6px, currentColor 6px 7px, transparent 7px 10px); animation: taPerf .6s cubic-bezier(.2, .8, .2, 1) .55s both }
+@keyframes taPerf { from { clip-path: inset(0 100% 0 0) } }
+@keyframes taNotch { from { opacity: 0; transform: scale(.4) } }
+/* stepping to another task: the old stub is torn off and falls away */
+.ta-dt-torn { position: absolute; z-index: 7; overflow: hidden; pointer-events: none; border-radius: 1.4em 1.4em 0 0; transform-origin: 0 100%; background: color-mix(in srgb, var(--c) 9%, #fff);
+  box-shadow: 0 .8em 1.6em -1em #0f2c5e66; animation: taTear .75s cubic-bezier(.5, 0, .7, .4) forwards }
+.ta-dt-torn > .ta-dt-in { background: none; overflow: hidden }
+.ta-dt-torn .ta-dt-in > *, .ta-dt-torn .ta-dt-head .ta-dt-no i { animation: none !important }
+@keyframes taTear { 25% { transform: rotate(-2.5deg) } 70% { opacity: 1 } to { transform: translate(-6%, -55%) rotate(-11deg); opacity: 0 } }
+.ta-dt-in { display: flex; flex-direction: column; gap: 1.05em; padding: 1.1em 1.5em 1.2em; overflow-y: auto }
 .ta-dt-in > * { animation: taIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.12s + var(--k, 0) * 55ms) }
 @keyframes taIn { from { opacity: 0; transform: translate(var(--dx, 0), var(--dy, .7em)) } }
 @keyframes taPop { from { transform: scale(0) } 70% { transform: scale(1.25) } }
