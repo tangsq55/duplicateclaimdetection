@@ -64,8 +64,8 @@
   /* ---------------- Projects ---------------- */
   const phaseTxt = p => p.done >= N ? 'Shipped' : `${PHASES[p.done].short} ${p.pct}%`;
   const projHead = p => `<i class="ed-dot" style="--c:${p.done >= N ? '#3f6f7d' : ST[p.status][1]}"></i><span class="ed-t"><b>${a(p.id || 'No project number')}</b><small>${a(p.cust || '–')} · ${a(p.pm || '–')}</small></span><span class="ed-side">${phaseTxt(p)}</span>`;
-  // the status follows the slip, as page 1 explains it: on plan or early, 1–7 days late, over 7 days late
-  const statusOf = sl => (+sl || 0) > 7 ? 'delayed' : (+sl || 0) > 0 ? 'risk' : 'ontrack';
+  // the status follows the slip (rules.js)
+  const statusOf = RULES.statusOf;
   // this project's tasks that no longer fit its phase, with a way to fix them all
   function leftHTML(p) {
     const L = W.tasks.filter(t => projOf(t.pid) === p && misfit(t)); if (!L.length) return '';
@@ -99,17 +99,8 @@
   const pids = t => [...new Set([...W.pipeline.map(p => p.id), pidNow(t)])].filter(Boolean).sort();
   // a task on a project that is Delayed shows as critical on page 3
   const critTxt = t => { const p = projOf(t.pid); return !p ? 'This project is not in the list.' : p.done >= N ? `${a(p.id)} is shipped.` : p.status === 'delayed' ? `Critical: ${a(p.id)} is Delayed.` : `Not critical: ${a(p.id)} is ${ST[p.status][0]}.`; };
-  // a task that does not fit its project's phase: open in a finished phase (or on a shipped project),
-  // open two or more phases ahead, or completed in a phase the project has not reached
-  function misfit(t) {
-    const p = projOf(t.pid); if (!p) return null;
-    const ph = PHASES.findIndex(x => x.name === t.phase), cur = p.done < N ? PHASES[p.done].name : null;
-    if (!t.ok && !cur) return `${p.id} is shipped, but this task is still open.`;
-    if (!t.ok && ph < p.done) return `${p.id} has finished ${t.phase} and is in ${cur} now, but this task is still open.`;
-    if (!t.ok && ph > p.done + 1) return `${p.id} is still in ${cur}, too early for a ${t.phase} task.`;
-    if (t.ok && cur && ph > p.done) return `Marked completed, but ${p.id} has not reached ${t.phase} yet.`;
-    return null;
-  }
+  // a task that does not fit its project's phase (rules.js): the reason, or '' when it fits
+  const misfit = t => RULES.misfit(t, projOf(t.pid));
   const misfits = () => W.tasks.filter(misfit);
   // a task goes with its project's current phase
   const phaseOf = id => { const p = projOf(id); return p && p.done < N ? PHASES[p.done].name : null; };
