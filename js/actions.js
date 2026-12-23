@@ -99,7 +99,47 @@
     all('.ta-sl', tr).forEach((x, k) => x.setAttribute('aria-hidden', String(k !== i)));
     all('[data-slide]', stage).forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
     $('.ta-open', stage).innerHTML = openPart(G[i - 1]);
+    // the card coming in: its number counts up and its bar grows again
+    const sl = all('.ta-sl', tr)[i];
+    all('.ta-sb i', sl).forEach(x => { x.style.animation = 'none'; x.offsetWidth; x.style.animation = ''; });
+    countTo($('[data-n]', sl), 120);
   }
+  // drag or swipe the cards: they follow the finger, resist past the ends, and a flick is enough
+  let drag = null;
+  stage.addEventListener('pointerdown', e => {
+    const vp = e.target.closest('.ta-cr-vp'); if (!vp || e.button) return;
+    drag = { vp, x: e.clientX, y: e.clientY, dx: 0, w: vp.offsetWidth, i: slideAt(), n: groups().length + 1, tr: $('.ta-cr-tr', vp), id: e.pointerId, on: false, pts: [] };
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;
+      drag.on = true; try { drag.vp.setPointerCapture(e.pointerId); } catch (_) {} drag.vp.classList.add('drag'); drag.tr.style.transition = 'none';
+    }
+    const end = (drag.i === 0 && dx > 0) || (drag.i === drag.n - 1 && dx < 0);
+    drag.dx = end ? dx / 3 : dx;
+    drag.pts.push([performance.now(), e.clientX]); if (drag.pts.length > 5) drag.pts.shift();
+    drag.tr.style.transform = `translateX(calc(${-drag.i * 100}% + ${drag.dx}px))`;
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; if (!d.on) return;
+    d.vp.classList.remove('drag'); d.tr.style.transition = '';
+    const [a, b] = [d.pts[0], d.pts[d.pts.length - 1]], v = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;   // px per ms over the last moves
+    const dir = Math.abs(d.dx) > d.w * .25 || Math.abs(v) > .35 ? -Math.sign(d.dx || v) : 0, j = Math.max(0, Math.min(d.n - 1, d.i + dir));
+    if (j !== d.i) slideTo(j); else d.tr.style.transform = `translateX(${-d.i * 100}%)`;
+  }
+  stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+  // a sideways swipe on a trackpad: one swipe, one card
+  let hx = 0, hAt = 0, hLock = false;
+  stage.addEventListener('wheel', e => {
+    if (!e.target.closest('.ta-cr') || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault(); e.stopPropagation();
+    const now = performance.now(); if (now - hAt > 250) { hx = 0; hLock = false; } hAt = now;
+    if (hLock) return; hx += e.deltaX;
+    if (Math.abs(hx) > 40) { hLock = true; const j = slideAt() + Math.sign(hx); if (j >= 0 && j <= groups().length) slideTo(j); }
+  }, { passive: false });
   const slideAt = () => { const G = groups(); return Math.max(0, G.findIndex(g => g.n === who) + 1); };
 
   // the work areas of the team picked: open tasks in each, overdue in red, and a thin bar of completed / open / overdue
@@ -258,11 +298,14 @@
   // the numbers count up, only while the page is on screen
   function countUp() {
     if (RM || !sec.classList.contains('on')) return;
-    all('[data-n]', stage).forEach((b, i) => {
-      const to = +b.dataset.n, suf = b.dataset.suf || '', t0 = performance.now() + i * 40;
-      b.textContent = 0 + suf;
-      (function f(n) { const k = Math.max(0, Math.min(1, (n - t0) / 700)); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(f); })(t0);
-    });
+    all('[data-n]', stage).forEach((b, i) => countTo(b, i * 40));
+  }
+  // one number counting up; a newer count on the same number takes over
+  function countTo(b, delay = 0) {
+    if (RM || !b) return;
+    const to = +b.dataset.n, suf = b.dataset.suf || '', t0 = performance.now() + delay;
+    b.textContent = 0 + suf; b._t0 = t0;
+    (function f(n) { if (b._t0 !== t0) return; const k = Math.max(0, Math.min(1, (n - t0) / 700)); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(f); })(t0);
   }
   // each time the page comes back on screen its cards rise in again (CSS); start the numbers with them
   let wasOn = false;

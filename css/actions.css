@@ -118,8 +118,9 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 
 /* everyone, overall: a card for everyone, then one per team or person; the arrows and dots slide between them */
 .ta-cr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .25em; flex: none }
-.ta-cr-vp { overflow: hidden; border-radius: 1em }
-.ta-cr-tr { display: flex; transition: transform .55s cubic-bezier(.2, .8, .2, 1) }
+.ta-cr-vp { overflow: hidden; border-radius: 1em; touch-action: pan-y; user-select: none; cursor: grab }
+.ta-cr-vp.drag { cursor: grabbing }
+.ta-cr-tr { display: flex; transition: transform .55s cubic-bezier(.2, .8, .2, 1); will-change: transform }
 .ta-sl { flex: 0 0 100%; display: flex; flex-direction: column; gap: .6em; padding: .9em 1em 1em; border-radius: 1em; background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, #fff) }
 .ta-sl-n { display: flex; align-items: center; gap: .45em; font-size: .88em; font-weight: 650; min-width: 0 }
 .ta-sl-n i { flex: none; width: .6em; height: .6em; border-radius: 50%; background: var(--c) }
