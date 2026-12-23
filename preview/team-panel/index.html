@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: page 3, the right-hand card</title>
+<style>
+  @font-face { font-family: "Instrument Sans"; src: url("../../fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700 }
+  @font-face { font-family: "Newsreader"; src: url("../../fonts/newsreader.woff2") format("woff2"); font-weight: 200 800 }
+  :root {
+    --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa; --line: #e5eaf1;
+    --done: #2a9d5c; --open: #3b6fd0; --over: #d9413f; --week: #b26c00;
+    --display: "Newsreader", Georgia, serif; --ease: cubic-bezier(.2, .8, .2, 1)
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; font: 15px "Instrument Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #eef2f8 }
+  .pv { max-width: 1500px; margin: 0 auto; padding: 1.8em 2em 4em }
+  .pv > header { display: flex; align-items: baseline; gap: 1em; flex-wrap: wrap }
+  h1 { margin: 0; font: 600 2em var(--display) }
+  .lead { margin: .3em 0 1.6em; color: var(--ink2); max-width: 62em }
+  .replay { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #d6deea; font-size: .9em }
+  .replay:hover { background: #f4f7fb }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, 27em); justify-content: center; gap: 2.2em 1.6em }
+  .opt > h2 { margin: 0; font: 600 1.15em var(--display) }
+  .opt > p { margin: .15em 0 .7em; color: var(--ink2); font-size: .86em; min-height: 3.9em }
+
+  /* the card, about the size it is on page 3 */
+  .card { background: #fff; border-radius: 1.2em; padding: 1.05em 1.15em; box-shadow: 0 1px 2px #0f2c5e10, 0 8px 24px #0f2c5e0f; height: 46em; display: flex; flex-direction: column; gap: .85em; overflow: hidden }
+  .card > header h3 { margin: 0; font: 600 1.2em var(--display) }
+  .card > header p { margin: .1em 0 0; font-size: .76em; color: var(--ink3) }
+  .num { font-family: var(--display); font-variant-numeric: lining-nums tabular-nums }
+  .r { color: var(--over) }
+  .scroll { overflow-y: auto; min-height: 0; flex: 1 }
+  ::-webkit-scrollbar { width: 10px } ::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: #c6d0de padding-box }
+  .av { flex: none; display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; font: 700 .78em var(--display); background: color-mix(in srgb, var(--c) 16%, #fff); color: color-mix(in srgb, var(--c) 75%, #0f2c5e) }
+  .pick { all: unset; box-sizing: border-box; cursor: pointer; transition: background-color .2s, box-shadow .2s, color .2s }
+  .pick:focus-visible, .tk:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+  .lst-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5em; margin: 0 0 .2em }
+  .lst-h span, .lst-h .clr { white-space: nowrap }
+  .lst-h h4 { margin: 0; font: 600 1em var(--display) }
+  .lst-h span { font-size: .74em; color: var(--ink3) }
+  .lst-h .clr { all: unset; cursor: pointer; margin-left: auto; font-size: .74em; color: #1f5bbd; padding: .15em .45em; border-radius: .4em }
+  .lst-h .clr:hover { background: #eef2f9 }
+  .lst { display: flex; flex-direction: column; min-height: 0; flex: 1 }
+  .bar3 { display: flex; height: .45em; gap: 2px; border-radius: 999px; overflow: hidden; background: #eef2f7 }
+  .bar3 i { flex: var(--n) 0 0; background: var(--c); transform-origin: left }
+  .go .bar3 i { animation: grow .9s var(--ease) both; animation-delay: calc(var(--k, 0) * 50ms) }
+  @keyframes grow { from { transform: scaleX(0) } }
+  @keyframes up { from { opacity: 0; transform: translateY(6px) } }
+  @keyframes pop { from { opacity: 0; transform: scale(.7) } }
+
+  /* a task row, shared: the date as a small tile, then the task */
+  .tk { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: .75em; align-items: center; padding: .5em .35em; border-radius: .6em; cursor: pointer; transition: background-color .2s }
+  .tk:hover { background: #f4f7fb }
+  .tk + .tk { box-shadow: 0 -1px 0 var(--line) }
+  .tile { display: flex; flex-direction: column; align-items: center; padding: .25em 0 .2em; border-radius: .55em; background: #f1f4f9; color: var(--ink2); line-height: 1 }
+  .tile b { font: 600 1.2em var(--display) } .tile small { font-size: .62em; margin-top: .1em }
+  .tile.over { background: #fdecea; color: var(--over) }
+  .tile.week { background: #fff3df; color: var(--week) }
+  .tk p { margin: 0; font-size: .86em; line-height: 1.3 }
+  .mt { display: flex; flex-wrap: wrap; align-items: center; gap: .2em .7em; margin-top: .25em; font-size: .7em; color: var(--ink3) }
+  .mt .who { display: inline-flex; align-items: center; gap: .35em; color: var(--ink2) }
+  .mt .av { width: 1.6em; height: 1.6em; font-size: .9em }
+  .mt .when { font-weight: 650; color: var(--ink2) } .mt .when.over { color: var(--over) } .mt .when.week { color: var(--week) }
+  .mt .crit { padding: .05em .5em; border-radius: 999px; background: #fdecea; color: #b42f2d; font-weight: 650 }
+  .go .tk { animation: up .4s var(--ease) both; animation-delay: calc(var(--k, 0) * 28ms) }
+  .tk.hl { background: #fff6e8 }
+  .grp { position: sticky; top: 0; z-index: 1; background: #fff; display: flex; gap: .45em; align-items: baseline; padding: .55em .35em .25em; font-size: .74em; font-weight: 650; color: var(--ink2) }
+  .grp b { font: 600 1.15em var(--display) } .grp.over { color: var(--over) } .grp.week { color: var(--week) }
+  .empty { margin: 1.2em .4em; font-size: .82em; color: var(--ink3) }
+
+  /* ---------- A. now (as on the page) ---------- */
+  .a-top { display: flex; align-items: center; gap: 1.1em }
+  .a-ring { position: relative; width: 6.6em; height: 6.6em; flex: none }
+  .a-ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
+  .a-ring circle { fill: none; stroke-width: 5 }
+  .a-ring div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center }
+  .a-ring b { font: 600 1.7em/1 var(--display) } .a-ring span { font-size: .7em; color: var(--ink3) }
+  .a-lg { flex: 1; display: grid; grid-template-columns: .7em 1fr auto; gap: .3em .55em; align-items: center; font-size: .8em }
+  .a-lg i { width: .75em; height: .75em; border-radius: .2em; background: var(--c) }
+  .a-ppl { max-height: 34%; flex: none; overflow-y: auto }
+  .a-row { display: grid; grid-template-columns: auto 1fr; gap: .1em .65em; align-items: center; padding: .4em .5em; width: 100%; border-radius: .7em }
+  .a-row:hover { background: #f4f7fb } .a-row[aria-pressed="true"] { background: #e9effa }
+  .a-row .av { grid-row: span 2; width: 2.2em; height: 2.2em; font-size: .9em }
+  .a-nm { font-size: .86em; font-weight: 600 } .a-nm small { font-weight: 400; color: var(--ink3); margin-left: .35em }
+  .a-n { font-size: .72em; color: var(--ink3) } .a-n b { color: var(--ink) }
+  .a-lst { border-top: 1px solid var(--line); padding-top: .6em }
+
+  /* shared by 9–12 */
+  .sumline { display: flex; align-items: baseline; gap: .9em; margin: 0; font-size: .8em; color: var(--ink2) }
+  .sumline b { font: 600 1.45em var(--display); color: var(--ink); margin-right: .2em } .sumline .r b { color: var(--over) }
+  .selrow { display: flex; align-items: center; gap: .5em; font-size: .78em; color: var(--ink3) }
+  .card select { appearance: none; font: inherit; font-weight: 600; color: var(--ink); padding: .4em 2.1em .4em .85em; border: 0; border-radius: 999px; cursor: pointer;
+    background: #f1f4f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5' fill='none' stroke='%2355637d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .75em center / .75em }
+  .card select:hover { background-color: #e7ecf4 } .card select:focus-visible { outline: 2px solid #f69320 }
+  .lb { font-size: .72em; font-weight: 650; color: var(--ink2) } .lb.over { color: var(--over) } .lb.week { color: var(--week) }
+  .z-bar { height: .4em; border-radius: 999px; background: #eef2f7; overflow: hidden; flex: none }
+  .z-bar i { display: block; height: 100%; border-radius: inherit; background: var(--done); transform-origin: left; animation: grow 1s var(--ease) both }
+
+  /* ---------- 9. late, and the rest ---------- */
+  .z-late, .z-next { display: flex; flex-direction: column; min-height: 0 }
+  .z-late { flex: 1 1 0; padding: .65em .55em .3em; border-radius: .9em; background: #fdf1f0; animation: up .45s var(--ease) both }
+  .z-next { flex: 1.35 1 0; padding: .7em .2em 0 }
+  .z-h { display: flex; align-items: baseline; gap: .4em; margin: 0 .3em .25em; font-size: .8em; color: var(--ink2) }
+  .z-h b { font: 600 1.8em/1 var(--display); color: var(--ink) } .z-late .z-h b { color: var(--over) }
+  .z-h span { color: var(--ink3); font-size: .92em }
+  .tk.z { grid-template-columns: 4.3em minmax(0, 1fr); padding: .42em .3em }
+  .z-late .tk + .tk { box-shadow: 0 -1px 0 #f4d5d2 } .z-late .tk:hover { background: #fbe4e2 }
+  .z-done { display: flex; align-items: center; gap: .8em; padding-top: .55em; border-top: 1px solid var(--line); font-size: .76em; color: var(--ink2) }
+  .z-done .z-bar { flex: 1 }
+
+  /* ---------- 10. one team at a time ---------- */
+  .cr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .25em }
+  .cr-vp { overflow: hidden; border-radius: 1em }
+  .cr-tr { display: flex; transition: transform .55s var(--ease) }
+  .cr-c { flex: 0 0 100%; display: flex; flex-direction: column; gap: .6em; padding: .9em 1em 1em; border-radius: 1em; background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, #fff) }
+  .cr-n { display: flex; align-items: center; gap: .45em; font-size: .88em; font-weight: 650 }
+  .cr-n i { width: .6em; height: .6em; border-radius: 50%; background: var(--c) }
+  .cr-n small { margin-left: auto; font-size: .85em; font-weight: 400; color: var(--ink3) }
+  .cr-big { font-size: .86em; color: var(--ink2) } .cr-big b { font: 500 2.7em/1 var(--display); color: var(--ink); margin-right: .12em }
+  .cr-k { display: flex; gap: 1.1em; font-size: .76em; color: var(--ink2) } .cr-k b { font: 600 1.3em var(--display); color: var(--ink); margin-right: .15em } .cr-k .r b { color: var(--over) }
+  .card .cr-ar { all: unset; cursor: pointer; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; color: var(--ink2); transition: background-color .2s }
+  .cr-ar:hover { background: #eef2f8 } .cr-ar:focus-visible { outline: 2px solid #f69320 }
+  .cr-ar svg { width: .8em; height: .8em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+  .cr-dots { display: flex; justify-content: center; gap: .4em; margin-top: -.3em }
+  .card .cr-dots button { all: unset; cursor: pointer; width: .5em; height: .5em; border-radius: 999px; background: #d3dbe6; transition: width .35s var(--ease), background-color .35s }
+  .card .cr-dots button[aria-pressed="true"] { width: 1.5em; background: var(--c) }
+
+  /* ---------- 11. columns ---------- */
+  .col-ch { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3em; height: 11.5em }
+  .card .col { display: flex; flex-direction: column; gap: .4em; height: 100%; padding: 0 .2em .15em; border-radius: .5em; transition: opacity .3s, background-color .2s }
+  .col:hover { background: #f4f7fb }
+  .col-p { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 1.5em; box-shadow: 0 1px 0 #dfe5ee }
+  .col-b { position: relative; display: flex; flex-direction: column; gap: 2px; transform-origin: bottom }
+  .col-b i { min-height: 3px; border-radius: 2px } .col-b i:first-of-type { border-radius: .4em .4em 2px 2px }
+  .col-t { position: absolute; bottom: 100%; left: 0; right: 0; padding-bottom: .15em; text-align: center; font: 600 .95em var(--display) }
+  .col-l { height: 2.5em; font-size: .62em; line-height: 1.2; font-weight: 600; text-align: center; color: var(--ink2) }
+  .col-ch:has([aria-pressed="true"]) .col:not([aria-pressed="true"]) { opacity: .35 }
+  .go .col-b { animation: rise .8s var(--ease) both; animation-delay: calc(var(--k) * 60ms) }
+  @keyframes rise { from { transform: scaleY(0) } }
+  .ckey { display: flex; gap: 1em; font-size: .72em; color: var(--ink2) }
+  .ckey i { display: inline-block; width: .75em; height: .75em; border-radius: 2px; background: var(--c); margin-right: .35em; vertical-align: -.05em }
+
+  /* ---------- 12. checklist ---------- */
+  .ck-top { display: flex; gap: 1em; align-items: baseline; font-size: .82em; color: var(--ink2); margin-bottom: .45em }
+  .ck-top b { font: 600 1.7em var(--display); color: var(--ink); margin-right: .15em } .ck-top .r b { color: var(--over) }
+  .ck-l { margin-top: .4em }
+  .tk.ck { grid-template-columns: 1.25em minmax(0, 1fr); gap: .7em; align-items: start }
+  .cb { display: grid; place-items: center; width: 1.15em; height: 1.15em; margin-top: .12em; border-radius: 50%; box-shadow: inset 0 0 0 1.6px #c3cddb }
+  .cb.over { background: #fdecea; box-shadow: inset 0 0 0 1.6px var(--over) }
+  .cb.week { box-shadow: inset 0 0 0 1.6px #f29c4b }
+  .cb.done { background: var(--done); box-shadow: none }
+  .cb svg { width: .75em; height: .75em; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .ck-d summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5em; padding: .7em .35em .35em; font-size: .78em; font-weight: 650; color: var(--ink2) }
+  .ck-d summary::-webkit-details-marker { display: none }
+  .ck-d summary::before { content: ""; width: .38em; height: .38em; border-right: 1.5px solid; border-bottom: 1.5px solid; rotate: -45deg; transition: rotate .25s }
+  .ck-d[open] summary::before { rotate: 45deg }
+  .ck-d summary b { font: 600 1.15em var(--display); color: var(--done) }
+  .ck-d .tk p { text-decoration: line-through; color: var(--ink3) }
+
+  @media (prefers-reduced-motion: reduce) { .card *, .card { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<div class="pv">
+  <header><h1>Page 3: the right-hand card, more designs (9–12)</h1><button class="replay" id="replay">Replay animation</button></header>
+  <p class="lead">The whole card on the right of page 3 (overall, the teams and the open tasks), with the real tasks from data.js. Every option works: pick a team and the task list follows.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script src="../../js/data.js"></script>
+<script>
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const ini = s => s.split(' ').map(w => w[0]).join('').slice(0, 2);
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const at = d => new Date(today.getTime() + d * 864e5);
+  const TC = Object.fromEntries(TEAMS.map(t => [t.k, t.c]));
+  const PJ = Object.fromEntries(PIPELINE.map(p => [p.id, p]));
+  const crit = pid => { const p = PJ[pid]; return !!p && p.done < PHASES.length && p.status === 'delayed'; };
+  const T = TASKS.map(([team, pic, area, pid, phase, due, h, ok, t], i) => {
+    const x = new Date(due + 'T00:00');
+    return { i, team, pic, area, pid, ok: !!ok, t, c: crit(pid), x, d: Math.round((x - today) / 864e5) };
+  });
+  const over = t => !t.ok && t.d < 0;
+  const bk = t => t.ok ? 'done' : t.d < 0 ? 'over' : t.d <= 6 ? 'week' : 'later';
+  const days = n => n + (n === 1 ? ' day' : ' days');
+  const when = t => t.d < 0 ? days(-t.d) + ' late' : t.d === 0 ? 'Due today' : t.d === 1 ? 'Due tomorrow' : t.d <= 6 ? 'Due in ' + days(t.d) : 'Due ' + t.x.getDate() + ' ' + MON[t.x.getMonth()];
+  const G = TEAMS.map(tm => {
+    const L = T.filter(t => t.team === tm.k), ppl = new Set(L.map(t => t.pic)).size;
+    return { n: tm.k, c: tm.c, L, sub: ppl + (ppl === 1 ? ' person' : ' people'), done: L.filter(t => t.ok).length, open: L.filter(t => !t.ok && !over(t)).length, over: L.filter(over).length,
+      week: L.filter(t => bk(t) === 'week').length, later: L.filter(t => bk(t) === 'later').length };
+  }).filter(g => g.L.length);
+  G.forEach(g => g.tot = g.L.length);
+  const S = { n: 'Everyone', L: T, done: T.filter(t => t.ok).length, over: T.filter(over).length, week: T.filter(t => bk(t) === 'week').length, later: T.filter(t => bk(t) === 'later').length, tot: T.length };
+  S.open = S.tot - S.done - S.over; S.pc = Math.round(S.done / S.tot * 100);
+  const av = (n, c) => `<i class="av" style="--c:${c}">${esc(ini(n))}</i>`;
+  const head = sel => `<header><h3>Everyone, overall</h3><p>Every task: completed, open and overdue. Pick a team to list their open tasks.</p></header>`;
+  const openOf = (team, b) => T.filter(t => (!team || t.team === team) && (b ? bk(t) === b : !t.ok)).sort((a, z) => b === 'done' ? z.d - a.d : a.d - z.d);
+  const bar3 = (g, k) => `<div class="bar3"><i style="--n:${g.done};--c:var(--done);--k:${k}"></i><i style="--n:${g.open};--c:var(--open);--k:${k}"></i><i style="--n:${g.over};--c:var(--over);--k:${k}"></i></div>`;
+  // a task row: date tile, the task, then who, project and how late
+  const meta = (t, team) => `<div class="mt"><span class="when ${bk(t)}">${t.ok ? 'Completed' : when(t)}</span><span class="who">${av(t.pic, TC[t.team])}${esc(t.pic)}</span><span>${esc(t.pid)}</span>${team ? '' : `<span>${esc(t.team)}</span>`}${t.c && !t.ok ? '<span class="crit">Critical</span>' : ''}</div>`;
+  const tile = t => `<span class="tile ${bk(t)}"><b>${t.x.getDate()}</b><small>${MON[t.x.getMonth()]}</small></span>`;
+  const row = (t, k, team) => `<div class="tk" tabindex="0" role="button" data-i="${t.i}" style="--k:${k}">${tile(t)}<div><p>${esc(t.t)}</p>${meta(t, team)}</div></div>`;
+  const listHead = (team, n, extra = 'overdue first') => `<div class="lst-h"><h4>Open tasks${team ? ': ' + esc(team) : ''}</h4><span>${n}, ${extra}</span>${team ? '<button class="clr" data-pick="">Show all</button>' : ''}</div>`;
+  const GRP = [['over', 'Overdue'], ['week', 'Next 7 days'], ['later', 'Later']];
+  const grouped = team => {
+    const L = openOf(team); let k = 0;
+    return listHead(team, L.length, 'by when they are due') + `<div class="scroll">${GRP.map(([b, h]) => { const M = L.filter(t => bk(t) === b); return M.length ? `<div class="grp ${b}"><b>${M.length}</b>${h}</div>` + M.map(t => row(t, k++, team)).join('') : ''; }).join('')}</div>`;
+  };
+
+  const OPEN_SQ = 'color-mix(in srgb, var(--open) 40%, #fff)';
+  const fmt = d => WD[at(d).getDay()] + ' ' + at(d).getDate() + ' ' + MON[at(d).getMonth()];
+  // a task due at the weekend counts on the Friday before
+  const lane = d => { const w = at(d).getDay(); return w === 6 ? d - 1 : w === 0 ? d - 2 : d; };
+  const NM = { over: 'Overdue', week: 'Due this week', later: 'Due later', done: 'Completed' };
+  // the list for a team, a person (b = p), a day (b = d:n) or a kind (overdue, this week, later, done)
+  function bucketList(pick, b) {
+    let L, h;
+    if (b === 'p') { L = T.filter(t => t.pic === pick && !t.ok).sort((a, z) => a.d - z.d); h = 'Open tasks: ' + pick; }
+    else if (b && b.startsWith('d:')) { const n = +b.slice(2); L = T.filter(t => !t.ok && lane(t.d) === n).sort((a, z) => a.d - z.d); h = (n < 0 ? 'Was due ' : 'Due ') + fmt(n); }
+    else { L = openOf(pick, b); h = (b ? NM[b] : 'Open tasks') + (pick ? ': ' + pick : ''); }
+    return `<div class="lst"><div class="lst-h"><h4>${esc(h)}</h4><span>${L.length}</span>${(pick || b) && b !== 'over' ? '<button class="clr" data-pick="">Show all</button>' : ''}</div>
+      <div class="scroll">${L.map((t, k) => row(t, k, b === 'p' ? pick : '')).join('') || '<p class="empty">Nothing due that day.</p>'}</div></div>`;
+  }
+  const SL = [S, ...G], SHORT = { 'Product Development': 'Product dev.' };
+  const short = t => t.d < 0 ? days(-t.d) + ' late' : t.d === 0 ? 'Today' : t.d === 1 ? 'Tomorrow' : t.d <= 6 ? WD[t.x.getDay()] : t.x.getDate() + ' ' + MON[t.x.getMonth()];
+  const teamSel = () => `<select data-sel aria-label="Team">${['', ...G.map(g => g.n)].map(n => `<option value="${esc(n)}">${n ? esc(n) : 'All teams'}</option>`).join('')}</select>`;
+  const OPTS = [
+    { h: 'A. Now', p: 'As it is on the page: a ring, a split bar per team, then the open tasks.',
+      top: () => {
+        let s = 0;
+        const arcs = [[S.done, 'var(--done)'], [S.open, 'var(--open)'], [S.over, 'var(--over)']].map(([x, c]) => { const len = x / S.tot * 100, o = `<circle r="16" cx="20" cy="20" pathLength="100" stroke="${c}" style="stroke-dasharray:${(len - 1.2).toFixed(2)} 100;stroke-dashoffset:${(-s).toFixed(2)}"/>`; s += len; return o; }).join('');
+        return `<div class="a-top"><div class="a-ring"><svg viewBox="0 0 40 40"><circle r="16" cx="20" cy="20" stroke="#eef2f7"/>${arcs}</svg><div><b>${S.pc}%</b><span>completed</span></div></div>
+          <div class="a-lg"><i style="--c:var(--done)"></i>Completed<b>${S.done}</b><i style="--c:var(--open)"></i>Open, not yet due<b>${S.open}</b><i style="--c:var(--over)"></i>Overdue<b>${S.over}</b></div></div>
+          <div class="a-ppl">${G.map((g, k) => `<button class="pick a-row" data-pick="${esc(g.n)}">${av(g.n, g.c)}<span class="a-nm">${esc(g.n)}<small>${g.sub}</small></span><span>${bar3(g, k)}<div class="a-n"><b>${g.done}</b> completed · <b>${g.open}</b> open · <b class="r">${g.over}</b> overdue</div></span></button>`).join('')}</div>`;
+      },
+      list: team => { const L = openOf(team); return `<div class="lst a-lst">${listHead(team, L.length)}<div class="scroll">${L.map((t, k) => row(t, k, team)).join('')}</div></div>`; } },
+
+    { h: '9. Late, and the rest', p: 'What is late sits in its own soft red box at the top, to act on first. Below it, what is coming up. A thin line at the bottom shows how much is done. Pick a team from the menu.',
+      top: () => `<div class="selrow">Team ${teamSel()}</div>`,
+      list: team => { const L = openOf(team), O = L.filter(over), W = L.filter(t => !over(t)), A = team ? G.find(g => g.n === team) : S; let k = 0;
+        const mini = t => `<div class="tk z" tabindex="0" role="button" data-i="${t.i}" style="--k:${k++}"><span class="lb ${bk(t)}">${short(t)}</span><div><p>${esc(t.t)}</p><div class="mt"><span class="who">${av(t.pic, TC[t.team])}${esc(t.pic)}</span><span>${esc(t.pid)}</span>${team ? '' : `<span>${esc(t.team)}</span>`}${t.c ? '<span class="crit">Critical</span>' : ''}</div></div></div>`;
+        return `<div class="z-late"><div class="z-h"><b>${O.length}</b>late<span>act on these first</span></div><div class="scroll">${O.map(mini).join('') || '<p class="empty">Nothing late.</p>'}</div></div>
+          <div class="z-next"><div class="z-h"><b>${W.length}</b>coming up<span>soonest first</span></div><div class="scroll">${W.map(mini).join('')}</div></div>
+          <div class="z-done"><span><b class="num" style="font-size:1.3em;color:var(--ink)">${A.done}</b> of ${A.tot} done</span><div class="z-bar"><i style="width:${(A.done / A.tot * 100).toFixed(1)}%"></i></div><span>${Math.round(A.done / A.tot * 100)}%</span></div>`; } },
+
+    { h: '10. One team at a time', p: 'A card for everyone, then one per team; slide through them with the arrows or the dots. The list below follows the card you are on.',
+      top: () => `<div class="cr"><button class="cr-ar" data-step="-1" aria-label="Previous team"><svg viewBox="0 0 10 10"><path d="M6.5 2 3.5 5 6.5 8"/></svg></button><div class="cr-vp"><div class="cr-tr">${SL.map(g => `<div class="cr-c" style="--c:${g.c || '#0f2c5e'}"><span class="cr-n"><i></i>${esc(g.n)}<small>${g === S ? G.length + ' teams' : g.sub}</small></span><span class="cr-big"><b>${g.done}</b>of ${g.tot} tasks done</span>${bar3(g, 0)}<span class="cr-k"><span><b>${g.open}</b>open</span><span class="r"><b>${g.over}</b>overdue</span><span><b>${Math.round(g.done / g.tot * 100)}%</b>done</span></span></div>`).join('')}</div></div><button class="cr-ar" data-step="1" aria-label="Next team"><svg viewBox="0 0 10 10"><path d="M3.5 2 6.5 5 3.5 8"/></svg></button></div>
+        <div class="cr-dots">${SL.map((g, i) => `<button data-slide="${i}" aria-label="${esc(g.n)}" aria-pressed="${i === 0}" style="--c:${g.c || '#0f2c5e'}"></button>`).join('')}</div>`,
+      list: team => `<div class="lst">${grouped(team)}</div>` },
+
+    { h: '11. Columns', p: 'A column per team, as tall as its number of tasks: green done at the bottom, blue open, red overdue on top. Click a column to list that team.',
+      top: () => { const mx = Math.max(...G.map(g => g.tot));
+        return `<p class="sumline"><span><b>${S.done}</b>of ${S.tot} done</span><span class="r"><b>${S.over}</b>overdue</span><span><b>${S.open}</b>open</span></p>
+          <div class="col-ch">${G.map((g, k) => `<button class="pick col" data-pick="${esc(g.n)}" title="${esc(g.n)}: ${g.done} done, ${g.open} open, ${g.over} overdue" style="--k:${k}"><span class="col-p"><span class="col-b" style="height:${(g.tot / mx * 100).toFixed(1)}%"><span class="col-t">${g.tot}</span>${[['over', 'var(--over)'], ['open', 'var(--open)'], ['done', 'var(--done)']].map(([b, c]) => g[b] ? `<i style="flex:${g[b]} 0 0;background:${c}"></i>` : '').join('')}</span></span><span class="col-l">${esc(SHORT[g.n] || g.n)}</span></button>`).join('')}</div>
+          <div class="ckey"><span><i style="--c:var(--done)"></i>Completed</span><span><i style="--c:var(--open)"></i>Open</span><span><i style="--c:var(--over)"></i>Overdue</span></div>`; },
+      list: team => `<div class="lst">${grouped(team)}</div>` },
+
+    { h: '12. Checklist', p: 'A plain to-do list: a ring per task, red when late and orange when due this week. What is done folds away at the bottom, ticked. Pick a team from the menu.',
+      top: () => `<div class="selrow">Team ${teamSel()}</div>`,
+      list: team => { const A = team ? G.find(g => g.n === team) : S, L = openOf(team), D = A.L.filter(t => t.ok); let k = 0;
+        const ck = t => `<div class="tk ck" tabindex="0" role="button" data-i="${t.i}" style="--k:${k++}"><span class="cb ${bk(t)}">${t.ok ? '<svg viewBox="0 0 12 12"><path d="M3 6.2 5.1 8.3 9 4"/></svg>' : ''}</span><div><p>${esc(t.t)}</p>${meta(t, team)}</div></div>`;
+        return `<div class="ck-top"><span><b>${A.done}</b>of ${A.tot} done</span>${A.over ? `<span class="r"><b>${A.over}</b>overdue</span>` : ''}<span><b>${L.length}</b>to do</span></div><div class="z-bar"><i style="width:${(A.done / A.tot * 100).toFixed(1)}%"></i></div>
+          <div class="scroll ck-l">${L.map(ck).join('')}<details class="ck-d"><summary>Completed <b>${D.length}</b></summary>${D.map(ck).join('')}</details></div>`; } },
+  ];
+
+  const grid = document.getElementById('grid');
+  function draw() {
+    grid.innerHTML = OPTS.map((o, n) => `<section class="opt"><h2>${o.h}</h2><p>${o.p}</p><div class="card go" data-o="${n}">${head()}${o.top()}${o.list ? `<div class="lw">${o.list('', o.b0 || null)}</div>` : ''}</div></section>`).join('');
+    grid.querySelectorAll('.lw').forEach(x => Object.assign(x.style, { display: 'flex', flexDirection: 'column', flex: '1', minHeight: '0' }));
+  }
+  draw();
+  document.getElementById('replay').addEventListener('click', draw);
+
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.card'); if (!card) return;
+    const o = OPTS[card.dataset.o];
+    // 3: open or close a team in place
+    const acc = e.target.closest('[data-acc]');
+    if (acc) { const it = acc.parentElement, on = !it.classList.contains('on'); card.querySelectorAll('.acc-i').forEach(x => { x.classList.remove('on'); x.firstElementChild.setAttribute('aria-expanded', 'false'); }); if (on) { it.classList.add('on'); acc.setAttribute('aria-expanded', 'true'); } return; }
+    // 4: a square finds its task in the list
+    const sq = e.target.closest('[data-sq]');
+    if (sq) {
+      const r = card.querySelector(`.tk[data-i="${sq.dataset.sq}"]`) || (pickTeam(card, o, '', null), card.querySelector(`.tk[data-i="${sq.dataset.sq}"]`));
+      card.querySelectorAll('.s-sq').forEach(x => x.setAttribute('aria-pressed', String(x === sq)));
+      card.querySelectorAll('.tk.hl').forEach(x => x.classList.remove('hl'));
+      if (r) { r.classList.add('hl'); r.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      return;
+    }
+    // 10: slide to another team
+    const st = e.target.closest('[data-step], [data-slide]');
+    if (st) { const n = SL.length, i0 = +(card.dataset.i || 0), i = st.dataset.slide != null ? +st.dataset.slide : (i0 + +st.dataset.step + n) % n; slideTo(card, i); card.querySelector('.lw').innerHTML = o.list(i ? SL[i].n : ''); return; }
+    // 8: a task clicked comes to the top
+    const tk = e.target.closest('.tk');
+    if (tk && o.focus) { card.querySelector('.f-hero').outerHTML = o.focus(T[tk.dataset.i]); card.querySelectorAll('.tk.hl').forEach(x => x.classList.remove('hl')); tk.classList.add('hl'); return; }
+    const b = e.target.closest('[data-pick]'); if (!b || !o.list) return;
+    let team = b.dataset.pick, bkt = b.dataset.b || null;
+    // a second click on what is already picked goes back to everyone
+    if (b.getAttribute('aria-pressed') === 'true' && (team || bkt) && !b.classList.contains('seg')) { team = ''; bkt = null; }
+    pickTeam(card, o, team, bkt);
+  });
+  function slideTo(card, i) {
+    card.dataset.i = i; card.querySelector('.cr-tr').style.transform = 'translateX(' + (-i * 100) + '%)';
+    card.querySelectorAll('[data-slide]').forEach((d, j) => d.setAttribute('aria-pressed', String(j === i)));
+  }
+  function pickTeam(card, o, team, bkt) {
+    if (card.querySelector('.cr')) slideTo(card, team ? SL.findIndex(g => g.n === team) : 0);
+    card.querySelectorAll('[data-pick]').forEach(x => {
+      const same = x.dataset.pick === team && (x.dataset.b || null) === bkt;
+      x.setAttribute('aria-pressed', String(x.classList.contains('t-chip') || x.classList.contains('s-chip') ? x.dataset.pick === team : same && !!(team || bkt)));
+    });
+    card.querySelectorAll('.s-sq').forEach(x => { x.classList.toggle('dim', !!team && x.dataset.t !== team); x.setAttribute('aria-pressed', 'false'); });
+    card.querySelector('.lw').innerHTML = o.list(team, bkt);
+  }
+  // 9, 12: the team menu
+  grid.addEventListener('change', e => { const sel = e.target.closest('[data-sel]'); if (!sel) return; const card = sel.closest('.card'); card.querySelector('.lw').innerHTML = OPTS[card.dataset.o].list(sel.value); });
+  grid.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.tk')) { e.preventDefault(); e.target.click(); } });
+</script>
+</body>
+</html>
