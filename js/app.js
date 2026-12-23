@@ -43,7 +43,7 @@ function moveInd(y) {
    (with the browser's own snapping, a wheel notch moved the page a little and then pulled it back) */
 const finePointer = matchMedia('(pointer: fine)').matches;
 const paged = () => finePointer && hts.length > 0 && hts.every(h => h <= innerHeight + 2);
-let turn = null, lastWheel = 0, wheelSum = 0, needQuiet = false;
+let turn = null, lastWheel = 0, wheelSum = 0, needQuiet = false, innerAt = 0;
 // a page's heavier opening (the rose growing, the dials sweeping) waits until a turn has landed, so it never competes with the slide
 let settled = [];
 window.whenSettled = f => { if (turn) settled.push(f); else f(); };
@@ -75,7 +75,10 @@ function scrollsItself(el, dy) {
   return false;
 }
 addEventListener('wheel', e => {
-  if (!paged() || e.ctrlKey || scrollsItself(e.target, e.deltaY)) return;
+  if (!paged() || e.ctrlKey) return;
+  if (scrollsItself(e.target, e.deltaY)) { innerAt = performance.now(); return; }
+  // the same gesture ran a list to its end (trackpad momentum, a fast wheel): let it settle instead of turning the page
+  if (performance.now() - innerAt < 250) { if (e.cancelable) e.preventDefault(); innerAt = performance.now(); return; }
   // over the scrollbar the browser scrolls by itself and won't let the page stop it; starting a turn
   // as well made the two fight, so the browser's scroll is left alone and finished by 'scrollend' below
   if (!e.cancelable) return;
