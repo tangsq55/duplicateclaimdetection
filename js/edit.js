@@ -1,5 +1,5 @@
-/* Edit mode: an Edit button in the top bar opens a side panel to change the Overview numbers, the projects
-   (page 2) and the team tasks (page 3), to see how the pages look with other data.
+/* Edit mode: an Edit button in the top bar opens a side panel to change the projects (page 2; page 1 is counted
+   from them) and the team tasks (page 3), to see how the pages look with other data.
    Saving keeps the edits in this browser (localStorage) and reloads; edit-load.js puts them in before the pages draw.
    "Undo all edits" goes back to data.js. Nothing is sent anywhere and data.js is not changed. */
 (function () {
@@ -19,12 +19,11 @@
   let seq = 0; const uid = () => 'k' + (++seq);
 
   /* ---------------- the working copy ---------------- */
-  let W, dirty = false, tab = 'projects', open = null, teamF = 'all';
+  let W, dirty = false, tab = 'projects', open = null, teamF = 'all', warnAck = false;
   function load() {
     W = {
       pipeline: clone(PIPELINE).map(p => ({ ...p, _k: uid(), _id0: p.id })),
-      tasks: TASKS.map(r => ({ _k: uid(), team: r[0], pic: r[1], disc: r[2], area: r[3], pid: r[4], phase: r[5], due: iso(addDays(TODAY, r[6])), h: !!r[7], c: !!r[8], ok: !!r[9], t: r[10] })),
-      overview: clone(OVERVIEW),
+      tasks: TASKS.map(r => ({ _k: uid(), team: r[0], pic: r[1], disc: r[2], area: r[3], pid: r[4], phase: r[5], due: iso(addDays(TODAY, r[6])), h: !!r[7], ok: !!r[8], t: r[9] })),
     };
     dirty = false;
   }
@@ -42,7 +41,6 @@
       <header class="ed-hd"><div><h2 id="edTitle">Edit data</h2><p>Changes stay in this browser only, to try out the pages. data.js is not changed.</p></div>
         <button class="ed-x" id="edX" type="button" aria-label="Close">✕</button></header>
       <div class="ta-track ed-tabs" id="edTabs" role="tablist"><i class="ta-pill" aria-hidden="true"></i>
-        <button type="button" data-tab="overview" style="--c:#f69320"><i class="d"></i>Overview</button>
         <button type="button" data-tab="projects" style="--c:#19499d"><i class="d"></i>Projects<span class="n" id="edNP"></span></button>
         <button type="button" data-tab="tasks" style="--c:#13a0a8"><i class="d"></i>Tasks<span class="n" id="edNT"></span></button></div>
       <div class="ed-body" id="edBody"></div>
@@ -66,77 +64,80 @@
   /* ---------------- Projects ---------------- */
   const phaseTxt = p => p.done >= N ? 'Shipped' : `${PHASES[p.done].short} ${p.pct}%`;
   const projHead = p => `<i class="ed-dot" style="--c:${p.done >= N ? '#3f6f7d' : ST[p.status][1]}"></i><span class="ed-t"><b>${a(p.id || 'No project number')}</b><small>${a(p.cust || '–')} · ${a(p.pm || '–')}</small></span><span class="ed-side">${phaseTxt(p)}</span>`;
+  // the status follows the slip, as page 1 explains it: on plan or early, 1–7 days late, over 7 days late
+  const statusOf = sl => (+sl || 0) > 7 ? 'delayed' : (+sl || 0) > 0 ? 'risk' : 'ontrack';
+  // this project's tasks that no longer fit its phase, with a way to fix them all
+  function leftHTML(p) {
+    const L = W.tasks.filter(t => projOf(t.pid) === p && misfit(t)); if (!L.length) return '';
+    const cur = p.done < N ? PHASES[p.done].name : null, nOpen = L.filter(t => !t.ok).length;
+    return `<div class="ed-f w ed-warn"><p>${L.length} of its task${L.length === 1 ? ' does' : 's do'} not fit ${cur ? 'its phase now' : 'a shipped project'}: ${L.slice(0, 3).map(t => '“' + a(t.t) + '”').join(', ')}${L.length > 3 ? ' and ' + (L.length - 3) + ' more' : ''}.</p>
+      <div>${cur ? `<button type="button" data-act="fit-move">Move ${L.length === 1 ? 'it' : 'them'} to ${a(cur)}</button>` : ''}${nOpen ? `<button type="button" data-act="fit-done">Mark ${nOpen === 1 ? 'it' : 'them'} completed</button>` : ''}</div></div>`;
+  }
   function projForm(p) {
     const shipped = p.done >= N;
     return `<div class="ed-form">
       ${txt('Project no.', 'id', p.id)}${txt('Customer', 'cust', p.cust)}
       ${txt('Project manager', 'pm', p.pm, { list: 'edPeople' })}${txt('Machine', 'name', p.name, { ph: 'Optional' })}
       <div class="ed-f w"><span>Current phase</span><div class="ed-steps">${PHASES.map((ph, i) => `<button type="button" data-done="${i}" class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}" style="--c:${shipped ? '#3f6f7d' : ST[p.status][1]}" title="${a(ph.name)}">${a(ph.short)}</button>`).join('')}<button type="button" data-done="${N}" class="ship${shipped ? ' c' : ''}">Shipped</button></div></div>
+      ${leftHTML(p)}
       <label class="ed-f w${shipped ? ' off' : ''}"><span>Progress in ${a(shipped ? 'the phase' : PHASES[p.done].name)} <output>${p.pct}%</output></span><input type="range" min="0" max="100" step="1" data-f="pct" value="${p.pct}"${shipped ? ' disabled' : ''}></label>
-      <div class="ed-f w${shipped ? ' off' : ''}"><span>Status of the current phase</span><div class="ed-seg">${Object.entries(ST).map(([k, [t, c]]) => `<button type="button" data-status="${k}" style="--c:${c}" aria-pressed="${p.status === k}"${shipped ? ' disabled' : ''}><i></i>${t}</button>`).join('')}</div></div>
+      <div class="ed-f w${shipped ? ' off' : ''}"><span>Status <em>follows the slip: 1–7 days late is At risk, over 7 is Delayed</em></span><div class="ed-seg ed-ro">${Object.entries(ST).map(([k, [t, c]]) => `<button type="button" data-status="${k}" style="--c:${c}" aria-pressed="${p.status === k}" disabled><i></i>${t}</button>`).join('')}</div></div>
       ${date('Forecast delivery', 'forecast', p.forecast)}${num('Slip, days', 'slip', p.slip, 'forecast minus planned')}
       <div class="ed-f w ed-end"><button type="button" class="ed-del" data-act="del">Delete this project</button></div></div>`;
   }
   function projects() {
-    return `<div class="ed-tools"><p>Pick a project to change it. Page 2 sorts them by itself.</p><button type="button" class="ed-add" data-act="add-p">+ Add a project</button></div>
+    return `<div class="ed-tools"><p>Pick a project to change it. Page 2 sorts them by itself; page 1 counts from them.</p><button type="button" class="ed-add" data-act="add-p">+ Add a project</button></div>
       <div class="ed-list">${W.pipeline.map(p => row(p._k, projHead(p), () => projForm(p))).join('')}</div>`;
   }
 
   /* ---------------- Tasks ---------------- */
   const taskIcon = t => t.ok ? '<i class="ed-ic ok" title="Completed">✓</i>' : daysTo(t.due) < 0 ? '<i class="ed-ic ov" title="Overdue"></i>' : '<i class="ed-ic"></i>';
-  const taskHead = t => `${taskIcon(t)}<span class="ed-t"><b>${a(t.t || 'No task text')}</b><small><i class="ed-tdot" style="--c:${TEAM[t.team] ? TEAM[t.team].c : '#8b97aa'}"></i>${a(t.pic || '–')} · ${a(t.pid)} · ${a(t.area)}</small></span><span class="ed-side${!t.ok && daysTo(t.due) < 0 ? ' late' : ''}">${t.ok ? 'Done' : fmt(t.due)}</span>`;
-  const pids = () => [...new Set([...W.pipeline.map(p => p.id), ...W.tasks.map(t => t.pid)])].filter(Boolean).sort();
+  const taskHead = t => `${taskIcon(t)}<span class="ed-t"><b>${a(t.t || 'No task text')}</b><small><i class="ed-tdot" style="--c:${TEAM[t.team] ? TEAM[t.team].c : '#8b97aa'}"></i>${a(t.pic || '–')} · ${a(pidNow(t))} · ${a(t.area)}</small></span><span class="ed-side${!t.ok && daysTo(t.due) < 0 ? ' late' : ''}">${misfit(t) ? '<b class="ed-chk" title="Does not fit its project\'s phase">Check</b>' : ''}${t.ok ? 'Done' : fmt(t.due)}</span>`;
+  // a project renamed here keeps its tasks: they still hold the old number until saved
+  const projOf = id => W.pipeline.find(p => p.id === id) || W.pipeline.find(p => p._id0 === id);
+  const pidNow = t => { const p = projOf(t.pid); return p ? p.id : t.pid; };
+  const pids = t => [...new Set([...W.pipeline.map(p => p.id), pidNow(t)])].filter(Boolean).sort();
+  // a task on a project that is Delayed shows as critical on page 3
+  const critTxt = t => { const p = projOf(t.pid); return !p ? 'This project is not in the list.' : p.done >= N ? `${a(p.id)} is shipped.` : p.status === 'delayed' ? `Critical: ${a(p.id)} is Delayed.` : `Not critical: ${a(p.id)} is ${ST[p.status][0]}.`; };
+  // a task that does not fit its project's phase: open in a finished phase (or on a shipped project),
+  // open two or more phases ahead, or completed in a phase the project has not reached
+  function misfit(t) {
+    const p = projOf(t.pid); if (!p) return null;
+    const ph = PHASES.findIndex(x => x.name === t.phase), cur = p.done < N ? PHASES[p.done].name : null;
+    if (!t.ok && !cur) return `${p.id} is shipped, but this task is still open.`;
+    if (!t.ok && ph < p.done) return `${p.id} has finished ${t.phase} and is in ${cur} now, but this task is still open.`;
+    if (!t.ok && ph > p.done + 1) return `${p.id} is still in ${cur}, too early for a ${t.phase} task.`;
+    if (t.ok && cur && ph > p.done) return `Marked completed, but ${p.id} has not reached ${t.phase} yet.`;
+    return null;
+  }
+  const misfits = () => W.tasks.filter(misfit);
+  // a task goes with its project's current phase
+  const phaseOf = id => { const p = projOf(id); return p && p.done < N ? PHASES[p.done].name : null; };
   function taskForm(t) {
     const tm = TEAM[t.team] || TEAMS[0];
     return `<div class="ed-form">
       ${txt('Task', 't', t.t, { w: 1 })}
       ${sel('Team', 'team', t.team, TEAMS.map(x => x.k))}${txt('Person in charge', 'pic', t.pic, { list: 'edPeople' })}
       ${sel('Work area', 'area', t.area, tm.areas.includes(t.area) ? tm.areas : [t.area, ...tm.areas])}${txt('Discipline', 'disc', t.disc, { list: 'edDisc' })}
-      ${sel('Project', 'pid', t.pid, pids())}${sel('Phase', 'phase', t.phase, PHASES.map(p => p.name))}
+      ${sel('Project', 'pid', pidNow(t), pids(t))}${sel('Phase', 'phase', t.phase, PHASES.map(p => p.name))}
       ${date('Due date', 'due', t.due)}<div class="ed-f ed-when"><span>&nbsp;</span><p>${whenTxt(t.due)}</p></div>
-      <div class="ed-f w ed-sws">${sw('High priority', 'h', t.h)}${sw('Critical project', 'c', t.c)}${sw('Completed', 'ok', t.ok)}</div>
+      <div class="ed-f w ed-sws">${sw('High priority', 'h', t.h)}${sw('Completed', 'ok', t.ok)}<p class="ed-crit">${critTxt(t)}</p></div>
+      ${taskWarn(t)}
       <div class="ed-f w ed-end"><button type="button" class="ed-del" data-act="del">Delete this task</button></div></div>`;
   }
+  function taskWarn(t) {
+    const m = misfit(t); if (!m) return '';
+    const cur = phaseOf(t.pid);
+    return `<div class="ed-f w ed-warn"><p>${a(m)}</p><div>${cur && cur !== t.phase ? `<button type="button" data-act="t-move">Move to ${a(cur)}</button>` : ''}${!t.ok ? '<button type="button" data-act="t-done">Mark completed</button>' : ''}</div></div>`;
+  }
   const whenTxt = s => { const d = daysTo(s); return d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d > 0 ? `In ${d} days` : `${-d} days ago`; };
-  const shownTasks = () => W.tasks.filter(t => teamF === 'all' || t.team === teamF);
+  const shownTasks = () => teamF === 'check' ? misfits() : W.tasks.filter(t => teamF === 'all' || t.team === teamF);
   function tasks() {
     const L = shownTasks().slice().sort((x, y) => (x.ok - y.ok) || (x.due < y.due ? -1 : x.due > y.due ? 1 : 0));
-    return `<div class="ed-tools"><div class="ed-teams">${[{ k: 'all', c: '#19499d' }, ...TEAMS].map(x => `<button type="button" data-team="${a(x.k)}" style="--c:${x.c}" aria-pressed="${teamF === x.k}"><i></i>${a(x.k === 'all' ? 'All teams' : x.k)}</button>`).join('')}</div>
+    const nChk = misfits().length;
+    return `<div class="ed-tools"><div class="ed-teams">${[{ k: 'all', c: '#19499d' }, ...TEAMS].map(x => `<button type="button" data-team="${a(x.k)}" style="--c:${x.c}" aria-pressed="${teamF === x.k}"><i></i>${a(x.k === 'all' ? 'All teams' : x.k)}</button>`).join('')}${nChk || teamF === 'check' ? `<button type="button" class="chk" data-team="check" style="--c:#e0a010" aria-pressed="${teamF === 'check'}"><i></i>Needs a look<span>${nChk}</span></button>` : ''}</div>
         <button type="button" class="ed-add" data-act="add-t">+ Add a task</button></div>
-      <div class="ed-list">${L.length ? L.map(t => row(t._k, taskHead(t), () => taskForm(t))).join('') : '<p class="ed-none">No tasks for this team yet.</p>'}</div>`;
-  }
-
-  /* ---------------- Overview ---------------- */
-  const SK = [['done', 'Done'], ['ontrack', 'On track'], ['risk', 'At risk'], ['delayed', 'Delayed'], ['todo', 'Not started']];
-  const sumOf = ph => SK.reduce((s, [k]) => s + (+ph[k] || 0), 0);
-  function sums() {
-    const o = W.overview, hs = o.health.reduce((s, h) => s + (+h.n || 0), 0);
-    const hEl = body.querySelector('.ed-hsum');
-    if (hEl) { hEl.classList.toggle('bad', hs !== +o.total); hEl.textContent = hs === +o.total ? `Adds up to the ${o.total} projects` : `Adds up to ${hs}, but the total is ${o.total}`; }
-    body.querySelectorAll('[data-sum]').forEach(el => { const s = sumOf(o.phases[+el.dataset.sum]); el.classList.toggle('bad', s !== +o.total); el.textContent = s === +o.total ? '✓' : s; el.title = s === +o.total ? 'Adds up to the total' : `Adds up to ${s}, the total is ${o.total}`; });
-  }
-  function overview() {
-    const o = W.overview;
-    return `<div class="ed-tools"><p>The numbers on page 1. Each phase row should add up to the total.</p><button type="button" class="ed-add" data-act="derive" title="Count them from the projects on page 2 (shipped ones left out)">Work out from the projects</button></div>
-      <div class="ed-form ed-ov">
-        <label class="ed-f"><span>Open projects</span><input type="number" min="0" data-o="total" value="${a(o.total)}"></label>
-        <label class="ed-f"><span>Said under the total</span><input type="text" data-o="note" value="${a(o.note)}"></label>
-        <div class="ed-f w"><span>By health</span><div class="ed-health">${o.health.map((h, i) => `<label style="--c:${ST[h.k][1]}"><i></i>${a(h.name)}<input type="number" min="0" data-h="${i}" value="${a(h.n)}"></label>`).join('')}</div><small class="ed-hsum"></small></div>
-        <div class="ed-f w"><span>Each phase: how many projects are in each state</span>
-          <div class="ed-tbl"><b></b>${SK.map(([, t]) => `<b>${t}</b>`).join('')}<b></b>
-          ${o.phases.map((ph, i) => `<span>${a(ph.name)}</span>${SK.map(([k]) => `<input type="number" min="0" data-ph="${i}" data-s="${k}" value="${a(ph[k])}" aria-label="${a(ph.name)}, ${k}">`).join('')}<i data-sum="${i}"></i>`).join('')}</div></div>
-      </div>`;
-  }
-  // the Overview numbers counted from the projects: active ones only; a phase is done, in its status, or not started
-  function derive() {
-    const A = W.pipeline.filter(p => p.done < N), o = W.overview;
-    o.total = A.length;
-    o.health.forEach(h => { h.n = A.filter(p => p.status === h.k).length; });
-    o.phases.forEach((ph, i) => {
-      const r = { done: 0, ontrack: 0, risk: 0, delayed: 0, todo: 0 };
-      A.forEach(p => { if (p.done > i) r.done++; else if (p.done === i) r[p.status]++; else r.todo++; });
-      Object.assign(ph, r);
-    });
+      <div class="ed-list">${L.length ? L.map(t => row(t._k, taskHead(t), () => taskForm(t))).join('') : `<p class="ed-none">${teamF === 'check' ? 'Every task fits its project’s phase.' : 'No tasks for this team yet.'}</p>`}</div>`;
   }
 
   /* ---------------- drawing ---------------- */
@@ -147,8 +148,7 @@
   }
   function render(keepScroll) {
     const y = body.scrollTop;
-    body.innerHTML = (tab === 'projects' ? projects() : tab === 'tasks' ? tasks() : overview()) + datalists();
-    if (tab === 'overview') sums();
+    body.innerHTML = (tab === 'projects' ? projects() : tasks()) + datalists();
     if (keepScroll) body.scrollTop = y;
     tabsEl.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
     $('#edNP').textContent = W.pipeline.length; $('#edNT').textContent = W.tasks.length;
@@ -162,7 +162,8 @@
     $('#edUndo').hidden = !hasSaved();
     $('#edDiscard').disabled = !dirty;
     sheet.classList.toggle('dirty', dirty);
-    if (!msg.classList.contains('err')) msg.textContent = dirty ? 'Unsaved changes' : '';
+    $('#edSave').textContent = warnAck ? 'Save anyway' : 'Save and show';
+    if (!msg.classList.contains('err') && !msg.classList.contains('warn')) msg.textContent = dirty ? 'Unsaved changes' : '';
   }
   const rowEl = k => body.querySelector(`.ed-row[data-k="${k}"]`);
   const item = k => (tab === 'projects' ? W.pipeline : W.tasks).find(x => x._k === k);
@@ -187,7 +188,7 @@
       setTimeout(() => { const rb = r.getBoundingClientRect(), bb = body.getBoundingClientRect(); if (rb.bottom > bb.bottom) body.scrollBy({ top: Math.min(rb.bottom - bb.bottom + 16, rb.top - bb.top - 8), behavior: 'smooth' }); }, 430);
     }
   }
-  const touch = () => { dirty = true; msg.classList.remove('err'); foot(); };
+  const touch = () => { dirty = true; warnAck = false; msg.classList.remove('err', 'warn'); foot(); };
 
   /* ---------------- open and close ---------------- */
   let lastFocus = null;
@@ -195,7 +196,7 @@
     if (!W) load();
     const st = JSON.parse(sessionStorage.getItem(STATE) || 'null');
     if (st && st.tab && !dirty) { tab = st.tab; teamF = st.teamF || 'all'; const L = tab === 'projects' ? W.pipeline : W.tasks; open = st.open != null && L[st.open] ? L[st.open]._k : null; sessionStorage.removeItem(STATE); }
-    else if (!dirty && !open) { const pg = curPage(); tab = ['overview', 'projects', 'tasks'][pg] || 'projects'; }
+    else if (!dirty && !open) { const pg = curPage(); tab = pg === 2 ? 'tasks' : 'projects'; }
     lastFocus = document.activeElement;
     render();
     document.body.classList.add('ed-open'); sheet.setAttribute('aria-hidden', 'false');
@@ -224,13 +225,18 @@
   function save() {
     const pb = problem();
     if (pb) { tab = pb.tab; teamF = 'all'; open = pb.k; render(); msg.textContent = pb.t; msg.classList.add('err'); const r = rowEl(pb.k); if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    // tasks that do not fit their project's phase: shown once to fix; a second Save keeps them as they are
+    const nW = misfits().length;
+    if (nW && !warnAck) {
+      warnAck = true; tab = 'tasks'; teamF = 'check'; open = null; render(); body.scrollTop = 0;
+      msg.textContent = `${nW} task${nW === 1 ? ' does' : 's do'} not fit ${nW === 1 ? 'its' : 'their'} project’s phase.`; msg.classList.add('warn'); return;
+    }
     const ren = Object.fromEntries(W.pipeline.filter(p => p._id0 && p._id0 !== p.id.trim()).map(p => [p._id0, p.id.trim()]));
     W.tasks.forEach(t => { if (ren[t.pid]) t.pid = ren[t.pid]; });
     const out = {
-      v: 1, sig: window.DATA_SIG,
+      v: 2, sig: window.DATA_SIG,
       pipeline: W.pipeline.map(({ _k, _id0, _new, ...p }) => ({ ...p, id: p.id.trim(), cust: p.cust.trim(), pm: p.pm.trim(), pct: +p.pct || 0, slip: +p.slip || 0 })),
-      tasks: W.tasks.map(t => [t.team, t.pic.trim(), t.disc, t.area, t.pid, t.phase, t.due, t.h ? 1 : 0, t.c ? 1 : 0, t.ok ? 1 : 0, t.t.trim()]),
-      overview: { ...W.overview, total: +W.overview.total || 0, health: W.overview.health.map(h => ({ ...h, n: +h.n || 0 })), phases: W.overview.phases.map(ph => ({ ...ph, ...Object.fromEntries(SK.map(([k]) => [k, +ph[k] || 0])) })) },
+      tasks: W.tasks.map(t => [t.team, t.pic.trim(), t.disc, t.area, t.pid, t.phase, t.due, t.h ? 1 : 0, t.ok ? 1 : 0, t.t.trim()]),
     };
     localStorage.setItem(KEY, JSON.stringify(out));
     const L = tab === 'projects' ? W.pipeline : W.tasks, oi = L.findIndex(x => x._k === open);
@@ -271,34 +277,46 @@
     }
     if (act === 'add-t') {
       const tm = TEAM[teamF] || TEAMS[0];
-      const x = { _k: uid(), team: tm.k, pic: '', disc: '', area: tm.areas[0], pid: W.pipeline[0] ? W.pipeline[0].id : '', phase: PHASES[0].name, due: iso(addDays(TODAY, 2)), h: false, c: false, ok: false, t: '' };
+      const pid = (W.pipeline.find(p => p.done < N) || W.pipeline[0] || {}).id || '';
+      const x = { _k: uid(), team: tm.k, pic: '', disc: '', area: tm.areas[0], pid, phase: phaseOf(pid) || PHASES[0].name, due: iso(addDays(TODAY, 2)), h: false, ok: false, t: '' };
       W.tasks.unshift(x); open = x._k; touch(); render(); body.scrollTop = 0; setTimeout(() => body.querySelector('[data-f="t"]')?.focus(), 80); return;
     }
-    if (act === 'derive') { derive(); touch(); render(true); return; }
     if (act === 'del') {
-      if (Date.now() - delArm > 3000) { delArm = Date.now(); t.textContent = 'Click again to delete'; t.classList.add('arm'); setTimeout(() => { if (t.isConnected) { t.textContent = tab === 'projects' ? 'Delete this project' : 'Delete this task'; t.classList.remove('arm'); } }, 3000); return; }
+      const nT = tab === 'projects' ? W.tasks.filter(x => projOf(x.pid) === item(t.closest('.ed-row').dataset.k)).length : 0;
+      if (Date.now() - delArm > 3000) { delArm = Date.now(); t.textContent = nT ? `Click again to delete it and its ${nT} task${nT === 1 ? '' : 's'}` : 'Click again to delete'; t.classList.add('arm'); setTimeout(() => { if (t.isConnected) { t.textContent = tab === 'projects' ? 'Delete this project' : 'Delete this task'; t.classList.remove('arm'); } }, 3000); return; }
       delArm = 0; const k = t.closest('.ed-row').dataset.k, L = tab === 'projects' ? W.pipeline : W.tasks;
-      L.splice(L.findIndex(x => x._k === k), 1); open = null; touch();
+      const gone = L[L.findIndex(x => x._k === k)];
+      if (tab === 'projects') W.tasks = W.tasks.filter(x => projOf(x.pid) !== gone);
+      L.splice(L.indexOf(gone), 1); open = null; touch();
       const r = rowEl(k); r.classList.add('gone'); setTimeout(() => render(true), RM ? 0 : 320); return;
     }
     const row = t.closest('.ed-row'); if (!row) return;
     const x = item(row.dataset.k); if (!x) return;
+    if (act === 'fit-move' || act === 'fit-done') {
+      W.tasks.forEach(k => { if (projOf(k.pid) === x && misfit(k)) { if (act === 'fit-move') k.phase = PHASES[x.done].name; else k.ok = true; } });
+      touch(); redrawRow(x._k, true); return;
+    }
+    if (act === 't-move' || act === 't-done') {
+      if (act === 't-move') x.phase = phaseOf(x.pid); else x.ok = true;
+      touch();
+      if (teamF === 'check' && !misfit(x)) { open = null; row.classList.add('gone'); setTimeout(() => render(true), RM ? 0 : 320); }
+      else redrawRow(x._k, true);
+      return;
+    }
     const st = t.closest('[data-done]'); if (st) { x.done = +st.dataset.done; if (x.done >= N) x.pct = 0; touch(); redrawRow(x._k, true); return; }
     const sb = t.closest('[data-status]'); if (sb && !sb.disabled) { x.status = sb.dataset.status; touch(); redrawRow(x._k, true); return; }
   });
   body.addEventListener('input', e => {
     const el = e.target;
-    if (tab === 'overview') {
-      const o = W.overview;
-      if (el.dataset.o) o[el.dataset.o] = el.type === 'number' ? el.value : el.value;
-      else if (el.dataset.h) o.health[+el.dataset.h].n = el.value;
-      else if (el.dataset.ph) o.phases[+el.dataset.ph][el.dataset.s] = el.value;
-      touch(); sums(); return;
-    }
     const row = el.closest('.ed-row'); if (!row || !el.dataset.f) return;
     const x = item(row.dataset.k), f = el.dataset.f;
     if (el.type === 'checkbox') x[f] = el.checked;
     else if (f === 'pct' || f === 'slip') x[f] = el.value === '' ? '' : +el.value;
+    else if (f === 'pm') {
+      // the project's PMO tasks are the PM's: they move to the new PM
+      W.tasks.forEach(k => { if (k.team === 'PMO' && projOf(k.pid) === x && k.pic === x.pm) k.pic = el.value; });
+      x.pm = el.value;
+    }
     else if (f === 'forecast' && el.value) {
       // a later or earlier forecast moves the phases not yet done by the same days, and the slip with them
       const dd = Math.round((fromIso(el.value) - fromIso(x.forecast)) / 864e5);
@@ -308,14 +326,24 @@
     }
     else x[f] = el.value;
     if (f === 'pct') { const o = row.querySelector('output'); if (o) o.textContent = el.value + '%'; }
+    if (tab === 'projects' && (f === 'slip' || f === 'forecast')) syncStatus(row, x);
     if (f === 'due') { const w = row.querySelector('.ed-when p'); if (w && el.value) w.textContent = whenTxt(el.value); }
     touch();
     redrawRow(x._k, false);
   });
+  // the slip changed: the status follows, shown in place so the field being typed in keeps its focus
+  function syncStatus(row, x) {
+    if (x.slip === '') return;
+    x.status = statusOf(x.slip);
+    row.querySelectorAll('[data-status]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === x.status)));
+    if (x.done < N) row.querySelectorAll('.ed-steps [data-done]:not(.ship)').forEach(b => b.style.setProperty('--c', ST[x.status][1]));
+  }
   body.addEventListener('change', e => {
     const el = e.target, row = el.closest('.ed-row'); if (!row || tab !== 'tasks') return;
     const x = item(row.dataset.k);
     if (el.dataset.f === 'team') { const tm = TEAM[x.team]; if (tm && !tm.areas.includes(x.area)) x.area = tm.areas[0]; redrawRow(x._k, true); }
+    if (el.dataset.f === 'pid') { const ph = phaseOf(x.pid); if (ph) x.phase = ph; redrawRow(x._k, true); }
+    if (el.dataset.f === 'phase' || el.dataset.f === 'ok') redrawRow(x._k, true);
   });
   // keys typed in the panel stay in it (no page turns); Esc closes it
   addEventListener('keydown', e => {

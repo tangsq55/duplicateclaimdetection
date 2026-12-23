@@ -97,7 +97,6 @@ body.ed-open .ed-sheet { transform: none; visibility: visible; transition: trans
 
 /* ---------- the fields ---------- */
 .ed-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8em .8em; padding: .3em .9em 1em }
-.ed-ov { padding: .2em .4em 1em }
 .ed-f { display: flex; flex-direction: column; gap: .32em; min-width: 0; margin: 0 }
 .ed-f.w { grid-column: 1 / -1 }
 .ed-f > span { display: flex; align-items: baseline; gap: .4em; font-size: .78em; font-weight: 600; color: var(--ink2) }
@@ -139,25 +138,14 @@ body.ed-open .ed-sheet { transform: none; visibility: visible; transition: trans
 .ed-sw input:checked + i { background: #19499d }
 .ed-sw input:checked + i::after { transform: translateX(.9em) }
 .ed-sw input:focus-visible + i { outline: 2px solid #19499d; outline-offset: 2px }
+/* whether the task is on a critical project: follows its project (Delayed), not set here */
+.ed-crit { flex-basis: 100%; margin: 0; font-size: .8em; color: var(--ink3) }
 
 .ed-end { align-items: flex-start }
 .ed-del { all: unset; cursor: pointer; font-size: .84em; color: #c8383c; padding: .3em 0; transition: color .2s }
 .ed-del:hover { text-decoration: underline }
 .ed-del.arm { font-weight: 700 }
 .ed-none { margin: 1.5em .5em; color: var(--ink3); text-align: center }
-
-/* the Overview numbers */
-.ed-health { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5em }
-.ed-health label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .3em .45em; font-size: .84em; color: var(--ink2) }
-.ed-health label input { grid-column: 1 / -1 }
-.ed-health label i { display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: var(--c); }
-.ed-hsum, .ed-tbl [data-sum] { font-size: .78em; color: #16a34a; font-style: normal }
-.ed-hsum.bad, .ed-tbl [data-sum].bad { color: #c8383c; font-weight: 700 }
-.ed-tbl { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, 3.6em) 1.6em; gap: .3em; align-items: center }
-.ed-tbl b { font-size: .7em; font-weight: 600; color: var(--ink3); text-align: center; line-height: 1.15 }
-.ed-tbl > span { font-size: .86em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.ed-sheet .ed-tbl input { padding: .38em .2em; text-align: center; border-radius: .55em }
-.ed-tbl [data-sum] { text-align: center }
 
 /* ---------- the footer ---------- */
 .ed-ft { display: flex; align-items: center; gap: .6em; padding: .9em 1.2em; border-top: 1px solid #edf0f5 }
@@ -186,3 +174,19 @@ body.ed-leaving::after { opacity: 1 }
 @media (prefers-reduced-motion: reduce) {
   .ed-sheet, .ed-rb, .ed-rb .ed-form, .ed-row, .ed-toast { transition: none !important }
 }
+
+/* ---------- keeping the data linked ---------- */
+/* the status follows the slip: shown, not picked */
+.ed-seg.ed-ro button { cursor: default }
+.ed-seg.ed-ro button[aria-pressed="false"] { color: var(--ink3); box-shadow: inset 0 0 0 1px #e8edf3 }
+.ed-seg.ed-ro button[aria-pressed="false"] i { opacity: .45 }
+/* tasks that do not fit their project's phase */
+.ed-warn { gap: .55em; padding: .7em .85em; border-radius: .8em; background: #fff7e8; box-shadow: inset 0 0 0 1px #f3dcae }
+.ed-warn p { margin: 0; font-size: .84em; line-height: 1.4; color: #7a4d06 }
+.ed-warn div { display: flex; flex-wrap: wrap; gap: .4em }
+.ed-warn button { all: unset; cursor: pointer; padding: .36em .85em; border-radius: 999px; font-size: .8em; font-weight: 600; color: #8a5400; background: #fff; box-shadow: inset 0 0 0 1px #ebc884; transition: background-color .2s }
+.ed-warn button:hover { background: #fdeccb }
+.ed-warn button:focus-visible { outline: 2px solid #19499d; outline-offset: 2px }
+.ed-chk { margin-right: .5em; padding: .12em .5em; border-radius: 999px; font-size: .86em; font-weight: 600; color: #8a5400; background: #fdeccb }
+.ed-teams button.chk span { padding: 0 .4em; border-radius: 999px; font-size: .9em; font-weight: 700; background: color-mix(in srgb, var(--c) 22%, #fff) }
+.ed-msg.warn { color: #a86400; font-weight: 600 }
