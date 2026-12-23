@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = __dirname;
 const PORT = 5500;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 const RELOAD = `<script>new EventSource('/__reload').onmessage=()=>location.reload();</script>`;
 const clients = new Set();
 const STORE = path.join(ROOT, 'test-data', 'edits.json');

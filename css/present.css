@@ -95,7 +95,7 @@ body.presenting .pv-bar {
   border-radius: 999px;
   background: #ffffffee;
   box-shadow: 0 14px 34px -20px rgba(15, 44, 94, .45), 0 2px 6px -3px rgba(15, 44, 94, .12);
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   color: #0f2c5e;
   animation: pvBarIn .6s cubic-bezier(.2, .8, .2, 1) backwards
 }

@@ -30,8 +30,8 @@ body.ed-open .ed-scrim { opacity: 1; pointer-events: auto }
 
 .ed-sheet, .ed-toast {
   --ink: #0f2c5e; --ink2: #55637d; --ink3: #8b97aa;
-  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+  --display: "Newsreader", Georgia, serif;
+  font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif
 }
 .ed-sheet {
   position: fixed; z-index: 61; top: 1.8vh; right: 1.4vw; bottom: 1.8vh; width: min(33em, 94vw);

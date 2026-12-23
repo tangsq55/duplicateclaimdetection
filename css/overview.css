@@ -7,10 +7,10 @@
   --scene: #e8edf4;
   --ink: #0f2c5e;
   --ink2: #55637d;
-  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --display: "Newsreader", Georgia, serif;
   background: var(--scene);
   color: var(--ink);
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   justify-content: flex-start
 }
 

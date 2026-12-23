@@ -581,7 +581,7 @@
   reset();
   if (sec.classList.contains('on')) { wasOn = true; shown().forEach((c, k) => intro(c, k)); }
   addEventListener('resize', () => { movePill(); hideTip(); pdTip.classList.remove('show'); fit(); if (cur) place(cardOf(cur), true); });
-  if (document.fonts) document.fonts.ready.then(movePill);
+  if (document.fonts) document.fonts.ready.then(() => { movePill(); fit(); });   // the card sizes, measured in the dashboard's font
 
   // keys while a project is open: ← → step, Esc goes back (app.js asks this first)
   window.phasesKey = e => {

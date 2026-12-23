@@ -1,3 +1,6 @@
+/* The dashboard's two fonts, kept in fonts/ (see fonts/README.txt): Instrument Sans for text, Newsreader for titles and numbers */
+@font-face { font-family: "Instrument Sans"; src: url("../fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap }
+@font-face { font-family: "Newsreader"; src: url("../fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-display: swap }
 /* Page frame, colours, type and the small tags used on every page. */
 
 :root {
@@ -26,7 +29,7 @@
   --blue-soft: #e8effa;
   --blue-ink: #19499d;
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --sans: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "Cascadia Mono", Consolas, Menlo, monospace;
   /* one size knob: everything is in em, so slides scale with the screen */
   --fs: clamp(13px, min(1.08vw, 1.9vh), 26px);
@@ -179,8 +182,8 @@ h2 em {
 body > .cv-bar {
   --ink: #0f2c5e;
   --ink2: #55637d;
-  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif
+  --display: "Newsreader", Georgia, serif;
+  font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif
 }
 
 /* every scrollbar on the dashboard: a slim rounded thumb in the pages' blue-grey, no track and no arrows;

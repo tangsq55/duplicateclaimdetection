@@ -5,7 +5,7 @@
   --scene: #e8edf4;
   --ink: #0f2c5e;
   --ink2: #55637d;
-  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --display: "Newsreader", Georgia, serif;
   background: #eef2f8;   /* with the same blue and orange aurora as the Overview (.ov-aur in overview.css) */
   color: var(--ink);
   padding: calc(var(--bar-end) + 2vh) 5vw 4vh;
