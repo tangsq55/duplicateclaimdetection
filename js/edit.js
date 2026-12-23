@@ -74,12 +74,21 @@
     return `<div class="ed-f w ed-warn"><p>${L.length} of its task${L.length === 1 ? ' does' : 's do'} not fit ${cur ? 'its phase now' : 'a shipped project'}: ${L.slice(0, 3).map(t => '“' + a(t.t) + '”').join(', ')}${L.length > 3 ? ' and ' + (L.length - 3) + ' more' : ''}.</p>
       <div>${cur ? `<button type="button" data-act="fit-move">Move ${L.length === 1 ? 'it' : 'them'} to ${a(cur)}</button>` : ''}${nOpen ? `<button type="button" data-act="fit-done">Mark ${nOpen === 1 ? 'it' : 'them'} completed</button>` : ''}</div></div>`;
   }
+  // the phases as a stepper: done ones blue with a tick, the current one ringed in the status colour, the rest hollow.
+  // After a click the blue line runs from the phase it was on to the new one.
+  const stepFrom = new Map();
+  function stepsHTML(p) {
+    const p0 = stepFrom.has(p._k) ? stepFrom.get(p._k) : p.done; stepFrom.delete(p._k);
+    const c = p.done >= N ? '#3f6f7d' : ST[p.status][1];
+    const step = (i, short, name) => `<button type="button" data-done="${i}" class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}"${i === p.done ? ' aria-current="step"' : ''} title="${a(name)}"><i></i><span>${a(short)}</span></button>`;
+    return `<div class="ed-steps${p0 !== p.done ? ' run' : ''}" style="--c:${c};--p:${p.done / N};--p0:${p0 / N}">${PHASES.map((ph, i) => step(i, ph.short, ph.name)).join('')}${step(N, 'Shipped', 'Shipped')}</div>`;
+  }
   function projForm(p) {
     const shipped = p.done >= N;
     return `<div class="ed-form">
       ${txt('Project no.', 'id', p.id)}${txt('Customer', 'cust', p.cust)}
       ${txt('Project manager', 'pm', p.pm, { list: 'edPeople', w: 1 })}
-      <div class="ed-f w"><span>Current phase</span><div class="ed-steps">${PHASES.map((ph, i) => `<button type="button" data-done="${i}" class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}" style="--c:${shipped ? '#3f6f7d' : ST[p.status][1]}" title="${a(ph.name)}">${a(ph.short)}</button>`).join('')}<button type="button" data-done="${N}" class="ship${shipped ? ' c' : ''}">Shipped</button></div></div>
+      <div class="ed-f w"><span>Current phase</span>${stepsHTML(p)}</div>
       ${leftHTML(p)}
       <label class="ed-f w${shipped ? ' off' : ''}"><span>Progress in ${a(shipped ? 'the phase' : PHASES[p.done].name)} <output>${p.pct}%</output></span><input type="range" min="0" max="100" step="1" data-f="pct" value="${p.pct}"${shipped ? ' disabled' : ''}></label>
       <div class="ed-f w${shipped ? ' off' : ''}"><span>Status <em>follows the slip: 1–7 days late is At risk, over 7 is Delayed</em></span><div class="ed-seg ed-ro">${Object.entries(ST).map(([k, [t, c]]) => `<button type="button" data-status="${k}" style="--c:${c}" aria-pressed="${p.status === k}" disabled><i></i>${t}</button>`).join('')}</div></div>
@@ -329,7 +338,7 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
       else redrawRow(x._k, true);
       return;
     }
-    const st = t.closest('[data-done]'); if (st) { x.done = +st.dataset.done; if (x.done >= N) x.pct = 0; touch(); redrawRow(x._k, true); return; }
+    const st = t.closest('[data-done]'); if (st) { stepFrom.set(x._k, x.done); x.done = +st.dataset.done; if (x.done >= N) x.pct = 0; touch(); redrawRow(x._k, true); return; }
     const sb = t.closest('[data-status]'); if (sb && !sb.disabled) { x.status = sb.dataset.status; touch(); redrawRow(x._k, true); return; }
   });
   body.addEventListener('input', e => {
@@ -362,7 +371,7 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
     if (x.slip === '') return;
     x.status = statusOf(x.slip);
     row.querySelectorAll('[data-status]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === x.status)));
-    if (x.done < N) row.querySelectorAll('.ed-steps [data-done]:not(.ship)').forEach(b => b.style.setProperty('--c', ST[x.status][1]));
+    const sp = row.querySelector('.ed-steps'); if (sp && x.done < N) sp.style.setProperty('--c', ST[x.status][1]);
   }
   body.addEventListener('change', e => {
     const el = e.target, row = el.closest('.ed-row'); if (!row || tab !== 'tasks') return;
