@@ -22,7 +22,7 @@
   const dueIn = s => { const [y, m, d] = String(s).split('-').map(Number); return Math.round((new Date(y, m - 1, d) - T0) / DAY); };
   const TEAMC = Object.fromEntries(TEAMS.map(t => [t.k, t.c]));
   const ini = s => s.split(' ').map(w => w[0]).join('').slice(0, 2);
-  const tasksOf = p => TASKS.map((r, i) => ({ i, team: r[0], pic: r[1], area: r[3], pid: r[4], phase: r[5], due: r[6], d: dueIn(r[6]), h: !!r[7], ok: !!r[8], t: r[9] }))
+  const tasksOf = p => TASKS.map((r, i) => ({ i, team: r[0], pic: r[1], area: r[2], pid: r[3], phase: r[4], due: r[5], d: dueIn(r[5]), h: !!r[6], ok: !!r[7], t: r[8] }))
     .filter(t => t.pid === p.id).sort((a, b) => a.ok - b.ok || a.d - b.d);
   const ease = u => 1 - Math.pow(1 - u, 3);
   const now0 = new Date(), TODAY = new Date(Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()));
@@ -220,7 +220,7 @@
   const ROLE = { R: 'Responsible, does the work', A: 'Accountable, signs it off', AR: 'Accountable and responsible', C: 'Consulted', I: 'Informed' };
   function peopleOf(p, t) {
     if (t.k === 'PMO') return [p.pm];
-    const s = new Set(TASKS.filter(r => r[4] === p.id && r[0] === t.k).map(r => r[1]));
+    const s = new Set(TASKS.filter(r => r[3] === p.id && r[0] === t.k).map(r => r[1]));
     if (!s.size) { const f = TASKS.find(r => r[0] === t.k); if (f) s.add(f[1]); }
     return [...s];
   }

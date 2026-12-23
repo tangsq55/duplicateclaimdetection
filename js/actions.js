@@ -14,7 +14,7 @@
   // a task's due date as days from today (negative: in the past)
   const n0 = new Date(), T0 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
   const daysTo = s => { const [y, m, d] = String(s).split('-').map(Number); return Math.round((new Date(y, m - 1, d) - T0) / 864e5); };
-  const T = TASKS.map(([team, pic, disc, area, pid, phase, due, h, ok, t], i) => ({ i, team, pic, disc, area, pid, phase, due, d: daysTo(due), h: !!h, c: crit(pid), ok: !!ok, t }));
+  const T = TASKS.map(([team, pic, area, pid, phase, due, h, ok, t], i) => ({ i, team, pic, area, pid, phase, due, d: daysTo(due), h: !!h, c: crit(pid), ok: !!ok, t }));
 
   /* ---- dates: d is days from today ---- */
   const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -30,12 +30,14 @@
   const over = t => !t.ok && t.d < 0, inWeek = t => !t.ok && t.d >= 0 && t.d <= 6;
   const pool = () => T.filter(t => (team === 'all' || t.team === team) && (!area || t.area === area));
   const ini = s => s.split(' ').map(w => w[0]).join('').slice(0, 2);
+  // under a person's name: their work area, or how many when they have more than one
+  const areaTxt = G => { const a = [...new Set(G.map(t => t.area))]; return a.length === 1 ? a[0] : a.length + ' work areas'; };
   // with every team showing, a row is a team; with one team, a row is a person
   function groups() {
     const L = pool(), key = team === 'all' ? 'team' : 'pic', names = [...new Set(L.map(t => t[key]))];
     return names.map(n => {
       const G = L.filter(t => t[key] === n), ppl = new Set(G.map(t => t.pic)).size;
-      return { n, sub: team === 'all' ? `${ppl} ${ppl === 1 ? 'person' : 'people'}` : G[0].disc, c: TC[G[0].team], L: G,
+      return { n, sub: team === 'all' ? `${ppl} ${ppl === 1 ? 'person' : 'people'}` : areaTxt(G), c: TC[G[0].team], L: G,
         done: G.filter(t => t.ok).length, open: G.filter(t => !t.ok && !over(t)).length, over: G.filter(over).length };
     });
   }

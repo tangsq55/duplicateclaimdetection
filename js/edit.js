@@ -24,7 +24,7 @@
   function load() {
     W = {
       pipeline: clone(PIPELINE).map(p => ({ ...p, _k: uid(), _id0: p.id })),
-      tasks: TASKS.map(r => ({ _k: uid(), team: r[0], pic: r[1], disc: r[2], area: r[3], pid: r[4], phase: r[5], due: r[6], h: !!r[7], ok: !!r[8], t: r[9] })),
+      tasks: TASKS.map(r => ({ _k: uid(), team: r[0], pic: r[1], area: r[2], pid: r[3], phase: r[4], due: r[5], h: !!r[6], ok: !!r[7], t: r[8] })),
     };
     dirty = false;
   }
@@ -109,8 +109,8 @@
     const tm = TEAM[t.team] || TEAMS[0];
     return `<div class="ed-form">
       ${txt('Task', 't', t.t, { w: 1 })}
-      ${sel('Team', 'team', t.team, TEAMS.map(x => x.k))}${txt('Person in charge', 'pic', t.pic, { list: 'edPeople' })}
-      ${sel('Work area', 'area', t.area, tm.areas.includes(t.area) ? tm.areas : [t.area, ...tm.areas])}${txt('Discipline', 'disc', t.disc, { list: 'edDisc' })}
+      ${sel('Team', 'team', t.team, TEAMS.map(x => x.k))}${sel('Work area', 'area', t.area, tm.areas.includes(t.area) ? tm.areas : [t.area, ...tm.areas])}
+      ${txt('Person in charge', 'pic', t.pic, { list: 'edPeople', w: 1 })}
       ${sel('Project', 'pid', pidNow(t), pids(t))}${sel('Phase', 'phase', t.phase, PHASES.map(p => p.name))}
       ${date('Due date', 'due', t.due)}<div class="ed-f ed-when"><span>&nbsp;</span><p>${whenTxt(t.due)}</p></div>
       <div class="ed-f w ed-sws">${sw('High priority', 'h', t.h)}${sw('Completed', 'ok', t.ok)}<p class="ed-crit">${critTxt(t)}</p></div>
@@ -135,8 +135,7 @@
   /* ---------------- drawing ---------------- */
   function datalists() {
     const people = [...new Set([...W.tasks.map(t => t.pic), ...W.pipeline.map(p => p.pm)])].filter(Boolean).sort();
-    const discs = [...new Set(W.tasks.map(t => t.disc))].filter(Boolean).sort();
-    return `<datalist id="edPeople">${people.map(p => `<option value="${a(p)}">`).join('')}</datalist><datalist id="edDisc">${discs.map(p => `<option value="${a(p)}">`).join('')}</datalist>`;
+    return `<datalist id="edPeople">${people.map(p => `<option value="${a(p)}">`).join('')}</datalist>`;
   }
   function render(keepScroll) {
     const y = body.scrollTop;
@@ -219,7 +218,7 @@
     const ren = Object.fromEntries(W.pipeline.filter(p => p._id0 && p._id0 !== p.id.trim()).map(p => [p._id0, p.id.trim()]));
     return {
       pipeline: W.pipeline.map(({ _k, _id0, _new, ...p }) => ({ ...p, id: p.id.trim(), cust: p.cust.trim(), pm: p.pm.trim(), pct: +p.pct || 0, slip: +p.slip || 0 })),
-      tasks: W.tasks.map(t => [t.team, t.pic.trim(), t.disc, t.area, ren[t.pid] || t.pid, t.phase, t.due, t.h ? 1 : 0, t.ok ? 1 : 0, t.t.trim()]),
+      tasks: W.tasks.map(t => [t.team, t.pic.trim(), t.area, ren[t.pid] || t.pid, t.phase, t.due, t.h ? 1 : 0, t.ok ? 1 : 0, t.t.trim()]),
     };
   }
   // written the way data.js is: one line per project (its phase dates below it) and one per task
@@ -305,7 +304,7 @@ ${tasks.map(r => '  ' + lit(r) + ',').join('\n')}
     if (act === 'add-t') {
       const tm = TEAM[teamF] || TEAMS[0];
       const pid = (W.pipeline.find(p => p.done < N) || W.pipeline[0] || {}).id || '';
-      const x = { _k: uid(), team: tm.k, pic: '', disc: '', area: tm.areas[0], pid, phase: phaseOf(pid) || PHASES[0].name, due: iso(addDays(TODAY, 2)), h: false, ok: false, t: '' };
+      const x = { _k: uid(), team: tm.k, pic: '', area: tm.areas[0], pid, phase: phaseOf(pid) || PHASES[0].name, due: iso(addDays(TODAY, 2)), h: false, ok: false, t: '' };
       W.tasks.unshift(x); open = x._k; touch(); render(); body.scrollTop = 0; setTimeout(() => body.querySelector('[data-f="t"]')?.focus(), 80); return;
     }
     if (act === 'del') {

@@ -34,7 +34,7 @@ const RULES = {
   });
   const TEAM = Object.fromEntries(TEAMS.map(t => [t.k, t]));
   TASKS.forEach((r, i) => {
-    const [team, pic, , area, pid, phase, due, , ok, text] = r, w = `TASKS row ${i + 1} (${text || 'no text'})`;
+    const [team, pic, area, pid, phase, due, , ok, text] = r, w = `TASKS row ${i + 1} (${text || 'no text'})`;
     if (r.length !== 10) { bad(w, `Has ${r.length} items; a task has 10.`); return; }
     if (!TEAM[team]) bad(w, `No team called ${team}.`);
     else if (!TEAM[team].areas.includes(area)) bad(w, `${team} has no work area called ${area}.`);
