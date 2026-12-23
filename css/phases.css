@@ -323,3 +323,44 @@ body.presenting .slide.phases { padding-top: 4.5vh }
   .dial .seg, .dial .lbl, .dial .ctr > *, .dc .cap > *, .pd > *, .pd-info > div, .pr li, .dr-i, .ga * { opacity: 1 !important; animation: none !important }
   .slide.phases *, .slide.phases *::before { transition: none !important }
 }
+
+/* ---------- the phase picked on page 1: one more filter, until another is chosen ---------- */
+.ph-filters .ph-tmp { --c: color-mix(in srgb, var(--pc) 70%, #10264f); --t: color-mix(in srgb, var(--pc) 18%, #fff); animation: phChip .45s cubic-bezier(.3, 1.3, .5, 1) }
+.ph-filters .ph-tmp .d { background: var(--pc) }
+.ph-filters .ph-tmp .x { font-size: .8em; opacity: .55; margin-left: -.1em }
+.ph-filters .ph-tmp:hover .x { opacity: 1 }
+@keyframes phChip { from { opacity: 0; transform: scale(.85) } }
+
+/* ---------- details, Tasks tab: the project's tasks; one picked opens on Team actions ---------- */
+.pd-tabs .pd-n { margin-left: .4em; padding: 0 .45em; border-radius: 999px; background: #dfe7f3; color: #19499d; font-size: .82em; font-weight: 700; font-variant-numeric: tabular-nums }
+.pd-tasks { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: .95em 1.1em .8em }
+.tk-top { display: flex; align-items: center; gap: 1em; padding: 0 .2em .8em }
+.tk-bar { flex: 0 0 9em; display: flex; gap: 2px; height: .55em }
+.tk-bar i { flex: var(--n) 1 0; min-width: 0; border-radius: 999px; background: var(--c) }
+.tk-bar i[style*="--n:0;"] { display: none }
+.tk-top p { flex: 1; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25em; color: var(--ink2); font-size: .86em }
+.tk-top p b { color: var(--ink); font-variant-numeric: tabular-nums }
+.tk-top p b.r { color: #c8383c }
+.tk-top p span { margin-left: auto; color: var(--ink3); font-size: .95em }
+.tk-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .35em; padding: .1em .2em .2em; scrollbar-width: thin }
+.tk { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 10.5em; align-items: center; gap: .9em; padding: .6em .8em; border-radius: .8em; background: #f7f9fc; box-shadow: inset 3px 0 0 var(--tc); opacity: 0; animation: tkIn .45s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--k) * 35ms + 80ms); transition: background-color .2s, transform .2s }
+.tk:hover { background: #eef3fa; transform: translateX(3px) }
+.tk:focus-visible { outline: 2px solid #19499d; outline-offset: 2px }
+.tk.ok { background: none; box-shadow: inset 3px 0 0 #dfe5ee }
+.tk.ok .tk-t b { color: var(--ink3); font-weight: 500 }
+.tk.od { background: #fdf3f3 }
+.tk.od:hover { background: #fbe9e9 }
+@keyframes tkIn { from { opacity: 0; transform: translateY(.5em) } to { opacity: 1; transform: none } }
+.tk-fl { justify-self: start; padding: .15em .6em; border-radius: 999px; font-size: .76em; font-weight: 650; white-space: nowrap; color: var(--ink2); background: #eaeff6; font-variant-numeric: tabular-nums }
+.tk-fl.od { color: #b42f33; background: #fadcdc }
+.tk-fl.now { color: #8a5400; background: #fcecc8 }
+.tk-fl.ok { color: #1f7a45; background: #ddf1e5 }
+.tk-t { min-width: 0; display: flex; flex-direction: column; gap: .1em }
+.tk-t b { font-weight: 600; font-size: .95em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tk-t small { color: var(--ink3); font-size: .78em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tk-t em { font-style: normal; font-weight: 650; color: #b26c00 }
+.tk-who { display: flex; align-items: center; gap: .5em; min-width: 0; font-size: .86em; color: var(--ink) }
+.tk-who > i { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--tc); color: #fff; font: 700 .82em var(--display); font-style: normal; letter-spacing: -.04em }
+.tk-who > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2 }
+.tk-who small { color: var(--ink3); font-size: .85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@media (prefers-reduced-motion: reduce) { .tk { opacity: 1; animation: none } .ph-filters .ph-tmp { animation: none } }

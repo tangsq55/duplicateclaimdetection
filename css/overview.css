@@ -528,6 +528,7 @@ body.presenting .slide.cover {
 
 .ov-it {
   all: unset;
+  cursor: pointer;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: .8em minmax(0, 1fr) auto;

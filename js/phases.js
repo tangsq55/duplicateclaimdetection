@@ -1,5 +1,6 @@
 /* Page 2, Projects by phase: a dial per project; click one and it steps aside and grows while its details build up beside it.
-   Data: PHASES and PIPELINE in data.js. Uses $, esc and RM from shared.js. */
+   Data: PHASES, PIPELINE and (for the Tasks tab) TASKS in data.js. Uses $, esc and RM from shared.js.
+   Other pages come here through phasesShowPhase (page 1: the projects in a phase) and phasesOpen (page 3: one project). */
 (function () {
   const sec = $('.slide.phases'); if (!sec) return;
   const stage = $('#phStage'), filters = $('#phFilters'), pill = $('#phPill'), empty = $('#phEmpty');
@@ -16,6 +17,13 @@
   const ST = { ontrack: 'On track', risk: 'At risk', delayed: 'Delayed', shipped: 'Shipped' };
   const EMPTY = { active: 'No active projects.', ontrack: 'No projects on track right now.', risk: 'No projects at risk right now.', delayed: 'No delayed projects right now.', shipped: 'No shipped projects yet.' };
   const byId = Object.fromEntries(PIPELINE.map(p => [p.id, p]));
+  // a project's tasks (page 3), open ones first by due date, then the completed ones
+  const n0 = new Date(), T0 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
+  const dueIn = s => { const [y, m, d] = String(s).split('-').map(Number); return Math.round((new Date(y, m - 1, d) - T0) / DAY); };
+  const TEAMC = Object.fromEntries(TEAMS.map(t => [t.k, t.c]));
+  const ini = s => s.split(' ').map(w => w[0]).join('').slice(0, 2);
+  const tasksOf = p => TASKS.map((r, i) => ({ i, team: r[0], pic: r[1], area: r[3], pid: r[4], phase: r[5], due: r[6], d: dueIn(r[6]), h: !!r[7], ok: !!r[8], t: r[9] }))
+    .filter(t => t.pid === p.id).sort((a, b) => a.ok - b.ok || a.d - b.d);
   const ease = u => 1 - Math.pow(1 - u, 3);
   const now0 = new Date(), TODAY = new Date(Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()));
 
@@ -229,18 +237,32 @@
         <thead><tr><th>Activity</th>${TEAMS.map((t, i) => `<th style="--tc:${t.c}" title="${esc(t.label || t.k)}"><i></i>${esc(short(t))}<small>${esc(ppl[i].join(', '))}</small></th>`).join('')}</tr></thead>
         <tbody>${rows}</tbody></table></div>`;
   }
+  // Tasks tab: how the project's tasks stand, and each one; picking one opens it on Team actions (page 3)
+  function tasksHTML(p) {
+    const L = tasksOf(p); if (!L.length) return '<p class="pd-na">No tasks for this project yet.</p>';
+    const over = L.filter(t => !t.ok && t.d < 0).length, done = L.filter(t => t.ok).length, open = L.length - done - over;
+    const flag = t => t.ok ? '<span class="tk-fl ok">Done</span>' : t.d < 0 ? `<span class="tk-fl od">${-t.d}d overdue</span>`
+      : t.d === 0 ? '<span class="tk-fl now">Today</span>' : t.d <= 6 ? `<span class="tk-fl now">In ${t.d}d</span>` : `<span class="tk-fl">${fmt(day(t.due)).slice(0, 6)}</span>`;
+    return `<div class="tk-top"><div class="tk-bar" aria-hidden="true"><i style="--n:${done};--c:#2a9d5c"></i><i style="--n:${open};--c:#3b6fd0"></i><i style="--n:${over};--c:#d9413f"></i></div>
+        <p><b>${done}</b> completed · <b>${open}</b> open · <b class="${over ? 'r' : ''}">${over}</b> overdue<span>Pick a task to open it in Team actions.</span></p></div>
+      <div class="tk-list">${L.map((t, k) => `<button class="tk${t.ok ? ' ok' : t.d < 0 ? ' od' : ''}" data-ti="${t.i}" style="--k:${k};--tc:${TEAMC[t.team] || '#8b97aa'}">${flag(t)}
+        <span class="tk-t"><b>${esc(t.t)}</b><small>${esc(t.phase)} · ${esc(t.area)}${t.h && !t.ok ? ' · <em>High</em>' : ''}</small></span>
+        <span class="tk-who"><i aria-hidden="true">${esc(ini(t.pic))}</i><span>${esc(t.pic)}<small>${esc(t.team)}</small></span></span></button>`).join('')}</div>`;
+  }
   const PHC = ['#5470c6', '#9fc63b', '#4c5175', '#fc8452', '#17a2d8', '#f2c230', '#ee6688'];   // the Overview's phase colours
   let tab = 'phases';   // the tab stays as it is from project to project
   function bodyHTML(p) {
+    if (tab === 'tasks') return `<section class="pd-card pd-tasks">${tasksHTML(p)}</section>`;
     return tab === 'raci' ? `<section class="pd-card pd-raci">${raciHTML(p)}</section>`
       : `<div class="pd-row2"><section class="pd-card"><h3>Phase timeline</h3>${phasesHTML(p)}</section>
         <section class="pd-card"><h3>Design progress</h3>${discHTML(p)}</section></div>`;
   }
 
+  const nOpen = p => tasksOf(p).filter(t => !t.ok).length;
   function pdHTML(p) {
     const L = shown().map(c => c.dataset.id), k = L.indexOf(p.id);
     return `<div class="pd-top" style="--k:0"><h2 class="pd-title">${esc(p.id)}${p.name ? ` · ${esc(p.name)}` : ''}</h2>
-        <div class="pd-tabs" role="group" aria-label="Show"><button data-tab="phases" aria-pressed="${tab === 'phases'}">Phases &amp; design</button><button data-tab="raci" aria-pressed="${tab === 'raci'}">RACI</button></div>
+        <div class="pd-tabs" role="group" aria-label="Show"><button data-tab="phases" aria-pressed="${tab === 'phases'}">Phases &amp; design</button><button data-tab="tasks" aria-pressed="${tab === 'tasks'}">Tasks${nOpen(p) ? `<span class="pd-n">${nOpen(p)}</span>` : ''}</button><button data-tab="raci" aria-pressed="${tab === 'raci'}">RACI</button></div>
         <div class="pd-nav">${L.length > 1 ? `<button data-act="prev" aria-label="Previous project">‹</button><span>${k + 1} / ${L.length}</span><button data-act="next" aria-label="Next project">›</button>` : ''}</div></div>
       <section class="pd-card pd-info" style="--k:1" aria-label="Customer and machine">${infoHTML(p)}</section>
       <div class="pd-body" style="--k:2">${bodyHTML(p)}</div>`;
@@ -354,6 +376,8 @@
   back.addEventListener('click', () => closeDetail());
   pd.addEventListener('click', e => {
     const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+    const tk = e.target.closest('[data-ti]');
+    if (tk && window.actsOpenTask) { window.actsOpenTask(+tk.dataset.ti, [...pd.querySelectorAll('[data-ti]')].map(x => +x.dataset.ti), cur + ' tasks'); go(2); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'close') closeDetail(); else stepDetail(b.dataset.act === 'next' ? 1 : -1);
   });
@@ -393,18 +417,28 @@
 
   /* ---------------- filters: dials not in the list spin away, the rest glide to the centre ---------------- */
   let filter = 'active', fT = 0;
-  const match = (p, f) => f === 'active' ? !shipped(p) : statusOf(p) === f;
-  const fBtns = [...filters.querySelectorAll('button')];
+  // f: active, a status, shipped, or ph:i (the active projects in phase i, from page 1)
+  const match = (p, f) => f.startsWith('ph:') ? !shipped(p) && p.done === +f.slice(3) : f === 'active' ? !shipped(p) : statusOf(p) === f;
+  const fBtns = () => [...filters.querySelectorAll('button')];
+  const emptyTxt = f => f.startsWith('ph:') ? `No active projects in ${PHASES[+f.slice(3)].name} right now.` : EMPTY[f];
   function movePill() {
-    const b = fBtns.find(x => x.dataset.f === filter); if (!b || !b.offsetWidth) return;
+    const b = fBtns().find(x => x.dataset.f === filter); if (!b || !b.offsetWidth) return;
     pill.style.transform = `translateX(${b.offsetLeft}px)`; pill.style.width = b.offsetWidth + 'px';
     pill.style.setProperty('--t', getComputedStyle(b).getPropertyValue('--t'));   // the pill takes the chosen filter's tint
   }
-  fBtns.forEach(b => { b.querySelector('.n').textContent = PIPELINE.filter(p => match(p, b.dataset.f)).length; });
-  function showEmpty(L) { empty.hidden = L.length > 0; empty.innerHTML = L.length ? '' : `<div><b>${EMPTY[filter]}</b>Choose another filter to see the rest.</div>`; }
+  fBtns().forEach(b => { b.querySelector('.n').textContent = PIPELINE.filter(p => match(p, b.dataset.f)).length; });
+  function showEmpty(L) { empty.hidden = L.length > 0; empty.innerHTML = L.length ? '' : `<div><b>${emptyTxt(filter)}</b>Choose another filter to see the rest.</div>`; }
+  // the phase picked on page 1, as one more filter at the end of the track until another is chosen
+  function dropChip() { filters.querySelectorAll('.ph-tmp, .ph-tmp-sep').forEach(x => x.remove()); }
+  function setChip(i) {
+    dropChip();
+    const n = PIPELINE.filter(p => match(p, 'ph:' + i)).length;
+    filters.insertAdjacentHTML('beforeend', `<i class="ph-sep ph-tmp-sep" aria-hidden="true"></i><button data-f="ph:${i}" class="ph-tmp" aria-pressed="false" style="--pc:${PHC[i]}" title="Projects in ${esc(PHASES[i].name)} now; click again to show all"><i class="d"></i>In ${esc(PHASES[i].name)}<span class="n">${n}</span><span class="x" aria-hidden="true">✕</span></button>`);
+  }
   function setFilter(f) {
-    if (!EMPTY[f] || f === filter) return;
-    filter = f; fBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f))); movePill();
+    if (!(EMPTY[f] || f.startsWith('ph:')) || f === filter) return;
+    if (!f.startsWith('ph:')) setTimeout(dropChip, RM ? 0 : 200);
+    filter = f; fBtns().forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f))); movePill();
     closeDetail(true); hideTip(); clearTimeout(fT);
     const L = PIPELINE.filter(p => match(p, f)), want = new Set(L.map(p => p.id)); showEmpty(L);
     const leaving = cards.filter(c => !c.hidden && !want.has(c.dataset.id)), coming = cards.filter(c => c.hidden && want.has(c.dataset.id));
@@ -430,7 +464,7 @@
     }, out + leaving.length * 50);
     if (!leaving.length && !coming.length) shown().forEach((c, k) => intro(c, k * .5));   // same list: replay as feedback
   }
-  filters.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.dataset.f); });
+  filters.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.classList.contains('ph-tmp') && b.dataset.f === filter ? 'active' : b.dataset.f); });
 
   /* ---------------- every visit: the dials sweep in; leaving resets the page ---------------- */
   // size the dials to the space: at most five in a row, as big as the rows allow
@@ -447,18 +481,32 @@
     wrap.style.setProperty('--dw', w + 'px'); wrap.style.setProperty('--gx', g + 'px');
     wrap.style.setProperty('--rw', Math.ceil(cols * w + (cols - 1) * g + 2) + 'px');   // the row holds cols dials
   }
-  function reset() {
+  // a list at once, no motion: on leaving the page, and before arriving from another page
+  function showNow(f) {
     clearTimeout(fT); closeDetail(true); hideTip();
-    filter = 'active'; fBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === 'active'))); movePill();
-    cards.forEach(c => { c.hidden = !match(byId[c.dataset.id], 'active'); c.getAnimations().forEach(a => a.cancel()); small(c, true); hush(c); });
-    showEmpty(PIPELINE.filter(p => match(p, 'active')));
+    if (!f.startsWith('ph:')) dropChip();
+    filter = f; fBtns().forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f))); movePill();
+    cards.forEach(c => { c.hidden = !match(byId[c.dataset.id], f); c.getAnimations().forEach(a => a.cancel()); small(c, true); hush(c); });
+    showEmpty(PIPELINE.filter(p => match(p, f)));
     fit();
   }
+  const reset = () => showNow('active');
+  // from another page: the list is set while this page is still on its way, and a project opens once it has landed
+  let pendingOpen = null;
+  window.phasesShowPhase = i => { setChip(i); showNow('ph:' + i); };
+  window.phasesOpen = id => {
+    const p = byId[id]; if (!p) return;
+    showNow(shipped(p) ? 'shipped' : 'active'); pendingOpen = id;
+  };
   let wasOn = false;
   new MutationObserver(() => {
     const on = sec.classList.contains('on');
-    if (on && !wasOn) (window.whenSettled || (f => f()))(() => { if (sec.classList.contains('on')) shown().forEach((c, k) => intro(c, k)); });   // once the page has landed
-    if (!on && wasOn) reset();
+    if (on && !wasOn) (window.whenSettled || (f => f()))(() => {   // once the page has landed
+      if (!sec.classList.contains('on')) return;
+      shown().forEach((c, k) => intro(c, k));
+      if (pendingOpen) { const c = cardOf(pendingOpen); pendingOpen = null; if (c) openDetail(c); }
+    });
+    if (!on && wasOn) { reset(); pendingOpen = null; }
     wasOn = on;
   }).observe(sec, { attributes: true, attributeFilter: ['class'] });
   reset();

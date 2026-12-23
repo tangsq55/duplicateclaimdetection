@@ -41,7 +41,7 @@
   const stack = ph => `<span class="ov-stk">${STATES.map(s => ph[s] ? `<i style="--f:${ph[s]};--c:${SC[s]}"></i>` : '').join('')}</span>`;
   // one key for the colours of every bar, at the top
   const KEY = [['done', 'Done'], ['ontrack', 'On track'], ['risk', 'At risk'], ['delayed', 'Delayed'], ['todo', 'Not started']];
-  side.innerHTML = `<header><h2>Phases</h2><ul class="ov-key">${KEY.map(([k, t]) => `<li style="--c:${SC[k]}">${t}</li>`).join('')}</ul></header>` + PH.map((ph, i) => `<button class="ov-it" data-i="${i}" style="--c:${PC[i]}" title="${esc(ph.name)}: ${brief(ph)}"><i></i>
+  side.innerHTML = `<header><h2>Phases</h2><ul class="ov-key">${KEY.map(([k, t]) => `<li style="--c:${SC[k]}">${t}</li>`).join('')}</ul></header>` + PH.map((ph, i) => `<button class="ov-it" data-i="${i}" style="--c:${PC[i]}" title="${esc(ph.name)}: ${brief(ph)}. Click to see the projects in it now."><i></i>
     <span><b>${esc(ph.name)}</b><small>${brief(ph)}</small>${stack(ph)}</span><em>${ph.done}<small>/${T}</small></em></button>`).join('');
 
   /* ---- numbers count up ---- */
@@ -143,6 +143,10 @@
   side.addEventListener('mouseleave', () => focus(null));
   side.addEventListener('focusin', e => { const b = e.target.closest('.ov-it'); if (b) focus(+b.dataset.i); });
   side.addEventListener('focusout', () => focus(null));
+  // click a phase (a petal or its row): page 2 with the projects in that phase now
+  const toPhase = i => { if (!window.phasesShowPhase) return; window.phasesShowPhase(i); go(1); };
+  rose.addEventListener('click', e => { const p = e.target.closest('.ov-pet'); if (p) toPhase(+p.dataset.i); });
+  side.addEventListener('click', e => { const b = e.target.closest('.ov-it'); if (b) toPhase(+b.dataset.i); });
 
   build();
   addEventListener('resize', () => build());

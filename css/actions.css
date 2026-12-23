@@ -249,3 +249,11 @@ body.presenting .slide.acts { padding-top: 4.5vh }
 .ta-dt-nav button { width: 2.3em; height: 2.3em; border: 0; border-radius: 50%; background: #eef2f7; cursor: pointer; font-size: 1.05em; transition: background .2s, transform .15s }
 .ta-dt-nav button:hover { background: #e2e8f1 }
 .ta-dt-nav button:active { transform: scale(.92) }
+
+/* a task's details: open its project on Projects by phase (page 2) */
+.ta-dt-go { margin-left: auto; display: inline-flex; align-items: center; gap: .25em; border: 0; cursor: pointer; padding: .38em .55em .38em .9em; border-radius: 999px; font: inherit; font-size: .82em; font-weight: 600; color: #19499d; background: #e8eff9; transition: background-color .2s, transform .15s }
+.ta-dt-go svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s }
+.ta-dt-go:hover { background: #dbe6f6 }
+.ta-dt-go:hover svg { transform: translateX(2px) }
+.ta-dt-go:active { transform: scale(.96) }
+.ta-dt-go:focus-visible { outline: 2px solid #19499d; outline-offset: 2px }
