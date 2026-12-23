@@ -1,4 +1,4 @@
-/* Page turns, keys, Present mode and the project drawer. Load last. */
+/* Page turns, keys and Present mode. Load last. */
 
 /* ============ slide navigation ============ */
 let cur = 0;
@@ -64,7 +64,7 @@ function turnTo(y) {
   turn.raf = requestAnimationFrame(step);
 }
 const nearest = () => { let b = 0; offs.forEach((o, i) => { if (Math.abs(o - scrollY) < Math.abs(offs[b] - scrollY)) b = i; }); return b; };
-// a wheel over something that scrolls by itself (a long card, the drawer) scrolls that instead
+// a wheel over something that scrolls by itself (a long card, a panel) scrolls that instead
 function scrollsItself(el, dy) {
   for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
     if (el.scrollHeight > el.clientHeight + 1) {
@@ -75,7 +75,7 @@ function scrollsItself(el, dy) {
   return false;
 }
 addEventListener('wheel', e => {
-  if (!paged() || e.ctrlKey || $('#drawer').classList.contains('open') || scrollsItself(e.target, e.deltaY)) return;
+  if (!paged() || e.ctrlKey || scrollsItself(e.target, e.deltaY)) return;
   // over the scrollbar the browser scrolls by itself and won't let the page stop it; starting a turn
   // as well made the two fight, so the browser's scroll is left alone and finished by 'scrollend' below
   if (!e.cancelable) return;
@@ -242,7 +242,6 @@ pvSteps.addEventListener('click', e => { const b = e.target.closest('[data-step]
 window.presentMode = { start: presentStart, stop: presentStop, show: presentShow, steps: PSTEPS };
 document.addEventListener('keydown', e => {
   if (e.target.matches('input')) { if (e.key === ' ') return; }
-  if ($('#drawer').classList.contains('open')) { if (e.key === 'Escape') closeDrawer(); return; }
   if (presentKey(e)) { e.preventDefault(); return; }
   if (window.coverKey && window.coverKey(e)) { e.preventDefault(); return; }
   if (window.phasesKey && window.phasesKey(e)) { e.preventDefault(); return; }
@@ -253,53 +252,8 @@ document.addEventListener('keydown', e => {
   else if (prevKeys.includes(e.key)) { e.preventDefault(); go(cur - 1); }
   else if (e.key === 'Home') { e.preventDefault(); go(0); }
   else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
-  else if (e.key === 'Enter' && e.target.matches('[data-open]')) openDrawer(e.target.dataset.open);
 });
 // hide the controls while presenting; any mouse movement brings them back
 let idleT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2500); };
 document.addEventListener('mousemove', wake); wake();
 setTimeout(() => $('#hint').classList.add('gone'), 5000);
-
-/* ============ detail panel ============ */
-function openDrawer(pid) {
-  const p = byId[pid]; if (!p) return;
-  const acts = ACTIONS.map((a, i) => ({ ...a, i })).filter(a => a.pid === pid);
-  const dates = AGENDA.flatMap(g => g.items.map(e => ({ ...e, g: g.g }))).filter(e => e.pid === pid);
-  $('#dbody').innerHTML = `
-<span class="sdot" style="--c:${STAGES[p.stage].c};font-size:.85em;color:var(--text2)"><i></i>${STAGES[p.stage].name}</span>
-<h3>${esc(p.id)}</h3>
-<div style="color:var(--text2)">Customer <b style="color:var(--text)">${esc(p.cust)}</b>${p.sub ? ' · ' + esc(p.sub) : ''} · ${p.crit ? '<span class="tag t-crit">' + esc(p.status) + '</span>' : esc(p.status)}</div>
-<h4>Remarks</h4><p>${esc(p.remarks)}</p>
-<h4>Actions this week</h4>${acts.length ? `<ul>${acts.map(a => `<li><b>${a.owners.join(' + ')}:</b> ${esc(a.text)}${done[a.i] ? ' ✓' : ''}</li>`).join('')}</ul>` : '<p style="color:var(--text3)">None this week.</p>'}
-${dates.length ? `<h4>Dates</h4><ul>${dates.map(e => `<li><b>${e.when}</b> (${e.g}): ${esc(e.text)}</li>`).join('')}</ul>` : ''}`;
-  $('#drawer').classList.remove('wide'); $('#drawer').classList.add('open'); $('#backdrop').classList.add('open');
-  $('#drawer').setAttribute('aria-hidden', 'false'); $('#drawer').setAttribute('aria-label', 'Project detail');
-  $('#drawer').scrollTop = 0; $('#dx').focus();
-}
-// Every project of one stage, with remarks, this week's actions and dates
-function openStage(s) {
-  const L = P.filter(p => p.stage === s).sort((a, b) => (!!b.crit - !!a.crit) || (!!b.today - !!a.today));
-  const crit = L.filter(p => p.crit).length;
-  $('#dbody').innerHTML = `<div class="sd-head" style="--c:${STAGES[s].c}"><i></i><div>
-    <div class="sd-title">${STAGES[s].name}</div>
-    <div class="sd-sub">${L.length} project${L.length === 1 ? '' : 's'}${crit ? `, ${crit} critical` : ''}</div></div></div>` +
-    L.map(p => {
-      const acts = ACTIONS.map((a, i) => ({ ...a, i })).filter(a => a.pid === p.id);
-      const dates = AGENDA.flatMap(g => g.items).filter(e => e.pid === p.id);
-      return `<article class="sd-card${p.crit ? ' crit' : ''}" style="--c:${STAGES[s].c}">
-        <div class="sd-top"><span class="sd-id">${esc(p.id)}</span><span class="sd-cu">${esc(p.cust)}${p.sub ? ', ' + esc(p.sub) : ''}</span>
-          ${p.crit ? `<span class="tag t-crit">${esc(p.status)}</span>` : `<span class="sd-status">${esc(p.status)}</span>`}</div>
-        <p>${esc(p.remarks)}</p>
-        ${acts.length || dates.length ? `<div class="sd-meta">${acts.map(a => `<div><b>Action (${a.owners.join(' + ')}):</b> ${esc(a.text)}${done[a.i] ? ' ✓' : ''}</div>`).join('')}${dates.map(e => `<div><b>${e.when}:</b> ${esc(e.text)}</div>`).join('')}</div>` : ''}
-      </article>`;
-    }).join('');
-  $('#drawer').classList.add('wide', 'open'); $('#backdrop').classList.add('open');
-  $('#drawer').setAttribute('aria-hidden', 'false'); $('#drawer').setAttribute('aria-label', STAGES[s].name + ' projects');
-  $('#drawer').scrollTop = 0; $('#dx').focus();
-}
-function closeDrawer() { $('#drawer').classList.remove('open'); $('#backdrop').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); }
-document.addEventListener('click', e => {
-  if (e.target.closest('input,label,.dots')) return;
-  const o = e.target.closest('[data-open]'); if (o) openDrawer(o.dataset.open);
-});
-$('#dx').addEventListener('click', closeDrawer); $('#backdrop').addEventListener('click', closeDrawer);

@@ -2,9 +2,6 @@
    A team picked shows its work areas, the next level down; picking one narrows both sections to it.
    The tasks are sample data (TASKS in data.js). */
 
-// ticks saved by the earlier Actions board; the project drawer (app.js) still shows them
-const KEY = 'nsw-actions-2026-12-07';
-let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
 
 (function () {
   const sec = $('.slide.acts'), stage = $('#taStage'), teamsEl = $('#taTeams'), areasEl = $('#taAreas');

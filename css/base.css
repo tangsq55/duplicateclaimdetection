@@ -150,62 +150,6 @@ h2 em {
   }
 }
 
-/* ---------- tags ---------- */
-.tag {
-  font-size: .7em;
-  font-weight: 650;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  padding: .1em .65em;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: .35em;
-  white-space: nowrap
-}
-
-.t-crit {
-  color: var(--crit-ink);
-  background: var(--crit-soft)
-}
-
-.t-crit::before {
-  content: "!";
-  width: 1.15em;
-  height: 1.15em;
-  border-radius: 50%;
-  background: var(--crit);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: .85em
-}
-
-.t-ship {
-  color: var(--good-ink);
-  background: var(--good-soft)
-}
-
-.t-arrive {
-  color: var(--warn-ink);
-  background: var(--warn-soft)
-}
-
-.t-due {
-  color: var(--blue-ink);
-  background: var(--blue-soft)
-}
-
-.t-slip {
-  color: var(--crit-ink);
-  background: var(--crit-soft)
-}
-
-.t-missed {
-  color: #fff;
-  background: var(--crit)
-}
-
 .code {
   all: unset;
   cursor: pointer;

@@ -7,6 +7,5 @@ const $ = s => document.querySelector(s);
 let scrollDir = 0;
 { let y0 = scrollY; addEventListener('scroll', () => { const y = scrollY; if (y !== y0) scrollDir = Math.sign(y - y0); y0 = y; }, { passive: true }); }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const byId = Object.fromEntries(P.map(p => [p.id, p]));
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slides = [...document.querySelectorAll('.slide')];
