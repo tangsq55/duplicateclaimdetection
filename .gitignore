@@ -3,3 +3,6 @@
 
 # shared test data saved from edit mode (preview-server.js)
 test-data/
+
+# reference documents from the company (kept local, not on GitHub)
+ex/
