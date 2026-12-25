@@ -1,4 +1,4 @@
-// GitHub Codespaces: open this repo in a Codespace and the dashboard server starts by itself.
+// GitHub Codespaces: open this repo in a Codespace and the dashboard server starts by itself in a terminal.
 // The Ports tab then shows "Dashboard" on 5500; open it and add /project-dashboard.html to the address.
 // The port is private: only your GitHub login can open it, unless you change its visibility.
 {
@@ -8,6 +8,7 @@
   "portsAttributes": {
     "5500": { "label": "Dashboard", "onAutoForward": "openBrowser" }
   },
-  // start the server in the background each time the Codespace starts (its log: /tmp/dashboard.log)
-  "postStartCommand": "nohup node preview-server.js > /tmp/dashboard.log 2>&1 &"
+  // runs in a terminal each time the Codespace is opened; a program started in the background at start-up
+  // was stopped by Codespaces, which gave a 502 on the port. If it says the port is in use, it is already running.
+  "postAttachCommand": "node preview-server.js"
 }
