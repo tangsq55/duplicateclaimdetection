@@ -428,50 +428,110 @@ button, input, select { font: inherit; color: inherit }
 /* a profile photo in place of the initials */
 .ph { background: var(--img) center / cover no-repeat !important; color: transparent !important }
 
-/* Projects (projects.html): the list, and one project's Details, Schedule and Tasks */
-.pr-card { padding-bottom: .4em }
-.pr-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; padding: 1em 1em .6em }
-.pr-top .ad-search { max-width: 20em }
+/* Projects (projects.html). The list: each project as its route card, the card that goes with a machine through the
+   shop: the seven phases numbered 010 to 070 like a routing's operations, and each phase done stamped with the day it
+   ended. One project: its phases as a line of stations, then Details, Schedule and Tasks on a sheet with folder tabs. */
+.pr-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin: -.3em 0 1.2em }
+.pr-top .ad-search { max-width: 18em }
 .pr-top .sv-pills { padding: 0; margin-left: .4em }
 .pr-new { margin-left: auto } .pr-new svg, .pr-addt svg { stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }
 .pr-scroll { overflow-x: auto }
-.pr-list { width: 100%; border-collapse: collapse; font-size: .92em }
-.pr-list th { padding: .7em 1em; text-align: left; font-size: .78em; font-weight: 600; color: var(--ink3); border-bottom: 1px solid var(--line); white-space: nowrap }
-.pr-list td { padding: .8em 1em; border-bottom: 1px solid #eef2f6; vertical-align: middle }
-.pr-list tbody tr { cursor: pointer; transition: background-color .2s; animation: pgIn .35s var(--ease) backwards; animation-delay: calc(var(--k, 0) * 20ms) }
-.pr-list tbody tr:hover { background: #f7fafd }
-.pr-list tbody tr:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px }
-.pr-list tr:last-child td { border-bottom: 0 }
-.pr-list td b { font-weight: 650 } .pr-list td small { display: block; font-size: .82em; color: var(--ink3) }
 .pr-muted { color: var(--ink3) } .pr-ok { color: var(--done) }
-.pr-st { display: inline-flex; align-items: center; gap: .45em; color: color-mix(in srgb, var(--c) 82%, #0f2c5e); font-weight: 600; white-space: nowrap }
+.pr-st { display: inline-flex; align-items: center; gap: .45em; color: color-mix(in oklch, var(--c) 92%, #000); font-weight: 600; white-space: nowrap }
 .pr-st::before { content: ""; width: .55em; height: .55em; border-radius: 1px; background: var(--c) }
-.pr-ph7 { display: inline-grid; grid-template-columns: repeat(7, 1fr); gap: 2px; width: 7.5em; vertical-align: middle }
-.pr-ph7 i { height: 5px; border-radius: 1px; background: #e1e7ef } .pr-ph7 i.d { background: #a8b6ca } .pr-ph7 i.c { background: var(--c) }
+.pg-hd p b.r { color: var(--over) }
 
-/* a project's header and tabs */
+/* the route cards */
+.pg.pr-wide { max-width: 1380px }   /* the list: room for three cards a row */
+.pr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(24.5em, 1fr)); gap: 1.2em }
+.pr-rc { position: relative; padding: 1.2em 1.3em 1.1em; font-size: 1.06em; border-radius: .9em; background: #fff; box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 22px 40px -26px #0f2c5e59; cursor: pointer; transition: translate .35s var(--hover), box-shadow .35s }
+.pr-rc:hover { translate: 0 -3px; box-shadow: 0 0 0 1px #c9d3e1, 0 2px 4px #0f2c5e0d, 0 28px 44px -24px #0f2c5e6b }
+.pr-rc:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+.pr-rc::before { content: ""; position: absolute; top: .7em; left: 50%; width: 2.6em; height: .45em; translate: -50% 0; border-radius: 999px; background: #eef2f7; box-shadow: inset 0 1px 2px #0f2c5e24 }
+.pr-rc > header { display: flex; align-items: baseline; gap: .6em; margin-top: .3em }
+.pr-rc-id { font: 600 1.65em/1 var(--display) }
+.pr-rc-cu { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88em; color: var(--ink2) }
+.pr-rc-st { margin-left: auto; font-size: .78em; font-weight: 650; color: color-mix(in oklch, var(--c) 92%, #000); white-space: nowrap }
+.pr-route { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: .9em 0 .85em; padding: 0; list-style: none; border: 1px solid #dfe5ee; border-radius: .55em; overflow: hidden }
+.pr-route li { position: relative; height: 6.3em; padding: .4em .35em; border-left: 1px solid #e6ebf2; font-size: .78em; color: var(--ink3); line-height: 1.2 }
+.pr-route li:first-child { border-left: 0 }
+.pr-route small { display: block; font-size: .9em; font-variant-numeric: tabular-nums; color: #97a3b4 }
+.pr-route span { display: block; font-weight: 600; color: var(--ink2) }
+.pr-route li.c { background: color-mix(in srgb, var(--c) 13%, #fff) }
+.pr-route li.c span { color: var(--ink) } .pr-route li.c small { color: color-mix(in oklch, var(--c) 80%, #000) }
+.pr-route .due { position: absolute; left: .3em; bottom: .45em; font-style: normal; font-size: .84em; letter-spacing: -.01em; color: var(--ink); font-weight: 500; white-space: nowrap }
+.pr-route .due.r { color: var(--over); font-weight: 650 }
+.pr-rc > footer { display: flex; align-items: center; gap: .55em; font-size: .86em; color: var(--ink2) }
+.pr-pm { flex: none; display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--pc); color: #fff; font-size: .78em; font-style: normal; font-weight: 650 }
+.pr-rc-dl { margin-left: auto; white-space: nowrap } .pr-rc-dl b { color: var(--ink) } .pr-rc-dl em { font-style: normal; font-weight: 650; color: var(--over) }
+.pr-rc.shipped { background: #fbfcfe } .pr-rc.shipped .pr-rc-id { color: var(--ink2) }
+.pr-cards.anim .pr-rc { animation: pgIn .45s var(--ease) backwards; animation-delay: calc(var(--k) * 35ms) }
+/* a stamp in blue ink: two rings and the day, turned a little; it presses in when it first shows */
+.pr-stamp { position: absolute; left: 50%; bottom: .45em; display: grid; place-items: center; align-content: center; width: 3.1em; height: 3.1em; margin-left: -1.55em; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px #2d5bb0, inset 0 0 0 3.5px #fff0, inset 0 0 0 4.5px #2d5bb0; color: #2d5bb0; font-size: .95em; font-style: normal; line-height: 1; rotate: var(--r); opacity: .78; mix-blend-mode: multiply }
+.pr-stamp b { font-size: 1.25em; font-weight: 700 } .pr-stamp i { font-style: normal; font-size: .78em; font-weight: 600 }
+.pr-cards.anim .pr-stamp, .pr-rt .pr-stamp { animation: prPress .42s cubic-bezier(.3, 1.45, .5, 1) backwards; animation-delay: calc(.25s + var(--k) * 35ms + var(--j) * 70ms) }
+@keyframes prPress { from { scale: 1.7; opacity: 0 } 60% { opacity: .9 } }
+
+/* a project's header */
 .pr-hd { display: flex; align-items: flex-end; gap: 1.5em; margin-bottom: 1.2em; animation: pgUp .6s var(--ease) backwards }
-.pr-back { display: inline-block; margin: 0 0 .6em -.5em; font-size: .86em }
+/* the way back: a bordered pill; its words roll over to show what is waiting in the list */
+.pr-back { display: inline-flex; align-items: center; gap: .5em; height: 2.3em; margin: 0 0 .7em 0; padding: 0 1em 0 .8em; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #dfe5ee; font-size: .86em; font-weight: 600; color: var(--ink); text-decoration: none; transition: box-shadow .25s }
+.pr-back:hover, .pr-back:focus-visible { box-shadow: 0 0 0 1px #c3cddb, 0 6px 14px -10px #0f2c5e55 }
+.pr-back:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+.pr-back svg { width: .9em; height: .9em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s cubic-bezier(.3, 1.4, .5, 1) }
+.pr-back:hover svg { translate: -3px 0 }
+.pr-roll { display: inline-block; height: 1.35em; overflow: hidden; line-height: 1.35em }
+.pr-roll > span { display: block; transition: translate .45s cubic-bezier(.3, 1.4, .5, 1) }
+.pr-roll em { display: block; font-style: normal; white-space: nowrap }
+.pr-roll em + em { color: var(--ink2); font-weight: 500 } .pr-roll em + em b { color: #d9413f; font-weight: 650 }
+.pr-back:hover .pr-roll > span, .pr-back:focus-visible .pr-roll > span { translate: 0 -1.35em }
+@media (prefers-reduced-motion: reduce) { .pr-roll > span, .pr-back svg { transition: none } }
 .pr-hd h1 { margin: 0; font: 600 2.1em/1.1 var(--display) }
 .pr-hd h1 small { margin-left: .45em; font: 400 .58em "Instrument Sans", system-ui, sans-serif; color: var(--ink2) }
 .pr-hd p { margin: .35em 0 0; color: var(--ink2) }
 .pr-dl { margin-left: auto; text-align: right; font-size: .86em; color: var(--ink2); line-height: 1.5; white-space: nowrap } .pr-dl b { font-size: 1.15em; color: var(--ink) }
-.pr-tabs { display: flex; gap: .2em; margin-bottom: 1.2em; border-bottom: 1px solid var(--line) }
-.pr-tabs button { position: relative; padding: .6em .9em; border: 0; background: none; color: var(--ink2); font: inherit; cursor: pointer }
-.pr-tabs button:hover { color: var(--ink) }
-.pr-tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600 }
-.pr-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: .9em; right: .9em; bottom: -1px; height: 2px; background: var(--ink) }
-.pr-tabs button:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px }
-.pr-cnt { margin-left: .4em; font-weight: 500; color: var(--ink3) }
 .pr-ro { margin: -.4em 0 1em; font-size: .86em; color: var(--ink2) }
-.pr-sec { padding: .4em 2.2em 1.4em }
+/* its phases as a line of stations: filled up to the one it is in, which glows softly */
+.pr-line { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 0 1.6em; padding: 1.4em .6em 1.1em; border-radius: 1.6em; background: #fff; box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 22px 40px -26px #0f2c5e59 }
+.pr-line::before, .pr-line::after { content: ""; position: absolute; top: calc(1.4em + .7em); left: calc(.6em + (100% - 1.2em) / 14); height: 2px; translate: 0 -50% }
+.pr-line::before { right: calc(.6em + (100% - 1.2em) / 14); background: repeating-linear-gradient(90deg, #d3dbe6 0 12px, transparent 12px 18px) }
+.pr-line::after { width: calc((100% - 1.2em) * 6 / 7 * var(--f)); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #fff), var(--c)); transform-origin: left }
+.pr-line.anim::after { animation: prFill 1.1s .2s var(--ease) backwards }
+@keyframes prFill { from { scale: 0 1 } }
+.pr-sn { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .15em; padding: 0 .3em .6em; border: 0; border-radius: 1em; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; transition: background-color .25s }
+.pr-sn:hover { background: #f5f7fb } .pr-sn[aria-pressed="true"] { background: #eef3fb }
+.pr-sn:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px }
+.pr-sn i { width: 1.4em; height: 1.4em; margin-bottom: .55em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #fff, inset 0 0 0 2px #c3cddb; transition: box-shadow .25s }
+.pr-sn.d i { background: #a8b6ca; box-shadow: 0 0 0 5px #fff }
+.pr-sn.c i { background: var(--c); box-shadow: 0 0 0 5px #fff, 0 0 0 7px color-mix(in srgb, var(--c) 30%, #fff); animation: prNow 2.4s 1.2s ease-in-out infinite }
+.pr-sn.f:hover i { box-shadow: 0 0 0 5px #f5f7fb, inset 0 0 0 2px #c3cddb } .pr-sn.f[aria-pressed="true"] i { box-shadow: 0 0 0 5px #eef3fb, inset 0 0 0 2px #c3cddb }
+.pr-sn.d:hover i { box-shadow: 0 0 0 5px #f5f7fb } .pr-sn.d[aria-pressed="true"] i { box-shadow: 0 0 0 5px #eef3fb }
+@keyframes prNow { 50% { box-shadow: 0 0 0 5px #fff, 0 0 0 11px color-mix(in srgb, var(--c) 0%, #fff) } }
+.pr-sn b { font-size: .88em; font-weight: 600; line-height: 1.25 }
+.pr-sn.f b { color: var(--ink2); font-weight: 500 }
+.pr-sn small { font-size: .74em; color: var(--ink3) }
+.pr-sn em { margin-top: .15em; font-style: normal; font-size: .76em; font-weight: 650 } .pr-sn em.pr-ok { opacity: .7 }
+
+/* folder tabs on top of the sheet */
+/* the tabs: stops on a rail, a carriage in the project's status colour slides to the chosen one (--c, set by js/projects.js) */
+.pr-tabs { --cc: var(--c, #19499d); position: relative; display: inline-flex; gap: .4em; margin: 0 0 1.1em .4em; padding-bottom: .85em }
+.pr-tabs::before { content: ""; position: absolute; left: .6em; right: .6em; bottom: .3em; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, #c8d2e0 0 6px, transparent 6px 11px) }
+.pr-tabs button { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 2.55em; padding: 0 1.25em; border: 0; border-radius: 999px; background: none; color: var(--ink2); font: inherit; cursor: pointer; transition: color .3s }
+.pr-tabs button::after { content: ""; position: absolute; left: 50%; bottom: -.72em; width: .55em; height: .55em; margin-left: -.275em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #c8d2e0; transition: box-shadow .3s, background-color .3s }
+.pr-tabs button:hover { color: var(--ink) }
+.pr-tabs button[aria-selected="true"] { color: #fff; font-weight: 600 }
+.pr-tabs button[aria-selected="true"]::after { --dk: var(--cc); background: var(--dk); box-shadow: 0 0 0 2px var(--dk), 0 0 0 6px color-mix(in srgb, var(--cc) 16%, transparent) }
+.pr-tabs button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+.pr-car { position: absolute; z-index: 0; top: 0; left: 0; height: 2.55em; width: var(--w, 6em); translate: var(--x, 0) 0; border-radius: 999px; background: var(--cc); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--cc) 70%, transparent);
+  transition: translate .55s cubic-bezier(.3, 1.3, .5, 1), width .55s cubic-bezier(.3, 1.3, .5, 1), background-color .4s }
+.pr-cnt { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; margin-left: .4em; padding: 0 .35em; border-radius: 999px; background: #e3e9f2; font-size: .82em; font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ink2); transition: background-color .3s, color .3s }
+.pr-tabs button[aria-selected="true"] .pr-cnt { background: #fff; color: color-mix(in oklch, var(--cc) 92%, #000); font-weight: 700 }
+.pr-sec { position: relative; padding: 1.6em 2em 1.8em; border-radius: 1.2em; background: #fff; box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 22px 40px -26px #0f2c5e59 }
 .pr-sec fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
-.pr-sec fieldset > .sv-row:first-child { border-top: 0 }
-.pr-sec .sv-row { grid-template-columns: 13em minmax(0, 1fr) }
-.pr-sec fieldset > :is(.pr-now, .pr-scroll:first-child) { margin-top: 1.2em }
 .pr-sec fieldset[disabled] .pr-in { cursor: default; color: var(--ink) } .pr-sec fieldset[disabled] .pr-in.box { background: #f8fafc; border-color: #edf1f6 }
 .pr-sec fieldset[disabled] .pr-in::placeholder { color: transparent } .pr-sec fieldset[disabled] input[type="range"] { accent-color: #a8b6ca }
-.pr-sec fieldset[disabled] :is(.pr-addt, .pr-rm, .sv-danger) { display: none }
+.pr-sec fieldset[disabled] :is(.pr-addt, .pr-rm, .sv-danger, .pr-note) { display: none }
 
 /* inputs that read as text until pointed at, like a spreadsheet; "box" ones always look like fields */
 .pr-in { width: 100%; height: 2.2em; padding: 0 .5em; border: 1px solid transparent; border-radius: .45em; background: transparent; color: var(--ink); font: inherit; outline: none; transition: border-color .2s, background-color .2s, box-shadow .2s }
@@ -480,28 +540,39 @@ button, input, select { font: inherit; color: inherit }
 .pr-in.box { height: 2.6em; padding: 0 .8em; border-color: #dfe5ee; border-radius: .7em; background: #fff }
 .pr-in.bad { border-color: var(--over) !important; box-shadow: 0 0 0 3px #d9413f1a }
 select.pr-in { cursor: pointer; padding-right: .2em }
-.pr-two { display: grid; grid-template-columns: 1fr 1fr; gap: .6em 1em; max-width: 34em }
-.pr-two label { display: flex; flex-direction: column; gap: .3em; font-size: .8em; font-weight: 600; color: var(--ink2) }
-.pr-two label .pr-in { font-size: 1.25em; font-weight: 400 } .pr-two .wide { grid-column: 1 / -1 }
-.pr-dp { display: grid; grid-template-columns: 12em minmax(0, 1fr) 4.6em; gap: .5em 1em; align-items: center; max-width: 34em; font-size: .9em }
-.pr-dp input[type="range"] { width: 100%; accent-color: var(--done) }
-.pr-dp .pr-in { padding: 0 .5em; text-align: right }
 
-/* the schedule */
+/* Details: boxes like a printed form */
+.pr-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #dfe5ee; border-radius: .8em; overflow: hidden }
+.pr-c { display: flex; flex-direction: column; gap: .15em; min-width: 0; padding: .65em .9em .55em; box-shadow: 1px 1px 0 #e6ebf2; transition: background-color .2s, box-shadow .2s }
+.pr-c:focus-within { background: #f7f9fd; box-shadow: 1px 1px 0 #e6ebf2, inset 0 -2px 0 #3f6fc0 }
+.pr-c:has(.bad) { background: #fdf4f3; box-shadow: 1px 1px 0 #e6ebf2, inset 0 -2px 0 var(--over) }
+.pr-c > small { font-size: .74em; font-weight: 600; color: var(--ink3) }
+.pr-c > .pr-in, .pr-c > .pr-in:hover, .pr-c > .pr-in:focus { height: 2em; padding: 0; border: 0; background: none; box-shadow: none; font-size: 1.02em }
+.pr-dp { display: grid; grid-template-columns: 12em minmax(0, 1fr) 11em; gap: .55em 1em; align-items: center; max-width: 44em; margin-top: .45em; font-size: .9em }
+.pr-dp > i { height: .5em; border-radius: 999px; background: #e3e9f2; overflow: hidden }
+.pr-dp > i b { display: block; height: 100%; border-radius: inherit; background: var(--done); transition: width .5s cubic-bezier(.2, .8, .2, 1) }
+.pr-dp small { color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap }
+.pr-dp small b { display: inline-block; min-width: 2.8em; color: var(--ink); font-weight: 600 }
+.pr-note { margin: .8em 0 1.2em; font-size: .82em; color: var(--ink3) }
+
+/* Schedule: the route, a row for each phase */
 .pr-now { display: flex; flex-wrap: wrap; align-items: center; gap: .8em 1.4em; margin-bottom: 1em; font-size: .9em; color: var(--ink2) }
 .pr-now label { display: flex; align-items: center; gap: .6em }
 .pr-now select.pr-in { width: auto; font-size: 1.05em }
-.pr-sch { width: 100%; border-collapse: collapse; font-size: .9em }
-.pr-sch th { padding: .3em .4em; text-align: left; font-size: .78em; font-weight: 600; color: var(--ink3); white-space: nowrap }
-.pr-sch th.grp { text-align: center; border-bottom: 1px solid var(--line) }
-.pr-sch td { padding: .2em .4em; border-top: 1px solid #eef2f6; white-space: nowrap }
-.pr-sch td.nm { display: flex; align-items: center; gap: .6em; height: 2.6em }
-.pr-sch td.nm i { flex: none; width: .7em; height: .7em; border-radius: 50%; box-shadow: inset 0 0 0 2px #cdd6e3 }
-.pr-sch tr.d td.nm i { background: #a8b6ca; box-shadow: none }
-.pr-sch tr.c td.nm i { background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, #fff) }
-.pr-sch tr.c td.nm { font-weight: 650 } .pr-sch tr.f td.nm { color: var(--ink2) }
-.pr-sch .pr-in { width: 9.6em; font-size: .95em }
-.pr-sch .late { width: 4em; text-align: right; font-size: .85em; font-weight: 650 }
+.pr-rt { width: 100%; border-collapse: collapse; font-size: .92em }
+.pr-rt th { padding: .5em .6em; text-align: left; font-size: .8em; font-weight: 600; color: var(--ink3); border-bottom: 1px solid #dfe5ee; white-space: nowrap }
+.pr-rt td { height: 4.4em; padding: .3em .6em; border-bottom: 1px solid #eef2f6; white-space: nowrap; transition: background-color .3s }
+.pr-rt tr:last-child td { border-bottom: 0 }
+.pr-rt .op { width: 2.6em; font-variant-numeric: tabular-nums; color: #a9b4c3 }
+.pr-rt .nm { font-weight: 600 } .pr-rt tr.f .nm { font-weight: 500; color: var(--ink2) }
+.pr-rt tr.c td { background: color-mix(in srgb, var(--c) 6%, #fff) } .pr-rt tr.c td:first-child { box-shadow: inset 3px 0 0 var(--c) }
+.pr-rt tr.pick td { background: #eef3fb }
+.pr-rt .two { display: flex; align-items: center; gap: .3em; color: var(--ink3); font-size: .9em }
+.pr-rt .two .pr-dt { width: 7.1em; font-size: 1.05em }
+.pr-rt .late { width: 3.5em; text-align: right; font-size: .9em; font-weight: 650 }
+.pr-rt .sg { position: relative; width: 4.6em; text-align: center }
+.pr-rt .sg .pr-stamp { position: relative; left: auto; bottom: auto; margin: 0 auto; font-size: .82em }
+.pr-rt .now { font-size: .82em; font-weight: 650; color: color-mix(in oklch, var(--c) 92%, #000) }
 .pr-dlv { margin: .9em 0 0; font-size: .86em; color: var(--ink2) } .pr-dlv b { color: var(--ink) }
 
 /* the tasks */
@@ -509,13 +580,32 @@ select.pr-in { cursor: pointer; padding-right: .2em }
 .pr-tt th { padding: .3em; text-align: left; font-size: .78em; font-weight: 600; color: var(--ink3); white-space: nowrap }
 .pr-tt td { padding: .2em .3em; border-top: 1px solid #eef2f6 }
 .pr-tt tr.ok .pr-in.tx { color: var(--ink3); text-decoration: line-through }
-.pr-tt .pr-in[type="date"] { padding: 0 .3em }
+/* a done task or phase, as text */
+.pr-tx { display: block; padding: 0 .5em; line-height: 2.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2) }
+.pr-tx.tx { color: var(--ink3); text-decoration: line-through }
+.pr-hi.ro { display: inline-block; cursor: default; color: var(--ink3); background: #f3f5f8; font-weight: 600 }
+.pr-dt.ro span { color: var(--ink2) }
+/* the tasks read as plain text: a control shows its arrow, calendar or "High" only when the row is pointed at */
+.pr-tt th { padding-left: calc(.8em / .78) }   /* the cell and control padding, in the heading's smaller type */
+.pr-tt th:nth-child(4) { padding-left: calc(.6em / .78) }
+.pr-tt select.pr-in { -webkit-appearance: none; appearance: none; padding-right: 1.3em; text-overflow: ellipsis }
+.pr-tt tr:hover select.pr-in, .pr-tt select.pr-in:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%238b97aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .4em center; background-size: .65em }
+.pr-dt { position: relative; display: block; height: 2.2em }
+.pr-dt .pr-in { position: absolute; left: 0; top: 0; width: 100% } .pr-dt .pr-in:focus { width: max(100%, 9.6em); z-index: 2 }   /* room for the typed date while it is being changed */
+.pr-dt .pr-in:not(:focus) { color: transparent }
+.pr-dt .pr-in::-webkit-calendar-picker-indicator { opacity: 0; cursor: pointer; transition: opacity .2s }
+.pr-dt .pr-in:focus::-webkit-calendar-picker-indicator { opacity: .55 }   /* only while it is open: the date text sits where the icon would */
+.pr-dt span { position: absolute; left: .5em; top: 50%; translate: 0 -50%; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink) }
+.pr-dt span.r { color: var(--over); font-weight: 600 } .pr-dt span.no { color: var(--ink3) }
+.pr-dt .pr-in:focus + span { display: none }
+.pr-tt tr.ok .pr-dt span { color: var(--ink3) }
 .pr-tt .pw { display: flex; align-items: center; gap: .1em } .pr-tt .pw .dot { flex: none; width: .55em; height: .55em; margin-left: .3em }
-.pr-cb { display: grid; place-items: center; width: 1.15em; height: 1.15em; padding: 0; border: 1.5px solid #b4c0d1; border-radius: .25em; background: #fff; cursor: pointer; transition: background-color .2s, border-color .2s }
+.pr-cb { display: grid; place-items: center; width: 1.25em; height: 1.25em; padding: 0; border: 1.5px solid #b4c0d1; border-radius: 50%; background: #fff; cursor: pointer; transition: background-color .2s, border-color .2s }
 .pr-cb svg { width: .8em; height: .8em; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0 }
 .pr-cb:hover:not(:disabled) { border-color: var(--done) }
 .pr-cb[aria-pressed="true"] { background: var(--done); border-color: var(--done) } .pr-cb[aria-pressed="true"] svg { opacity: 1 }
 .pr-hi { padding: .3em .6em; border: 0; border-radius: .4em; background: none; color: var(--ink3); font: inherit; font-size: .82em; cursor: pointer }
+.pr-hi[aria-pressed="false"] { opacity: 0; transition: opacity .2s } .pr-tt tr:hover .pr-hi, .pr-hi:focus-visible { opacity: 1 }
 .pr-hi:hover:not(:disabled) { background: #f1f4f9 } .pr-hi[aria-pressed="true"] { color: var(--week); font-weight: 650; background: #fff3df }
 .pr-rm { display: inline-grid; place-items: center; width: 1.8em; height: 1.8em; padding: 0; border: 0; border-radius: .4em; background: none; color: var(--ink3); cursor: pointer; opacity: 0; transition: opacity .2s }
 .pr-tt tr:hover .pr-rm, .pr-rm:focus-visible { opacity: 1 } .pr-rm:hover { background: #fdf0ef; color: var(--over) }
@@ -534,6 +624,8 @@ select.pr-in { cursor: pointer; padding-right: .2em }
 body[data-page="projects"] .pg { padding-bottom: 7em }
 @media (max-width: 800px) {
   .pr-hd { flex-wrap: wrap } .pr-dl { margin-left: 0; text-align: left }
-  .pr-sec { padding: .4em 1.2em 1.2em } .pr-sec .sv-row { grid-template-columns: 1fr; gap: .6em }
-  .pr-dp { grid-template-columns: 1fr 4.6em } .pr-dp span { grid-column: 1 / -1 }
+  .pr-sec { padding: 1.2em 1.1em 1.4em } .pr-form { grid-template-columns: 1fr 1fr } .pr-form > * { grid-column: span 1 !important } .pr-form > :last-child { grid-column: 1 / -1 !important }
+  .pr-dp { grid-template-columns: minmax(0, 1fr) auto } .pr-dp span { grid-column: 1 / -1 }
+  .pr-line { overflow-x: auto; grid-template-columns: repeat(7, minmax(7.5em, 1fr)) } .pr-line::before, .pr-line::after { display: none }
+  .pr-tabs { margin-left: 0 } .pr-tabs button { padding: .55em .9em }
 }

@@ -223,7 +223,7 @@
             return `<li class="${s}"><i></i><span>${e(ph.name)}</span><small>${p.fc ? range(p.fc[i]) : s === 'd' ? 'Done' : ''}</small>${late > 0 ? `<b class="late">+${late}d</b>` : '<b></b>'}</li>`;
           }).join('')}</ol>
           ${p.sample ? '<small>These phase dates are placeholders for now.</small>' : ''}${p.fc ? '<small>+d: days later than planned.</small>' : ''}</div>
-        ${p.disc && p.disc.length ? `<div class="fld"><span>Design progress</span><div class="disc">${p.disc.map(([n, v]) => `<span>${e(n)}</span><i><b style="width:${v}%"></b></i><small>${v}%</small>`).join('')}</div></div>` : ''}
+        ${p.done >= 1 ? `<div class="fld"><span>Design progress, from the Design tasks</span><div class="disc">${RULES.designOf(p).map(d => `<span>${e(d.name)} (${d.team})</span><i><b style="width:${d.pct}%"></b></i><small>${d.pct}%</small>`).join('')}</div></div>` : ''}
         <div class="fld"><span>Open tasks on this project: ${open.length}${nDone ? `, ${nDone} done` : ''}</span>
           ${open.length ? `<ul class="pj-tasks">${open.map(t => {
             const [g, w] = when(t), mine = t.pic === me.name, k = tasks.findIndex(x => x.r === t.r);

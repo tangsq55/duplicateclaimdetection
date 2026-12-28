@@ -15,6 +15,19 @@ const RULES = {
     if (t.ok && cur && ph > p.done) return `Marked completed, but ${p.id} has not reached ${t.phase} yet.`;
     return '';
   },
+  // design progress, worked out (not typed): for each design team, the share of its Design tasks on the project
+  // that are completed. 0 before the project reaches Design, 100 once Design is finished.
+  // tasks: rows like TASKS [team, pic, area, pid, phase, due, high, ok, task]. Gives [{ name, team, pct, done, of }].
+  DESIGN: [['Mechanical', 'ME team'], ['Electrical', 'EE team'], ['Software', 'SW team']],
+  designOf(p, tasks = TASKS) {
+    const D = PHASES.findIndex(x => x.name === 'Design');
+    return RULES.DESIGN.map(([name, team]) => {
+      const T = tasks.filter(r => r[3] === p.id && r[0] === 'Product Development' && r[2] === name && r[4] === 'Design');
+      const done = T.filter(r => r[7]).length, of = T.length;
+      const pct = p.done > D ? 100 : p.done < D || !of ? 0 : Math.round(done / of * 100);
+      return { name, team, pct, done, of };
+    });
+  },
 };
 
 (function checkData() {

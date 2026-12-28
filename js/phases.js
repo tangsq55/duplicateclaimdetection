@@ -202,15 +202,15 @@
       <div class="ga"><div class="ga-bands">${bands}<div class="ga-today" style="left:${f2(X(+TODAY))}%"><span>Today</span></div></div><div class="ga-rows">${rows}</div></div>`;
   }
 
-  // a ring per discipline: the four design disciplines, an empty ring for any not in the data yet
+  // a ring per discipline, worked out from the Design tasks (RULES.designOf); Manufacturing is not counted yet
   function discHTML(p) {
     return `<div class="dr">${['Mechanical', 'Electrical', 'Software', 'Manufacturing'].map((name, i) => {
-      const hit = (p.disc || []).find(([n]) => n.replace(/\s*\(.*\)/, '') === name);
-      if (!hit) return `<div class="dr-i none" style="--i:${i}"><span class="dr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" class="t"/></svg><b>–</b></span><span class="dr-n">${name}<small>Not in the data yet</small></span></div>`;
-      const [n, v] = hit, short = name, team = (n.match(/\((.*)\)/) || [, ''])[1];
+      const hit = RULES.designOf(p).find(d => d.name === name);
+      if (!hit) return `<div class="dr-i none" style="--i:${i}"><span class="dr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" class="t"/></svg><b>–</b></span><span class="dr-n">${name}<small>Not counted yet</small></span></div>`;
+      const v = hit.pct, short = name, team = hit.team;
       return `<div class="dr-i" style="--i:${i}"><span class="dr-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle r="16" cx="20" cy="20" class="t"/>` +
         `<circle r="16" cx="20" cy="20" class="v" pathLength="100" style="--p:${v}"/></svg><b>${v}%</b></span>` +
-        `<span class="dr-n">${esc(short)}<small>${team ? esc(team) + ' · ' : ''}${v >= 100 ? 'Complete' : 'In progress'}</small></span></div>`;
+        `<span class="dr-n">${esc(short)}<small>${team ? esc(team) + ' · ' : ''}${v >= 100 ? 'Complete' : p.done < 1 ? 'Not started' : hit.of ? `${hit.done} of ${hit.of} task${hit.of === 1 ? '' : 's'} done` : 'No Design tasks yet'}</small></span></div>`;
     }).join('')}</div>`;
   }
 

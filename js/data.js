@@ -4,7 +4,7 @@
 // done: how many phases are complete;
 // status: that phase's status (ontrack, risk or delayed); forecast: forecast delivery; slip: forecast minus planned, in days.
 // A project with all seven phases done is shipped. Optional detail: name, sector, model, po (PO date), plan and fc
-// (planned and forecast window of each phase), disc (design progress by discipline, [name, %]),
+// (planned and forecast window of each phase). Design progress is worked out from the Design tasks (RULES.designOf).
 // sample: true when plan and fc are placeholders (placeholders to replace);
 // demo: true when the whole project is made up (delete it when the real projects are in).
 const PHASES = [
@@ -21,9 +21,7 @@ const PIPELINE = [
     name: 'Inline Underfill Dispenser', sector: 'Semiconductor', model: 'SD1-X', po: '2026-08-28',
     // each phase's planned window and forecast window [start, end], Req. to Ship (read off the project's phase timeline chart)
     plan: [['2026-08-28', '2026-09-07'], ['2026-09-04', '2026-10-16'], ['2026-10-09', '2026-10-23'], ['2026-10-20', '2026-12-01'], ['2026-12-01', '2026-12-29'], ['2026-12-29', '2027-01-12'], ['2027-01-12', '2027-01-19']],
-    fc: [['2026-08-28', '2026-09-07'], ['2026-09-04', '2026-10-16'], ['2026-10-25', '2026-11-08'], ['2026-11-05', '2026-12-16'], ['2026-12-16', '2027-01-14'], ['2027-01-14', '2027-01-28'], ['2027-01-28', '2027-02-04']],
-    // design progress by discipline (Product Development)
-    disc: [['Mechanical (ME team)', 100], ['Electrical (EE team)', 100], ['Software (SW team)', 100]] },
+    fc: [['2026-08-28', '2026-09-07'], ['2026-09-04', '2026-10-16'], ['2026-10-25', '2026-11-08'], ['2026-11-05', '2026-12-16'], ['2026-12-16', '2027-01-14'], ['2027-01-14', '2027-01-28'], ['2027-01-28', '2027-02-04']] },
   { id: 'X2608', cust: 'Customer G', pm: 'Hafiz', done: 3, status: 'delayed', forecast: '2027-03-11', slip: 12,
     // SAMPLE phase dates, made up to fit this project's forecast, slip, current phase and % (replace with the real ones, then remove sample)
     sample: true,
