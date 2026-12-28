@@ -5,6 +5,7 @@
 // Hidden files and folders (.git and the like) are never served.
 // Shared test data: edit mode saves its projects and tasks here (test-data/edits.json), for everyone who opens the
 // dashboard to see; data.js is never changed. /__shared.js hands it to the page, POST /__shared saves, DELETE clears.
+// The same for the staff accounts and teams the admin page manages: test-data/directory.json, /__dir.js and /__dir.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -15,9 +16,14 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 const RELOAD = `<script>new EventSource('/__reload').onmessage=()=>location.reload();</script>`;
 const clients = new Set();
-const STORE = path.join(ROOT, 'test-data', 'edits.json');
-const readStore = () => { try { return JSON.parse(fs.readFileSync(STORE, 'utf8')); } catch (e) { return null; } };
-function shared(req, res) {
+// each store: its file, the name the page reads it as, and what a save must hold
+const STORES = {
+  shared: { file: path.join(ROOT, 'test-data', 'edits.json'), glob: 'SHARED', ok: d => Array.isArray(d.pipeline) && Array.isArray(d.tasks), need: 'pipeline and tasks' },
+  dir: { file: path.join(ROOT, 'test-data', 'directory.json'), glob: 'DIR_SAVED', ok: d => Array.isArray(d.staff) && Array.isArray(d.teams), need: 'staff and teams' },
+};
+const readStore = st => { try { return JSON.parse(fs.readFileSync(st.file, 'utf8')); } catch (e) { return null; } };
+function shared(req, res, st) {
+  const STORE = st.file;
   const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
   if (req.method === 'DELETE') { fs.rm(STORE, { force: true }, () => send(200, { rev: 0 })); return; }
   if (req.method !== 'POST') return send(405, { error: 'POST or DELETE' });
@@ -26,9 +32,9 @@ function shared(req, res) {
   req.on('end', () => {
     let m; try { m = JSON.parse(body); } catch (e) { return send(400, { error: 'Not JSON' }); }
     const d = m && m.data;
-    if (!d || !Array.isArray(d.pipeline) || !Array.isArray(d.tasks)) return send(400, { error: 'Needs pipeline and tasks' });
+    if (!d || !st.ok(d)) return send(400, { error: 'Needs ' + st.need });
     // someone else saved since this page loaded: theirs is kept, this save is turned back
-    const cur = readStore(), rev = cur ? cur.rev || 0 : 0;
+    const cur = readStore(st), rev = cur ? cur.rev || 0 : 0;
     if ((m.base || 0) !== rev) return send(409, { rev });
     const out = { ...d, rev: rev + 1, savedAt: new Date().toISOString() };
     fs.mkdirSync(path.dirname(STORE), { recursive: true });
@@ -45,11 +51,13 @@ http.createServer((req, res) => {
     req.on('close', () => clients.delete(res));
     return;
   }
-  if (url === '/__shared.js') {
+  const m = url.match(/^\/__(shared|dir)(\.js)?$/);
+  if (m) {
+    const st = STORES[m[1]];
+    if (!m[2]) return shared(req, res, st);
     res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end('window.SHARED = ' + JSON.stringify(readStore()).replace(/</g, '\\u003c') + ';');
+    return res.end('window.' + st.glob + ' = ' + JSON.stringify(readStore(st)).replace(/</g, '\\u003c') + ';');
   }
-  if (url === '/__shared') return shared(req, res);
   const file = path.join(ROOT, url === '/' ? 'project-dashboard.html' : url);
   const rel = path.relative(ROOT, file);
   if (rel.startsWith('..') || path.isAbsolute(rel) || rel.split(path.sep).some(p => p.startsWith('.'))) {
