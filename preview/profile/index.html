@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: My profile</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<link rel="stylesheet" href="../../css/topbar.css">
+<style>
+  /* Four designs for My profile (profile.html). The switcher at the bottom picks one; the name and email are live. */
+  :root { --c: #1f5bbd; --img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6a35b'/%3E%3Cstop offset='1' stop-color='%233f6fc0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='40' r='17' fill='%23fff'/%3E%3Ccircle cx='50' cy='100' r='35' fill='%23fff'/%3E%3C/svg%3E") }
+  .sw { position: fixed; z-index: 99; left: 50%; bottom: 1.2em; translate: -50% 0; display: flex; gap: .25em; padding: .3em; border-radius: 999px; background: rgba(15, 44, 94, .9); box-shadow: 0 10px 30px -10px #0f2c5e99 }
+  .sw button { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; color: #c9d5ea; font-size: .86em; white-space: nowrap }
+  .sw button:hover { color: #fff }
+  .sw button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600 }
+  .sw i { width: 1px; margin: .3em .3em; background: #ffffff33 }
+  .v { display: none } .v.on { display: block }
+  .pg { padding-bottom: 7em }
+
+  /* a face: the photo, or initials in the team colour */
+  .face { display: grid; place-items: center; border-radius: 50%; background: var(--c); color: #fff; font: 600 1em var(--display); flex: none }
+  body.photo .face { background: var(--img) center / cover; color: transparent }
+  .in { height: 2.8em; padding: 0 .9em; border: 1px solid #dfe5ee; border-radius: .75em; background: #fff; outline: none; width: 100%; transition: border-color .2s, box-shadow .2s }
+  .in:focus { border-color: #3f6fc0; box-shadow: 0 0 0 4px #3f6fc022 }
+  .lab { display: block; margin-bottom: .4em; font-size: .8em; font-weight: 600; color: var(--ink2) }
+  .hint { display: block; margin-top: .35em; font-size: .74em; color: var(--ink3) }
+
+  /* ================= 1. Staff pass ================= */
+  .p1 { display: grid; grid-template-columns: 19em minmax(0, 1fr); gap: 2.4em; align-items: start }
+  .p1-pass { position: relative; margin-top: 0; padding: 1.5em 1.5em 0; border-radius: 1.3em; background: #fff; text-align: center; overflow: hidden; box-shadow: 0 1px 2px #0f2c5e10, 0 40px 60px -36px #0f2c5e80 }
+  @keyframes p1sway { 0%, 100% { rotate: -.8deg } 50% { rotate: .8deg } }
+  .p1-pass::before { content: ""; display: block; width: 3.2em; height: .5em; margin: -.6em auto 1em; border-radius: 999px; background: #e6ebf2; box-shadow: inset 0 1px 2px #0f2c5e30 }
+  .p1-strap { position: absolute; z-index: 1; left: 50%; top: -.2em; width: 1.8em; height: 2.4em; translate: -50% 0; background: repeating-linear-gradient(180deg, #19499d 0 1.2em, #1d52ad 1.2em 2.4em) }
+  .p1-wrap { position: relative; padding-top: 2.4em; transform-origin: 50% 0; animation: p1sway 6s ease-in-out infinite }
+  .p1-wrap:hover { animation-play-state: paused }
+  .p1-pass img { height: 1.6em }
+  .p1-pass .face { width: 8rem; height: 8rem; margin: 1.1rem auto .9rem; font-size: 1.9em; box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e6ebf2 }
+  .p1-pass h2 { margin: 0; font: 600 1.6em var(--display) }
+  .p1-pass p { margin: .25em 0 1.2em; color: var(--ink2); font-size: .9em }
+  .p1-band { display: flex; justify-content: space-between; align-items: center; margin: 0 -1.5em; padding: .85em 1.5em; background: var(--c); color: #fff; font-size: .82em }
+  .p1-band b { font: 600 1.25em var(--display); letter-spacing: .04em }
+  .p1-bar { height: 1.6em; width: 7em; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 8px, #fff 8px 11px, transparent 11px 13px); opacity: .85 }
+  .p1-cap { margin-top: 1em; text-align: center; font-size: .78em; color: var(--ink3) }
+  .p1-cap button { margin-top: .4em }
+  .p1-form { padding: 1.8em 2em }
+  .p1-form h3 { margin: 0 0 1.1em; font: 600 1.3em var(--display) }
+  .p1-form .row { margin-bottom: 1.2em }
+  .p1-admin { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; margin: 1.6em 0 1.4em }
+  .p1-admin div { padding: .75em .9em; border-radius: .8em; background: #f4f7fb }
+  .p1-admin small { display: block; font-size: .72em; color: var(--ink3) } .p1-admin b { font-weight: 600 }
+  .p1-foot { display: flex; justify-content: flex-end; gap: .6em; padding-top: 1.2em; border-top: 1px solid var(--line) }
+
+  /* ================= 2. Cover and settings rows ================= */
+  .p2 { max-width: 50em; margin: 0 auto; overflow: hidden }
+  .p2-cover { height: 8.5em; background: radial-gradient(80% 140% at 85% 0%, color-mix(in srgb, var(--c) 45%, #fff), transparent 70%), linear-gradient(120deg, color-mix(in srgb, var(--c) 22%, #fff), color-mix(in srgb, var(--c) 8%, #fff)) }
+  .p2-head { display: flex; align-items: flex-end; gap: 1.2em; margin-top: -3.2rem; padding: 0 2em }
+  .p2-head .face { width: 7rem; height: 7rem; font-size: 1.9em; box-shadow: 0 0 0 5px #fff }
+  .p2-head h2 { margin: 0; font: 600 1.9em/1.1 var(--display) }
+  .p2-head p { margin: .3em 0 .3em; display: flex; gap: .5em; align-items: center; color: var(--ink2); font-size: .9em }
+  .p2-head .chip { background: color-mix(in srgb, var(--c) 12%, #fff); color: color-mix(in srgb, var(--c) 80%, #0f2c5e) }
+  .p2-rows { margin: 1.8em 2em 1.5em; border-top: 1px solid var(--line) }
+  .p2-row { display: grid; grid-template-columns: 10em minmax(0, 1fr) auto; gap: 1em; align-items: center; padding: 1.05em 0; border-bottom: 1px solid var(--line) }
+  .p2-row > span:first-child { font-weight: 600; font-size: .9em }
+  .p2-row .val { color: var(--ink2) } .p2-row .val.none { color: var(--ink3) }
+  .p2-row.edit .val { display: none } .p2-row .in { display: none } .p2-row.edit .in { display: block }
+  .p2-row.lock > span:first-child, .p2-row.lock .val { color: var(--ink3) }
+  .p2-row.lock svg { width: 1em; height: 1em; fill: none; stroke: var(--ink3); stroke-width: 1.6 }
+  .p2-sec { margin: 1.6em 0 .2em; font-size: .78em; font-weight: 650; color: var(--ink3) }
+
+  /* ================= 3. Where you appear ================= */
+  .p3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4em; align-items: start }
+  .p3-form { padding: 1.9em 2em }
+  .p3-drop { display: flex; align-items: center; gap: 1.2em; margin-bottom: 1.6em; padding: 1em; border: 1.5px dashed #cdd6e3; border-radius: 1.1em; cursor: pointer; transition: background-color .3s, border-color .3s }
+  .p3-drop:hover { background: #f7f9fc; border-color: #a9b7cc }
+  .p3-drop .face { width: 4.4rem; height: 4.4rem; font-size: 1.4em }
+  .p3-drop b { display: block } .p3-drop small { color: var(--ink3); font-size: .8em }
+  .p3-form .row { margin-bottom: 1.2em }
+  .p3-meta { display: flex; flex-wrap: wrap; gap: .4em; margin: .4em 0 1.6em } .p3-meta .chip { font-weight: 500 }
+  .p3-see { padding: 1.9em 2em; background: linear-gradient(#fff, #f8fafd) }
+  .p3-see h3 { margin: 0 0 .2em; font: 600 1.3em var(--display) } .p3-see > p { margin: 0 0 1.4em; color: var(--ink2); font-size: .88em }
+  .p3-ex { margin-bottom: 1.3em } .p3-ex > small { display: block; margin-bottom: .45em; font-size: .74em; font-weight: 600; color: var(--ink3) }
+  .p3-chip { display: inline-flex; align-items: center; gap: .5em; padding: .3em 1em .3em .3em; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #dfe5ee, 0 8px 18px -14px #0f2c5e66 }
+  .p3-chip .face { width: 2em; height: 2em; font-size: .85em }
+  .p3-task { display: flex; align-items: center; gap: .8em; padding: .7em .9em; border-radius: .9em; background: #fff; box-shadow: inset 0 0 0 1px #e6ebf2 }
+  .p3-task p { margin: 0; flex: 1; font-size: .88em } .p3-task small { display: block; color: var(--ink3); font-size: .85em }
+  .p3-task .face { width: 1.9em; height: 1.9em; font-size: .75em }
+  .p3-mini { display: flex; align-items: center; gap: .8em; width: 15em; padding: .9em 1em; border-radius: 1em; background: #fff; box-shadow: 0 18px 30px -22px #0f2c5e88, inset 0 0 0 1px #edf1f6 }
+  .p3-mini .face { width: 3em; height: 3em; font-size: 1.1em; box-shadow: 0 0 0 3px #fff }
+  .p3-mini b { display: block; font: 600 1.1em var(--display) } .p3-mini small { color: var(--ink2); font-size: .8em }
+
+  /* ================= 4. Quiet, one column ================= */
+  .p4 { max-width: 30em; margin: 1em auto 0; text-align: center }
+  .p4-face { position: relative; display: inline-block; cursor: pointer }
+  .p4-face .face { width: 9.5rem; height: 9.5rem; font-size: 2.4em; box-shadow: 0 0 0 6px #fff, 0 0 0 7px color-mix(in srgb, var(--c) 35%, #fff), 0 24px 40px -24px color-mix(in srgb, var(--c) 80%, #000) }
+  .p4-face span { position: absolute; right: .35em; bottom: .35em; display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px -4px #0f2c5e66 }
+  .p4-face svg { width: 1.1em; height: 1.1em; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round }
+  .p4-name { display: block; width: 100%; margin: .9em 0 .1em; padding: .1em .3em; border: 0; border-radius: .4em; background: none; text-align: center; font: 600 2.4em var(--display); outline: none; transition: background-color .3s }
+  .p4-name:hover { background: #ffffffaa } .p4-name:focus { background: #fff; box-shadow: 0 0 0 4px #3f6fc022 }
+  .p4-mail { display: block; width: 100%; padding: .4em; border: 0; border-radius: .5em; background: none; text-align: center; color: var(--ink2); outline: none }
+  .p4-mail:hover { background: #ffffffaa } .p4-mail:focus { background: #fff; box-shadow: 0 0 0 4px #3f6fc022 }
+  .p4-facts { display: flex; justify-content: center; gap: .5em; margin: 1.4em 0 .6em }
+  .p4-facts span { padding: .35em .9em; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #e3e8f0; font-size: .84em; color: var(--ink2) }
+  .p4-facts b { color: var(--ink); font-weight: 600 }
+  .p4 > small { color: var(--ink3); font-size: .78em }
+  .p4-bar { position: fixed; left: 50%; bottom: 4.6em; translate: -50% 0; display: flex; align-items: center; gap: 1em; padding: .5em .5em .5em 1.2em; border-radius: 999px; background: var(--ink); color: #fff; box-shadow: 0 16px 34px -14px #0f2c5eaa; transition: transform .5s var(--hover), opacity .35s; font-size: .92em }
+  .p4-bar:not(.on) { opacity: 0; transform: translateY(1.2em); pointer-events: none }
+  .p4-bar .lnk { color: #c9d5ea } .p4-bar .lnk:hover { background: #ffffff14 }
+  .p4-bar .btn { background: #fff; color: var(--ink) }
+</style>
+</head>
+<body data-page="profile" class="photo">
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" aria-label="Pages"><a href="#">Dashboard</a><a href="#">My page</a></nav>
+    <div class="cv-acts"><span class="cv-loginbtn in" style="display:inline-flex;border:0;outline:0"><i class="cv-me face" style="--c:#1f5bbd">N</i><span class="nm1">Nora</span></span></div>
+  </header>
+
+  <main class="pg narrow">
+    <!-- 1 -->
+    <section class="v" data-v="1">
+      <div class="pg-hd"><div><h1>My profile</h1><p>Your staff pass, as everyone sees it. Change your photo, name and email.</p></div></div>
+      <div class="p1">
+        <div><div class="p1-wrap"><span class="p1-strap"></span><div class="p1-pass">
+          <img src="../../images/nsw-logo-bar.png" alt="">
+          <i class="face">N</i><h2 class="nm">Nora</h2><p>Purchasing</p>
+          <div class="p1-band"><span>Staff<br><b>E113</b></span><span class="p1-bar"></span></div></div></div>
+          <div class="p1-cap"><button type="button" class="btn ghost">Change photo</button><br>Hover the pass and it holds still.</div></div>
+        <div class="card p1-form"><h3>Details</h3>
+          <div class="row"><label class="lab">Full name</label><input class="in nmIn" value="Nora"><span class="hint">Your tasks and projects follow a new name.</span></div>
+          <div class="row"><label class="lab">Work email</label><input class="in" placeholder="Optional"><span class="hint">You can sign in with it as well.</span></div>
+          <div class="p1-admin"><div><small>Employee no.</small><b>E113</b></div><div><small>Team</small><b>Purchasing</b></div><div><small>Role</small><b>User</b></div></div>
+          <p class="hint" style="margin:-.6em 0 1.2em">An admin sets these.</p>
+          <div class="p1-foot"><button class="lnk" type="button">Discard</button><button class="btn" type="button">Save changes</button></div></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="v" data-v="2">
+      <div class="card p2">
+        <div class="p2-cover"></div>
+        <div class="p2-head"><i class="face">N</i><div><h2 class="nm">Nora</h2><p><span class="chip">Purchasing</span>E113, User</p></div></div>
+        <div class="p2-rows">
+          <div class="p2-row"><span>Photo</span><span class="val">Shows on the top bar, your pass and the staff list</span><span><button class="lnk" type="button">Change</button><button class="lnk" type="button" style="color:var(--over)">Remove</button></span></div>
+          <div class="p2-row" data-ed><span>Full name</span><span class="val nm">Nora</span><input class="in nmIn" value="Nora"><button class="lnk" type="button">Edit</button></div>
+          <div class="p2-row" data-ed><span>Work email</span><span class="val none">Not added</span><input class="in" placeholder="name@company.com"><button class="lnk" type="button">Add</button></div>
+          <div class="p2-sec">Set by an admin</div>
+          <div class="p2-row lock"><span>Employee number</span><span class="val">E113</span><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></div>
+          <div class="p2-row lock"><span>Team</span><span class="val">Purchasing</span><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></div>
+          <div class="p2-row lock"><span>Role</span><span class="val">User</span><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="v" data-v="3">
+      <div class="pg-hd"><div><h1>My profile</h1><p>Change your photo and name, and see where they show.</p></div></div>
+      <div class="p3">
+        <div class="card p3-form">
+          <div class="p3-drop"><i class="face">N</i><div><b>Change photo</b><small>Click, or drop an image here. A square one works best.</small></div></div>
+          <div class="row"><label class="lab">Full name</label><input class="in nmIn" value="Nora"><span class="hint">Your tasks and projects follow a new name.</span></div>
+          <div class="row"><label class="lab">Work email</label><input class="in" placeholder="Optional"></div>
+          <label class="lab">Set by an admin</label><div class="p3-meta"><span class="chip">E113</span><span class="chip">Purchasing</span><span class="chip">User</span></div>
+          <div class="p1-foot"><button class="lnk" type="button">Discard</button><button class="btn" type="button">Save changes</button></div>
+        </div>
+        <div class="card p3-see"><h3>How others see you</h3><p>These change as you type.</p>
+          <div class="p3-ex"><small>Top bar</small><span class="p3-chip"><i class="face">N</i><span class="nm1">Nora</span></span></div>
+          <div class="p3-ex"><small>A task on the dashboard</small><div class="p3-task"><span class="tile over" style="width:2.6em"><b>26</b><small>Dec</small></span><p>Raise the PO for sensors<small>X2617, Parts availability</small></p><i class="face">N</i></div></div>
+          <div class="p3-ex"><small>Your staff pass</small><div class="p3-mini"><i class="face">N</i><span><b class="nm">Nora</b><small>Purchasing</small></span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="v" data-v="4">
+      <div class="p4">
+        <label class="p4-face" title="Change photo"><i class="face">N</i><span><svg viewBox="0 0 24 24"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.3"/></svg></span></label>
+        <input class="p4-name nmIn" value="Nora" aria-label="Full name">
+        <input class="p4-mail" placeholder="Add your work email" aria-label="Work email">
+        <div class="p4-facts"><span><b>E113</b></span><span><b>Purchasing</b></span><span>User</span></div>
+        <small>Click your name or email to change it. An admin sets your number, team and role.</small>
+      </div>
+      <div class="p4-bar" id="p4bar"><span>Unsaved changes</span><button class="lnk" type="button">Discard</button><button class="btn" type="button">Save</button></div>
+    </section>
+  </main>
+
+  <nav class="sw" id="sw" aria-label="Designs">
+    <button data-v="1">1. Staff pass</button><button data-v="2">2. Cover and rows</button><button data-v="3">3. Where you show</button><button data-v="4">4. Quiet</button>
+    <i></i><button id="ph" aria-pressed="true">With photo</button>
+  </nav>
+
+<script>
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  $$('#sw [data-v]').forEach(b => b.onclick = () => {
+    $$('#sw [data-v]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $$('.v').forEach(v => v.classList.toggle('on', v.dataset.v === b.dataset.v));
+    history.replaceState(null, '', '#' + b.dataset.v);
+  });
+  $('#ph').onclick = ev => { const on = document.body.classList.toggle('photo'); ev.target.setAttribute('aria-pressed', on); };
+  // the name, live everywhere
+  const ini = n => n.split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || '?';
+  $$('.nmIn').forEach(inp => inp.addEventListener('input', () => {
+    const n = inp.value.trim() || 'Nora';
+    $$('.nmIn').forEach(x => { if (x !== inp) x.value = inp.value; });
+    $$('.nm').forEach(x => x.textContent = n); $$('.nm1').forEach(x => x.textContent = n.split(' ')[0]);
+    $$('.face').forEach(x => x.textContent = x.closest('.p3-chip, .p3-task, .cv-acts') ? ini(n)[0] : ini(n));
+    $('#p4bar').classList.add('on');
+  }));
+  $$('.p4-mail').forEach(x => x.addEventListener('input', () => $('#p4bar').classList.add('on')));
+  $$('#p4bar button').forEach(b => b.onclick = () => $('#p4bar').classList.remove('on'));
+  // design 2: Edit opens the row
+  $$('.p2-row[data-ed] .lnk').forEach(b => b.onclick = () => { const r = b.closest('.p2-row'), on = r.classList.toggle('edit'); b.textContent = on ? 'Done' : (r.querySelector('.val.none') ? 'Add' : 'Edit'); if (on) r.querySelector('.in').focus(); });
+  const go = () => { const b = $('#sw [data-v="' + (location.hash.slice(1) || '1') + '"]') || $('#sw [data-v="1"]'); b.click(); };
+  addEventListener('hashchange', go); go();
+</script>
+</body>
+</html>
