@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: a calmer Admin page</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<style>
+  /* Three calm ways to lay out the Admin page, with the real staff and teams. Click a person.
+     K. List and pass: the list as now, the person on the right as their staff pass, edited on it.
+     L. Pass header: the list as now; the sheet on the right opens with a band in the team colour, like a pass.
+     M. Open in place: one list; a person opens under their row, with the fields beside a small pass. */
+  .vsw { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; gap: .3em; padding: .7em; background: #ffffffd9; backdrop-filter: blur(8px); box-shadow: 0 1px 0 #dfe5ee }
+  .vsw button { border: 0; padding: .45em .95em; border-radius: 999px; background: #eef2f8; color: var(--ink2); cursor: pointer }
+  .vsw button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600 }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 2em 2.4em 4em }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1em; margin-bottom: 1.3em }
+  .top h1 { margin: 0; font: 600 2.5em/1 var(--display) }
+  .tabs { display: inline-flex; padding: .25em; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #dfe5ee }
+  .tabs span { padding: .45em 1em; border-radius: 999px; color: var(--ink2); font-size: .9em } .tabs span.on { background: var(--ink); color: #fff; font-weight: 600 }
+  .tabs b { margin-left: .4em; font-weight: 600; opacity: .7 }
+  .face { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--c); color: #fff; font: 600 1em var(--display) }
+  .over { color: var(--over); font-weight: 650 }
+  .lk { display: none } .lk.on { display: block; animation: pgUp .45s var(--ease) backwards }
+
+  /* the list (K and L) */
+  .two { display: grid; grid-template-columns: 22em minmax(0, 1fr); gap: 1.6em; align-items: start }
+  .lst { border-radius: 1.2em; background: #fff; box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 22px 40px -26px #0f2c5e59; overflow: hidden }
+  .lst .hd { display: flex; gap: .5em; padding: .9em .9em .6em }
+  .q { flex: 1; height: 2.5em; padding: 0 1em; border: 1px solid #dfe5ee; border-radius: 999px; background: #fff; font: inherit; outline: none } .q:focus { border-color: #3f6fc0; box-shadow: 0 0 0 4px #3f6fc022 }
+  .add { display: grid; place-items: center; width: 2.5em; height: 2.5em; flex: none; border: 0; border-radius: 50%; background: var(--ink); color: #fff; font-size: 1.2em; cursor: pointer; transition: rotate .4s var(--ease) } .add:hover { rotate: 90deg }
+  .who { display: flex; gap: .2em; padding: 0 .9em .7em } .who span { padding: .3em .8em; border-radius: 999px; font-size: .82em; color: var(--ink2) } .who span.on { background: #eef2f8; color: var(--ink); font-weight: 600 }
+  .rows { max-height: 34em; overflow-y: auto; padding: 0 .5em .6em; scrollbar-width: thin }
+  .gh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: .45em; margin: .4em 0 .1em; padding: .45em .6em .3em; background: #fffe; font-size: .72em; font-weight: 650; color: var(--ink3) }
+  .gh i { width: .55em; height: .55em; border-radius: 50%; background: var(--c) }
+  .ar { position: relative; display: flex; align-items: center; gap: .7em; width: 100%; padding: .5em .6em; border: 0; border-radius: .7em; background: none; font: inherit; text-align: left; cursor: pointer; transition: background-color .2s }
+  .ar:hover { background: #f4f7fb }
+  .ar[aria-pressed="true"] { background: #eef3fb }
+  .ar[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: .55em; bottom: .55em; width: 3px; border-radius: 3px; background: var(--c) }
+  .ar .face { width: 2.2em; height: 2.2em; font-size: .85em }
+  .ar span { flex: 1; min-width: 0 } .ar span b { display: block; font-weight: 600; font-size: .94em } .ar span small { font-size: .76em; color: var(--ink3) }
+  .ar em { font-style: normal; font-size: .74em }
+
+  /* K: the pass on the right */
+  .kp { display: grid; grid-template-columns: 19em minmax(0, 1fr); gap: 2em; align-items: start; padding-top: .4em }
+  .kp .pf-hang { padding-top: 2.2em; animation: sway 5.2s ease-in-out infinite; transform-origin: 50% 0 }
+  @keyframes sway { 0%, 100% { rotate: .6deg } 50% { rotate: -.6deg } }
+  .kp .pf-pass { text-align: center; padding: 1.8em 1.4em 0 }
+  .kp .pf-face { width: 6.6rem; height: 6.6rem; margin: 1.6rem auto 1.1rem }
+  .kp .pf-face .face { width: 100%; height: 100%; font-size: 2.2em; box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e6ebf2 }
+  .kp .pf-nm { font-size: 1.5em } .kp .pf-em { margin-bottom: 1.4em }
+  .kp .pf-band input { display: block; width: 4.6em; border: 0; background: none; color: #fff; font: 600 1.25em var(--display); letter-spacing: .04em; outline: none; border-radius: .3em; padding: 0 .15em; margin-left: -.15em } .kp .pf-band input:hover, .kp .pf-band input:focus { background: #ffffff22 }
+  .opts { padding-top: 2.4em }
+  .opts h3 { margin: 0 0 .9em; font: 600 1.15em var(--display) }
+  .op { padding: 1em 0; border-top: 1px solid var(--line) } .op:first-of-type { border-top: 0; padding-top: 0 }
+  .op > small { display: block; margin-bottom: .55em; font-size: .78em; font-weight: 600; color: var(--ink2) }
+  .tms { display: flex; flex-wrap: wrap; gap: .35em }
+  .tms button { display: inline-flex; align-items: center; gap: .4em; padding: .35em .8em; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #dfe5ee; font: inherit; font-size: .84em; color: var(--ink2); cursor: pointer; transition: box-shadow .2s, background-color .2s }
+  .tms button i { width: .55em; height: .55em; border-radius: 50%; background: var(--c) }
+  .tms button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: inset 0 0 0 1.5px var(--c); color: var(--ink); font-weight: 600 }
+  .rlw { display: flex; align-items: center; justify-content: space-between; gap: 1em; font-size: .9em } .rlw small { display: block; font-size: .8em; color: var(--ink3) }
+  .rtg { position: relative; flex: none; width: 2.6em; height: 1.5em; border: 0; border-radius: 999px; background: #d5dde8; cursor: pointer; transition: background-color .25s }
+  .rtg::after { content: ""; position: absolute; left: .2em; top: .2em; width: 1.1em; height: 1.1em; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0003; transition: translate .3s var(--ease) }
+  .rtg[aria-pressed="true"] { background: var(--ink) } .rtg[aria-pressed="true"]::after { translate: 1.1em 0 }
+  .nums { display: flex; gap: 2em; font-size: .86em; color: var(--ink2) } .nums b { display: block; font: 600 1.6em var(--display); color: var(--ink) } .nums .over b { color: var(--over) }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: .6em; padding-top: 1em; border-top: 1px solid var(--line) }
+  .rm { border: 0; background: none; color: var(--over); font: inherit; font-size: .86em; cursor: pointer }
+
+  /* L: the sheet with a band like a pass */
+  .sh { border-radius: 1.2em; background: #fff; box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 22px 40px -26px #0f2c5e59; overflow: hidden }
+  .sh .band { position: relative; height: 4.6em; background: var(--c); transition: background-color .4s }
+  .sh .band::after { content: ""; position: absolute; right: 1.6em; top: 1.3em; width: 8em; height: 2em; opacity: .5; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 8px, #fff 8px 11px, transparent 11px 13px) }
+  .sh .band span { position: absolute; left: 1.6em; top: .9em; color: #fff; font-size: .78em } .sh .band span b { display: block; font: 600 1.4em var(--display); letter-spacing: .04em }
+  .sh .who2 { display: flex; align-items: flex-end; gap: 1em; margin-top: -2.2em; padding: 0 1.8em }
+  .sh .who2 .face { width: 4.6em; height: 4.6em; font-size: 1.3em; box-shadow: 0 0 0 4px #fff }
+  .sh .who2 h2 { margin: 0 0 .1em; font: 600 1.7em var(--display) } .sh .who2 p { margin: 0 0 .3em; font-size: .86em; color: var(--ink2) }
+  .sh .body { padding: 1em 1.8em 1.4em }
+  .sh .fr { display: grid; grid-template-columns: 11em 1fr; align-items: center; gap: 1em; padding: .9em 0; border-top: 1px solid var(--line) }
+  .sh .fr:first-child { border-top: 0 }
+  .sh .fr > span { font-size: .88em; font-weight: 600 } .sh .fr > span small { display: block; font-weight: 400; font-size: .86em; color: var(--ink3) }
+  .sh input { height: 2.6em; padding: 0 .85em; border: 1px solid #dfe5ee; border-radius: .7em; font: inherit; outline: none; max-width: 24em; width: 100% } .sh input:focus { border-color: #3f6fc0; box-shadow: 0 0 0 4px #3f6fc022 }
+
+  /* M: open in place */
+  .one { border-radius: 1.2em; background: #fff; box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 22px 40px -26px #0f2c5e59; overflow: hidden }
+  .one .hd { display: flex; gap: .6em; align-items: center; padding: 1em 1.2em; border-bottom: 1px solid var(--line) } .one .hd .q { flex: 0 1 20em }
+  .one .who { padding: 0; margin-left: auto }
+  .one .gh { position: static; margin: 0; padding: .7em 1.3em .3em; background: #f9fafc }
+  .mr { display: grid; grid-template-columns: 2.3em 12em 1fr 8em 1.2em; align-items: center; gap: .9em; width: 100%; padding: .6em 1.3em; border: 0; border-top: 1px solid #f0f3f7; background: none; font: inherit; text-align: left; cursor: pointer; transition: background-color .2s }
+  .mr:hover { background: #f7f9fc } .mr[aria-expanded="true"] { background: #f3f6fb }
+  .mr .face { width: 2.3em; height: 2.3em; font-size: .85em }
+  .mr b { font-weight: 600 } .mr small { font-size: .8em; color: var(--ink3) } .mr em { font-style: normal; font-size: .8em; text-align: right }
+  .mr svg { width: 1em; height: 1em; fill: none; stroke: var(--ink3); stroke-width: 2; stroke-linecap: round; transition: rotate .35s var(--ease) } .mr[aria-expanded="true"] svg { rotate: 180deg }
+  .xp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease) } .xp.on { grid-template-rows: 1fr } .xp > div { overflow: hidden }
+  .xp .in2 { display: grid; grid-template-columns: 13em 1fr; gap: 2em; padding: 1.2em 1.3em 1.5em 4.5em; background: #f3f6fb }
+  .mini { align-self: start; border-radius: .9em; background: #fff; box-shadow: 0 0 0 1px #dce3ed, 0 14px 24px -18px #0f2c5e66; overflow: hidden; text-align: center; padding-top: .9em }
+  .mini img { height: 1.1em } .mini .face { display: grid; width: 3.6em; height: 3.6em; margin: .7em auto .4em; font-size: 1.1em } .mini b { display: block; font: 600 1.1em var(--display) } .mini p { margin: .1em 0 .8em; font-size: .78em; color: var(--ink3) }
+  .mini small { display: block; padding: .45em .8em; background: var(--c); color: #fff; font-size: .76em; font-weight: 600; text-align: left; transition: background-color .4s }
+  .xp .flds { display: grid; grid-template-columns: 1fr 1fr; gap: .9em 1.2em; align-content: start }
+  .xp .flds label { display: flex; flex-direction: column; gap: .3em; font-size: .8em; font-weight: 600; color: var(--ink2) }
+  .xp .flds input { height: 2.5em; padding: 0 .8em; border: 1px solid #dfe5ee; border-radius: .6em; font: inherit; font-size: 1.2em; font-weight: 400; color: var(--ink); background: #fff; outline: none } .xp .flds input:focus { border-color: #3f6fc0; box-shadow: 0 0 0 4px #3f6fc022 }
+  .xp .flds .wd { grid-column: 1 / -1 }
+  @media (prefers-reduced-motion: reduce) { .kp .pf-hang { animation: none } }
+</style>
+</head>
+<body>
+  <div class="vsw" id="vsw"></div>
+  <div class="wrap">
+    <div class="top"><h1>Admin</h1><span class="tabs"><span class="on">Staff<b id="nS"></b></span><span>Teams<b id="nT"></b></span></span></div>
+    <div id="looks"></div>
+  </div>
+  <script src="../../js/data.js"></script>
+  <script src="../../__shared.js"></script>
+  <script src="../../js/edit-load.js"></script>
+  <script src="../../__dir.js"></script>
+  <script src="../../js/directory.js"></script>
+<script>
+  const D = DIR.data, e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const ini = n => n.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const col = k => (D.teams.find(t => t.k === k) || {}).c || '#8b97aa';
+  const n0 = new Date(), TODAY = [n0.getFullYear(), String(n0.getMonth() + 1).padStart(2, '0'), String(n0.getDate()).padStart(2, '0')].join('-');
+  const work = n => { const o = TASKS.filter(r => r[1] === n && !r[7]); return { open: o.length, over: o.filter(r => r[5] < TODAY).length, pm: PIPELINE.filter(p => p.pm === n && p.done < 7).length }; };
+  const face = s => `<i class="face" style="--c:${col(s.team)}">${e(ini(s.name))}</i>`;
+  const groups = () => [...D.teams.map(t => [t.k, t.c, D.staff.filter(s => s.team === t.k)]), ['No team', '#8b97aa', D.staff.filter(s => !s.team)]].filter(x => x[2].length);
+  let sel = D.staff[1].id, open = '';
+  const ov = s => { const w = work(s.name); return w.over ? `<em class="over">${w.over} overdue</em>` : `<em>${w.open} open</em>`; };
+  const rows = () => groups().map(([k, c, P]) => `<div class="gh" style="--c:${c}"><i></i>${e(k)}</div>${P.map(s => `<button class="ar" type="button" data-id="${s.id}" aria-pressed="${s.id === sel}" style="--c:${c}">${face(s)}<span><b>${e(s.name)}</b><small>${s.id}${s.role === 'admin' ? ', Admin' : ''}</small></span>${ov(s)}</button>`).join('')}`).join('');
+  const listBox = () => `<div class="lst"><div class="hd"><input class="q" placeholder="Search" aria-label="Search"><button class="add" type="button" aria-label="Add someone">+</button></div>
+    <div class="who"><span class="on">Everyone</span><span>Users</span><span>Admins</span></div><div class="rows">${rows()}</div></div>`;
+  const teams = s => `<div class="tms">${D.teams.map(t => `<button type="button" data-t="${e(t.k)}" style="--c:${t.c}" aria-pressed="${t.k === s.team}"><i></i>${e(t.k)}</button>`).join('')}<button type="button" data-t="" style="--c:#8b97aa" aria-pressed="${!s.team}"><i></i>No team</button></div>`;
+  const role = s => `<div class="rlw"><span>Admin<small>Can change staff accounts and teams.</small></span><button class="rtg" type="button" aria-pressed="${s.role === 'admin'}" aria-label="Admin"></button></div>`;
+  const nums = s => { const w = work(s.name); return `<div class="nums"><span><b>${w.open}</b>open tasks</span><span class="${w.over ? 'over' : ''}"><b>${w.over}</b>overdue</span><span><b>${w.pm}</b>projects as PM</span></div>`; };
+  const L = {
+    K: ['List and pass', s => `<div class="two">${listBox()}<div class="kp">
+      <div class="pf-hang" style="--c:${col(s.team)}"><span class="pf-strap" aria-hidden="true"></span><div class="pf-pass"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200">
+        <span class="pf-face">${face(s)}</span><input class="pf-nm" value="${e(s.name)}" aria-label="Full name"><p class="pf-tm" data-tn>${e(s.team || 'No team')}</p>
+        <input class="pf-em" value="${e(s.email || '')}" placeholder="Add a work email" aria-label="Work email">
+        <div class="pf-band"><span>Staff<input value="${s.id}" aria-label="Employee number"></span><i class="pf-code" aria-hidden="true"></i></div></div></div>
+      <div class="opts"><h3>Team and role</h3><div class="op"><small>Team</small>${teams(s)}</div><div class="op">${role(s)}</div><div class="op">${nums(s)}</div>
+        <div class="foot"><button class="rm" type="button">Remove ${e(s.name)}</button><button class="btn" type="button" disabled>Save changes</button></div></div></div></div>`],
+    L: ['Pass header', s => `<div class="two">${listBox()}<div class="sh" style="--c:${col(s.team)}"><div class="band"><span>Staff<b>${s.id}</b></span></div>
+      <div class="who2">${face(s)}<div><h2>${e(s.name)}</h2><p data-tn>${e(s.team || 'No team')}${s.role === 'admin' ? ', Admin' : ''}</p></div></div>
+      <div class="body"><div class="fr"><span>Full name<small>On the dashboard and their tasks.</small></span><input value="${e(s.name)}"></div>
+        <div class="fr"><span>Employee number<small>What they sign in with.</small></span><input value="${s.id}" style="max-width:9em"></div>
+        <div class="fr"><span>Work email<small>Optional.</small></span><input placeholder="name@company.com" value="${e(s.email || '')}"></div>
+        <div class="fr"><span>Team</span>${teams(s)}</div><div class="fr"><span>Role</span>${role(s)}</div><div class="fr"><span>Work</span>${nums(s)}</div>
+        <div class="foot"><button class="rm" type="button">Remove ${e(s.name)}</button><button class="btn" type="button" disabled>Save changes</button></div></div></div></div>`],
+    M: ['Open in place', () => `<div class="one"><div class="hd"><input class="q" placeholder="Search" aria-label="Search"><div class="who"><span class="on">Everyone</span><span>Users</span><span>Admins</span></div><button class="add" type="button" aria-label="Add someone">+</button></div>
+      ${groups().map(([k, c, P]) => `<div class="gh" style="--c:${c}"><i></i>${e(k)}</div>${P.map(s => `<button class="mr" type="button" data-id="${s.id}" aria-expanded="${s.id === open}">${face(s)}<span><b>${e(s.name)}</b> <small>${s.id}</small></span><small>${e(s.team || 'No team')}${s.role === 'admin' ? ', Admin' : ''}</small>${ov(s)}<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+        <div class="xp${s.id === open ? ' on' : ''}"><div><div class="in2" style="--c:${col(s.team)}"><div class="mini"><img src="../../images/nsw-logo-bar.png" alt="">${face(s)}<b>${e(s.name)}</b><p data-tn>${e(s.team || 'No team')}</p><small>Staff ${s.id}</small></div>
+          <div class="flds"><label>Full name<input value="${e(s.name)}"></label><label>Employee number<input value="${s.id}"></label><label class="wd">Work email<input placeholder="Optional" value="${e(s.email || '')}"></label>
+            <div class="wd">${teams(s)}</div><div class="wd">${role(s)}</div><div class="wd foot"><button class="rm" type="button">Remove ${e(s.name)}</button><button class="btn" type="button" disabled>Save changes</button></div></div></div></div></div>`).join('')}`).join('')}</div>`],
+  };
+  let cur = sessionStorage.getItem('aq-look') || 'K';
+  const sw = document.getElementById('vsw'), box = document.getElementById('looks');
+  document.getElementById('nS').textContent = D.staff.length; document.getElementById('nT').textContent = D.teams.length;
+  function draw() {
+    sw.innerHTML = Object.entries(L).map(([k, [n]]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${k}. ${n}</button>`).join('');
+    sw.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.k; sessionStorage.setItem('aq-look', cur); draw(); });
+    const keep = box.querySelector('.rows'), y = keep ? keep.scrollTop : 0;
+    box.innerHTML = `<div class="lk on">${L[cur][1](D.staff.find(x => x.id === sel))}</div>`;
+    const rw = box.querySelector('.rows'); if (rw) rw.scrollTop = y;
+    box.querySelectorAll('.ar').forEach(b => b.onclick = () => { sel = b.dataset.id; draw(); });
+    box.querySelectorAll('.mr').forEach(b => b.onclick = () => {
+      const was = b.getAttribute('aria-expanded') === 'true'; open = was ? '' : b.dataset.id;
+      box.querySelectorAll('.mr').forEach(x => x.setAttribute('aria-expanded', x.dataset.id === open));
+      box.querySelectorAll('.xp').forEach(x => x.classList.toggle('on', x.previousElementSibling.dataset.id === open));
+    });
+    // a team pill recolours the pass, band or card at once
+    box.querySelectorAll('.tms').forEach(g => g.querySelectorAll('button').forEach(t => t.onclick = () => {
+      g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === t));
+      const host = g.closest('.in2') || box.querySelector('.sh') || box.querySelector('.kp .pf-hang'), c = col(t.dataset.t);
+      host.style.setProperty('--c', c); (g.closest('.in2') || box).querySelectorAll('.kp .face, .sh .face, .in2 .face').forEach(f => f.style.setProperty('--c', c));
+      (g.closest('.in2') || box).querySelectorAll('[data-tn]').forEach(n => n.textContent = t.dataset.t || 'No team');
+    }));
+    box.querySelectorAll('.rtg').forEach(t => t.onclick = () => t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'));
+  }
+  draw();
+</script>
+</body>
+</html>
