@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: My page designs</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<link rel="stylesheet" href="../../css/topbar.css">
+<style>
+  /* Four new looks for My page. Real tasks and projects; ticking a task works here but nothing is saved.
+     Pick a design and a person with the bar at the bottom. */
+  .sw { position: fixed; z-index: 99; left: 50%; bottom: 1em; translate: -50% 0; display: flex; align-items: center; gap: .25em; padding: .3em; border-radius: 999px; background: rgba(15, 44, 94, .92); box-shadow: 0 10px 30px -10px #0f2c5e99 }
+  .sw button { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; color: #c9d5ea; font-size: .86em; white-space: nowrap }
+  .sw button:hover { color: #fff } .sw button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600 }
+  .sw select { margin: 0 .2em 0 .5em; padding: .35em .6em; border: 0; border-radius: 999px; background: #ffffff1f; color: #fff; font-size: .86em; cursor: pointer }
+  .sw select option { color: var(--ink) }
+  .pg { padding-bottom: 6em }
+  .muted { color: var(--ink3) }
+  h2.t { margin: 0; font: 600 1.3em var(--display) }
+  .tick { flex: none }
+
+  /* ============ 1. Agenda ============ */
+  .m1 { display: grid; grid-template-columns: minmax(0, 1fr) 21em; gap: 2.4em; align-items: start }
+  .m1-hi { display: flex; align-items: flex-end; gap: 1em; margin-bottom: 1.4em; animation: pgUp .6s var(--ease) backwards }
+  .m1-hi h1 { margin: 0; font: 500 2.7em/1 var(--display) }
+  .m1-hi p { margin: .45em 0 0; color: var(--ink2) }
+  .m1-hi .d { margin-left: auto; text-align: right; font-size: .88em; color: var(--ink2); line-height: 1.5 }
+  .m1-next { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.3em; align-items: center; padding: 1.4em 1.5em; border-radius: 1.3em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d, 0 24px 44px -30px #0f2c5e88; overflow: hidden; animation: pgUp .6s var(--ease) .06s backwards }
+  .m1-next::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--g) }
+  .m1-next .tile { width: 3.6em; font-size: 1.1em }
+  .m1-next small.k { display: block; margin-bottom: .25em; font-size: .78em; font-weight: 650; color: var(--g) }
+  .m1-next h3 { margin: 0; font: 600 1.4em/1.2 var(--display) }
+  .m1-next .mt { font-size: .8em }
+  .m1-ag { margin-top: 1.8em }
+  .m1-ag h3 { display: flex; align-items: baseline; gap: .5em; margin: 1.5em 0 .4em; font: 600 1.1em var(--display) }
+  .m1-ag h3 span { font: 600 .74em "Instrument Sans", system-ui, sans-serif; color: var(--ink3) }
+  .m1-ag h3 .lnk { margin-left: auto; font-size: .7em }
+  .m1-ag ol { position: relative; margin: 0; padding: 0; list-style: none }
+  .m1-ag ol::before { content: ""; position: absolute; left: 5.35em; top: .6em; bottom: .6em; width: 2px; border-radius: 2px; background: #e3e9f2 }
+  .m1-it { position: relative; display: grid; grid-template-columns: 4.6em 1.5em minmax(0, 1fr) auto; gap: .6em; align-items: start; padding: .7em .6em .7em 0; border-radius: .9em; cursor: pointer; transition: background-color .3s; animation: pgIn .35s var(--ease) backwards; animation-delay: calc(var(--k) * 30ms) }
+  .m1-it:hover { background: #fff }
+  .m1-it .dd { text-align: right; font-size: .8em; line-height: 1.3; color: var(--ink2); padding-top: .1em } .m1-it .dd b { display: block; font: 600 1.35em var(--display); color: var(--ink) }
+  .m1-it .pin { justify-self: center; width: .8em; height: .8em; margin-top: .45em; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2.5px var(--g); z-index: 1 }
+  .m1-it p { margin: .1em 0 0; line-height: 1.35 }
+  .m1-it .ck { margin-top: .2em }
+  .m1-it.ok p { color: var(--ink3); text-decoration: line-through }
+  .m1-side { position: sticky; top: calc(var(--bar-end) + 1.5em) }
+  .m1-side h2 { margin-bottom: .7em }
+  .m1-pj { display: block; padding: .85em 1em; margin-bottom: .55em; border-radius: 1em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d; cursor: pointer; transition: box-shadow .4s var(--hover), transform .4s var(--hover); animation: pgIn .4s var(--ease) backwards; animation-delay: calc(.1s + var(--k) * 40ms) }
+  .m1-pj:hover { transform: translateY(-2px); box-shadow: 0 1px 2px #0f2c5e0d, 0 14px 26px -18px #0f2c5e70 }
+  .m1-pj .top { display: flex; align-items: center; gap: .5em } .m1-pj .top b { font: 600 1.1em var(--display) } .m1-pj .top span { font-size: .82em; color: var(--ink2) }
+  .m1-pj .st { margin-left: auto; display: inline-flex; align-items: center; gap: .35em; font-size: .76em; font-weight: 650; color: color-mix(in srgb, var(--c) 80%, #0f2c5e) }
+  .m1-pj .pj-steps { margin: .6em 0 .45em }
+  .m1-pj small { display: block; font-size: .76em; color: var(--ink2) }
+
+  /* ============ 2. This week ============ */
+  .m2-hd { display: flex; align-items: center; gap: 1.2em; margin-bottom: 1.5em; animation: pgUp .6s var(--ease) backwards }
+  .m2-hd .av { width: 3.4rem; height: 3.4rem; font-size: 1.1em; background: var(--c); color: #fff }
+  .m2-hd h1 { margin: 0; font: 500 2.2em/1.05 var(--display) } .m2-hd p { margin: .3em 0 0; color: var(--ink2) }
+  .m2-n { margin-left: auto; display: flex; gap: 1.8em }
+  .m2-n div { text-align: right; font-size: .8em; color: var(--ink2) } .m2-n b { display: block; font: 500 2.1em/1 var(--display); color: var(--ink) }
+  .m2-n .over b { color: var(--over) } .m2-n .week b { color: var(--week) } .m2-n .done b { color: var(--done) }
+  .m2-wk { display: grid; padding: .5em; min-height: 22em }
+  .m2-col { display: flex; flex-direction: column; gap: .4em; min-width: 0; padding: .6em .4em; border-radius: 1em }
+  .m2-col + .m2-col { box-shadow: -1px 0 0 #eef2f7 }
+  .m2-col.we { background: #f8fafc }
+  .m2-col.over { background: #fff6f5 } .m2-col.later { background: #f8fafc }
+  .m2-col header { padding: .1em .4em .6em; font-size: .78em; color: var(--ink2) }
+  .m2-col header b { display: block; font: 600 1.85em/1.1 var(--display); color: var(--ink) }
+  .m2-col.over header b { color: var(--over) } .m2-col.over header, .m2-col.later header { padding-top: .25em }
+  .m2-col.over header b, .m2-col.later header b { font-size: 1.25em; line-height: 1.6 }
+  .m2-col.today header b { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--blue); color: #fff; font-size: 1.5em }
+  .m2-chip { position: relative; display: flex; flex-direction: column; gap: .35em; padding: .6em .65em .65em; border-radius: .8em; background: #fff; box-shadow: inset 0 0 0 1px #e6ebf2, 0 6px 14px -12px #0f2c5e66; cursor: pointer; font-size: .82em; transition: box-shadow .3s, transform .4s var(--hover); animation: pgIn .35s var(--ease) backwards; animation-delay: calc(var(--k) * 25ms) }
+  .m2-chip:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px #cfd8e5, 0 12px 20px -14px #0f2c5e77 }
+  .m2-chip::before { content: ""; position: absolute; left: 0; top: .7em; bottom: .7em; width: 3px; border-radius: 0 3px 3px 0; background: var(--g) }
+  .m2-chip p { margin: 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+  .m2-chip .top { display: flex; align-items: flex-start; gap: .4em } .m2-chip .top p { flex: 1 }
+  .m2-chip .ck { font-size: .9em }
+  .m2-chip .ft { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .45em; color: var(--ink3); font-size: .9em }
+  .m2-col.today header b { display: grid; margin-top: .2em }
+  .m2-col .none { padding: 0 .5em; font-size: .74em; color: #b5c0d0 }
+  .m2-lg { display: flex; align-items: center; gap: 1.2em; padding: .2em 1.4em 1.1em; font-size: .8em; color: var(--ink2) }
+  .m2-lg .lnk { margin-left: auto }
+  .m2-pjs { display: grid; grid-template-columns: repeat(auto-fill, minmax(21em, 1fr)); gap: .9em; margin-top: 1.6em }
+  .m2-pjs .pj { margin: 0 }
+  .m2-pjs h2 { grid-column: 1 / -1; margin-bottom: -.2em }
+
+  /* ============ 3. Board ============ */
+  .m3-hd { display: flex; align-items: center; gap: 1em; margin-bottom: 1.3em; animation: pgUp .6s var(--ease) backwards }
+  .m3-hd .av { width: 2.9rem; height: 2.9rem; background: var(--c); color: #fff }
+  .m3-hd h1 { margin: 0; font: 500 1.9em/1.05 var(--display) } .m3-hd p { margin: .2em 0 0; color: var(--ink2); font-size: .92em }
+  .m3-hd .d { margin-left: auto; font-size: .88em; color: var(--ink2) }
+  .m3-strip { display: flex; gap: .7em; overflow-x: auto; padding: .2em .2em 1em; margin: 0 -.2em .6em; scrollbar-width: thin }
+  .m3-p { flex: none; width: 15em; display: flex; flex-direction: column; gap: .45em; padding: .8em .95em; border-radius: 1em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d, 0 10px 22px -18px #0f2c5e66; cursor: pointer; transition: transform .4s var(--hover); animation: pgIn .4s var(--ease) backwards; animation-delay: calc(var(--k) * 40ms) }
+  .m3-p:hover { transform: translateY(-2px) }
+  .m3-p .top { display: flex; align-items: baseline; gap: .45em } .m3-p .top b { font: 600 1.1em var(--display) } .m3-p .top span { font-size: .8em; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .m3-p .top i { margin-left: auto; align-self: center }
+  .m3-p small { font-size: .74em; color: var(--ink2) }
+  .m3-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, .85fr); gap: 1em; align-items: start }
+  .m3-col { display: flex; flex-direction: column; gap: .55em; min-height: 12em; padding: .9em .8em 1em; border-radius: 1.2em; background: #eef2f7aa }
+  .m3-col h3 { display: flex; align-items: center; gap: .5em; margin: 0 .2em .3em; font: 600 1.05em var(--display) }
+  .m3-col h3 i { width: .55em; height: .55em; border-radius: 50%; background: var(--g) }
+  .m3-col h3 span { margin-left: auto; font: 600 .78em "Instrument Sans", system-ui, sans-serif; color: var(--ink3) }
+  .m3-card { display: flex; flex-direction: column; gap: .5em; padding: .85em .9em; border-radius: .95em; background: #fff; box-shadow: 0 1px 2px #0f2c5e12; cursor: pointer; transition: box-shadow .35s, transform .4s var(--hover); animation: pgIn .35s var(--ease) backwards; animation-delay: calc(var(--k) * 30ms) }
+  .m3-card:hover { transform: translateY(-2px); box-shadow: 0 1px 2px #0f2c5e12, 0 14px 24px -18px #0f2c5e77 }
+  .m3-card .top { display: flex; align-items: flex-start; gap: .6em }
+  .m3-card p { flex: 1; margin: 0; font-size: .92em; line-height: 1.32 }
+  .m3-card .ft { display: flex; flex-wrap: wrap; align-items: center; gap: .35em .6em; font-size: .74em; color: var(--ink3) }
+  .m3-card .due { padding: .15em .55em; border-radius: 999px; background: #f1f4f9; color: var(--ink2); font-weight: 650 }
+  .m3-card .due.over { background: #fdecea; color: var(--over) } .m3-card .due.week { background: #fff3df; color: var(--week) } .m3-card .due.done { background: #e6f5ec; color: var(--done) }
+  .m3-card.ok { opacity: .7 } .m3-card.ok p { text-decoration: line-through; color: var(--ink3) }
+  .m3-col .none { padding: 1.4em .4em; text-align: center; font-size: .8em; color: var(--ink3) }
+
+  /* ============ 4. By project ============ */
+  .m4 { display: grid; grid-template-columns: 17em minmax(0, 1fr); gap: 2.2em; align-items: start }
+  .m4-me { position: sticky; top: calc(var(--bar-end) + 1.5em); display: flex; flex-direction: column; align-items: center; text-align: center; animation: pgUp .6s var(--ease) backwards }
+  .m4-me .av { width: 5.2rem; height: 5.2rem; font-size: 1.5em; background: var(--c); color: #fff; box-shadow: 0 0 0 4px #fff, 0 14px 28px -14px color-mix(in srgb, var(--c) 80%, #000) }
+  .m4-me h1 { margin: .55em 0 .1em; font: 500 1.9em/1.1 var(--display) }
+  .m4-me .tm { display: inline-flex; align-items: center; gap: .45em; padding: .25em .75em; border-radius: 999px; background: color-mix(in srgb, var(--c) 10%, #fff); color: color-mix(in srgb, var(--c) 80%, #0f2c5e); font-size: .84em; font-weight: 600 }
+  .m4-me .d { margin-top: .6em; font-size: .84em; color: var(--ink3) }
+  .m4-ring { position: relative; width: 11em; height: 11em; margin: 1.6em 0 1em }
+  .m4-ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
+  .m4-ring circle { fill: none; stroke-width: 9; stroke-linecap: butt; transition: stroke-dasharray .6s var(--hover), stroke-dashoffset .6s var(--hover) }
+  .m4-ring div { position: absolute; inset: 0; display: grid; place-content: center; font-size: .84em; color: var(--ink2) } .m4-ring b { font: 500 2.6em/1 var(--display); color: var(--ink) }
+  .m4-lg { display: grid; grid-template-columns: auto 1fr auto; gap: .45em .7em; width: 100%; max-width: 13em; font-size: .86em; text-align: left }
+  .m4-lg i { width: .65em; height: .65em; align-self: center; border-radius: 50%; background: var(--g) } .m4-lg b { font-variant-numeric: tabular-nums }
+  .m4-main > h2 { margin-bottom: .8em }
+  .m4-p { margin-bottom: 1.1em; padding: 1.2em 1.4em 1em; animation-delay: calc(.06s + var(--k) * 60ms) }
+  .m4-p .top { display: flex; align-items: center; gap: .7em; cursor: pointer }
+  .m4-p .top b { font: 600 1.45em var(--display) } .m4-p .top span { color: var(--ink2); font-size: .9em }
+  .m4-p .st { padding: .15em .65em; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 78%, #0f2c5e); font-size: .76em; font-weight: 650 }
+  .m4-p .fc { margin-left: auto; text-align: right; font-size: .8em; color: var(--ink2); line-height: 1.4 } .m4-p .fc strong { color: var(--ink) } .m4-p .top span.r { color: var(--over); font-size: 1em }
+  .m4-ph { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 1em 0 .4em }
+  .m4-ph div { display: flex; flex-direction: column; gap: .4em; font-size: .7em; color: var(--ink3); min-width: 0 }
+  .m4-ph div i { height: .5em; border-radius: 999px; background: #e3e9f2 }
+  .m4-ph div.d i { background: #9fb0c8 } .m4-ph div.c i { background: var(--c) } .m4-ph div.c { color: var(--ink); font-weight: 650 }
+  .m4-ph span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .m4-ts { margin: .5em -.6em 0; padding: 0; list-style: none; border-top: 1px solid var(--line) }
+  .m4-ts .tk { padding: .6em .6em }
+  .m4-ts .tk:first-child { margin-top: .4em }
+  .m4-pm { margin: .7em 0 .1em; font-size: .84em; color: var(--ink2) }
+</style>
+</head>
+<body>
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" aria-label="Pages"><a href="#">Dashboard</a><a href="#" aria-current="page">My page</a></nav>
+    <div class="cv-acts"><span class="cv-loginbtn in" style="display:inline-flex;border:0"><i class="cv-me" id="meChip">D</i><span id="meName">Daniel</span></span></div>
+  </header>
+
+  <main class="pg" id="pg"></main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="sw" id="sw" aria-label="Designs"><button data-v="1">1. Agenda</button><button data-v="2">2. This week</button><button data-v="3">3. Board</button><button data-v="4">4. By project</button>
+    <select id="who" aria-label="View as"></select></nav>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/edit-load.js"></script>
+  <script src="../../js/directory.js"></script>
+<script>
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const ini = n => n.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const n0 = new Date(), T0 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
+  const dt = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const daysTo = s => Math.round((dt(s) - T0) / 864e5);
+  const fmt = s => { const x = dt(s); return x.getDate() + ' ' + MON[x.getMonth()]; };
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const teamC = k => (TEAMS.find(t => t.k === k) || {}).c || '#19499d';
+  const proj = id => PIPELINE.find(p => p.id === id) || {};
+  const ST = { ontrack: ['On track', '#2a9d5c'], risk: ['At risk', '#f29c4b'], delayed: ['Delayed', '#d9413f'], shipped: ['Shipped', '#8b97aa'] };
+  const stOf = p => ST[p.done >= 7 ? 'shipped' : p.status] || ST.ontrack;
+  const GC = { over: 'var(--over)', week: 'var(--week)', later: 'var(--open)', done: 'var(--done)' };
+  const G = [['over', 'Overdue'], ['week', 'Due in 7 days'], ['later', 'Later'], ['done', 'Done']];
+  const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const TK = TASKS.map(r => [...r]);   // a copy, so ticking here changes nothing real
+  let v = '1', me, tasks = [], showDone = false, tt;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+
+  function build() {
+    tasks = TK.filter(r => r[1] === me.name).map(r => {
+      const [team, , area, pid, phase, due, high, ok, task] = r, d = daysTo(due), g = ok ? 'done' : d < 0 ? 'over' : d <= 7 ? 'week' : 'later';
+      return { r, team, area, pid, phase, due, d, g, high: !!high, crit: !ok && proj(pid).status === 'delayed', task };
+    }).sort((a, b) => a.g === 'done' ? b.d - a.d : a.d - b.d || b.high - a.high);
+  }
+  const by = k => tasks.filter(t => t.g === k);
+  const statusOf = t => t.g === 'done' ? 'Done' : t.d < 0 ? `${plural(-t.d, 'day')} overdue` : t.d === 0 ? 'Due today' : t.d === 1 ? 'Due tomorrow' : `Due in ${t.d} days`;
+  const projects = () => { const mine = new Set(tasks.map(t => t.pid)); return PIPELINE.filter(p => p.pm === me.name || mine.has(p.id)).sort((a, b) => (b.pm === me.name) - (a.pm === me.name) || (a.done >= 7) - (b.done >= 7) || (b.slip || 0) - (a.slip || 0)); };
+  const steps = p => PHASES.map((ph, i) => `<i class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}" title="${e(ph.name)}"></i>`).join('');
+  const summary = () => {
+    const o = by('over').length, w = by('week').length;
+    if (!tasks.length) return 'No tasks are assigned to you.';
+    if (o) return `${plural(o, 'task')} ${o === 1 ? 'is' : 'are'} overdue${w ? `, and ${w} more ${w === 1 ? 'is' : 'are'} due in the next 7 days` : ''}.`;
+    if (w) return `Nothing overdue. ${plural(w, 'task')} due in the next 7 days.`;
+    return by('later').length ? 'Nothing overdue and nothing due this week.' : 'All your tasks are done.';
+  };
+  const today = () => `${DAY[T0.getDay()]}, ${T0.getDate()} ${MON[T0.getMonth()]} ${T0.getFullYear()}`;
+  const ck = t => `<button type="button" class="ck tick" data-ck="${tasks.indexOf(t)}" aria-pressed="${t.g === 'done'}" aria-label="${t.g === 'done' ? 'Mark as not done' : 'Mark as done'}" title="${t.g === 'done' ? 'Mark as not done' : 'Mark as done'}">${TICK}</button>`;
+  const meta = t => { const p = proj(t.pid); return `<span>${e(t.pid)}${p.cust ? ', ' + e(p.cust) : ''}</span><span>${e(t.area)}</span>${t.high && t.g !== 'done' ? '<span class="tag hi">High</span>' : ''}${t.crit ? '<span class="tag cr">Critical</span>' : ''}`; };
+  const tile = t => { const x = dt(t.due); return `<span class="tile ${t.g === 'later' ? '' : t.g}"><b>${x.getDate()}</b><small>${MON[x.getMonth()]}</small></span>`; };
+
+  /* ---------------- 1. Agenda ---------------- */
+  function d1() {
+    const next = tasks.find(t => t.g !== 'done'), P = projects();
+    let k = 0;
+    const sec = ([g, l]) => {
+      const L = by(g); if (!L.length) return '';
+      const hide = g === 'done' && !showDone;
+      return `<h3>${l} <span>${L.length}</span>${g === 'done' ? `<button class="lnk" id="tgDone">${hide ? 'Show' : 'Hide'}</button>` : ''}</h3>${hide ? '' : `<ol>${L.map(t => { const x = dt(t.due);
+        return `<li class="m1-it${t.g === 'done' ? ' ok' : ''}" data-t="${tasks.indexOf(t)}" style="--g:${GC[t.g]};--k:${k++}" tabindex="0"><span class="dd"><b>${x.getDate()}</b>${MON[x.getMonth()]}, ${DAY[x.getDay()].slice(0, 3)}</span><i class="pin"></i>
+          <div><p>${e(t.task)}</p><div class="mt"><span class="when ${t.g}">${statusOf(t)}</span>${meta(t)}</div></div>${ck(t)}</li>`; }).join('')}</ol>`}`;
+    };
+    return `<div class="m1"><div>
+        <div class="m1-hi"><div><h1>Hello, ${e(me.name.split(' ')[0])}.</h1><p>${summary()}</p></div><div class="d">${today()}<br>${e(me.team || '')}</div></div>
+        ${next ? `<div class="m1-next" style="--g:${GC[next.g]}">${tile(next)}<div><small class="k">Next up, ${statusOf(next).toLowerCase()}</small><h3>${e(next.task)}</h3><div class="mt">${meta(next)}</div></div>
+          <button class="btn ok" data-ck="${tasks.indexOf(next)}">${TICK}Mark as done</button></div>` : '<div class="m1-next" style="--g:var(--done)"><span></span><div><h3>All clear</h3><div class="mt">Nothing open on your list.</div></div></div>'}
+        <div class="m1-ag">${G.map(sec).join('')}</div></div>
+      <aside class="m1-side"><h2 class="t">My projects</h2>${P.map((p, i) => { const [l, c] = stOf(p);
+        return `<div class="m1-pj" style="--c:${c};--k:${i}" data-p="${e(p.id)}"><div class="top"><b>${e(p.id)}</b><span>${e(p.cust)}</span><span class="st"><i class="dot"></i>${l}</span></div>
+          <div class="pj-steps">${steps(p)}</div><small>${p.done < 7 ? 'Now ' + e(PHASES[p.done].name) + ', ' : ''}${p.done >= 7 ? 'shipped' : 'forecast'} ${fmt(p.forecast)}${p.slip > 0 && p.done < 7 ? `, <span class="r">${p.slip} days late</span>` : ''}${p.pm === me.name ? ', <strong>you\'re PM</strong>' : ''}</small></div>`; }).join('') || '<p class="muted">No projects yet.</p>'}</aside></div>`;
+  }
+
+  /* ---------------- 2. This week ---------------- */
+  function d2() {
+    const P = projects(), open = tasks.filter(t => t.g !== 'done');
+    const days = [...Array(7)].map((_, i) => { const x = new Date(T0); x.setDate(x.getDate() + i); return { x, L: open.filter(t => t.d === i) }; });
+    let k = 0;
+    const chip = t => `<div class="m2-chip" data-t="${tasks.indexOf(t)}" style="--g:${GC[t.g]};--k:${k++}" tabindex="0"><div class="top"><p>${e(t.task)}</p>${ck(t)}</div><div class="ft"><span>${e(t.pid)}</span>${t.d < 0 || t.d >= 7 ? `<span>${fmt(t.due)}</span>` : ''}${t.high ? '<span class="tag hi">High</span>' : ''}</div></div>`;
+    const over = by('over'), later = open.filter(t => t.d >= 7);
+    return `<div class="m2-hd" style="--c:${teamC(me.team)}"><i class="av">${ini(me.name)}</i><div><h1>Hello, ${e(me.name.split(' ')[0])}.</h1><p>${today()}. ${summary()}</p></div>
+        <div class="m2-n">${G.map(([g, l]) => `<div class="${g}"><b>${by(g).length}</b>${l}</div>`).join('')}</div></div>
+      <section class="card"><div class="m2-wk" style="grid-template-columns:${over.length ? 'minmax(0,1.5fr) ' : ''}repeat(7,minmax(0,1fr)) minmax(0,1.5fr)">
+        ${over.length ? `<div class="m2-col over"><header><b>Overdue</b>before today</header>${over.map(chip).join('')}</div>` : ''}
+        ${days.map(({ x, L }, i) => `<div class="m2-col${i === 0 ? ' today' : ''}${x.getDay() % 6 === 0 ? ' we' : ''}"><header>${i === 0 ? 'Today' : DAY[x.getDay()].slice(0, 3)}<b>${x.getDate()}</b></header>${L.map(chip).join('') || '<span class="none">Free</span>'}</div>`).join('')}
+        <div class="m2-col later"><header><b>Later</b>from ${days[6].x.getDate() + 1} ${MON[days[6].x.getMonth()]}</header>${later.map(chip).join('') || '<span class="none">Nothing</span>'}</div>
+      </div><div class="m2-lg"><span>${plural(open.length, 'open task')}</span><span>${by('done').length} done</span>${by('done').length ? `<button class="lnk" id="tgDone">${showDone ? 'Hide done tasks' : 'Show done tasks'}</button>` : ''}</div>
+      ${showDone ? `<div class="me-list" style="padding:0 1em 1em">${by('done').map(t => `<div class="tk ok" data-t="${tasks.indexOf(t)}">${tile(t)}<div><p>${e(t.task)}</p><div class="mt">${meta(t)}</div></div>${ck(t)}</div>`).join('')}</div>` : ''}</section>
+      <div class="m2-pjs"><h2 class="t">My projects</h2>${P.map((p, i) => { const [l, c] = stOf(p), n = tasks.filter(t => t.pid === p.id && t.g !== 'done').length;
+        return `<div class="pj go" style="--c:${c};--k:${i}" data-p="${e(p.id)}"><div class="pj-top"><b>${e(p.id)}</b><span>${e(p.cust)}</span><span class="st">${l}</span></div><div class="pj-steps">${steps(p)}</div>
+          <div class="pj-ft">${p.done < 7 ? `<span>Now <strong>${e(PHASES[p.done].name)}</strong></span>` : ''}<span>Forecast <strong>${fmt(p.forecast)}</strong>${p.slip > 0 && p.done < 7 ? ` <span class="r">(${p.slip} days late)</span>` : ''}</span>${p.pm === me.name ? '<span><strong>You\'re the PM</strong></span>' : `<span>PM ${e(p.pm)}</span>`}<span>${n ? plural(n, 'task') + ' of yours' : 'All your tasks done'}</span></div></div>`; }).join('')}</div>`;
+  }
+
+  /* ---------------- 3. Board ---------------- */
+  function d3() {
+    const P = projects();
+    let k = 0;
+    const card = t => `<div class="m3-card${t.g === 'done' ? ' ok' : ''}" data-t="${tasks.indexOf(t)}" style="--k:${k++}" tabindex="0"><div class="top"><p>${e(t.task)}</p>${ck(t)}</div>
+      <div class="ft"><span class="due ${t.g}">${t.g === 'done' ? fmt(t.due) : t.g === 'over' ? statusOf(t) : fmt(t.due)}</span><span>${e(t.pid)}</span><span>${e(t.area)}</span>${t.high && t.g !== 'done' ? '<span class="tag hi">High</span>' : ''}${t.crit ? '<span class="tag cr">Critical</span>' : ''}</div></div>`;
+    return `<div class="m3-hd" style="--c:${teamC(me.team)}"><i class="av">${ini(me.name)}</i><div><h1>Hello, ${e(me.name.split(' ')[0])}.</h1><p>${summary()}</p></div><span class="d">${today()}</span></div>
+      <div class="m3-strip">${P.map((p, i) => { const [l, c] = stOf(p); return `<div class="m3-p" style="--c:${c};--k:${i}" data-p="${e(p.id)}"><div class="top"><b>${e(p.id)}</b><span>${e(p.cust)}</span><i class="dot" title="${l}"></i></div><div class="pj-steps">${steps(p)}</div>
+        <small>${l}${p.done < 7 ? ', ' + e(PHASES[p.done].name) : ''}${p.pm === me.name ? ', you\'re PM' : ''}</small></div>`; }).join('')}</div>
+      <div class="m3-b">${G.map(([g, l]) => `<div class="m3-col" style="--g:${GC[g]}"><h3><i></i>${l}<span>${by(g).length}</span></h3>${by(g).map(card).join('') || `<p class="none">${g === 'over' ? 'Nothing overdue.' : g === 'done' ? 'Nothing done yet.' : 'Nothing here.'}</p>`}</div>`).join('')}</div>`;
+  }
+
+  /* ---------------- 4. By project ---------------- */
+  function d4() {
+    const P = projects().sort((a, b) => Math.min(...tasks.filter(t => t.pid === a.id && t.g !== 'done').map(t => t.d), 999) - Math.min(...tasks.filter(t => t.pid === b.id && t.g !== 'done').map(t => t.d), 999));
+    const n = G.map(([g]) => by(g).length), all = tasks.length || 1, open = n[0] + n[1] + n[2];
+    const R = 44, C = 2 * Math.PI * R; let off = 0;
+    const arcs = G.map(([g], i) => { const len = n[i] / all * C, gap = n[i] && n.filter(Boolean).length > 1 ? 3 : 0, s = `<circle cx="50" cy="50" r="${R}" stroke="${GC[g]}" stroke-dasharray="${Math.max(len - gap, 0)} ${C}" stroke-dashoffset="${-off}"/>`; off += len; return s; }).join('');
+    let k = 0;
+    return `<div class="m4"><aside class="m4-me" style="--c:${teamC(me.team)}"><i class="av">${ini(me.name)}</i><h1>${e(me.name)}</h1>${me.team ? `<span class="tm"><i class="dot"></i>${e(me.team)}</span>` : ''}<span class="d">${today()}</span>
+        <div class="m4-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" stroke="#e9eef5"/>${tasks.length ? arcs : ''}</svg><div><b>${open}</b>open</div></div>
+        <div class="m4-lg">${G.map(([g, l], i) => `<i style="--g:${GC[g]}"></i><span>${l}</span><b>${n[i]}</b>`).join('')}</div></aside>
+      <div class="m4-main"><h2 class="t">${summary()}</h2>
+        ${P.map((p, i) => { const [l, c] = stOf(p), L = tasks.filter(t => t.pid === p.id && (showDone || t.g !== 'done')), nd = tasks.filter(t => t.pid === p.id && t.g === 'done').length;
+          return `<section class="card m4-p" style="--c:${c};--k:${i}"><div class="top" data-p="${e(p.id)}"><b>${e(p.id)}</b><span>${e(p.cust)}${p.name ? ', ' + e(p.name) : ''}</span><span class="st">${l}</span>
+              <span class="fc">${p.done >= 7 ? 'Shipped' : 'Forecast'} <strong>${fmt(p.forecast)}</strong>${p.slip > 0 && p.done < 7 ? `<br><span class="r">${p.slip} days late</span>` : ''}</span></div>
+            <div class="m4-ph">${PHASES.map((ph, j) => `<div class="${j < p.done ? 'd' : j === p.done ? 'c' : ''}"><i></i><span>${e(ph.short)}</span></div>`).join('')}</div>
+            ${p.pm === me.name ? `<p class="m4-pm"><strong>You're the PM.</strong> ${L.length ? '' : 'No tasks of yours on it.'}</p>` : ''}
+            ${L.length ? `<div class="m4-ts">${L.map(t => `<div class="tk${t.g === 'done' ? ' ok' : ''}" data-t="${tasks.indexOf(t)}" style="--k:${k++}" tabindex="0">${tile(t)}<div><p>${e(t.task)}</p><div class="mt"><span class="when ${t.g}">${statusOf(t)}</span><span>${e(t.area)}</span>${t.high && t.g !== 'done' ? '<span class="tag hi">High</span>' : ''}${t.crit ? '<span class="tag cr">Critical</span>' : ''}</div></div>${ck(t)}</div>`).join('')}</div>` : ''}
+            ${nd && !showDone ? `<p class="m4-pm muted">${nd} done. <button class="lnk" data-sd>Show</button></p>` : ''}</section>`; }).join('')}</div></div>`;
+  }
+
+  function draw() {
+    const y = scrollY;
+    me = DIR.data.staff.find(s => s.id === $('#who').value);
+    build();
+    $('#pg').innerHTML = ({ 1: d1, 2: d2, 3: d3, 4: d4 })[v]();
+    $('#meChip').textContent = ini(me.name); $('#meChip').style.setProperty('--c', teamC(me.team)); $('#meName').textContent = me.name.split(' ')[0];
+    $$('#pg [data-ck]').forEach(b => b.onclick = ev => {
+      ev.stopPropagation(); const t = tasks[+b.dataset.ck], done = t.g !== 'done';
+      t.r[7] = done ? 1 : 0; b.setAttribute('aria-pressed', done); b.classList.add('pop');
+      toast(done ? 'Marked as done.' : 'Marked as not done.');
+      setTimeout(() => { draw(); scrollTo(0, y); }, 420);
+    });
+    $$('#pg [data-t]').forEach(el => el.onclick = () => toast('Opens the task\'s details, like now.'));
+    $$('#pg [data-p]').forEach(el => el.onclick = () => toast('Opens the project\'s details, like now.'));
+    const tg = $('#tgDone'); if (tg) tg.onclick = () => { showDone = !showDone; draw(); scrollTo(0, y); };
+    $$('[data-sd]').forEach(b => b.onclick = () => { showDone = true; draw(); scrollTo(0, y); });
+  }
+  const who = $('#who');
+  who.innerHTML = DIR.data.staff.filter(s => TASKS.some(r => r[1] === s.name)).map(s => `<option value="${s.id}">${e(s.name)}</option>`).join('');
+  who.value = (DIR.data.staff.find(s => s.name === 'Daniel') || {}).id || who.value;
+  who.onchange = () => { showDone = false; draw(); scrollTo(0, 0); };
+  $$('#sw [data-v]').forEach(b => b.onclick = () => { v = b.dataset.v; $$('#sw [data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); history.replaceState(null, '', '#' + v); showDone = false; draw(); scrollTo(0, 0); });
+  ($('#sw [data-v="' + (location.hash.slice(1) || '1') + '"]') || $('#sw [data-v]')).click();
+</script>
+</body>
+</html>

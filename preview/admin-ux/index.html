@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: admin page designs</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<link rel="stylesheet" href="../../css/topbar.css">
+<style>
+  /* Four new looks for the admin page, all with the list beside the details. Real staff, teams and tasks;
+     nothing here is saved. Pick one with the switcher at the bottom. */
+  .sw { position: fixed; z-index: 99; left: 50%; bottom: 1em; translate: -50% 0; display: flex; gap: .25em; padding: .3em; border-radius: 999px; background: rgba(15, 44, 94, .9); box-shadow: 0 10px 30px -10px #0f2c5e99 }
+  .sw button { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; color: #c9d5ea; font-size: .86em; white-space: nowrap }
+  .sw button:hover { color: #fff } .sw button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600 }
+  .pg.fit { padding-bottom: 4.6em }
+  .pg.fit > .ux { flex: 1; min-height: 0; overflow: hidden }
+  .ux { display: grid }
+  .ux .av { flex: none }
+  .x-scroll { overflow-y: auto; min-height: 0 }
+  .muted { color: var(--ink3) }
+
+  /* bits shared by the designs */
+  .rs { display: inline-grid; grid-template-columns: 1fr 1fr; padding: .22em; border-radius: .8em; background: #eff3f8; min-width: 15em }
+  .rs button { all: unset; padding: .5em 1.1em; border-radius: .62em; text-align: center; color: var(--ink2); cursor: pointer; transition: background-color .25s, color .25s, box-shadow .25s }
+  .rs button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px #0f2c5e26 }
+  .rs button:focus-visible { outline: 2px solid var(--orange) }
+  .rs.dis { opacity: .55; pointer-events: none }
+  .addb { flex: none; display: grid; place-items: center; width: 2.3em; height: 2.3em; border: 0; border-radius: 50%; background: var(--blue); color: #fff; cursor: pointer; transition: background-color .25s, transform .2s }
+  .addb:hover { background: #163f88 } .addb:active { transform: scale(.94) }
+  .addb svg { width: .95em; height: .95em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }
+  .srch { position: relative; flex: 1; min-width: 0 }
+  .srch svg { position: absolute; left: .8em; top: 50%; translate: 0 -50%; width: 1em; height: 1em; fill: none; stroke: var(--ink3); stroke-width: 2; stroke-linecap: round }
+  .srch input { width: 100%; height: 2.3em; padding: 0 .9em 0 2.3em; border: 1px solid #dfe5ee; border-radius: 999px; outline: none; background: #fff }
+  .srch input:focus { border-color: #3f6fc0; box-shadow: 0 0 0 4px #3f6fc022 }
+  .ghostlnk { border: 0; background: none; padding: .35em .1em; color: var(--ink2); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: #c9d3e1; text-underline-offset: 3px }
+  .ghostlnk:hover { color: var(--ink) } .ghostlnk.r { color: var(--over); text-decoration-color: #f3c9c7 }
+  .pane-in { animation: pIn .4s var(--hover) }
+  @keyframes pIn { from { opacity: 0; transform: translateY(6px) } }
+  .tagr { display: inline-block; padding: .12em .55em; border-radius: 999px; font-size: .72em; font-weight: 650; background: #eef2f8; color: var(--ink2) }
+  .tagr.admin { background: var(--ink); color: #fff }
+
+  /* ============ 1. Staff pass ============ */
+  .d1 { grid-template-columns: 19em minmax(0, 1fr) }
+  .d1-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line) }
+  .d1-top { display: flex; gap: .5em; padding: 1em }
+  .d1-ul { flex: 1; margin: 0; padding: 0 .6em .8em; list-style: none }
+  .d1-ul .ltr { padding: .9em .7em .3em; font: 600 .78em var(--display); font-size: .95em; color: var(--ink3) }
+  .d1-it { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .65em; width: 100%; padding: .45em .7em; border-radius: .7em; cursor: pointer; transition: background-color .25s }
+  .d1-it:hover { background: #f3f6fa }
+  .d1-it[aria-current="true"] { background: color-mix(in srgb, var(--c) 10%, #fff) }
+  .d1-it[aria-current="true"] b { color: color-mix(in srgb, var(--c) 70%, var(--ink)) }
+  .d1-it:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px }
+  .d1-it .av { width: 2em; height: 2em; font-size: .8em }
+  .d1-it b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .d1-it small { font-size: .76em; color: var(--ink3); font-variant-numeric: tabular-nums }
+  .d1-it .od { min-width: 1.5em; padding: .05em .4em; border-radius: 999px; background: #fdecea; color: var(--over); font-size: .72em; font-weight: 700; text-align: center }
+  .d1-pane { display: grid; grid-template-columns: 15.5em minmax(0, 1fr); gap: 2.6em; padding: 2em 2.4em 0; min-height: 0; overflow-y: auto; background: linear-gradient(180deg, #f8fafd, #fff 30%) }
+  .d1-pass { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; align-items: center; padding-top: 1.1em; border-radius: 1.2em; background: #fff; box-shadow: 0 1px 2px #0f2c5e12, 0 22px 40px -24px #0f2c5e66; overflow: hidden; text-align: center }
+  .d1-pass .slot { width: 2.6em; height: .42em; border-radius: 999px; background: #e6ebf2; box-shadow: inset 0 1px 2px #0f2c5e22; margin-bottom: 1.2em }
+  .d1-pass .av { width: 5.6rem; height: 5.6rem; font-size: 1.7em; background: var(--c); color: #fff; box-shadow: 0 0 0 4px #fff, 0 0 0 5px color-mix(in srgb, var(--c) 25%, #fff); transition: background-color .3s }
+  .d1-pass h2 { margin: .75em .6em .1em; font: 600 1.4em/1.15 var(--display); word-break: break-word }
+  .d1-pass .no { font-size: .84em; color: var(--ink3); font-variant-numeric: tabular-nums }
+  .d1-pass .tagr { margin-top: .6em }
+  .d1-pass .band { align-self: stretch; margin-top: 1.2em; padding: .65em 1em; background: var(--c); color: #fff; font-size: .82em; font-weight: 600; transition: background-color .3s }
+  .d1-wk { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1em; text-align: center; font-size: .76em; color: var(--ink2) }
+  .d1-wk b { display: block; font: 600 1.7em var(--display); color: var(--ink) } .d1-wk b.r { color: var(--over) }
+  .d1-form { display: flex; flex-direction: column; min-width: 0 }
+  .d1-form h3 { margin: 0 0 .9em; font: 600 1.15em var(--display) }
+  .d1-form h3:not(:first-child) { margin-top: 1.8em }
+  .d1-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1em 1.1em }
+  .d1-g .wide { grid-column: 1 / -1 }
+  .d1-ft { position: sticky; bottom: 0; display: flex; align-items: center; gap: 1.1em; margin-top: auto; padding: 1.2em 0 1.4em; background: linear-gradient(transparent, #fff 30%) }
+  .d1-ft .sp { flex: 1 } .d1-ft .chg { white-space: nowrap }
+  .d1-acc { display: flex; align-items: center; gap: 1.6em; flex-wrap: wrap } .d1-acc small { font-size: .82em }
+  .d1-ft .chg { font-size: .84em; color: #a85f05; opacity: 0; transition: opacity .25s } .d1-ft.dirty .chg { opacity: 1 }
+
+  /* ============ 2. Settings sheet ============ */
+  .d2 { grid-template-columns: 21em minmax(0, 1fr) }
+  .d2-list { display: flex; flex-direction: column; min-height: 0; background: #f8fafd; border-right: 1px solid var(--line) }
+  .d2-top { display: flex; gap: .5em; padding: 1em 1em .7em }
+  .d2-f { display: flex; gap: .3em; padding: 0 1em .8em; flex-wrap: wrap }
+  .d2-f button { border: 0; padding: .35em .8em; border-radius: 999px; background: none; color: var(--ink2); font-size: .82em; cursor: pointer; transition: background-color .2s }
+  .d2-f button:hover { background: #eef2f8 } .d2-f button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px #0f2c5e1f }
+  .d2-ul { flex: 1; margin: 0; padding: .2em .5em .8em; list-style: none; border-top: 1px solid var(--line) }
+  .d2-it { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .1em .75em; width: 100%; padding: .65em .75em; border-radius: .8em; cursor: pointer; transition: background-color .25s }
+  .d2-it:hover { background: #eef2f8 } .d2-it[aria-current="true"] { background: var(--ink); color: #fff }
+  .d2-it[aria-current="true"] small, .d2-it[aria-current="true"] .od { color: #c9d5ea }
+  .d2-it:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px }
+  .d2-it .av { grid-row: span 2 }
+  .d2-it b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .d2-it small { display: flex; align-items: center; gap: .4em; font-size: .78em; color: var(--ink3); overflow: hidden; white-space: nowrap }
+  .d2-it small .dot { width: .5em; height: .5em }
+  .d2-it .od { grid-row: span 2; font-size: .76em; font-weight: 650; color: var(--over) }
+  .d2-pane { position: relative; display: flex; flex-direction: column; min-height: 0 }
+  .d2-sc { flex: 1; min-height: 0; overflow-y: auto; padding: 1.6em 2.6em 6em }
+  .d2-hd { display: flex; align-items: center; gap: .9em; padding-bottom: 1.4em }
+  .d2-hd .av { width: 3rem; height: 3rem; font-size: 1em; background: var(--c); color: #fff; transition: background-color .3s }
+  .d2-hd h2 { margin: 0; font: 600 1.55em var(--display) }
+  .d2-hd p { display: flex; gap: .4em; margin: .25em 0 0 }
+  .d2-hd .wk { margin-left: auto; font-size: .84em; color: var(--ink2); text-align: right } .d2-hd .wk b { color: var(--ink) } .d2-hd .wk .r { color: var(--over) }
+  .d2-row { display: grid; grid-template-columns: 14em minmax(0, 1fr); gap: 2em; padding: 1.2em 0; border-top: 1px solid var(--line) }
+  .d2-row > div:first-child b { display: block; font-weight: 600 } .d2-row > div:first-child small { display: block; margin-top: .25em; font-size: .8em; color: var(--ink3); line-height: 1.4 }
+  .d2-row .fld input { max-width: 26em }
+  .d2-pills { display: flex; flex-wrap: wrap; gap: .4em }
+  .d2-pills button { display: inline-flex; align-items: center; gap: .45em; padding: .45em .85em; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #dfe5ee; color: var(--ink2); cursor: pointer; transition: box-shadow .2s, background-color .2s, color .2s }
+  .d2-pills button:hover { box-shadow: inset 0 0 0 1px #b9c5d6 }
+  .d2-pills button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: inset 0 0 0 1.5px var(--c); color: var(--ink); font-weight: 600 }
+  .d2-pills .dot { width: .6em; height: .6em }
+  .d2-danger { display: flex; align-items: center; gap: 1em; justify-content: space-between; padding: 1em 1.2em; border-radius: .9em; box-shadow: inset 0 0 0 1px #f3d3d1; background: #fffafa }
+  .d2-danger small { color: var(--ink2); font-size: .84em }
+  .d2-bar { position: absolute; left: 50%; bottom: 1.2em; display: flex; align-items: center; gap: .6em; padding: .45em .5em .45em 1.2em; border-radius: 999px; background: var(--ink); color: #fff; box-shadow: 0 18px 36px -14px #0f2c5eaa; transform: translate(-50%, 160%); opacity: 0; transition: transform .5s var(--hover), opacity .3s }
+  .d2-bar.on { transform: translate(-50%, 0); opacity: 1 }
+  .d2-bar span { margin-right: .6em; font-size: .9em }
+  .d2-bar .btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px #ffffff55 } .d2-bar .btn.ghost:hover { background: #ffffff1a }
+  .d2-bar .btn:not(.ghost) { background: #fff; color: var(--ink) } .d2-bar .btn:not(.ghost):hover { background: #e9eef6 }
+
+  /* ============ 3. Teams and workload ============ */
+  .d3 { grid-template-columns: 22em minmax(0, 1fr) }
+  .d3-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line) }
+  .d3-top { display: flex; gap: .5em; padding: 1em }
+  .d3-ul { flex: 1; margin: 0; padding: 0 .6em 1em; list-style: none }
+  .d3-grp > button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .55em; width: 100%; padding: .7em .7em .4em; cursor: pointer; font-size: .82em; font-weight: 650; color: var(--ink2) }
+  .d3-grp > button .dot { width: .65em; height: .65em }
+  .d3-grp > button .n { color: var(--ink3); font-weight: 500 }
+  .d3-grp > button svg { margin-left: auto; width: .9em; height: .9em; fill: none; stroke: var(--ink3); stroke-width: 2; transition: transform .3s var(--hover) }
+  .d3-grp.shut > button svg { transform: rotate(-90deg) }
+  .d3-grp > ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-rows: 1fr; transition: grid-template-rows .4s var(--hover) }
+  .d3-grp > ul > div { overflow: hidden }
+  .d3-grp.shut > ul { grid-template-rows: 0fr }
+  .d3-it { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) 4.6em; align-items: center; gap: .7em; width: 100%; padding: .5em .7em .5em .9em; border-radius: .7em; cursor: pointer; transition: background-color .25s }
+  .d3-it:hover { background: #f3f6fa } .d3-it[aria-current="true"] { background: #fff; box-shadow: 0 1px 2px #0f2c5e14, 0 8px 18px -12px #0f2c5e55, inset 3px 0 0 var(--c) }
+  .d3-it:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px }
+  .d3-it .av { width: 2em; height: 2em; font-size: .8em }
+  .d3-it b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .d3-it small { font-size: .76em; color: var(--ink3) }
+  .d3-load { display: flex; flex-direction: column; gap: .3em; font-size: .72em; color: var(--ink3); text-align: right }
+  .d3-load i { display: flex; height: .36em; border-radius: 999px; background: #edf1f6; overflow: hidden }
+  .d3-load i span { background: var(--c) } .d3-load i span.o { background: var(--over) }
+  .d3-pane { display: flex; flex-direction: column; min-height: 0 }
+  .d3-band { position: relative; flex: none; height: 5.2em; background: linear-gradient(120deg, color-mix(in srgb, var(--c) 30%, #fff), color-mix(in srgb, var(--c) 8%, #fff)); transition: background .4s }
+  .d3-head { position: relative; display: flex; align-items: flex-start; gap: 1em; margin-top: -2.6em; padding: 0 2.2em }
+  .d3-head .av { width: 5rem; height: 5rem; font-size: 1.5em; background: var(--c); color: #fff; box-shadow: 0 0 0 5px #fff; transition: background-color .3s }
+  .d3-head > div { padding-top: 2.95em }
+  .d3-g .rs { align-self: flex-start }
+  .d3-head h2 { margin: 0 0 .1em; font: 600 1.6em var(--display) } .d3-head p { margin: 0 0 .3em; font-size: .86em; color: var(--ink2) }
+  .d3-tabs { display: flex; gap: 1.4em; margin: 1.2em 2.2em 0; border-bottom: 1px solid var(--line) }
+  .d3-tabs button { position: relative; border: 0; background: none; padding: .7em 0; color: var(--ink2); cursor: pointer }
+  .d3-tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600 }
+  .d3-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--blue) }
+  .d3-tabs .n { margin-left: .35em; padding: .05em .45em; border-radius: 999px; background: #eef2f8; font-size: .8em }
+  .d3-body { flex: 1; min-height: 0; overflow-y: auto; padding: 1.4em 2.2em }
+  .d3-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1em 1.1em }
+  .d3-g .wide { grid-column: 1 / -1 }
+  .d3-tk { margin: 0; padding: 0; list-style: none }
+  .d3-tk li { display: grid; grid-template-columns: 6.2em minmax(0, 1fr) auto; gap: 1em; align-items: center; padding: .7em .2em; border-top: 1px solid #eef2f7 }
+  .d3-tk li:first-child { border-top: 0 }
+  .d3-tk .when { font-size: .86em; font-weight: 650; color: var(--ink2) } .d3-tk .when.r { color: var(--over) }
+  .d3-tk small { display: block; font-size: .78em; color: var(--ink3) }
+  .d3-tk li.ok { opacity: .55 } .d3-tk li.ok b { text-decoration: line-through }
+  .d3-ft { display: flex; align-items: center; gap: .8em; padding: 1em 2.2em; border-top: 1px solid var(--line) }
+  .d3-ft .sp { flex: 1 }
+
+  /* ============ 4. Table and inspector ============ */
+  .d4 { grid-template-columns: minmax(0, 1fr) 22em }
+  .d4-main { display: flex; flex-direction: column; min-height: 0 }
+  .d4-bar { display: flex; gap: .5em; align-items: center; padding: 1em 1.1em; border-bottom: 1px solid var(--line) }
+  .d4-bar .srch { max-width: 18em }
+  .d4-bar select { height: 2.3em; padding: 0 .7em; border: 1px solid #dfe5ee; border-radius: 999px; background: #fff; font-size: .88em; cursor: pointer }
+  .d4-bar .addb { margin-left: auto }
+  .d4-tbl { width: 100%; border-collapse: collapse; font-size: .94em }
+  .d4-tbl th { position: sticky; top: 0; z-index: 1; padding: .7em 1em .55em; background: #fff; box-shadow: 0 1px 0 var(--line); font-size: .76em; font-weight: 600; color: var(--ink3); text-align: left; white-space: nowrap; cursor: pointer; user-select: none }
+  .d4-tbl th:hover { color: var(--ink) } .d4-tbl th.on { color: var(--ink) } .d4-tbl th.on::after { content: " ↓" } .d4-tbl th.on.up::after { content: " ↑" }
+  .d4-tbl th.num, .d4-tbl td.num { text-align: right }
+  .d4-tbl td { padding: .55em 1em; border-top: 1px solid #f0f3f7; white-space: nowrap; font-variant-numeric: tabular-nums }
+  .d4-tbl tbody tr { cursor: pointer; transition: background-color .2s }
+  .d4-tbl tbody tr:hover { background: #f7f9fc }
+  .d4-tbl tbody tr[aria-selected="true"] { background: #eef3fb } .d4-tbl tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--blue) }
+  .d4-who { display: flex; align-items: center; gap: .65em; font-weight: 600 } .d4-who .av { width: 1.9em; height: 1.9em; font-size: .76em }
+  .d4-tbl .tm { display: inline-flex; align-items: center; gap: .45em; color: var(--ink2) }
+  .d4-tbl .r { color: var(--over); font-weight: 650 } .d4-tbl .z { color: #c3ccd9 }
+  .d4-ins { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: #f8fafd }
+  .d4-ins-sc { flex: 1; min-height: 0; overflow-y: auto; padding: 1.4em 1.4em 1em; display: flex; flex-direction: column; gap: 1em }
+  .d4-hd { display: flex; align-items: center; gap: .8em }
+  .d4-hd .av { width: 3.2rem; height: 3.2rem; font-size: 1.05em; background: var(--c); color: #fff; transition: background-color .3s }
+  .d4-hd h2 { margin: 0; font: 600 1.35em var(--display) } .d4-hd p { margin: .1em 0 0; font-size: .82em; color: var(--ink2) }
+  .d4-wk { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4em }
+  .d4-wk div { padding: .55em .7em; border-radius: .7em; background: #fff; box-shadow: inset 0 0 0 1px #e8edf4 }
+  .d4-wk b { display: block; font: 600 1.25em var(--display) } .d4-wk b.r { color: var(--over) } .d4-wk small { font-size: .72em; color: var(--ink2) }
+  .d4-ins .fld input, .d4-ins .fld select { height: 2.5em; background: #fff }
+  .d4-ins .rs { min-width: 0; width: 100%; background: #e9eef5 }
+  .d4-ft { display: flex; align-items: center; gap: .6em; padding: 1em 1.4em; border-top: 1px solid var(--line) }
+  .d4-ft .sp { flex: 1 }
+  .d4-ins .lnks { display: flex; justify-content: space-between }
+
+  .sv-none { padding: 2em 1em; text-align: center; font-size: .88em; color: var(--ink3) }
+</style>
+</head>
+<body data-page="admin">
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" aria-label="Pages"><a href="#">Dashboard</a><a href="#">My page</a><a href="#" aria-current="page">Admin</a></nav>
+    <div class="cv-acts"><span class="cv-loginbtn in" style="display:inline-flex;border:0"><i class="cv-me" style="--c:#19499d">A</i><span>Admin</span></span></div>
+  </header>
+
+  <main class="pg fit" id="pg">
+    <div class="pg-hd"><div><h1>Admin</h1><p>Staff accounts and teams.</p></div></div>
+    <div class="seg ad-tabs" id="tabs"><i aria-hidden="true"></i><button type="button" aria-pressed="true">Staff accounts <span class="n" id="cnt"></span></button><button type="button" aria-pressed="false">Teams and work areas <span class="n" id="tcnt"></span></button></div>
+    <section class="card ux" id="card"></section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="sw" id="sw" aria-label="Designs"><button data-v="1">1. Staff pass</button><button data-v="2">2. Settings sheet</button><button data-v="3">3. Teams and workload</button><button data-v="4">4. Table and details</button></nav>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/edit-load.js"></script>
+  <script src="../../js/directory.js"></script>
+<script>
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const S = DIR.data.staff.map(s => ({ ...s })), T = DIR.data.teams;
+  const colour = k => (T.find(t => t.k === k) || {}).c || '#8b97aa';
+  const ini = n => (n || '').trim() ? n.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() : '+';
+  const n0 = new Date(), TODAY = [n0.getFullYear(), String(n0.getMonth() + 1).padStart(2, '0'), String(n0.getDate()).padStart(2, '0')].join('-');
+  const tasksOf = name => TASKS.filter(r => r[1] === name);
+  const work = name => { const o = tasksOf(name).filter(r => !r[7]); return { open: o.length, over: o.filter(r => r[5] < TODAY).length, pm: PIPELINE.filter(p => p.pm === name && p.done < 7).length }; };
+  const fmt = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
+  const FIND = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>';
+  const teamOpts = sel => T.map(t => `<option${t.k === sel ? ' selected' : ''}>${e(t.k)}</option>`).join('') + `<option value=""${sel ? '' : ' selected'}>No team</option>`;
+  const roleSw = (r, self) => `<div class="rs${self ? ' dis' : ''}" role="group" aria-label="Role"><button type="button" data-role="user" aria-pressed="${r !== 'admin'}">User</button><button type="button" data-role="admin" aria-pressed="${r === 'admin'}">Admin</button></div>`;
+  const ME = 'E001';
+  let v = '1', sel = S[1].id, q = '', tt;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+  const BLANK = () => ({ id: 'E' + String(Math.max(...S.map(s => +s.id.slice(1))) + 1).padStart(3, '0'), name: '', email: '', team: T[0].k, role: 'user' });
+  const cur = () => sel === 'new' ? BLANK() : S.find(s => s.id === sel);
+  const matches = s => !q || [s.name, s.id, s.team, s.email || ''].some(x => x.toLowerCase().includes(q.toLowerCase()));
+
+  // a form's state: what was typed, whether it changed, and the save
+  function wire(root, s, onLive) {
+    const st = { name: s.name, id: s.id, email: s.email || '', team: s.team, role: s.role }, start = JSON.stringify(st);
+    const dirty = () => JSON.stringify(st) !== start;
+    const sync = () => { onLive && onLive(st, dirty()); };
+    $$('[data-k]', root).forEach(el => el.addEventListener('input', () => { st[el.dataset.k] = el.value; sync(); }));
+    $$('[data-team]', root).forEach(b => b.onclick = () => { st.team = b.dataset.team; $$('[data-team]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); sync(); });
+    $$('[data-role]', root).forEach(b => b.onclick = () => { st.role = b.dataset.role; $$('[data-role]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); sync(); });
+    const save = () => {
+      if (!st.name.trim()) { toast('Type their name.'); return; }
+      if (sel === 'new') { S.push({ ...st, prev: [] }); sel = st.id; toast(st.name + ' added.'); }
+      else { Object.assign(S.find(x => x.id === sel), st); sel = st.id; toast('Saved.'); }
+      draw();
+    };
+    $$('[data-save]', root).forEach(b => b.onclick = save);
+    $$('[data-discard]', root).forEach(b => b.onclick = () => draw());
+    $$('[data-rm]', root).forEach(b => b.onclick = () => toast(work(s.name).open ? `${s.name} still has open tasks. Give them to someone else first.` : 'Removed (not in this preview).'));
+    $$('[data-pw]', root).forEach(b => b.onclick = () => toast('Passwords aren\'t checked in this test version.'));
+    sync();
+    return st;
+  }
+  const pick = id => { sel = id; draw(); };
+  const add = () => pick('new');
+
+  /* ---------------- 1. Staff pass ---------------- */
+  function d1() {
+    const L = S.filter(matches).sort((a, b) => a.name.localeCompare(b.name));
+    let last = '';
+    const items = L.map(s => {
+      const w = work(s.name), l = s.name[0].toUpperCase(), h = l !== last ? `<li class="ltr">${l}</li>` : ''; last = l;
+      return `${h}<li><button class="d1-it" data-id="${s.id}" style="--c:${colour(s.team)}" aria-current="${s.id === sel}"><i class="av" style="--c:${colour(s.team)}">${ini(s.name)}</i><b>${e(s.name)}</b>${w.over ? `<span class="od" title="${w.over} overdue">${w.over}</span>` : ''}<small>${s.id}</small></button></li>`;
+    }).join('');
+    const s = cur(), w = sel === 'new' ? { open: 0, over: 0, pm: 0 } : work(s.name), isNew = sel === 'new', self = s.id === ME;
+    $('#card').className = 'card ux d1';
+    $('#card').innerHTML = `<div class="d1-list"><div class="d1-top"><label class="srch">${FIND}<input type="search" placeholder="Search" value="${e(q)}" aria-label="Search staff"></label><button class="addb" title="Add user" aria-label="Add user">${PLUS}</button></div>
+        <ul class="d1-ul x-scroll">${items || '<li class="sv-none">No one matches.</li>'}</ul></div>
+      <div class="d1-pane pane-in" style="--c:${colour(s.team)}">
+        <div><div class="d1-pass"><i class="slot"></i><i class="av" id="pAv">${ini(s.name)}</i><h2 id="pNm">${isNew ? 'New User' : e(s.name)}</h2><span class="no" id="pNo">${s.id}</span><span class="tagr${s.role === 'admin' ? ' admin' : ''}" id="pRole">${s.role === 'admin' ? 'Admin' : 'User'}</span><span class="band" id="pTm">${s.team ? e(s.team) : 'No team'}</span></div>
+          ${isNew ? '' : `<div class="d1-wk"><span><b>${w.open}</b>open tasks</span><span><b class="${w.over ? 'r' : ''}">${w.over}</b>overdue</span><span><b>${w.pm}</b>as PM</span></div>`}</div>
+        <div class="d1-form"><h3>Details</h3><div class="d1-g">
+            <label class="fld"><span>Full name</span><input data-k="name" value="${e(s.name)}" placeholder="First and last name"></label>
+            <label class="fld"><span>Employee number</span><input data-k="id" value="${s.id}"></label>
+            <label class="fld wide"><span>Work email</span><input data-k="email" value="${e(s.email || '')}" placeholder="Optional"></label></div>
+          <h3>Team and access</h3><div class="d1-g">
+            <label class="fld"><span>Team</span><select data-k="team">${teamOpts(s.team)}</select></label>
+            <div class="fld"><span>Role</span>${roleSw(s.role, self)}</div></div>
+          ${isNew ? '' : `<h3>Account</h3><div class="d1-acc"><button class="ghostlnk" data-pw>Reset password</button>${self ? '<small class="muted">This is you. Another admin has to change your role or remove you.</small>' : `<button class="ghostlnk r" data-rm>Remove ${e(s.name.split(' ')[0])}</button>`}</div>`}
+          <div class="d1-ft" id="ft"><span class="sp"></span><span class="chg">Not saved yet</span>
+            <button class="btn ghost" data-discard>${isNew ? 'Cancel' : 'Discard'}</button><button class="btn" data-save>${isNew ? 'Add user' : 'Save'}</button></div></div></div>`;
+    wire($('.d1-pane'), s, (st, dirty) => {
+      const c = colour(st.team);
+      $('.d1-pane').style.setProperty('--c', c);
+      $('#pAv').textContent = ini(st.name); $('#pNm').textContent = st.name.trim() || 'New User'; $('#pNo').textContent = st.id;
+      $('#pTm').textContent = st.team || 'No team'; $('#pRole').textContent = st.role === 'admin' ? 'Admin' : 'User'; $('#pRole').classList.toggle('admin', st.role === 'admin');
+      $('#ft').classList.toggle('dirty', dirty || isNew);
+      $('[data-discard]').hidden = !(dirty || isNew); $('[data-save]').disabled = !(dirty || isNew);
+    });
+  }
+
+  /* ---------------- 2. Settings sheet ---------------- */
+  let f2 = 'all';
+  function d2() {
+    const L = S.filter(s => matches(s) && (f2 === 'all' || (f2 === 'admin' ? s.role === 'admin' : work(s.name).over)));
+    const s = cur(), w = sel === 'new' ? { open: 0, over: 0, pm: 0 } : work(s.name), isNew = sel === 'new', self = s.id === ME;
+    $('#card').className = 'card ux d2';
+    $('#card').innerHTML = `<div class="d2-list"><div class="d2-top"><label class="srch">${FIND}<input type="search" placeholder="Search" value="${e(q)}" aria-label="Search staff"></label><button class="addb" title="Add user" aria-label="Add user">${PLUS}</button></div>
+        <div class="d2-f" id="f2">${[['all', 'Everyone'], ['over', 'Has overdue'], ['admin', 'Admins']].map(([k, l]) => `<button data-f="${k}" aria-pressed="${k === f2}">${l}</button>`).join('')}</div>
+        <ul class="d2-ul x-scroll">${L.map(x => { const o = work(x.name).over; return `<li><button class="d2-it" data-id="${x.id}" aria-current="${x.id === sel}"><i class="av" style="--c:${colour(x.team)}">${ini(x.name)}</i><b>${e(x.name)}</b>${o ? `<span class="od">${o} overdue</span>` : '<span></span>'}<small><i class="dot" style="--c:${colour(x.team)}"></i>${x.id}, ${x.team ? e(x.team) : 'No team'}</small></button></li>`; }).join('') || '<li class="sv-none">No one matches.</li>'}</ul></div>
+      <div class="d2-pane"><div class="d2-sc pane-in" style="--c:${colour(s.team)}" id="p2">
+        <div class="d2-hd"><i class="av" id="pAv">${ini(s.name)}</i><div><h2 id="pNm">${isNew ? 'New User' : e(s.name)}</h2><p><span class="tagr">${s.id}</span><span class="tagr${s.role === 'admin' ? ' admin' : ''}" id="pRole">${s.role === 'admin' ? 'Admin' : 'User'}</span></p></div>
+          ${isNew ? '' : `<div class="wk"><b>${w.open}</b> open tasks, <b class="${w.over ? 'r' : ''}">${w.over}</b> overdue<br><b>${w.pm}</b> projects as PM</div>`}</div>
+        <div class="d2-row"><div><b>Full name</b><small>How it shows on the dashboard and their tasks.</small></div><label class="fld"><input data-k="name" value="${e(s.name)}" placeholder="First and last name" aria-label="Full name"></label></div>
+        <div class="d2-row"><div><b>Employee number</b><small>What they type to sign in.</small></div><label class="fld"><input data-k="id" value="${s.id}" style="max-width:10em" aria-label="Employee number"></label></div>
+        <div class="d2-row"><div><b>Work email</b><small>Optional. They can sign in with it too.</small></div><label class="fld"><input data-k="email" value="${e(s.email || '')}" placeholder="name@company.com" aria-label="Work email"></label></div>
+        <div class="d2-row"><div><b>Team</b></div><div class="d2-pills">${T.map(t => `<button style="--c:${t.c}" data-team="${e(t.k)}" aria-pressed="${t.k === s.team}"><i class="dot"></i>${e(t.k)}</button>`).join('')}<button style="--c:#8b97aa" data-team="" aria-pressed="${!s.team}">No team</button></div></div>
+        <div class="d2-row"><div><b>Role</b><small>Admins also change accounts and teams.</small></div><div>${roleSw(s.role, self)}${self ? '<small class="muted" style="display:block;margin-top:.5em;font-size:.8em">Another admin has to change your role.</small>' : ''}</div></div>
+        ${isNew ? '' : `<div class="d2-row"><div><b>Password</b><small>Not checked in this test version.</small></div><div><button class="btn ghost" data-pw>Reset password</button></div></div>
+        ${self ? '' : `<div class="d2-row"><div><b>Remove</b></div><div class="d2-danger"><small>${e(s.name)} can no longer sign in. Their finished tasks stay.</small><button class="btn danger" data-rm>Remove ${e(s.name.split(' ')[0])}</button></div></div>`}`}
+      </div><div class="d2-bar" id="bar"><span>${isNew ? 'New user' : 'Changes not saved'}</span><button class="btn ghost" data-discard>${isNew ? 'Cancel' : 'Discard'}</button><button class="btn" data-save>${isNew ? 'Add user' : 'Save'}</button></div></div>`;
+    $$('#f2 button').forEach(b => b.onclick = () => { f2 = b.dataset.f; draw(); });
+    wire($('.d2-pane'), s, (st, dirty) => {
+      $('#p2').style.setProperty('--c', colour(st.team));
+      $('#pAv').textContent = ini(st.name); $('#pNm').textContent = st.name.trim() || 'New User';
+      $('#pRole').textContent = st.role === 'admin' ? 'Admin' : 'User'; $('#pRole').classList.toggle('admin', st.role === 'admin');
+      $('#bar').classList.toggle('on', dirty || isNew);
+    });
+  }
+
+  /* ---------------- 3. Teams and workload ---------------- */
+  const shut = new Set(); let tab3 = 'acc';
+  function d3() {
+    const maxOpen = Math.max(1, ...S.map(s => work(s.name).open));
+    const groups = [...T.map(t => ({ k: t.k, c: t.c })), { k: '', c: '#8b97aa' }].map(g => ({ ...g, L: S.filter(s => (s.team || '') === g.k && matches(s)) })).filter(g => g.L.length);
+    const s = cur(), isNew = sel === 'new', self = s.id === ME, tk = isNew ? [] : tasksOf(s.name).sort((a, b) => a[7] - b[7] || a[5].localeCompare(b[5]));
+    $('#card').className = 'card ux d3';
+    $('#card').innerHTML = `<div class="d3-list"><div class="d3-top"><label class="srch">${FIND}<input type="search" placeholder="Search" value="${e(q)}" aria-label="Search staff"></label><button class="addb" title="Add user" aria-label="Add user">${PLUS}</button></div>
+        <ul class="d3-ul x-scroll">${groups.map(g => `<li class="d3-grp${shut.has(g.k) && !q ? ' shut' : ''}" style="--c:${g.c}"><button data-g="${e(g.k)}" aria-expanded="${!shut.has(g.k)}"><i class="dot"></i>${g.k ? e(g.k) : 'No team'} <span class="n">${g.L.length}</span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+          <ul><div>${g.L.map(x => { const w = work(x.name); return `<li><button class="d3-it" data-id="${x.id}" aria-current="${x.id === sel}"><i class="av" style="--c:${g.c}">${ini(x.name)}</i><span><b>${e(x.name)}</b><small>${x.id}${x.role === 'admin' ? ', Admin' : ''}</small></span>
+            <span class="d3-load" title="${w.open} open, ${w.over} overdue">${w.open ? `${w.open} open` : 'None open'}<i><span class="o" style="width:${w.over / maxOpen * 100}%"></span><span style="width:${(w.open - w.over) / maxOpen * 100}%"></span></i></span></button></li>`; }).join('')}</div></ul></li>`).join('') || '<li class="sv-none">No one matches.</li>'}</ul></div>
+      <div class="d3-pane pane-in" id="p3" style="--c:${colour(s.team)}"><div class="d3-band"></div>
+        <div class="d3-head"><i class="av" id="pAv">${ini(s.name)}</i><div><h2 id="pNm">${isNew ? 'New User' : e(s.name)}</h2><p id="pSub">${s.id}, ${s.team ? e(s.team) : 'No team'}</p></div></div>
+        <div class="d3-tabs" role="tablist"><button role="tab" data-t="acc" aria-selected="${tab3 === 'acc' || isNew}">Account</button>${isNew ? '' : `<button role="tab" data-t="tk" aria-selected="${tab3 === 'tk'}">Tasks<span class="n">${tk.filter(r => !r[7]).length}</span></button>`}</div>
+        <div class="d3-body">${tab3 === 'tk' && !isNew ? `<ul class="d3-tk">${tk.map(r => `<li class="${r[7] ? 'ok' : ''}"><span class="when${!r[7] && r[5] < TODAY ? ' r' : ''}">${fmt(r[5])}</span><span><b>${e(r[8])}</b><small>${e(r[3])}, ${e(r[4])}</small></span><span class="tagr">${r[7] ? 'Done' : r[6] ? 'High' : 'Open'}</span></li>`).join('') || '<li class="sv-none">No tasks.</li>'}</ul>`
+          : `<div class="d3-g"><label class="fld"><span>Full name</span><input data-k="name" value="${e(s.name)}" placeholder="First and last name"></label><label class="fld"><span>Employee number</span><input data-k="id" value="${s.id}"></label>
+            <label class="fld"><span>Work email</span><input data-k="email" value="${e(s.email || '')}" placeholder="Optional"></label><label class="fld"><span>Team</span><select data-k="team">${teamOpts(s.team)}</select></label>
+            <div class="fld wide"><span>Role</span>${roleSw(s.role, self)}</div></div>`}</div>
+        <div class="d3-ft">${isNew ? '' : `${self ? '' : '<button class="btn danger" data-rm>Remove</button>'}<button class="lnk" data-pw>Reset password</button>`}<span class="sp"></span>${isNew ? '<button class="btn ghost" data-discard>Cancel</button>' : ''}<button class="btn" data-save>${isNew ? 'Add user' : 'Save'}</button></div></div>`;
+    $$('[data-g]').forEach(b => b.onclick = () => { const k = b.dataset.g; shut.has(k) ? shut.delete(k) : shut.add(k); b.parentNode.classList.toggle('shut'); b.setAttribute('aria-expanded', !shut.has(k)); });
+    $$('[data-t]').forEach(b => b.onclick = () => { tab3 = b.dataset.t; draw(); });
+    wire($('#p3'), s, st => { $('#p3').style.setProperty('--c', colour(st.team)); $('#pAv').textContent = ini(st.name); $('#pNm').textContent = st.name.trim() || 'New User'; $('#pSub').textContent = `${st.id}, ${st.team || 'No team'}`; });
+  }
+
+  /* ---------------- 4. Table and details ---------------- */
+  let sort4 = ['name', 1], fT = '', fR = '';
+  function d4() {
+    const val = (s, k) => { const w = work(s.name); return { name: s.name, id: s.id, team: s.team, role: s.role, open: w.open, over: w.over }[k]; };
+    const L = S.filter(s => matches(s) && (!fT || s.team === fT) && (!fR || s.role === fR)).sort((a, b) => { const x = val(a, sort4[0]), y = val(b, sort4[0]); return (typeof x === 'number' ? x - y : String(x).localeCompare(y)) * sort4[1]; });
+    const s = cur(), w = sel === 'new' ? { open: 0, over: 0, pm: 0 } : work(s.name), isNew = sel === 'new', self = s.id === ME;
+    const th = (k, l, num) => `<th data-s="${k}" class="${num ? 'num ' : ''}${sort4[0] === k ? 'on' + (sort4[1] < 0 ? ' up' : '') : ''}">${l}</th>`;
+    $('#card').className = 'card ux d4';
+    $('#card').innerHTML = `<div class="d4-main"><div class="d4-bar"><label class="srch">${FIND}<input type="search" placeholder="Search" value="${e(q)}" aria-label="Search staff"></label>
+          <select id="fT" aria-label="Team"><option value="">All teams</option>${T.map(t => `<option${t.k === fT ? ' selected' : ''}>${e(t.k)}</option>`).join('')}</select>
+          <select id="fR" aria-label="Role"><option value="">All roles</option><option value="admin"${fR === 'admin' ? ' selected' : ''}>Admins</option><option value="user"${fR === 'user' ? ' selected' : ''}>Users</option></select>
+          <button class="addb" title="Add user" aria-label="Add user">${PLUS}</button></div>
+        <div class="x-scroll" style="flex:1"><table class="d4-tbl"><thead><tr>${th('name', 'Name')}${th('id', 'Number')}${th('team', 'Team')}${th('role', 'Role')}${th('open', 'Open', 1)}${th('over', 'Overdue', 1)}</tr></thead>
+          <tbody>${L.map(x => { const wx = work(x.name); return `<tr data-id="${x.id}" aria-selected="${x.id === sel}" tabindex="0"><td><span class="d4-who"><i class="av" style="--c:${colour(x.team)}">${ini(x.name)}</i>${e(x.name)}</span></td><td>${x.id}</td>
+            <td><span class="tm"><i class="dot" style="--c:${colour(x.team)}"></i>${x.team ? e(x.team) : 'No team'}</span></td><td><span class="tagr${x.role === 'admin' ? ' admin' : ''}">${x.role === 'admin' ? 'Admin' : 'User'}</span></td>
+            <td class="num">${wx.open || '<span class="z">0</span>'}</td><td class="num">${wx.over ? `<span class="r">${wx.over}</span>` : '<span class="z">0</span>'}</td></tr>`; }).join('')}</tbody></table></div></div>
+      <aside class="d4-ins" id="p4" style="--c:${colour(s.team)}"><div class="d4-ins-sc pane-in">
+          <div class="d4-hd"><i class="av" id="pAv">${ini(s.name)}</i><div><h2 id="pNm">${isNew ? 'New User' : e(s.name)}</h2><p id="pSub">${s.id}, ${s.team ? e(s.team) : 'No team'}</p></div></div>
+          ${isNew ? '' : `<div class="d4-wk"><div><b>${w.open}</b><small>open tasks</small></div><div><b class="${w.over ? 'r' : ''}">${w.over}</b><small>overdue</small></div><div><b>${w.pm}</b><small>as PM</small></div></div>`}
+          <label class="fld"><span>Full name</span><input data-k="name" value="${e(s.name)}" placeholder="First and last name"></label>
+          <label class="fld"><span>Employee number</span><input data-k="id" value="${s.id}"></label>
+          <label class="fld"><span>Work email</span><input data-k="email" value="${e(s.email || '')}" placeholder="Optional"></label>
+          <label class="fld"><span>Team</span><select data-k="team">${teamOpts(s.team)}</select></label>
+          <div class="fld"><span>Role</span>${roleSw(s.role, self)}</div>
+          ${isNew ? '' : `<div class="lnks"><button class="ghostlnk" data-pw>Reset password</button>${self ? '' : '<button class="ghostlnk r" data-rm>Remove</button>'}</div>`}</div>
+        <div class="d4-ft"><span class="sp"></span><button class="btn ghost" data-discard>${isNew ? 'Cancel' : 'Discard'}</button><button class="btn" data-save>${isNew ? 'Add user' : 'Save'}</button></div></aside>`;
+    $$('[data-s]').forEach(h => h.onclick = () => { sort4 = [h.dataset.s, sort4[0] === h.dataset.s ? -sort4[1] : (['open', 'over'].includes(h.dataset.s) ? -1 : 1)]; draw(); });
+    $('#fT').onchange = ev => { fT = ev.target.value; draw(); }; $('#fR').onchange = ev => { fR = ev.target.value; draw(); };
+    $$('tr[data-id]').forEach(tr => tr.onkeydown = ev => { if (ev.key === 'Enter') pick(tr.dataset.id); });
+    wire($('#p4'), s, (st, dirty) => { $('#p4').style.setProperty('--c', colour(st.team)); $('#pAv').textContent = ini(st.name); $('#pNm').textContent = st.name.trim() || 'New User'; $('#pSub').textContent = `${st.id}, ${st.team || 'No team'}`; $('[data-discard]').disabled = !(dirty || isNew); $('[data-save]').disabled = !(dirty || isNew); });
+  }
+
+  function draw() {
+    const scr = $('.x-scroll') ? $('.x-scroll').scrollTop : 0, hadQ = document.activeElement && document.activeElement.type === 'search';
+    ({ 1: d1, 2: d2, 3: d3, 4: d4 })[v]();
+    $('.x-scroll').scrollTop = scr;
+    $('#cnt').textContent = S.length; $('#tcnt').textContent = T.length;
+    const si = $('#card input[type=search]');
+    si.oninput = () => { q = si.value; draw(); };
+    if (hadQ) { si.focus(); si.setSelectionRange(q.length, q.length); }
+    $('#card .addb').onclick = add;
+    $$('#card [data-id]').forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
+    if (sel === 'new') { const n = $('#card [data-k="name"]'); n && n.focus({ preventScroll: true }); }
+  }
+  function pill() { const seg = $('#tabs'), on = $('[aria-pressed="true"]', seg), i = seg.firstElementChild; i.style.width = on.offsetWidth + 'px'; i.style.transform = `translateX(${on.offsetLeft}px)`; }
+  $$('#sw button').forEach(b => b.onclick = () => { v = b.dataset.v; $$('#sw button').forEach(x => x.setAttribute('aria-pressed', x === b)); history.replaceState(null, '', '#' + v); draw(); });
+  ($('#sw [data-v="' + (location.hash.slice(1) || '1') + '"]') || $('#sw button')).click();
+  pill(); if (document.fonts) document.fonts.ready.then(pill);
+</script>
+</body>
+</html>

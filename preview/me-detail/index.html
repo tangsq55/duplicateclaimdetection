@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../../">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Preview: My page details designs</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/topbar.css">
+<style>
+  /* The real My page (js/me.js), with other ways to show a task's or project's details.
+     Pick one with the bar at the bottom left, then click a task or a project. Ticking works but is not saved. */
+  .sw { position: fixed; z-index: 99; left: 1em; bottom: 1em; display: flex; align-items: center; gap: .25em; padding: .3em; border-radius: 999px; background: rgba(15, 44, 94, .92); box-shadow: 0 10px 30px -10px #0f2c5e99 }
+  .sw button { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; color: #c9d5ea; font-size: .86em; white-space: nowrap }
+  .sw button:hover { color: #fff } .sw button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600 }
+  .sw button:focus-visible { outline: 2px solid var(--orange) }
+  .pg { padding-bottom: 6em }
+
+  /* shared by the new designs: their own open and close, no slide from the right */
+ :where(body:not(.d0)) .dr { inset: auto; right: auto; bottom: auto; transform: none; opacity: 0; visibility: hidden;
+    transition: opacity .25s, transform .4s var(--ease), visibility 0s linear .4s }
+  :where(body:not(.d0)) .dr.on { opacity: 1; visibility: visible; transition: opacity .3s, transform .5s var(--ease), visibility 0s }
+
+  /* ===== 1. Centre card: a wider card in the middle, facts on the left, the project on the right ===== */
+  .d1 .dr-scrim { background: #0f2c5e2e; backdrop-filter: blur(3px) }
+  .d1 .dr { left: 50%; top: 50%; width: min(50em, calc(100vw - 2em)); max-height: min(40em, calc(100vh - 3em)); translate: -50% -50%; transform: scale(.96) }
+  .d1 .dr.on { transform: none }
+  .d1 .dr-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-content: start; gap: 1.1em 2em; padding: 1.4em 1.6em }
+  .d1 .dr-b > * { grid-column: 2 }
+  .d1 .dr-b > .td { grid-column: 1; grid-row: 1 / span 4 }
+  .d1 .dr-b > *, .d3 .dr-b > * { align-self: start }
+  .d1 .dr > header, .d1 .dr > footer { padding-left: 1.6em; padding-right: 1.6em }
+
+  /* ===== 2. Grow from the task: the card opens out of what was clicked and shrinks back into it ===== */
+  .d2 .dr-scrim { background: #0f2c5e24 }
+  .d2 .dr { left: 50%; top: 50%; width: min(31em, calc(100vw - 2em)); max-height: min(42em, calc(100vh - 3em)); translate: -50% -50%;
+    transform: translate(var(--ox, 0), var(--oy, 0)) scale(var(--os, .3)); transform-origin: center;
+    transition: opacity .3s .05s, transform .42s var(--ease), visibility 0s linear .42s }
+  .d2 .dr.on { transform: none; transition: opacity .2s, transform .55s cubic-bezier(.2, .9, .25, 1), visibility 0s }
+
+  /* ===== 3. Bottom sheet: rises from the bottom, wide, the details side by side ===== */
+  .d3 .dr-scrim { background: #0f2c5e29 }
+  .d3 .dr { left: 50%; bottom: 0; width: min(64em, 100vw); max-height: 78vh; translate: -50% 0; border-radius: 1.6em 1.6em 0 0; transform: translateY(102%); opacity: 1;
+    transition: transform .45s var(--ease), visibility 0s linear .45s }
+  .d3 .dr.on { transform: none; transition: transform .55s var(--ease), visibility 0s }
+  .d3 .dr::before { content: ""; position: absolute; left: 50%; top: .55em; width: 2.6em; height: 4px; translate: -50% 0; border-radius: 4px; background: #dfe5ee }
+  .d3 .dr > header { padding-top: 1.6em }
+  .d3 .dr-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 1.1em 2.2em; padding: 1.3em 1.6em 1.6em }
+  .d3 .dr-b > .dr-note { grid-column: 1 }
+  .d3 .dr > header, .d3 .dr > footer { padding-left: 1.6em; padding-right: 1.6em }
+
+  /* ===== 4. Beside the task: a small card next to what was clicked; the page stays in view ===== */
+  .d4 .dr-scrim { background: transparent }
+  .d4 .dr { left: var(--px, 50%); top: var(--py, 50%); width: min(24em, calc(100vw - 2em)); max-height: var(--ph, 80vh); border-radius: 1.2em;
+    box-shadow: 0 0 0 1px #0f2c5e14, 0 24px 50px -18px #0f2c5e66; transform: translateX(var(--dx, -8px)) scale(.98); transform-origin: var(--tox, left) top }
+  .d4 .dr.on { transform: none }
+  .d4 .dr > header { padding: 1.05em 1.1em .85em } .d4 .dr > header h2 { font-size: 1.25em }
+  .d4 .dr-b { padding: 1em 1.1em; gap: .9em }
+  .d4 .dr > footer { padding: .8em 1.1em }
+  .d4 .dr > footer .btn.ghost { display: none }
+  .d4 .dr-x { width: 1.9em; height: 1.9em }
+
+  /* a phone: every design becomes the bottom sheet */
+  @media (max-width: 700px) {
+    body:not(.d0) .dr { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 85vh; translate: none; border-radius: 1.4em 1.4em 0 0; transform: translateY(102%); opacity: 1 }
+    body:not(.d0) .dr.on { transform: none }
+    body:not(.d0) .dr-b { display: flex }
+    body:not(.d0) .dr > footer .btn.ghost { display: inline-flex }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body:not(.d0) .dr, body:not(.d0) .dr.on { transform: none; transition: opacity .2s, visibility 0s linear .2s }
+    body:not(.d0) .dr.on { transition: opacity .2s, visibility 0s }
+  }
+</style>
+</head>
+<body data-page="me" class="d1">
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" aria-label="Pages">
+      <a href="project-dashboard.html">Dashboard</a>
+      <a href="me.html" aria-current="page">My page</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+    <div class="cv-acts"><button class="cv-loginbtn" id="cvLoginBtn" type="button">Login</button></div>
+  </header>
+
+  <main class="pg" id="pg"></main>
+
+  <div class="dr-scrim" id="drScrim"></div>
+  <aside class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="drTitle"></aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="sw" role="group" aria-label="Details design">
+    <button type="button" data-v="0">Now: from the right</button>
+    <button type="button" data-v="1">1 Centre card</button>
+    <button type="button" data-v="2">2 Grow from the task</button>
+    <button type="button" data-v="3">3 Bottom sheet</button>
+    <button type="button" data-v="4">4 Beside the task</button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="__shared.js"></script>
+  <script src="js/edit-load.js"></script>
+  <script src="__dir.js"></script>
+  <script src="js/directory.js"></script>
+<script>
+  // a preview: nobody signed in in this tab shows Daniel's page; ticking is kept in this page only
+  if (!DIR.me()) sessionStorage.setItem('ps-user', JSON.stringify({ id: 'E103' }));
+  window.EDIT_STORE = 'shared';
+  const realFetch = window.fetch;
+  window.fetch = (u, o) => String(u).endsWith('__shared') && o && o.method === 'POST'
+    ? Promise.resolve(new Response(JSON.stringify({ rev: window.EDIT_REV || 0 }), { status: 200 })) : realFetch(u, o);
+
+  // the design switch
+  const sw = document.querySelector('.sw'), dr = document.getElementById('dr');
+  function setV(v) {
+    document.body.className = 'd' + v;
+    sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+    try { localStorage.setItem('me-detail-preview', v); } catch (x) { }
+  }
+  sw.onclick = ev => { const b = ev.target.closest('button'); if (b) { if (dr.classList.contains('on')) document.getElementById('drScrim').click(); setV(b.dataset.v); } };
+  setV(localStorage.getItem('me-detail-preview') || '1');
+
+  // remember what was clicked on the page (before My page opens the details), so 2 and 4 can start from it
+  let from = null;
+  function grab(ev) {
+    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+    const el = ev.target.closest('[data-i], .pj.go, [data-id]');
+    if (!el || ev.target.closest('.ck')) return;
+    if (!dr.contains(el)) from = el.getBoundingClientRect();
+    place();
+  }
+  document.getElementById('pg').addEventListener('click', grab, true);
+  document.getElementById('pg').addEventListener('keydown', grab, true);
+  dr.addEventListener('click', grab, true);
+  dr.addEventListener('keydown', grab, true);
+
+  function place() {
+    if (!from) return;
+    const W = innerWidth, H = innerHeight, cx = from.left + from.width / 2, cy = from.top + from.height / 2;
+    // 2: the card starts at the clicked thing's size and place
+    dr.style.setProperty('--ox', (cx - W / 2) + 'px');
+    dr.style.setProperty('--oy', (cy - H / 2) + 'px');
+    dr.style.setProperty('--os', Math.max(.12, Math.min(.6, from.width / Math.min(31 * 15, W - 30))).toFixed(3));
+    // 4: right of the clicked thing, or left of it when there's no room; kept on screen
+    const w = Math.min(24 * 15, W - 30), gap = 12;
+    let x = from.right + gap, side = 'left', dx = '-8px';
+    if (x + w > W - 12) { x = from.left - gap - w; side = 'right'; dx = '8px'; }
+    if (x < 12) { x = Math.max(12, Math.min(W - w - 12, cx - w / 2)); }
+    const y = Math.max(12, Math.min(from.top - 8, H - 12 - Math.min(560, H - 24)));
+    dr.style.setProperty('--px', x + 'px'); dr.style.setProperty('--py', y + 'px');
+    dr.style.setProperty('--ph', (H - y - 12) + 'px');
+    dr.style.setProperty('--dx', dx); dr.style.setProperty('--tox', side);
+    if (!dr.classList.contains('on')) void dr.offsetWidth;   // so the open starts from here, not from the last place
+  }
+</script>
+  <script src="js/me.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

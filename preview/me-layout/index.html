@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: My page layouts</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<link rel="stylesheet" href="../../css/topbar.css">
+<style>
+  /* Three plainer layouts for My page: fewer boxes and badges, more like a work tool.
+     Real tasks and projects; ticking works here but nothing is saved. Clicking a task or project
+     would open its details card, as now. Pick a layout and a person with the bar at the bottom. */
+  .sw { position: fixed; z-index: 99; left: 50%; bottom: 1em; translate: -50% 0; display: flex; align-items: center; gap: .25em; padding: .3em; border-radius: 999px; background: rgba(15, 44, 94, .92); box-shadow: 0 10px 30px -10px #0f2c5e99 }
+  .sw button { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; color: #c9d5ea; font-size: .86em; white-space: nowrap }
+  .sw button:hover { color: #fff } .sw button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600 }
+  .sw select { margin: 0 .2em 0 .5em; padding: .35em .6em; border: 0; border-radius: 999px; background: #ffffff1f; color: #fff; font-size: .86em; cursor: pointer }
+  .sw select option { color: var(--ink) }
+  .pg { padding-bottom: 6em }
+  .sans { font-family: "Instrument Sans", system-ui, sans-serif }
+
+  /* shared: a square tick box, status words in colour, the 7 phases as a thin bar */
+  .cb { flex: none; display: grid; place-items: center; width: 1.15em; height: 1.15em; padding: 0; border: 1.5px solid #b4c0d1; border-radius: .25em; background: #fff; cursor: pointer; transition: background-color .2s, border-color .2s }
+  .cb svg { width: .8em; height: .8em; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s }
+  .cb:hover { border-color: var(--done) } .cb[aria-pressed="true"] { background: var(--done); border-color: var(--done) } .cb[aria-pressed="true"] svg { opacity: 1 }
+  .cb:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+  .s-over { color: var(--over) } .s-week { color: var(--week) } .s-later { color: var(--ink2) } .s-done { color: var(--done) }
+  .hi { color: var(--week); font-weight: 600 } .cr { color: var(--over); font-weight: 600 }
+  .ph7 { display: inline-grid; grid-template-columns: repeat(7, 1fr); gap: 2px; width: 7.5em; vertical-align: middle }
+  .ph7 i { height: 5px; border-radius: 1px; background: #e1e7ef } .ph7 i.d { background: #a8b6ca } .ph7 i.c { background: var(--c) }
+  .st { display: inline-flex; align-items: center; gap: .45em; color: color-mix(in srgb, var(--c) 82%, #0f2c5e); font-weight: 600 }
+  .st::before { content: ""; width: .55em; height: .55em; border-radius: 1px; background: var(--c) }
+  .go { cursor: pointer }
+  .lnk2 { all: unset; cursor: pointer; color: var(--blue); font-size: .84em; font-weight: 600 } .lnk2:hover { text-decoration: underline; text-underline-offset: 3px }
+  .muted { color: var(--ink3) }
+
+  /* ============ A. Work list: two ruled tables ============ */
+  .a-hd { display: flex; align-items: flex-end; gap: 2em; padding-bottom: 1.1em; margin-bottom: 1.6em; border-bottom: 2px solid var(--ink) }
+  .a-hd h1 { margin: 0; font: 600 1.9em/1.1 var(--display) }
+  .a-hd p { margin: .35em 0 0; color: var(--ink2) }
+  .a-hd .d { margin-left: auto; text-align: right; font-size: .88em; color: var(--ink2); line-height: 1.5 }
+  .a-h2 { display: flex; align-items: baseline; gap: .6em; margin: 0 0 .5em; font-size: .95em; font-weight: 650 }
+  .a-h2 span { color: var(--ink3); font-weight: 500 } .a-h2 .lnk2 { margin-left: auto }
+  .a-t { width: 100%; border-collapse: collapse; margin-bottom: 2.4em; background: #fff; border-radius: .4em; box-shadow: 0 0 0 1px #dfe5ee; overflow: hidden; font-size: .92em }
+  .a-t th { padding: .65em .9em; text-align: left; font-size: .78em; font-weight: 600; color: var(--ink3); background: #f7f9fc; border-bottom: 1px solid #dfe5ee; white-space: nowrap }
+  .a-t td { padding: .7em .9em; border-bottom: 1px solid #eef2f6; vertical-align: top }
+  .a-t tr:last-child td { border-bottom: 0 }
+  .a-t tbody tr.row { transition: background-color .2s } .a-t tbody tr.row:hover { background: #f7fafd }
+  .a-t tr.grp td { padding: .9em .9em .35em; font-size: .8em; font-weight: 650; color: var(--ink2); background: #fff; border-bottom: 1px solid #eef2f6 }
+  .a-t tr.grp td span { margin-left: .4em; font-weight: 500; color: var(--ink3) }
+  .a-t td.c0 { width: 1.2em; padding-right: 0 } .a-t td.due { width: 7.5em; white-space: nowrap } .a-t td.due small { display: block; font-size: .82em }
+  .a-t td.tk2 { font-weight: 500 } .a-t tr.ok td.tk2 { color: var(--ink3); text-decoration: line-through; font-weight: 400 }
+  .a-t td.m { color: var(--ink2); white-space: nowrap }
+  .a-t td.pid b { font-weight: 650 } .a-t td.pid span { color: var(--ink3) }
+
+  /* ============ B. Timeline: my projects on a calendar, my tasks pinned to them ============ */
+  .b-hd { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1em; margin-bottom: 1.3em }
+  .b-hd h1 { margin: 0; font: 600 1.9em/1.1 var(--display) }
+  .b-hd p { margin: .3em 0 0; color: var(--ink2) }
+  .b-hd .d { text-align: right; font-size: .88em; color: var(--ink2) }
+  .b-tl { position: relative; padding: 0 1.2em 1em; background: #fff; border-radius: .6em; box-shadow: 0 0 0 1px #dfe5ee }
+  .b-ax, .b-row { display: grid; grid-template-columns: 13em minmax(0, 1fr) }
+  .b-ax { height: 2.6em; align-items: end; border-bottom: 1px solid #dfe5ee }
+  .b-ax .tr, .b-row .tr { position: relative; height: 100% }
+  .b-ax span { position: absolute; bottom: .55em; translate: -50% 0; font-size: .74em; color: var(--ink3); white-space: nowrap }
+  .b-ax .now { color: var(--blue); font-weight: 650 }
+  .b-grid { position: absolute; inset: 2.6em 1.2em 1em calc(13em + 1.2em); pointer-events: none }
+  .b-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: #f0f3f7 }
+  .b-grid i.now { width: 2px; background: var(--blue); opacity: .7 }
+  .b-grid i.wkend { width: auto; background: #f8fafc }
+  .b-row { border-bottom: 1px solid #eef2f6 }
+  .b-row:last-child { border-bottom: 0 }
+  .b-lab { padding: .8em 1em .8em 0 }
+  .b-lab b { display: block; font-weight: 650 } .b-lab small { display: block; margin-top: .15em; font-size: .78em; color: var(--ink2) }
+  .b-lab .st { margin-top: .35em; font-size: .76em }
+  .b-row .tr { min-height: 3.6em; padding: .9em 0 .7em }
+  .b-ph { position: relative; height: 1.5em }
+  .b-ph div { position: absolute; top: .55em; height: 6px; border-radius: 1px; background: #e3e9f1 }
+  .b-ph div.d { background: #b4c1d3 } .b-ph div.c { background: var(--c) }
+  .b-ph div span { position: absolute; bottom: 9px; left: 0; font-size: .68em; color: var(--ink3); white-space: nowrap }
+  .b-ph div.c span { color: color-mix(in srgb, var(--c) 80%, #0f2c5e); font-weight: 650 }
+  .b-ts { position: relative }
+  .b-t { position: relative; height: 1.75em }
+  .b-t .pin { position: absolute; top: .45em; width: .75em; height: .75em; translate: -50% 0; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2.5px currentColor }
+  .b-t.ok .pin { background: currentColor }
+  .b-t .lb { position: absolute; top: .2em; display: flex; align-items: center; gap: .4em; font-size: .82em; white-space: nowrap; color: var(--ink); cursor: pointer }
+  .b-t .lb:hover u { text-decoration: underline; text-underline-offset: 3px } .b-t .lb u { text-decoration: none }
+  .b-t .lb small { color: var(--ink3) }
+  .b-t.ok .lb u { color: var(--ink3); text-decoration: line-through }
+  .b-t .lb.l { flex-direction: row-reverse }
+  .b-list { margin-top: 1.8em; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.4em }
+  .b-list h2 { margin: 0 0 .4em; padding-bottom: .4em; font-size: .86em; font-weight: 650; border-bottom: 1px solid #dfe5ee }
+  .b-list h2 span { margin-left: .3em; color: var(--ink3); font-weight: 500 }
+  .b-li { display: flex; gap: .7em; align-items: flex-start; padding: .55em 0; border-bottom: 1px solid #eef2f6; font-size: .9em }
+  .b-li .cb { margin-top: .1em } .b-li p { margin: 0 } .b-li small { display: block; margin-top: .15em; font-size: .8em; color: var(--ink3) }
+  .b-li.ok p { color: var(--ink3); text-decoration: line-through }
+
+  /* ============ C. Diary: the week as lines, the projects in a side column ============ */
+  .c-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 21em; gap: 3em; align-items: start }
+  .c-hd { margin-bottom: 1.4em }
+  .c-hd h1 { margin: 0; font: 500 2.4em/1.05 var(--display) }
+  .c-hd p { margin: .45em 0 0; color: var(--ink2) }
+  .c-day { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 1em; padding: .85em 0; border-top: 1px solid #dfe5ee }
+  .c-day:last-of-type { border-bottom: 1px solid #dfe5ee }
+  .c-dl { line-height: 1.25 }
+  .c-dl b { display: block; font-weight: 650 } .c-dl small { font-size: .8em; color: var(--ink3) }
+  .c-day.over .c-dl b { color: var(--over) } .c-day.today .c-dl b { color: var(--blue) }
+  .c-day.empty { padding: .6em 0 } .c-day.empty .c-dl b { font-weight: 500; color: var(--ink2) }
+  .c-day .none { font-size: .88em; color: var(--ink3); padding-top: .05em }
+  .c-t { display: flex; gap: .75em; align-items: flex-start; padding: .25em 0 .45em }
+  .c-t .cb { margin-top: .15em }
+  .c-t p { margin: 0; cursor: pointer } .c-t p:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #c4cedc }
+  .c-t small { display: block; margin-top: .15em; font-size: .8em; color: var(--ink3) }
+  .c-t.ok p { color: var(--ink3); text-decoration: line-through }
+  .c-ft { display: flex; gap: 1.2em; margin-top: .8em; font-size: .84em; color: var(--ink3) } .c-ft .lnk2 { margin-left: auto }
+  .c-side h2 { margin: .2em 0 .5em; font-size: .86em; font-weight: 650; color: var(--ink2) }
+  .c-p { padding: .85em 0; border-top: 1px solid #dfe5ee; cursor: pointer }
+  .c-p:last-child { border-bottom: 1px solid #dfe5ee }
+  .c-p .top { display: flex; align-items: baseline; gap: .5em }
+  .c-p .top b { font-weight: 650 } .c-p .top span { font-size: .84em; color: var(--ink2) } .c-p .top .st { margin-left: auto; font-size: .76em }
+  .c-p .ph7 { width: 100%; margin: .55em 0 .4em }
+  .c-p small { display: block; font-size: .78em; color: var(--ink2) }
+  .c-p:hover .top b { text-decoration: underline; text-underline-offset: 3px }
+
+  @media (max-width: 900px) {
+    .c-wrap { grid-template-columns: 1fr } .b-list { grid-template-columns: 1fr }
+    .a-t td.m, .a-t th.m { display: none }
+    .b-ax, .b-row { grid-template-columns: 8em minmax(0, 1fr) } .b-grid { left: calc(8em + 1.2em) }
+  }
+</style>
+</head>
+<body data-page="me">
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" aria-label="Pages"><a href="#">Dashboard</a><a href="#" aria-current="page">My page</a></nav>
+    <div class="cv-acts"><span class="cv-loginbtn in" style="display:inline-flex;border:0"><i class="cv-me" id="meChip">D</i><span id="meName">Daniel</span></span></div>
+  </header>
+  <main class="pg" id="pg"></main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <nav class="sw" id="sw" aria-label="Layouts"><button data-v="A">A. Work list</button><button data-v="B">B. Timeline</button><button data-v="C">C. Diary</button>
+    <select id="who" aria-label="View as"></select></nav>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/edit-load.js"></script>
+  <script src="../../js/directory.js"></script>
+<script>
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const ini = n => n.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const n0 = new Date(), T0 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
+  const dt = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const daysTo = s => Math.round((dt(s) - T0) / 864e5);
+  const fmt = s => { const x = dt(s); return x.getDate() + ' ' + MON[x.getMonth()]; };
+  const fx = x => x.getDate() + ' ' + MON[x.getMonth()];
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const teamC = k => (TEAMS.find(t => t.k === k) || {}).c || '#19499d';
+  const proj = id => PIPELINE.find(p => p.id === id) || {};
+  const ST = { ontrack: ['On track', '#2a9d5c'], risk: ['At risk', '#f29c4b'], delayed: ['Delayed', '#d9413f'], shipped: ['Shipped', '#8b97aa'] };
+  const stOf = p => ST[p.done >= 7 ? 'shipped' : p.status] || ST.ontrack;
+  const G = [['over', 'Overdue'], ['week', 'Next 7 days'], ['later', 'Later'], ['done', 'Done']];
+  const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const TK = TASKS.map(r => [...r]);   // a copy, so ticking here changes nothing real
+  let v = 'A', me, tasks = [], showDone = false, tt;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+
+  function build() {
+    tasks = TK.filter(r => r[1] === me.name).map(r => {
+      const [team, , area, pid, phase, due, high, ok, task] = r, d = daysTo(due), g = ok ? 'done' : d < 0 ? 'over' : d <= 6 ? 'week' : 'later';
+      return { r, team, area, pid, phase, due, d, g, high: !!high, crit: !ok && proj(pid).status === 'delayed', task };
+    }).sort((a, b) => a.g === 'done' ? b.d - a.d : a.d - b.d || b.high - a.high);
+  }
+  const by = k => tasks.filter(t => t.g === k);
+  const late = t => t.g === 'done' ? 'Done' : t.d < 0 ? `${plural(-t.d, 'day')} late` : t.d === 0 ? 'Today' : t.d === 1 ? 'Tomorrow' : `In ${t.d} days`;
+  const projects = () => { const mine = new Set(tasks.map(t => t.pid)); return PIPELINE.filter(p => p.pm === me.name || mine.has(p.id)).sort((a, b) => (b.pm === me.name) - (a.pm === me.name) || (a.done >= 7) - (b.done >= 7) || (b.slip || 0) - (a.slip || 0)); };
+  const ph7 = p => `<span class="ph7" style="--c:${stOf(p)[1]}" aria-label="${Math.min(p.done, 7)} of 7 phases done">${PHASES.map((ph, i) => `<i class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}" title="${e(ph.name)}"></i>`).join('')}</span>`;
+  const st = p => { const [l, c] = stOf(p); return `<span class="st" style="--c:${c}">${l}</span>`; };
+  const summary = () => {
+    const o = by('over').length, w = by('week').length;
+    if (!tasks.length) return 'No tasks are assigned to you.';
+    if (o) return `${plural(o, 'task')} overdue${w ? `, ${w} due in the next 7 days` : ', nothing else due in the next 7 days'}.`;
+    if (w) return `Nothing overdue. ${plural(w, 'task')} due in the next 7 days.`;
+    return by('later').length ? 'Nothing overdue and nothing due in the next 7 days.' : 'All your tasks are done.';
+  };
+  const cb = t => `<button type="button" class="cb" data-ck="${tasks.indexOf(t)}" aria-pressed="${t.g === 'done'}" aria-label="${t.g === 'done' ? 'Mark as not done' : 'Mark as done'}" title="${t.g === 'done' ? 'Mark as not done' : 'Mark as done'}">${TICK}</button>`;
+  const pri = t => (t.high && t.g !== 'done' ? '<span class="hi">High</span>' : '') + (t.crit ? (t.high ? ', ' : '') + '<span class="cr">Critical</span>' : '');
+  const doneLink = () => by('done').length ? `<button class="lnk2" id="tgDone">${showDone ? 'Hide' : 'Show'} ${plural(by('done').length, 'done task')}</button>` : '';
+
+  /* ---------------- A. Work list ---------------- */
+  function dA() {
+    const P = projects();
+    const rows = ([g, l]) => { const L = by(g); if (!L.length || (g === 'done' && !showDone)) return '';
+      return `<tr class="grp"><td colspan="6">${l}<span>${L.length}</span></td></tr>` + L.map(t => { const p = proj(t.pid);
+        return `<tr class="row go${t.g === 'done' ? ' ok' : ''}" data-t="${tasks.indexOf(t)}"><td class="c0">${cb(t)}</td><td class="due">${fmt(t.due)}<small class="s-${t.g}">${late(t)}</small></td>
+          <td class="tk2">${e(t.task)}</td><td class="pid"><b>${e(t.pid)}</b> <span>${e(p.cust || '')}</span></td><td class="m">${e(t.area)}</td><td class="m">${pri(t) || '<span class="muted">Normal</span>'}</td></tr>`; }).join(''); };
+    return `<div class="a-hd"><div><h1>${e(me.name)}</h1><p>${summary()}</p></div><div class="d">${DAY[T0.getDay()]}, ${T0.getDate()} ${MONL[T0.getMonth()]} ${T0.getFullYear()}<br>${e(me.team || '')}</div></div>
+      <h2 class="a-h2">My tasks <span>${tasks.length - by('done').length} open</span>${doneLink()}</h2>
+      ${tasks.length ? `<table class="a-t"><thead><tr><th></th><th>Due</th><th>Task</th><th>Project</th><th class="m">Work area</th><th class="m">Priority</th></tr></thead><tbody>${G.map(rows).join('')}</tbody></table>` : '<p class="muted">Nothing on your list.</p>'}
+      <h2 class="a-h2">My projects <span>${P.length}</span></h2>
+      <table class="a-t"><thead><tr><th>Project</th><th>Phases</th><th>Now</th><th>Status</th><th>Delivery</th><th class="m">PM</th><th class="m">My tasks</th></tr></thead><tbody>
+      ${P.map(p => { const n = tasks.filter(t => t.pid === p.id && t.g !== 'done').length;
+        return `<tr class="row go" data-p="${e(p.id)}"><td class="pid"><b>${e(p.id)}</b> <span>${e(p.cust)}</span></td><td>${ph7(p)}</td><td>${p.done < 7 ? e(PHASES[p.done].name) : 'Shipped'}</td><td>${st(p)}</td>
+          <td class="due">${fmt(p.forecast)}${p.slip > 0 && p.done < 7 ? `<small class="s-over">${plural(p.slip, 'day')} late</small>` : ''}</td><td class="m">${p.pm === me.name ? '<b>You</b>' : e(p.pm)}</td><td class="m">${n ? n + ' open' : '<span class="muted">None open</span>'}</td></tr>`; }).join('')}</tbody></table>`;
+  }
+
+  /* ---------------- B. Timeline ---------------- */
+  function dB() {
+    const P = projects(), S = new Date(T0); S.setDate(S.getDate() - (S.getDay() + 6) % 7 - 14);   // the Monday two weeks back
+    const N = 70, X = d => Math.max(0, Math.min(100, ((typeof d === 'string' ? dt(d) : d) - S) / 864e5 / N * 100));
+    const wk = [...Array(N / 7 + 1)].map((_, i) => { const x = new Date(S); x.setDate(x.getDate() + i * 7); return x; });
+    const now = X(T0) + 100 / N / 2;
+    const grid = wk.map(x => `<i style="left:${X(x)}%"></i>`).join('') + [...Array(N)].map((_, i) => { const x = new Date(S); x.setDate(x.getDate() + i); return x.getDay() % 6 ? '' : `<i class="wkend" style="left:${X(x)}%;width:${100 / N}%"></i>`; }).join('') + `<i class="now" style="left:${now}%"></i>`;
+    const row = p => { const [l, c] = stOf(p), T = tasks.filter(t => t.pid === p.id && (showDone || t.g !== 'done'));
+      const ph = (p.fc || []).map((w, i) => { const a = X(w[0]), b = X(w[1]); if (b - a <= 0) return '';
+        return `<div class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}" style="left:${a}%;width:${b - a}%" title="${e(PHASES[i].name)}, ${fmt(w[0])} to ${fmt(w[1])}">${b - a > 7 ? `<span>${e(PHASES[i].short)}</span>` : ''}</div>`; }).join('');
+      return `<div class="b-row" style="--c:${c}"><div class="b-lab go" data-p="${e(p.id)}"><b>${e(p.id)}</b><small>${e(p.cust)}${p.pm === me.name ? ', you\'re PM' : ''}</small>${st(p)}</div>
+        <div class="tr"><div class="b-ph">${ph}</div><div class="b-ts">${T.map(t => { const x = X(t.due) + 100 / N / 2, left = x > 62;
+          return `<div class="b-t s-${t.g}${t.g === 'done' ? ' ok' : ''}"><i class="pin" style="left:${x}%"></i><span class="lb${left ? ' l' : ''}" data-t="${tasks.indexOf(t)}" style="${left ? `right:calc(${100 - x}% + .7em)` : `left:calc(${x}% + .7em)`}"><u>${e(t.task)}</u><small>${fmt(t.due)}</small></span></div>`; }).join('')}</div></div></div>`; };
+    const col = ([g, l]) => { const L = by(g); if (g === 'done') return ''; return `<div><h2>${l}<span>${L.length}</span></h2>${L.map(t => `<div class="b-li"><span>${cb(t)}</span><div><p class="go" data-t="${tasks.indexOf(t)}">${e(t.task)}</p><small><span class="s-${t.g}">${late(t)}</span>, ${e(t.pid)}${pri(t) ? ', ' + pri(t) : ''}</small></div></div>`).join('') || '<p class="muted" style="font-size:.86em">Nothing.</p>'}</div>`; };
+    return `<div class="b-hd"><div><h1>${e(me.name)}</h1><p>${summary()}</p></div><div class="d">${doneLink()}</div></div>
+      <section class="b-tl"><div class="b-ax"><div></div><div class="tr">${wk.slice(0, -1).filter(x => Math.abs(X(x) - now) > 4).map(x => `<span style="left:${X(x)}%">${fx(x)}</span>`).join('')}<span class="now" style="left:${now}%">Today</span></div></div>
+        <div class="b-grid">${grid}</div>${P.map(row).join('') || '<p class="muted">No projects yet.</p>'}</section>
+      <div class="b-list">${G.map(col).join('')}</div>`;
+  }
+
+  /* ---------------- C. Diary ---------------- */
+  function dC() {
+    const P = projects(), open = tasks.filter(t => t.g !== 'done');
+    const line = t => { const p = proj(t.pid); return `<div class="c-t${t.g === 'done' ? ' ok' : ''}">${cb(t)}<div><p data-t="${tasks.indexOf(t)}">${e(t.task)}</p><small>${e(t.pid)}${p.cust ? ', ' + e(p.cust) : ''}, ${e(t.area)}${pri(t) ? ', ' + pri(t) : ''}</small></div></div>`; };
+    const days = [...Array(7)].map((_, i) => { const x = new Date(T0); x.setDate(x.getDate() + i); return { x, i, L: open.filter(t => t.d === i) }; });
+    // empty days next to each other share one line
+    const parts = []; days.forEach(d => { const last = parts[parts.length - 1]; if (!d.L.length && d.i > 0 && last && last.empty) last.to = d; else parts.push(d.L.length || d.i === 0 ? d : { empty: true, from: d, to: d }); });
+    const over = by('over'), later = open.filter(t => t.d >= 7), done = by('done');
+    const dname = x => `${DAY[x.getDay()].slice(0, 3)} ${x.getDate()} ${MON[x.getMonth()]}`;
+    return `<div class="c-wrap"><div>
+        <div class="c-hd"><h1>${DAY[T0.getDay()]} ${T0.getDate()} ${MONL[T0.getMonth()]}</h1><p>${e(me.name)}. ${summary()}</p></div>
+        ${over.length ? `<div class="c-day over"><div class="c-dl"><b>Overdue</b><small>before today</small></div><div>${over.map(line).join('')}</div></div>` : ''}
+        ${parts.map(d => d.empty ? `<div class="c-day empty"><div class="c-dl"><b>${d.from === d.to ? dname(d.from.x) : DAY[d.from.x.getDay()].slice(0, 3) + ' to ' + DAY[d.to.x.getDay()].slice(0, 3)}</b>${d.from === d.to ? '' : `<small>${fx(d.from.x)} to ${fx(d.to.x)}</small>`}</div><div class="none">Nothing due.</div></div>`
+          : `<div class="c-day${d.i === 0 ? ' today' : ''}"><div class="c-dl"><b>${d.i === 0 ? 'Today' : DAY[d.x.getDay()]}</b><small>${fx(d.x)}</small></div><div>${d.L.map(line).join('') || '<div class="none">Nothing due.</div>'}</div></div>`).join('')}
+        <div class="c-day"><div class="c-dl"><b>Later</b><small>from ${fx(new Date(T0.getFullYear(), T0.getMonth(), T0.getDate() + 7))}</small></div><div>${later.map(line).join('') || '<div class="none">Nothing yet.</div>'}</div></div>
+        ${showDone && done.length ? `<div class="c-day"><div class="c-dl"><b>Done</b></div><div>${done.map(line).join('')}</div></div>` : ''}
+        <div class="c-ft"><span>${plural(open.length, 'open task')}</span>${doneLink()}</div></div>
+      <aside class="c-side"><h2>My projects</h2>${P.map(p => { const n = tasks.filter(t => t.pid === p.id && t.g !== 'done').length;
+        return `<div class="c-p" data-p="${e(p.id)}"><div class="top"><b>${e(p.id)}</b><span>${e(p.cust)}</span>${st(p)}</div>${ph7(p)}
+          <small>${p.done < 7 ? 'Now ' + e(PHASES[p.done].name) + ', delivery ' : 'Shipped '}${fmt(p.forecast)}${p.slip > 0 && p.done < 7 ? `, <span class="s-over">${p.slip} days late</span>` : ''}</small>
+          <small>${p.pm === me.name ? 'You\'re the PM' : 'PM ' + e(p.pm)}${n ? ', ' + plural(n, 'task') + ' of yours open' : ''}</small></div>`; }).join('') || '<p class="muted">No projects yet.</p>'}</aside></div>`;
+  }
+
+  function draw() {
+    const y = scrollY;
+    me = DIR.data.staff.find(s => s.id === $('#who').value);
+    build();
+    $('#pg').innerHTML = ({ A: dA, B: dB, C: dC })[v]();
+    $('#meChip').textContent = ini(me.name); $('#meChip').style.setProperty('--c', teamC(me.team)); $('#meName').textContent = me.name.split(' ')[0];
+    $$('#pg [data-ck]').forEach(b => b.onclick = ev => {
+      ev.stopPropagation(); const t = tasks[+b.dataset.ck], done = t.g !== 'done';
+      t.r[7] = done ? 1 : 0; b.setAttribute('aria-pressed', done);
+      toast(done ? 'Marked as done.' : 'Marked as not done.');
+      setTimeout(() => { draw(); scrollTo(0, y); }, 380);
+    });
+    $$('#pg [data-t]').forEach(el => el.onclick = () => toast('Opens the task\'s details card, as now.'));
+    $$('#pg [data-p]').forEach(el => el.onclick = () => toast('Opens the project\'s details card, as now.'));
+    const tg = $('#tgDone'); if (tg) tg.onclick = () => { showDone = !showDone; draw(); scrollTo(0, y); };
+  }
+  const who = $('#who');
+  who.innerHTML = DIR.data.staff.filter(s => TASKS.some(r => r[1] === s.name)).map(s => `<option value="${s.id}">${e(s.name)}</option>`).join('');
+  who.value = (DIR.data.staff.find(s => s.name === 'Daniel') || {}).id || who.value;
+  who.onchange = () => { showDone = false; draw(); scrollTo(0, 0); };
+  $$('#sw [data-v]').forEach(b => b.onclick = () => { v = b.dataset.v; $$('#sw [data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); history.replaceState(null, '', '#' + v); showDone = false; draw(); scrollTo(0, 0); });
+  ($('#sw [data-v="' + (location.hash.slice(1) || 'A') + '"]') || $('#sw [data-v]')).click();
+</script>
+</body>
+</html>
