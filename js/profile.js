@@ -25,24 +25,23 @@
   function page() {
     photo = me.photo || '';
     pg.classList.add('narrow');
-    pg.innerHTML = `<div class="pg-hd"><div><h1>My profile</h1><p>Your staff pass, as everyone sees it. Change your photo, name and email.</p></div></div>
+    pg.innerHTML = `<div class="pg-hd"><div><h1>My profile</h1></div></div>
       <form class="pf" id="pf" novalidate>
         <div class="pf-side">
           <div class="pf-hang" style="--c:${teamC(me.team)}"><span class="pf-strap" aria-hidden="true"></span>
             <div class="pf-pass">
               <img src="images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200">
-              <label class="pf-face" for="pfFile" title="Change photo"><span id="pfFace"></span><span class="cam">${CAM}<b>Change</b></span></label>
+              <label class="pf-face" for="pfFile" title="Change photo" tabindex="0" role="button" aria-label="Change photo"><span id="pfFace"></span><span class="cam">${CAM}<b>Change</b></span></label>
               <h2 id="pfName"></h2><p>${me.team ? e(me.team) : 'No team'}${me.role === 'admin' ? ', Admin' : ''}</p>
               <div class="pf-band"><span>Staff<b>${e(me.id)}</b></span><i class="pf-code" aria-hidden="true"></i></div>
             </div></div>
           <input type="file" id="pfFile" accept="image/*" hidden>
-          <div class="pf-pbtn"><button type="button" class="btn ghost" id="pfPick"></button><button type="button" class="lnk" id="pfNo">Remove photo</button></div>
-          <small class="pf-tip">A square photo works best. Point at the pass and it holds still.</small><em id="pfErr" role="alert"></em>
+          <em id="pfErr" role="alert"></em>
         </div>
         <div class="card pf-form">
           <h3>Details</h3>
-          <label class="fld"><span>Full name</span><input name="name" value="${e(me.name)}" autocomplete="name"><em></em><small>Your tasks and projects follow a new name.</small></label>
-          <label class="fld"><span>Work email</span><input name="email" type="email" value="${e(me.email || '')}" autocomplete="email" spellcheck="false" placeholder="Optional"><em></em><small>You can sign in with it as well as your employee number.</small></label>
+          <label class="fld"><span>Full name</span><input name="name" value="${e(me.name)}" autocomplete="name"><em></em></label>
+          <label class="fld"><span>Work email</span><input name="email" type="email" value="${e(me.email || '')}" autocomplete="email" spellcheck="false" placeholder="Optional"><em></em></label>
           <div class="pf-admin"><div><small>Employee no.</small><b>${e(me.id)}</b></div><div><small>Team</small><b>${me.team ? e(me.team) : 'No team'}</b></div><div><small>Role</small><b>${me.role === 'admin' ? 'Admin' : 'User'}</b></div></div>
           <small class="pf-note">An admin sets these.</small>
           <div class="pf-foot"><button type="button" class="lnk" id="pfUndo" hidden>Discard changes</button><button type="submit" class="btn" id="pfSave" disabled>Save changes</button></div>
@@ -55,8 +54,6 @@
     const draw = () => {
       pg.querySelector('#pfFace').innerHTML = face({ ...me, name: fN.value.trim() || me.name, photo });
       pg.querySelector('#pfName').textContent = fN.value.trim() || me.name;
-      pg.querySelector('#pfPick').textContent = photo ? 'Change photo' : 'Choose a photo';
-      pg.querySelector('#pfNo').hidden = !photo;
       dirty = fN.value.trim() !== me.name || fE.value.trim() !== (me.email || '') || photo !== (me.photo || '');
       pg.querySelector('#pfSave').disabled = !dirty; pg.querySelector('#pfUndo').hidden = !dirty;
     };
@@ -67,8 +64,8 @@
       if (!/^image\//.test(fl.type)) { err.textContent = 'Choose an image file.'; return; }
       try { photo = await shrink(fl); draw(); } catch (x) { err.textContent = 'This image can\'t be opened. Try a JPG or PNG.'; }
     };
-    pg.querySelector('#pfPick').onclick = () => file.click();
-    pg.querySelector('#pfNo').onclick = () => { photo = ''; draw(); };
+    // the photo on the pass opens the file picker, by click or Enter / Space
+    pg.querySelector('.pf-face').onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); file.click(); } };
     pg.querySelector('#pfUndo').onclick = () => { dirty = false; pg.classList.add('quiet'); page(); };
     const bad = (el, m) => { el.closest('.fld').classList.toggle('bad', !!m); el.closest('.fld').querySelector('em').textContent = m || ''; return !!m; };
     f.onsubmit = async ev => {

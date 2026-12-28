@@ -210,9 +210,11 @@ button, input, select { font: inherit; color: inherit }
 .me-face:hover .pen, .me-face:focus-visible .pen { opacity: 1; transform: none }
 .me-face:focus-visible { outline: 2px solid var(--orange); outline-offset: 5px }
 /* My profile (profile.html): your staff pass on a short lanyard (as on the sign-in page), the form beside it */
-.pg.narrow { max-width: 64em }
+/* as wide as the pass, the gap and the card (19em + 4em + 34em), in the middle of the screen */
+.pg.narrow { max-width: calc(57em + 7.6vw) }
+.pg.narrow .pg-hd { margin-bottom: 2.8em }
 .pg.quiet .card, .pg.quiet .pg-hd, .pg.quiet .pf-side { animation: none }
-.pf { display: grid; grid-template-columns: 19em minmax(0, 1fr); gap: 2.4em; align-items: start }
+.pf { display: grid; grid-template-columns: 19em minmax(0, 34em); justify-content: center; gap: 4em; align-items: start }
 .pf-side { display: flex; flex-direction: column; align-items: center; text-align: center; animation: pgUp .6s var(--ease) .06s backwards }
 /* the pass sways gently from the lanyard's top; pointing at it eases it still (js/profile.js) */
 .pf-hang { position: relative; width: 100%; padding-top: 2.4em; transform-origin: 50% 0; will-change: rotate }
@@ -225,15 +227,14 @@ button, input, select { font: inherit; color: inherit }
 .pf-face .av { width: 100%; height: 100%; font-size: 2.6em; background: var(--c); color: #fff; box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e6ebf2 }
 .pf-face .cam { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15em; border-radius: 50%; background: #0f2c5e8c; color: #fff; font-size: .82em; opacity: 0; transition: opacity .4s var(--hover) }
 .pf-face .cam svg { width: 1.8em; height: 1.8em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round }
-.pf-face:hover .cam { opacity: 1 }
+.pf-face:hover .cam, .pf-face:focus-visible .cam { opacity: 1 }
+.pf-face:focus-visible { outline: 2px solid var(--orange); outline-offset: 6px }
 .pf-pass h2 { margin: 0; font: 600 1.6em/1.15 var(--display); overflow-wrap: anywhere }
 .pf-pass p { margin: .25em 0 1.2em; color: var(--ink2); font-size: .9em }
-.pf-band { display: flex; justify-content: space-between; align-items: center; margin: 0 -1.5em; padding: .85em 1.5em; background: var(--c); color: #fff; font-size: .82em; text-align: left; transition: background-color .4s }
+.pf-band { display: flex; justify-content: space-between; align-items: center; margin: 0 -1.5em; padding: .7em 1.5em; background: var(--c); color: #fff; text-align: left; transition: background-color .4s }
+.pf-band > span { font-size: .82em }
 .pf-band b { display: block; font: 600 1.25em var(--display); letter-spacing: .04em }
 .pf-code { width: 7em; height: 1.6em; opacity: .85; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 8px, #fff 8px 11px, transparent 11px 13px) }
-.pf-pbtn { display: flex; flex-direction: column; align-items: center; gap: .25em; margin-top: 1.4em }
-.pf-pbtn .btn { height: 2.4em; font-size: .9em }
-.pf-tip { margin-top: .5em; max-width: 17em; font-size: .76em; color: var(--ink3) }
 .pf-side em { margin-top: .4em; font-style: normal; font-size: .78em; font-weight: 600; color: var(--over) } .pf-side em:empty { display: none }
 .pf-form { display: flex; flex-direction: column; gap: 1.25em; padding: 1.8em 2em 1.5em }
 .pf-form h3 { margin: 0 0 -.1em; font: 600 1.3em var(--display) }
