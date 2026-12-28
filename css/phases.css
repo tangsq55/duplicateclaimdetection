@@ -221,7 +221,7 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .rc-r.now td:first-child { font-weight: 600 }
 .rc-r:hover td, .rc td.xc { background: #f3f6fb }
 /* the round marks: serif capitals sit high in the line box, so a little top padding brings the letter to dead centre */
-.pd .m { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.75em; height: 1.75em; padding-top: .23em; border-radius: 50%; font-family: var(--display); font-weight: 700; font-size: .9em; line-height: 1; vertical-align: middle; transition: transform .2s }
+.pd .m { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.75em; height: 1.75em; padding-top: .32em; border-radius: 50%; font-family: var(--display); font-weight: 700; font-size: .9em; line-height: 1; vertical-align: middle; transition: transform .2s }
 .rc td:hover > .m { transform: scale(1.15) }
 .pd .m.A { background: var(--orange, #f69320); color: #fff; box-shadow: 0 .3em .6em -.3em #f6932099 }
 .pd .m.R { background: var(--ink); color: #fff; box-shadow: 0 .3em .6em -.3em #0f2c5e88 }
