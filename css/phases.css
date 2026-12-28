@@ -357,10 +357,10 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .tk-top p b.r { color: #c8383c }
 .tk-top p span { margin-left: auto; color: var(--ink3); font-size: .95em }
 .tk-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .35em; padding: .1em .2em .2em }
-.tk { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 10.5em; align-items: center; gap: .9em; padding: .6em .8em; border-radius: .8em; background: #f7f9fc; box-shadow: inset 3px 0 0 var(--tc); opacity: 0; animation: tkIn .45s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--k) * 35ms + 80ms); transition: background-color .2s, transform .2s }
+.tk { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 10.5em; align-items: center; gap: .9em; padding: .6em .8em; border-radius: .8em; background: #f7f9fc; opacity: 0; animation: tkIn .45s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--k) * 35ms + 80ms); transition: background-color .2s, transform .2s }
 .tk:hover { background: #eef3fa; transform: translateX(3px) }
 .tk:focus-visible { outline: 2px solid #19499d; outline-offset: 2px }
-.tk.ok { background: none; box-shadow: inset 3px 0 0 #dfe5ee }
+.tk.ok { background: none }
 .tk.ok .tk-t b { color: var(--ink3); font-weight: 500 }
 .tk.od { background: #fdf3f3 }
 .tk.od:hover { background: #fbe9e9 }
