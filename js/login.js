@@ -66,13 +66,13 @@
   // (reduced motion, short screens).
   const pass = $('.lg-pass'), hung = [$('.lg-strap'), pass], mine = new Map();
   const swings = el => el.getAnimations().filter(a => a.animationName === 'lgSettle' || a.animationName === 'lgSwing');
-  const angle = el => { const r = getComputedStyle(el).rotate; return r === 'none' ? '0deg' : r; };
+  const angle = el => getComputedStyle(el).getPropertyValue('--sw').trim() || '0deg';
   const drop = el => { const a = mine.get(el); if (a) { a.cancel(); mine.delete(el); } };
   pass.addEventListener('mouseenter', () => hung.forEach(el => {
     const L = swings(el); if (!L.some(a => a.animationName === 'lgSwing')) return;
     const from = angle(el); drop(el);
     L.forEach(a => { if (a.playState !== 'finished') a.pause(); });
-    mine.set(el, el.animate([{ rotate: from }, { rotate: '0deg' }], { duration: 900, easing: 'cubic-bezier(.25, .8, .35, 1)', fill: 'forwards' }));
+    mine.set(el, el.animate([{ '--sw': from }, { '--sw': '0deg' }], { duration: 900, easing: 'cubic-bezier(.25, .8, .35, 1)', fill: 'forwards' }));
   }));
   pass.addEventListener('mouseleave', () => hung.forEach(el => {
     const L = swings(el), sw = L.find(a => a.animationName === 'lgSwing'); if (!sw) return;
@@ -80,7 +80,7 @@
     L.forEach(a => { if (a.animationName === 'lgSettle' && a.playState !== 'finished') a.finish(); });
     // wait at the right-hand end of a swing (three quarters through), which the swing out below arrives at
     const t = sw.effect.getTiming(); sw.pause(); sw.currentTime = t.delay + t.duration * .75;
-    const out = el.animate([{ rotate: from }, { rotate: '1.3deg' }], { duration: t.duration / 2, easing: 'cubic-bezier(.37, 0, .63, 1)', fill: 'forwards' });
+    const out = el.animate([{ '--sw': from }, { '--sw': '1.3deg' }], { duration: t.duration / 2, easing: 'cubic-bezier(.37, 0, .63, 1)', fill: 'forwards' });
     mine.set(el, out);
     out.onfinish = () => { if (mine.get(el) !== out) return; sw.play(); drop(el); };
   }));

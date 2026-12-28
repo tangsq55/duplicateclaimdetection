@@ -24,33 +24,35 @@ button, input { font: inherit; color: inherit }
 .lg-back:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
 
 /* the lanyard and its clip, then the pass hanging from it */
-.lg-strap { position: fixed; left: 50%; top: -2em; width: 2.2em; height: calc(50vh - 16.3em); translate: -50% 0; background: repeating-linear-gradient(180deg, var(--blue) 0 2.4em, #1d52ad 2.4em 4.8em); box-shadow: inset 3px 0 0 #ffffff22, inset -3px 0 0 #00000018; transform-origin: 50% 0; will-change: transform, rotate;
-  animation: lgFall 1.3s .15s cubic-bezier(.3, 1.15, .5, 1) both, lgSettle 6.6s .6s, lgSwing 4.4s 7.2s infinite;
-  animation: lgFall 1.3s .15s linear(0, 0.0122, 0.0451, 0.0935, 0.1531, 0.2202, 0.2916, 0.3648, 0.4376, 0.5084, 0.576, 0.6395, 0.6982, 0.7517, 0.7999, 0.8427, 0.8803, 0.9129, 0.9407, 0.9641, 0.9835, 0.9992, 1.0117, 1.0212, 1.0283, 1.0333, 1.0364, 1.038, 1.0384, 1.0378, 1.0364, 1.0345, 1.0322, 1.0296, 1.0268, 1.024, 1.0212, 1.0185, 1.0159, 1.0135, 1.0113, 1.0093, 1.0074, 1.0058, 1.0044, 1.0032, 1.0021, 1.0013, 1.0005, 1, 0.9995, 0.9991, 0.9989, 0.9987, 0.9986, 0.9985, 0.9985, 0.9986, 0.9986, 0.9987, 1) both, lgSettle 6.6s .6s, lgSwing 4.4s 7.2s infinite }
+.lg-strap { position: fixed; left: 50%; top: -2em; width: 2.2em; height: calc(50vh - 16.3em); translate: -50% 0; background: repeating-linear-gradient(180deg, var(--blue) 0 2.4em, #1d52ad 2.4em 4.8em); box-shadow: inset 3px 0 0 #ffffff22, inset -3px 0 0 #00000018; transform-origin: 50% 0; rotate: var(--sw);
+  animation: lgFall 1.3s .15s cubic-bezier(.3, 1.15, .5, 1) backwards, lgSettle 6.6s .6s, lgSwing 4.4s 7.2s infinite;
+  animation: lgFall 1.3s .15s linear(0, 0.0122, 0.0451, 0.0935, 0.1531, 0.2202, 0.2916, 0.3648, 0.4376, 0.5084, 0.576, 0.6395, 0.6982, 0.7517, 0.7999, 0.8427, 0.8803, 0.9129, 0.9407, 0.9641, 0.9835, 0.9992, 1.0117, 1.0212, 1.0283, 1.0333, 1.0364, 1.038, 1.0384, 1.0378, 1.0364, 1.0345, 1.0322, 1.0296, 1.0268, 1.024, 1.0212, 1.0185, 1.0159, 1.0135, 1.0113, 1.0093, 1.0074, 1.0058, 1.0044, 1.0032, 1.0021, 1.0013, 1.0005, 1, 0.9995, 0.9991, 0.9989, 0.9987, 0.9986, 0.9985, 0.9985, 0.9986, 0.9986, 0.9987, 1) backwards, lgSettle 6.6s .6s, lgSwing 4.4s 7.2s infinite }
 .lg-strap::after { content: ""; position: absolute; left: 50%; bottom: -1.1em; width: 1.6em; height: 1.6em; translate: -50% 0; border-radius: .4em; background: linear-gradient(#d9dee6, #aeb6c3); box-shadow: 0 2px 4px #0003 }
-.lg-pass { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(23em, 92vw); padding: 1.4em 1.8em 1.5em; border-radius: 1.4em; background: #fff; box-shadow: 0 1px 2px #0f2c5e10, 0 40px 70px -35px #0f2c5e70; transform-origin: 50% calc(50% - 50vh - 2em); will-change: transform, rotate, opacity;
-  animation: lgFall 1.3s .15s cubic-bezier(.3, 1.15, .5, 1) both, lgFade .4s .15s ease-out both, lgSettle 6.6s .6s, lgSwing 4.4s 7.2s infinite;
-  animation: lgFall 1.3s .15s linear(0, 0.0122, 0.0451, 0.0935, 0.1531, 0.2202, 0.2916, 0.3648, 0.4376, 0.5084, 0.576, 0.6395, 0.6982, 0.7517, 0.7999, 0.8427, 0.8803, 0.9129, 0.9407, 0.9641, 0.9835, 0.9992, 1.0117, 1.0212, 1.0283, 1.0333, 1.0364, 1.038, 1.0384, 1.0378, 1.0364, 1.0345, 1.0322, 1.0296, 1.0268, 1.024, 1.0212, 1.0185, 1.0159, 1.0135, 1.0113, 1.0093, 1.0074, 1.0058, 1.0044, 1.0032, 1.0021, 1.0013, 1.0005, 1, 0.9995, 0.9991, 0.9989, 0.9987, 0.9986, 0.9985, 0.9985, 0.9986, 0.9986, 0.9987, 1) both, lgFade .4s .15s ease-out both, lgSettle 6.6s .6s, lgSwing 4.4s 7.2s infinite }
+.lg-pass { position: absolute; left: 50%; top: 50%; translate: calc(-50% - sin(var(--sw)) * (50vh - 16.3em)) -50%; width: min(23em, 92vw); padding: 1.4em 1.8em 1.5em; border-radius: 1.4em; background: #fff; box-shadow: 0 1px 2px #0f2c5e10, 0 40px 70px -35px #0f2c5e70; 
+  animation: lgFall 1.3s .15s cubic-bezier(.3, 1.15, .5, 1) backwards, lgFade .4s .15s ease-out backwards, lgSettle 6.6s .6s, lgSwing 4.4s 7.2s infinite;
+  animation: lgFall 1.3s .15s linear(0, 0.0122, 0.0451, 0.0935, 0.1531, 0.2202, 0.2916, 0.3648, 0.4376, 0.5084, 0.576, 0.6395, 0.6982, 0.7517, 0.7999, 0.8427, 0.8803, 0.9129, 0.9407, 0.9641, 0.9835, 0.9992, 1.0117, 1.0212, 1.0283, 1.0333, 1.0364, 1.038, 1.0384, 1.0378, 1.0364, 1.0345, 1.0322, 1.0296, 1.0268, 1.024, 1.0212, 1.0185, 1.0159, 1.0135, 1.0113, 1.0093, 1.0074, 1.0058, 1.0044, 1.0032, 1.0021, 1.0013, 1.0005, 1, 0.9995, 0.9991, 0.9989, 0.9987, 0.9986, 0.9985, 0.9985, 0.9986, 0.9986, 0.9987, 1) backwards, lgFade .4s .15s ease-out backwards, lgSettle 6.6s .6s, lgSwing 4.4s 7.2s infinite }
 .lg-pass::before { content: ""; position: absolute; left: 50%; top: .75em; width: 3.4em; height: .55em; translate: -50% 0; border-radius: 999px; background: #e6ebf2; box-shadow: inset 0 1px 2px #0f2c5e30 }
-/* The pass and its lanyard move as one, from the top of the screen (the pass's transform-origin is worked back to the
-   lanyard's top). They drop in on a spring (the lanyard stretches a little and springs back), and the landing sets them swinging: a wide
-   swing that dies down into a gentle sway that keeps going. Each quarter swing is 1.1s and eased like a sine, so one
-   swing runs into the next without a jolt. */
+/* The pass and its lanyard drop in from the top of the screen on a spring (the lanyard stretches a little and springs
+   back), and the landing sets the lanyard swinging: a wide swing that dies down into a gentle sway that keeps going. Each
+   quarter swing is 1.1s and eased like a sine, so one swing runs into the next without a jolt. */
 /* the drop's easing (linear(...) above) is a damped spring worked out point by point: stiffness 7.5, damping .72 */
+/* --sw is the lanyard's angle. The pass stays upright and moves sideways with the lanyard's end (-sin(--sw) times its
+   length): tilted text always looks soft, so the pass doesn't tilt. */
+@property --sw { syntax: "<angle>"; inherits: false; initial-value: 0deg }
 @keyframes lgFall { from { transform: translateY(-45vh) } }
 @keyframes lgFade { from { opacity: 0 } }
 @keyframes lgSettle {
-  0% { rotate: 0deg; animation-timing-function: cubic-bezier(.61, 1, .88, 1) }
-  16.667% { rotate: 2.8deg; animation-timing-function: cubic-bezier(.37, 0, .63, 1) }
-  50% { rotate: -2deg; animation-timing-function: cubic-bezier(.37, 0, .63, 1) }
-  83.333% { rotate: 1.3deg; animation-timing-function: cubic-bezier(.12, 0, .39, 0) }
-  100% { rotate: 0deg }
+  0% { --sw: 0deg; animation-timing-function: cubic-bezier(.61, 1, .88, 1) }
+  16.667% { --sw: 2.8deg; animation-timing-function: cubic-bezier(.37, 0, .63, 1) }
+  50% { --sw: -2deg; animation-timing-function: cubic-bezier(.37, 0, .63, 1) }
+  83.333% { --sw: 1.3deg; animation-timing-function: cubic-bezier(.12, 0, .39, 0) }
+  100% { --sw: 0deg }
 }
 @keyframes lgSwing {
-  0% { rotate: 0deg; animation-timing-function: cubic-bezier(.61, 1, .88, 1) }
-  25% { rotate: -1.3deg; animation-timing-function: cubic-bezier(.37, 0, .63, 1) }
-  75% { rotate: 1.3deg; animation-timing-function: cubic-bezier(.12, 0, .39, 0) }
-  100% { rotate: 0deg }
+  0% { --sw: 0deg; animation-timing-function: cubic-bezier(.61, 1, .88, 1) }
+  25% { --sw: -1.3deg; animation-timing-function: cubic-bezier(.37, 0, .63, 1) }
+  75% { --sw: 1.3deg; animation-timing-function: cubic-bezier(.12, 0, .39, 0) }
+  100% { --sw: 0deg }
 }
 /* everything waits until the page has loaded its fonts and drawn once (js/login.js adds .ready), so the fall
    doesn't share its first frames with the loading */
