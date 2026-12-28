@@ -34,7 +34,7 @@ button, input, select { font: inherit; color: inherit }
 @keyframes pgUp { from { opacity: 0; transform: translateY(14px) } }
 @keyframes pgIn { from { opacity: 0; transform: translateY(6px) } }
 
-.av { flex: none; display: inline-grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; font: 700 .9em var(--display); font-style: normal;
+.av { flex: none; display: inline-grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; font: 700 .9em var(--display); font-style: normal; box-sizing: border-box; padding-top: .23em;   /* serif capitals sit high: this centres them */
   background: color-mix(in srgb, var(--c, #19499d) 16%, #fff); color: color-mix(in oklch, var(--c, #19499d) 92%, #000) }
 .dot { display: inline-block; flex: none; width: .6em; height: .6em; border-radius: 50%; background: var(--c) }
 

@@ -198,7 +198,9 @@ body:has(.slide.on.detail) > .cv-bar {
   background: var(--c, #19499d);   /* the person's team colour */
   color: #fff;
   font: 600 .85em "Newsreader", Georgia, serif;
-  font-style: normal
+  font-style: normal;
+  box-sizing: border-box;
+  padding-top: .23em   /* serif capitals sit high in the em box: this puts them in the middle */
 }
 
 .cv-me.big {

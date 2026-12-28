@@ -220,15 +220,15 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .rc-r.now td { background: #fffaf2 }
 .rc-r.now td:first-child { font-weight: 600 }
 .rc-r:hover td, .rc td.xc { background: #f3f6fb }
-/* the round marks: the letter sits dead centre (cap height trimmed so it is centred by its capitals, not the line box) */
-.pd .m { display: inline-flex; align-items: center; justify-content: center; width: 1.75em; height: 1.75em; border-radius: 50%; font-family: var(--display); font-weight: 700; font-size: .9em; line-height: 1; text-box: trim-both cap alphabetic; vertical-align: middle; transition: transform .2s }
+/* the round marks: serif capitals sit high in the line box, so a little top padding brings the letter to dead centre */
+.pd .m { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 1.75em; height: 1.75em; padding-top: .23em; border-radius: 50%; font-family: var(--display); font-weight: 700; font-size: .9em; line-height: 1; vertical-align: middle; transition: transform .2s }
 .rc td:hover > .m { transform: scale(1.15) }
 .pd .m.A { background: var(--orange, #f69320); color: #fff; box-shadow: 0 .3em .6em -.3em #f6932099 }
 .pd .m.R { background: var(--ink); color: #fff; box-shadow: 0 .3em .6em -.3em #0f2c5e88 }
 .pd .m.AR { background: conic-gradient(var(--orange, #f69320) 0 50%, var(--ink) 0); color: #fff; font-size: .72em; width: 2.2em; height: 2.2em }
 .pd .m.C { box-shadow: inset 0 0 0 1.5px #7d9bd2; color: #19499d }
 .pd .m.I { color: #8b97aa; font-weight: 600 }
-.pd .m.Z { width: .3em; height: .3em; background: #dde3ec }
+.pd .m.Z { width: .3em; height: .3em; padding: 0; background: #dde3ec }
 .pd.in .rc-r, .pd.in .rc-g { animation: phFade .4s ease-out both; animation-delay: calc(.1s + var(--n) * 18ms) }
 
 .pd-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 1.1em; box-shadow: 0 1em 2em -1.7em #0f2c5e59 }
@@ -374,7 +374,7 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .tk-t small { color: var(--ink3); font-size: .78em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .tk-t em { font-style: normal; font-weight: 650; color: #b26c00 }
 .tk-who { display: flex; align-items: center; gap: .5em; min-width: 0; font-size: .86em; color: var(--ink) }
-.tk-who > i { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--tc); color: #fff; font: 700 .82em var(--display); font-style: normal; letter-spacing: -.04em }
+.tk-who > i { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; box-sizing: border-box; padding-top: .23em; background: var(--tc); color: #fff; font: 700 .82em var(--display); font-style: normal; letter-spacing: -.04em }
 .tk-who > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2 }
 .tk-who small { color: var(--ink3); font-size: .85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 @media (prefers-reduced-motion: reduce) { .tk { opacity: 1; animation: none } .ph-filters .ph-tmp { animation: none } }
