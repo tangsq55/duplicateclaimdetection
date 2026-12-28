@@ -1,4 +1,4 @@
-/* Edit mode. Runs right after data.js: if edits were saved (edit.js), they replace PIPELINE and TASKS before the
+/* Saved edits. Runs right after data.js: if edits were saved (on the Projects page or My page), they replace PIPELINE and TASKS before the
    pages draw (page 1 counts from PIPELINE). data.js itself is never changed.
    Served by preview-server.js, the edits are shared test data kept on the server (window.SHARED, from /__shared.js):
    everyone who opens the dashboard sees them. Opened as a plain file, they stay in this browser (localStorage). */

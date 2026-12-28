@@ -327,7 +327,7 @@
     if (!await store(PIPELINE.filter(x => x.id !== id), TASKS.filter(r => r[3] !== id).map(r => [...r]))) return;
     W = null; toast(`${id} removed.`); go(null);
   }
-  // the whole data set, saved like a dashboard edit (js/edit.js)
+  // the whole data set, saved for every page (js/edit-load.js puts it in before they draw)
   async function store(pipeline, tasks) {
     const data = { v: 2, sig: window.DATA_SIG, pipeline, tasks };
     let st = 200;

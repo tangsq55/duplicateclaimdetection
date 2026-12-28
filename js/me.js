@@ -1,6 +1,6 @@
 /* My page: the signed-in person's week (overdue, today and the next 6 days, later; done tasks on request) and the
    projects they run or have tasks on. A task opens its details; the round button (or the details'
-   Mark as done) marks it done. That is saved like a dashboard edit (js/edit.js): on the server for everyone when
+   Mark as done) marks it done. That is saved like a Projects page edit (js/projects.js): on the server for everyone when
    served by preview-server.js, otherwise in this browser. So the dashboard counts it as done too.
    The photo in the greeting goes to My profile (profile.html). */
 (function () {
