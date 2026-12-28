@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: page 1 background</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; color: #0f2c5e; background: #e9eef6 }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .5em 1.2em; padding: .8em 1.4em .4em }
+  header h1 { margin: 0; font-size: 1.15em }
+  .grp { display: flex; flex-wrap: wrap; gap: .35em }
+  .grp button { all: unset; cursor: pointer; padding: .4em .9em; border-radius: 999px; background: #fff; font-size: .9em; box-shadow: inset 0 0 0 1px #d6deea }
+  .grp button[aria-pressed=true] { background: #19499d; color: #fff; box-shadow: none; font-weight: 600 }
+  .grp button:focus-visible { outline: 2px solid #f69320; outline-offset: 2px }
+  #note { margin: 0 1.4em .7em; font-size: .9em; color: #55637d; min-height: 1.3em }
+  .box { position: relative; overflow: hidden; margin: 0 1.4em 1.4em; border-radius: 10px; box-shadow: 0 1px 4px rgba(15, 44, 94, .15) }
+  .box iframe { position: absolute; left: 0; top: 0; width: 1536px; height: 830px; border: 0; transform-origin: 0 0; background: #eef2f8 }
+</style>
+</head>
+<body>
+<header>
+  <h1>Page 1 background, on the real dashboard</h1>
+  <div class="grp" id="opts"></div>
+</header>
+<p id="note"></p>
+<div class="box"><iframe src="../../project-dashboard.html" title="Dashboard, page 1"></iframe></div>
+<script>
+  // Every option hides today's blobs and dots and draws its own background on the same layer (.ov-aur).
+  const RESET = `.slide.cover .ov-aur i, .slide.cover .ov-dots { display: none }
+    .slide.cover > .ov-aur { position: absolute; inset: 0; opacity: 1; overflow: hidden; animation: none }
+    @media (prefers-reduced-motion: reduce) { .slide.cover .ov-aur, .slide.cover .ov-aur::before, .slide.cover .ov-aur::after { animation: none !important } }`;
+  const wave = (w, c) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='200' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpath d='M0 100C130 40 270 40 400 100S670 160 800 100V200H0Z' fill='%23${c}'/%3E%3C/svg%3E")`;
+  const plus = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 11v6M11 14h6' stroke='%23a9b7cc' stroke-width='1'/%3E%3C/svg%3E")`;
+  const OPTS = [
+    ['Now', 'Today\'s soft blue and orange blobs drifting, with a dot grid.', ''],
+    ['1. Blueprint grid', 'A fine engineering grid, as on a drawing, fading at the edges. Now and then a faint orange light sweeps across it.', `
+      .slide.cover { background: #f3f6fb }
+      .slide.cover .ov-aur { background:
+          linear-gradient(#d8e1ee 1px, transparent 1px) 0 0 / 120px 120px, linear-gradient(90deg, #d8e1ee 1px, transparent 1px) 0 0 / 120px 120px,
+          linear-gradient(#e9eef5 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #e9eef5 1px, transparent 1px) 0 0 / 24px 24px;
+        -webkit-mask: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%); mask: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%) }
+      .slide.cover .ov-aur::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(246, 147, 32, .13) 50%, transparent 58%) 0 0 / 260% 100%; animation: bgSweep 12s ease-in-out infinite }
+      @keyframes bgSweep { 0%, 15% { background-position: 110% 0 } 85%, 100% { background-position: -10% 0 } }`],
+    ['2. Soft waves', 'Three gentle waves along the bottom, two blues and an orange, drifting sideways at different speeds. Plain and calm above.', `
+      .slide.cover { background: linear-gradient(180deg, #f8fafd, #eef2f8) }
+      .slide.cover .ov-aur { background: ${wave(800, 'dfe7f6')} 0 100% / 800px 20vh repeat-x, ${wave(800, 'fde6cc')} 0 100% / 1200px 27vh repeat-x, ${wave(800, 'e8eef9')} 0 100% / 1600px 35vh repeat-x;
+        animation: bgWaves 48s linear infinite }
+      @keyframes bgWaves { to { background-position: -800px 100%, 1200px 100%, -1600px 100% } }`],
+    ['3. Ripples', 'Faint rings spreading slowly out from the top right, where the logo is, with a warm glow at their centre.', `
+      @property --o { syntax: "<length>"; inherits: false; initial-value: 0px }
+      .slide.cover { background: #f3f6fb }
+      .slide.cover .ov-aur { background:
+          radial-gradient(circle at 88% 6%, rgba(246, 147, 32, .16), transparent 28%),
+          repeating-radial-gradient(circle at 88% 6%, transparent 0 var(--o), rgba(25, 73, 157, .08) var(--o) calc(var(--o) + 1.2px), transparent calc(var(--o) + 1.2px) 70px);
+        -webkit-mask: radial-gradient(circle at 88% 6%, #000 20%, transparent 85%); mask: radial-gradient(circle at 88% 6%, #000 20%, transparent 85%);
+        animation: bgRipple 6s linear infinite }
+      @keyframes bgRipple { to { --o: 70px } }`],
+    ['4. Follow the mouse', 'Small plus marks on a light grey, and a soft blue light that follows the mouse slowly, with an orange one opposite.', `
+      .slide.cover { background: #f1f4f9 }
+      .slide.cover .ov-aur { background: radial-gradient(640px circle at var(--mx, 50%) var(--my, 40%), rgba(59, 111, 208, .14), transparent 62%),
+          radial-gradient(520px circle at calc(100% - var(--mx, 50%)) calc(100% - var(--my, 40%)), rgba(246, 147, 32, .11), transparent 62%) }
+      .slide.cover .ov-aur::after { content: ""; position: absolute; inset: 0; background: ${plus};
+        -webkit-mask: radial-gradient(560px circle at var(--mx, 50%) var(--my, 40%), #000, rgba(0, 0, 0, .3) 75%); mask: radial-gradient(560px circle at var(--mx, 50%) var(--my, 40%), #000, rgba(0, 0, 0, .3) 75%) }`],
+    ['5. Calm sky', 'No pattern at all: white at the top to pale blue below, a little blue light top left and orange bottom right that breathe very slowly.', `
+      .slide.cover { background: linear-gradient(180deg, #fdfdfe 0%, #eef3fa 55%, #e5ecf7 100%) }
+      .slide.cover .ov-aur { background: radial-gradient(60% 55% at 100% 100%, rgba(246, 147, 32, .17), transparent 70%), radial-gradient(55% 50% at 0% 0%, rgba(25, 73, 157, .10), transparent 70%);
+        animation: bgBreathe 10s ease-in-out infinite alternate }
+      @keyframes bgBreathe { to { opacity: .55 } }`],
+    ['6. Light beams', 'Wide soft diagonal bands of blue and orange light gliding slowly across.', `
+      .slide.cover { background: #f2f5fa }
+      .slide.cover .ov-aur { inset: 0 -700px; background: repeating-linear-gradient(115deg, transparent 0 120px, rgba(59, 111, 208, .07) 170px, transparent 220px 340px, rgba(246, 147, 32, .08) 390px, transparent 440px 560px);
+        animation: bgBeams 36s linear infinite }
+      @keyframes bgBeams { to { transform: translateX(618px) } }`],
+  ];
+  const f = document.querySelector('iframe'), opts = document.getElementById('opts'), note = document.getElementById('note');
+  let cur = 0, st = null;
+  opts.innerHTML = OPTS.map(([h], i) => `<button aria-pressed="${i === 0}" data-i="${i}">${h}</button>`).join('');
+  function show(i) {
+    cur = i; note.textContent = OPTS[i][1];
+    opts.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    if (st) st.textContent = i ? RESET + OPTS[i][2] : '';
+  }
+  opts.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  function fit() { const s = f.parentElement.clientWidth / 1536; f.style.transform = `scale(${s})`; f.parentElement.style.height = 830 * s + 'px'; }
+  f.addEventListener('load', () => {
+    const d = f.contentDocument, w = f.contentWindow;
+    st = d.createElement('style'); d.head.append(st);
+    // option 4: the light eases after the mouse
+    const sl = d.querySelector('.slide.cover'); let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    d.addEventListener('pointermove', e => {
+      const r = sl.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
+      if (!raf) raf = w.requestAnimationFrame(function step() {
+        x += (tx - x) * .08; y += (ty - y) * .08;
+        sl.style.setProperty('--mx', x.toFixed(1) + 'px'); sl.style.setProperty('--my', y.toFixed(1) + 'px');
+        raf = Math.abs(tx - x) + Math.abs(ty - y) > .5 ? w.requestAnimationFrame(step) : 0;
+      });
+    });
+    show(cur);
+  });
+  addEventListener('resize', fit); fit(); show(0);
+</script>
+</body>
+</html>
