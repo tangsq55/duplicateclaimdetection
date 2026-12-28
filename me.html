@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My page · Project Status Dashboard</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/topbar.css">
+</head>
+
+<!-- My page: the signed-in person's own tasks (overdue first) and the projects they run or work on. -->
+<body data-page="me">
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" aria-label="Pages">
+      <a href="project-dashboard.html">Dashboard</a>
+      <a href="me.html" aria-current="page">My page</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+    <div class="cv-acts"><button class="cv-loginbtn" id="cvLoginBtn" type="button">Login</button></div>
+  </header>
+
+  <main class="pg" id="pg"></main>
+
+
+  <script src="js/data.js"></script>
+  <script src="__shared.js"></script>
+  <script src="js/edit-load.js"></script>
+  <script src="__dir.js"></script>
+  <script src="js/directory.js"></script>
+  <script src="js/me.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

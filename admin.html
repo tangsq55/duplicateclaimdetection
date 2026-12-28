@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin · Project Status Dashboard</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/topbar.css">
+</head>
+
+<!-- Admin: staff accounts (who can sign in, their team and role) and the teams with their colours and work areas.
+     Admins only. The changes go to js/directory.js, which saves them. -->
+<body data-page="admin">
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" aria-label="Pages">
+      <a href="project-dashboard.html">Dashboard</a>
+      <a href="me.html">My page</a>
+      <a href="admin.html" aria-current="page">Admin</a>
+    </nav>
+    <div class="cv-acts"><button class="cv-loginbtn" id="cvLoginBtn" type="button">Login</button></div>
+  </header>
+
+  <main class="pg" id="pg"></main>
+
+  <div class="dr-scrim" id="drScrim"></div>
+  <aside class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="drTitle"></aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="__shared.js"></script>
+  <script src="js/edit-load.js"></script>
+  <script src="__dir.js"></script>
+  <script src="js/directory.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>
