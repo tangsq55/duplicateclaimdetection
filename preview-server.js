@@ -3,9 +3,10 @@
 // Whenever a file in this folder changes, the open tab reloads itself, so no new tab is needed.
 // It listens on all network cards, so people on the office network can open http://<this PC's IP>:5500.
 // Hidden files and folders (.git and the like) are never served.
-// Shared test data: edit mode saves its projects and tasks here (test-data/edits.json), for everyone who opens the
-// dashboard to see; data.js is never changed. /__shared.js hands it to the page, POST /__shared saves, DELETE clears.
-// The same for the staff accounts and teams the admin page manages: test-data/directory.json, /__dir.js and /__dir.
+// Shared test data lives in the testing database, test-data/test.db (db/test-db.js): the projects and tasks edit mode
+// saves, for everyone who opens the dashboard to see (data.js is never changed): /__shared.js hands them to the page,
+// POST /__shared saves, DELETE starts again from data.js. The same for the staff accounts and teams the admin page
+// manages: /__dir.js and /__dir. The test-data and db folders are never served.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -16,16 +17,13 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 const RELOAD = `<script>new EventSource('/__reload').onmessage=()=>location.reload();</script>`;
 const clients = new Set();
-// each store: its file, the name the page reads it as, and what a save must hold
-const STORES = {
-  shared: { file: path.join(ROOT, 'test-data', 'edits.json'), glob: 'SHARED', ok: d => Array.isArray(d.pipeline) && Array.isArray(d.tasks), need: 'pipeline and tasks' },
-  dir: { file: path.join(ROOT, 'test-data', 'directory.json'), glob: 'DIR_SAVED', ok: d => Array.isArray(d.staff) && Array.isArray(d.teams), need: 'staff and teams' },
-};
-const readStore = st => { try { return JSON.parse(fs.readFileSync(st.file, 'utf8')); } catch (e) { return null; } };
+const DB = require('./db/test-db.js').open();
+// each store: the name the page reads it as, and how the database reads, checks and saves it
+const STORES = { shared: { glob: 'SHARED', ...DB.STORE.shared }, dir: { glob: 'DIR_SAVED', ...DB.STORE.dir } };
+const readStore = st => st.read();
 function shared(req, res, st) {
-  const STORE = st.file;
   const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
-  if (req.method === 'DELETE') { fs.rm(STORE, { force: true }, () => send(200, { rev: 0 })); return; }
+  if (req.method === 'DELETE') { try { st.reset(); send(200, { rev: 0 }); } catch (e) { send(500, { error: 'Could not start again' }); } return; }
   if (req.method !== 'POST') return send(405, { error: 'POST or DELETE' });
   let body = '';
   req.on('data', c => { body += c; if (body.length > 4e6) { send(413, { error: 'Too big' }); req.destroy(); } });
@@ -34,11 +32,10 @@ function shared(req, res, st) {
     const d = m && m.data;
     if (!d || !st.ok(d)) return send(400, { error: 'Needs ' + st.need });
     // someone else saved since this page loaded: theirs is kept, this save is turned back
-    const cur = readStore(st), rev = cur ? cur.rev || 0 : 0;
+    const rev = st.rev();
     if ((m.base || 0) !== rev) return send(409, { rev });
-    const out = { ...d, rev: rev + 1, savedAt: new Date().toISOString() };
-    fs.mkdirSync(path.dirname(STORE), { recursive: true });
-    fs.writeFile(STORE, JSON.stringify(out), e => e ? send(500, { error: 'Could not write' }) : send(200, { rev: out.rev }));
+    // the database checks it too (employee numbers, unique names, roles, teams that exist)
+    try { send(200, { rev: st.write(d) }); } catch (e) { send(400, { error: 'Does not fit the database: ' + e.message }); }
   });
 }
 
@@ -60,7 +57,7 @@ http.createServer((req, res) => {
   }
   const file = path.join(ROOT, url === '/' ? 'project-dashboard.html' : url);
   const rel = path.relative(ROOT, file);
-  if (rel.startsWith('..') || path.isAbsolute(rel) || rel.split(path.sep).some(p => p.startsWith('.'))) {
+  if (rel.startsWith('..') || path.isAbsolute(rel) || rel.split(path.sep).some(p => p.startsWith('.')) || /^(test-data|db)$/i.test(rel.split(path.sep)[0])) {
     res.writeHead(403); return res.end();
   }
   fs.readFile(file, (err, data) => {
@@ -70,7 +67,7 @@ http.createServer((req, res) => {
     if (ext === '.html') data = data.toString().replace('</body>', RELOAD + '</body>');
     res.end(data);
   });
-}).listen(PORT, '0.0.0.0', () => console.log(`Preview: http://localhost:${PORT} (office network: http://<this PC's IP>:${PORT})`));
+}).listen(PORT, '0.0.0.0', () => console.log(`Preview: http://localhost:${PORT} (office network: http://<this PC's IP>:${PORT})\nTesting database: ${path.relative(ROOT, DB.file)}`));
 
 // Tell open tabs to reload when a file changes (debounced: editors save in several steps).
 let timer;
