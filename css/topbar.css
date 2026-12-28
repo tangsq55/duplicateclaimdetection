@@ -171,6 +171,146 @@ body:has(.slide.on.detail) > .cv-bar {
   outline-offset: 2px
 }
 
+/* signed in (js/account.js): your initials and first name; a click opens a small card with Sign out */
+.cv-acts { position: relative }
+
+.cv-loginbtn.in {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  padding: .32em 1em .32em .32em;
+  background: #fff;
+  color: #0f2c5e;
+  box-shadow: inset 0 0 0 1px #dfe5ee
+}
+
+.cv-loginbtn.in:hover,
+.cv-loginbtn.in[aria-expanded="true"] {
+  background: #f4f7fb
+}
+
+.cv-me {
+  display: grid;
+  place-items: center;
+  width: 2.05em;
+  height: 2.05em;
+  border-radius: 50%;
+  background: var(--c, #19499d);   /* the person's team colour */
+  color: #fff;
+  font: 600 .85em "Newsreader", Georgia, serif;
+  font-style: normal
+}
+
+.cv-me.big {
+  flex: none;
+  width: 2.6em;
+  height: 2.6em;
+  font-size: 1em
+}
+
+.cv-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .6em);
+  z-index: 80;
+  width: 16em;
+  padding: .8em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 1px 2px #0f2c5e14, 0 18px 40px -16px #0f2c5e66;
+  transform-origin: top right;
+  animation: cvMenu .25s cubic-bezier(.2, .8, .2, 1) both
+}
+
+.cv-menu:focus { outline: none }
+
+.cv-menu-me {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  padding: .2em .2em .8em;
+  margin-bottom: .4em;
+  border-bottom: 1px solid #e5eaf1
+}
+
+.cv-menu-me p {
+  margin: 0;
+  min-width: 0
+}
+
+.cv-menu-me b {
+  display: block;
+  color: #0f2c5e;
+  font-weight: 600
+}
+
+.cv-menu-me small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .8em;
+  color: #8b97aa
+}
+
+.cv-menu nav {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: .4em;
+  margin-bottom: .4em;
+  border-bottom: 1px solid #e5eaf1
+}
+
+.cv-menu nav:empty {
+  display: none
+}
+
+.cv-menu a {
+  padding: .55em .7em;
+  border-radius: .6em;
+  color: #0f2c5e;
+  font-size: .9em;
+  text-decoration: none
+}
+
+.cv-menu a:hover {
+  background: #f1f5fb
+}
+
+.cv-menu a:focus-visible {
+  outline: 2px solid #f69320;
+  outline-offset: 2px
+}
+
+.cv-menu button {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  padding: .55em .7em;
+  border-radius: .6em;
+  cursor: pointer;
+  color: #d9413f;
+  font-weight: 600;
+  font-size: .9em
+}
+
+.cv-menu button:hover {
+  background: #fdf0ef
+}
+
+.cv-menu button:focus-visible {
+  outline: 2px solid #f69320;
+  outline-offset: 2px
+}
+
+@keyframes cvMenu {
+  from { opacity: 0; transform: translateY(-4px) scale(.97) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-menu { animation: none }
+}
+
 .cv-links button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px
