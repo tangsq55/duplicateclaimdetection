@@ -12,7 +12,8 @@
 * { box-sizing: border-box }
 html { scrollbar-width: thin; scrollbar-color: #c6d0de transparent }
 body { margin: 0; min-height: 100vh; font: 15px "Instrument Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink);
-  background: radial-gradient(60% 50% at 100% 0%, #fff1e2, transparent 70%), radial-gradient(55% 45% at 0% 0%, #e3ebfa, transparent 70%), #f3f6fa; background-attachment: fixed }
+  /* blueprint grid: faint engineering squares */
+  background: linear-gradient(#eef2f7 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, #eef2f7 1px, transparent 1px) 0 0 / 28px 28px, #f8f9fc; background-attachment: fixed }
 button, input, select { font: inherit; color: inherit }
 .num { font-family: var(--display); font-variant-numeric: lining-nums tabular-nums }
 .r { color: var(--over) }
@@ -29,7 +30,7 @@ button, input, select { font: inherit; color: inherit }
 .pg-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5em; flex-wrap: wrap; margin-bottom: 1.6em; animation: pgUp .6s var(--ease) backwards }
 .pg-hd h1 { margin: 0; font: 600 2.5em/1.05 var(--display) }
 .pg-hd p { margin: .4em 0 0; color: var(--ink2); max-width: 46em }
-.card { background: #fff; border-radius: 1.3em; box-shadow: 0 1px 2px #0f2c5e0d, 0 18px 40px -28px #0f2c5e66; animation: pgUp .6s var(--ease) backwards; animation-delay: .08s }
+.card { background: #fff; border-radius: 1.3em; box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 22px 40px -26px #0f2c5e59; animation: pgUp .6s var(--ease) backwards; animation-delay: .08s }
 @keyframes pgUp { from { opacity: 0; transform: translateY(14px) } }
 @keyframes pgIn { from { opacity: 0; transform: translateY(6px) } }
 

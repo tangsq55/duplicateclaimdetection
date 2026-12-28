@@ -18,8 +18,8 @@ body {
 button, input { font: inherit; color: inherit }
 
 /* back to the dashboard, top left */
-.lg-back { position: fixed; z-index: 2; left: 1.6em; top: 1.4em; display: inline-flex; align-items: center; gap: .45em; padding: .5em .9em .5em .7em; border-radius: 999px; color: var(--ink2); font-size: .88em; text-decoration: none; transition: background-color .2s, color .2s }
-.lg-back:hover { background: #fff; color: var(--ink) }
+.lg-back { position: fixed; z-index: 2; left: 1.6em; top: 1.4em; display: inline-flex; align-items: center; gap: .45em; padding: .5em .9em .5em .7em; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #dfe5ee; color: var(--ink2); font-size: .88em; text-decoration: none; transition: box-shadow .25s, color .2s }
+.lg-back:hover { box-shadow: 0 0 0 1px #c3cddb, 0 6px 14px -10px #0f2c5e55; color: var(--ink) }
 .lg-back svg { width: .8em; height: .8em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .lg-back:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
 
