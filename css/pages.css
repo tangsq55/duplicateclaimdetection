@@ -229,41 +229,64 @@ button, input, select { font: inherit; color: inherit }
 .me-face .pen svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round }
 .me-face:hover .pen, .me-face:focus-visible .pen { opacity: 1; transform: none }
 .me-face:focus-visible { outline: 2px solid var(--orange); outline-offset: 5px }
-/* My profile (profile.html): your staff pass on a short lanyard (as on the sign-in page), the form beside it */
-/* as wide as the pass, the gap and the card (19em + 4em + 34em), in the middle of the screen */
-.pg.narrow { max-width: calc(57em + 7.6vw) }
-.pg.narrow .pg-hd { margin-bottom: 2.8em }
-.pg.quiet .card, .pg.quiet .pg-hd, .pg.quiet .pf-side { animation: none }
-.pf { display: grid; grid-template-columns: 19em minmax(0, 34em); justify-content: center; gap: 4em; align-items: start }
+/* My profile (profile.html): your staff pass on a short lanyard (as on the sign-in page). You change your name, email and
+   photo right on it; notes either side sit level with each part, point at it with a dashed line, and say when it changed */
+.pg.narrow { max-width: calc(60em + 7.6vw) }
+.pg.narrow .pg-hd { margin: 0 0 2.6em }
+/* My profile fits on one screen: less room under the page, and no scrollbar (it still scrolls on a short window) */
+html:has(body[data-page="profile"]) { scrollbar-width: none } html:has(body[data-page="profile"])::-webkit-scrollbar { display: none }
+body[data-page="profile"] .pg { padding-bottom: 1.5em }
+/* the title is your name (it changes as you type it on the pass), then a lighter "profile" */
+.pf-ttl { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .3em; overflow-wrap: anywhere }
+.pf-ttl b { font: 600 1.16em/1 var(--display); letter-spacing: -.01em }
+.pf-ttl span { font-weight: 400; color: var(--ink3) }
+.pg.quiet .card, .pg.quiet .pg-hd, .pg.quiet .pf-side, .pg.quiet .pf-notes { animation: none }
+.pf { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 20.5em minmax(0, 1fr); gap: 3.2em; align-items: start }
 .pf-side { display: flex; flex-direction: column; align-items: center; text-align: center; animation: pgUp .6s var(--ease) .06s backwards }
 /* the pass sways gently from the lanyard's top; pointing at it eases it still (js/profile.js) */
 .pf-hang { position: relative; width: 100%; padding-top: 2.4em; transform-origin: 50% 0; will-change: rotate }
 .pf-strap { position: absolute; z-index: 1; left: 50%; top: 0; width: 1.8em; height: 2.9em; translate: -50% 0; background: repeating-linear-gradient(180deg, var(--blue) 0 1.2em, #1d52ad 1.2em 2.4em); box-shadow: inset 2px 0 0 #ffffff22, inset -2px 0 0 #00000018 }
 .pf-strap::after { content: ""; position: absolute; left: 50%; bottom: -.75em; width: 1.3em; height: 1.3em; translate: -50% 0; border-radius: .35em; background: linear-gradient(#d9dee6, #aeb6c3); box-shadow: 0 2px 4px #0003 }
-.pf-pass { position: relative; padding: 1.5em 1.5em 0; border-radius: 1.3em; background: #fff; overflow: hidden; box-shadow: 0 1px 2px #0f2c5e10, 0 40px 60px -36px #0f2c5e80 }
+.pf-pass { position: relative; padding: 2.1em 1.5em 0; border-radius: 1.3em; background: #fff; overflow: hidden; box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 40px 60px -36px #0f2c5e80 }
 .pf-pass::before { content: ""; display: block; width: 3.2em; height: .5em; margin: -.6em auto 1em; border-radius: 999px; background: #e6ebf2; box-shadow: inset 0 1px 2px #0f2c5e30 }
-.pf-pass img { display: block; height: 1.6em; width: auto; margin: 0 auto }
-.pf-face { position: relative; display: block; width: 8rem; height: 8rem; margin: 1.1rem auto .9rem; border-radius: 50%; cursor: pointer }
-.pf-face .av { width: 100%; height: 100%; font-size: 2.6em; background: var(--c); color: #fff; box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e6ebf2 }
+.pf-pass img { display: block; height: 1.9em; width: auto; margin: 0 auto }
+.pf-face { position: relative; display: block; width: 7.8rem; height: 7.8rem; margin: 2.3rem auto 2rem; border-radius: 50%; cursor: pointer }
+.pf-face .av { width: 100%; height: 100%; font-size: 2.3em; background: var(--c); color: #fff; box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e6ebf2 }
 .pf-face .cam { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15em; border-radius: 50%; background: #0f2c5e8c; color: #fff; font-size: .82em; opacity: 0; transition: opacity .4s var(--hover) }
 .pf-face .cam svg { width: 1.8em; height: 1.8em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round }
 .pf-face:hover .cam, .pf-face:focus-visible .cam { opacity: 1 }
 .pf-face:focus-visible { outline: 2px solid var(--orange); outline-offset: 6px }
-.pf-pass h2 { margin: 0; font: 600 1.6em/1.15 var(--display); overflow-wrap: anywhere }
-.pf-pass p { margin: .25em 0 1.2em; color: var(--ink2); font-size: .9em }
+/* the name and email are typed on the pass itself: plain print until pointed at */
+.pf-nm, .pf-em { display: block; width: 100%; border: 0; border-radius: .4em; background: none; outline: none; text-align: center; transition: background-color .2s, box-shadow .2s }
+.pf-nm { padding: .1em .2em; font: 600 1.7em/1.2 var(--display); color: var(--ink) }
+.pf-em { margin: .5em 0 2.2em; padding: .35em .3em; font-size: .88em; color: var(--ink2) }
+.pf-em::placeholder { color: #9aa8bb }
+.pf-nm:hover, .pf-em:hover, .pf-nm:focus, .pf-em:focus { background: #f2f5fa }
+.pf-nm:focus, .pf-em:focus { box-shadow: inset 0 -2px 0 var(--blue); color: var(--ink) }
+.pf-nm.bad, .pf-em.bad { background: #fdf0ef; box-shadow: inset 0 -2px 0 var(--over) }
+.pf-tm { margin: .45em 0 0; color: var(--ink3); font-size: .86em }
 .pf-band { display: flex; justify-content: space-between; align-items: center; margin: 0 -1.5em; padding: .7em 1.5em; background: var(--c); color: #fff; text-align: left; transition: background-color .4s }
 .pf-band > span { font-size: .82em }
 .pf-band b { display: block; font: 600 1.25em var(--display); letter-spacing: .04em }
 .pf-code { width: 7em; height: 1.6em; opacity: .85; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 8px, #fff 8px 11px, transparent 11px 13px) }
-.pf-side em { margin-top: .4em; font-style: normal; font-size: .78em; font-weight: 600; color: var(--over) } .pf-side em:empty { display: none }
-.pf-form { display: flex; flex-direction: column; gap: 1.25em; padding: 1.8em 2em 1.5em }
-.pf-form h3 { margin: 0 0 -.1em; font: 600 1.3em var(--display) }
-.pf-admin { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; margin-top: .3em }
-.pf-admin div { padding: .75em .9em; border-radius: .8em; background: #f4f7fb }
-.pf-admin small { display: block; font-size: .72em; color: var(--ink3) } .pf-admin b { font-weight: 600; overflow-wrap: anywhere }
-.pf-note { margin-top: -.75em; font-size: .74em; color: var(--ink3) }
-.pf-foot { display: flex; justify-content: flex-end; align-items: center; gap: .8em; padding-top: 1.2em; border-top: 1px solid var(--line) }
-@media (max-width: 800px) { .pf { grid-template-columns: 1fr } .pf-side { max-width: 19em; margin: 0 auto } }
+.pf-foot { display: flex; justify-content: center; align-items: center; gap: .8em; margin-top: 1.6em; min-height: 2.7em }
+/* the notes: level with their part of the pass (top set by js/profile.js), a dashed line and a dot reaching across to it */
+.pf-notes { position: relative; align-self: stretch; font-size: .88em; color: var(--ink2); animation: pgUp .6s var(--ease) .2s backwards }
+.pf-nt { position: absolute; margin: 0; max-width: 17em; translate: 0 -.7em; line-height: 1.4; transition: color .25s }
+.pf-nt[data-k] { cursor: pointer } .pf-nt[data-k]:hover b { text-decoration: underline; text-decoration-color: #b9c5d6; text-underline-offset: 3px }
+.pf-notes.l .pf-nt { right: 0; text-align: right } .pf-notes.r .pf-nt { left: 0 }
+.pf-nt b { display: block; font-weight: 600; color: var(--ink) }
+.pf-nt::before, .pf-nt::after { content: ""; position: absolute; top: .7em; transition: border-color .25s, background-color .25s }
+.pf-nt::after { width: 2.65em; border-top: 1.5px dashed #b9c5d6 }
+.pf-nt::before { width: .45em; height: .45em; margin-top: -.2em; border-radius: 50%; background: #b9c5d6 }
+.pf-notes.l .pf-nt::after { left: calc(100% + .5em) } .pf-notes.l .pf-nt::before { left: calc(100% + 3.1em) }
+.pf-notes.r .pf-nt::after { right: calc(100% + .5em) } .pf-notes.r .pf-nt::before { right: calc(100% + 3.1em) }
+/* changed: an orange line and a small "Changed"; wrong: red, and the note says what to fix */
+.pf-nt.ch::after { border-top-color: var(--orange) } .pf-nt.ch::before { background: var(--orange) }
+.pf-nt.ch b::after, .pf-notes.l .pf-nt.ch b::before { content: "Changed"; margin: 0 .5em; padding: .1em .5em; border-radius: 999px; background: #fdebd6; color: #a85a00; font-size: .78em; font-weight: 600 }
+.pf-notes.l .pf-nt.ch b::after { content: none }
+.pf-nt.bad, .pf-nt.bad b { color: var(--over) } .pf-nt.bad::after { border-top-color: var(--over) } .pf-nt.bad::before { background: var(--over) }
+@media (max-width: 800px) { .pf { grid-template-columns: 1fr } .pf-side { max-width: 20.5em; margin: 0 auto; order: -1 } .pf-notes { display: flex; flex-direction: column; gap: .8em } .pf-nt { position: static; translate: none; text-align: left !important; max-width: none } .pf-nt::before, .pf-nt::after { display: none } }
 
 /* a task's details (the side panel) */
 .dr > header .tile { flex: none; align-self: flex-start }
