@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: the back button's background</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<style>
+  /* Backgrounds for the "All projects" button, on the real button's styles. Point at each to see the roll. */
+  body { margin: 0; min-height: 100vh; background: linear-gradient(160deg, #eef3fa, #f6f8fb 55%, #fbf6ef) }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 3em 2em 5em }
+  .wrap > h1 { margin: 0 0 .3em; font: 600 1.8em var(--display) } .wrap > p { margin: 0 0 2em; color: var(--ink2) }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.2em }
+  .opt { position: relative; padding: 1.4em 1.6em 1.6em; border-radius: 1.1em; background: #f4f7fb; box-shadow: inset 0 0 0 1px #e3e9f1 }
+  .opt > small { position: absolute; right: 1.2em; top: 1em; font-size: .78em; font-weight: 650; color: var(--ink3) }
+  .ttl { margin: 0; font: 600 2em/1 var(--display); color: var(--ink) } .ttl span { margin-left: .3em; font: 400 .5em "Instrument Sans", sans-serif; color: var(--ink2) }
+  .sub { margin: .35em 0 0; font-size: .9em; color: var(--ink2) }
+
+  /* A. Soft blue */
+  .A .pr-back { background: #e7eef8; box-shadow: 0 0 0 1px #cfdcee } .A .pr-back:hover { background: #dde7f5 }
+  /* B. Status tint: the project's status colour, faint (red for X2605, delayed) */
+  .B .pr-back { --c: #d9413f; background: color-mix(in srgb, var(--c) 9%, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 28%, #fff) }
+  .B .pr-back:hover { background: color-mix(in srgb, var(--c) 14%, #fff) }
+  /* C. Navy: white words on the brand navy */
+  .C .pr-back { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); color: #fff }
+  .C .pr-back:hover { background: #19499d; box-shadow: 0 0 0 1px #19499d, 0 6px 14px -8px #0f2c5e88 }
+  .C .pr-roll em + em { color: #c9d6ea } .C .pr-roll em + em b { color: #ffb37a }
+  /* D. Frosted glass */
+  .D .pr-back { background: #ffffff8c; box-shadow: 0 0 0 1px #ffffffd9, 0 4px 12px -6px #0f2c5e33; backdrop-filter: blur(8px) }
+  /* E. Warm sand: picks up the page's warm corner */
+  .E .pr-back { background: #f8efe3; box-shadow: 0 0 0 1px #ecdcc6 } .E .pr-back:hover { background: #f4e7d5 }
+  /* F. Outline only */
+  .F .pr-back { background: none; box-shadow: 0 0 0 1.5px #b9c5d6 } .F .pr-back:hover { background: #fff; box-shadow: 0 0 0 1.5px var(--ink) }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>The back button's background</h1>
+    <p>Point at each one to see the words roll.</p>
+    <div class="grid" id="g"></div>
+  </div>
+<script>
+  const L = [['A', 'Soft blue'], ['B', 'Status tint'], ['C', 'Navy'], ['D', 'Frosted glass'], ['E', 'Warm sand'], ['F', 'Outline only']];
+  document.getElementById('g').innerHTML = L.map(([k, n]) => `<section class="opt ${k}"><small>${k}. ${n}</small>
+    <a class="pr-back" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg><span class="pr-roll"><span><em>All projects</em><em aria-hidden="true">12 projects, <b>4 late</b></em></span></span></a><br>
+    <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>`).join('');
+  document.querySelectorAll('a[href="#"]').forEach(a => a.onclick = e => e.preventDefault());
+</script>
+</body>
+</html>

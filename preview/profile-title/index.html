@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: the My profile title</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<style>
+  /* Six titles for My profile, each above the top of the pass as on the real page.
+     A. Your name's profile: the title is your name, and changes as you type it on the pass.
+     B. Outline: "Profile" huge in outline behind, "My" solid over it.
+     C. Lanyard: a woven lanyard runs across the top; the pass hangs from it.
+     D. Callout balloon: a drawing balloon with your number, on a leader line, like the notes.
+     E. Label tape: the title punched on label-maker tape.
+     F. Stamp: the title with an inked "Staff E001" stamp.
+     G. Typewriter: the title types itself out, a caret blinking after it.  H. Ruled line: a ruler line runs from the title to your number.
+     I. Marker sweep: an orange marker sweeps under the title.  J. Plastic sleeve: the title in a clear pass sleeve with its slot.
+     K. Seal: your initial in a seal, its rim text turning slowly.  L. Time of day: good morning, afternoon or evening, and your name. */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 2.4em 2em 5em }
+  .wrap > h1 { margin: 0 0 .3em; font: 600 1.6em var(--display) } .wrap > p { margin: 0 0 2em; color: var(--ink2) }
+  .opt { position: relative; margin-bottom: 1.4em; padding: 2em 2.4em 0; height: 15em; border-radius: 1.2em; background: transparent; box-shadow: inset 0 0 0 1px #dfe5ee; overflow: hidden }
+  .opt > small { position: absolute; right: 1.2em; top: 1em; font-size: .78em; font-weight: 650; color: var(--ink3) }
+  .stub { position: absolute; left: 50%; bottom: 0; width: 17em; height: 4.5em; translate: -50% 0; border-radius: 1.3em 1.3em 0 0; background: #fff; box-shadow: 0 0 0 1px #dce3ed }
+  .stub::before { content: ""; position: absolute; left: 50%; top: -3.2em; width: 1.8em; height: 3.4em; translate: -50% 0; background: repeating-linear-gradient(180deg, var(--blue) 0 1.2em, #1d52ad 1.2em 2.4em) }
+  .stub::after { content: ""; position: absolute; left: 50%; top: -.6em; width: 1.3em; height: 1.3em; translate: -50% 0; border-radius: .35em; background: linear-gradient(#d9dee6, #aeb6c3) }
+  .stub img { display: block; height: 1.9em; margin: 1.6em auto 0 }
+  h2.t { margin: 0; font: 600 2.5em/1.05 var(--display); color: var(--ink) }
+
+  /* A. Your name's profile */
+  .tA { display: flex; align-items: baseline; gap: .35em; flex-wrap: wrap }
+  .tA b { font: 600 2.9em/1 var(--display); letter-spacing: -.01em }
+  .tA span { font: 400 2.1em/1 var(--display); color: var(--ink3) }
+  .tA input { width: 14em; margin-left: 1.5em; padding: .4em .8em; border: 1px solid #dfe5ee; border-radius: 999px; background: #fff; font: inherit; font-size: .85em }
+
+  /* B. Outline */
+  .tB { position: relative; height: 5.6em }
+  .tB i { position: absolute; left: -.06em; top: -.18em; font: 700 6.4em/1 var(--display); font-style: normal; color: transparent; -webkit-text-stroke: 1.5px #c9d4e4; letter-spacing: -.01em; white-space: nowrap }
+  .tB b { position: absolute; left: .1em; top: 1.15em; font: 600 2.5em/1 var(--display); color: var(--ink) }
+  .tB b::after { content: ""; display: inline-block; width: .3em; height: .3em; margin-left: .08em; border-radius: 50%; background: var(--orange) }
+
+  /* C. Lanyard */
+  .optC { padding-top: 1.6em }
+  .tC h2 { margin: 0 0 1em }
+  .tC .ly { position: absolute; left: 0; right: 0; top: 6.2em; height: 1.9em; display: flex; align-items: center; overflow: hidden; background: repeating-linear-gradient(180deg, #1d52ad 0 2px, var(--blue) 2px 4px); box-shadow: inset 0 2px 0 #ffffff22, inset 0 -2px 0 #00000022, 0 6px 12px -8px #0f2c5e88; white-space: nowrap }
+  .tC .ly span { display: inline-flex; gap: 2.4em; padding-left: 1.2em; color: #ffffffd0; font-size: .74em; font-weight: 700; letter-spacing: .18em; animation: run 30s linear infinite }
+  .tC .ly span em { font-style: normal; color: var(--orange) }
+  @keyframes run { to { translate: -50% 0 } }
+  .optC .stub::before { top: -2.4em; height: 2.6em }
+
+  /* D. Callout balloon */
+  .tD { display: flex; align-items: center; gap: 0 }
+  .tD h2 { margin-right: .5em }
+  .tD .ld { width: 3.2em; border-top: 1.5px dashed #b9c5d6 }
+  .tD .bl { position: relative; display: grid; place-items: center; width: 3.6em; height: 3.6em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 5px #fff, 0 0 0 6px #c9d3e1; font: 600 .95em var(--display); letter-spacing: .03em }
+  .tD .bl::before { content: ""; position: absolute; left: -.3em; top: 50%; width: .5em; height: .5em; margin-top: -.25em; border-radius: 50%; background: var(--ink) }
+  .tD .bl small { position: absolute; top: .55em; font: 500 .52em "Instrument Sans", sans-serif; color: var(--ink3); letter-spacing: 0 }
+  .tD .bl b { margin-top: .5em; font-weight: 600 }
+
+  /* E. Label tape */
+  .tE { display: flex; gap: .4em; align-items: center }
+  .tE span { display: inline-block; padding: .22em .55em .26em; border-radius: .18em; background: linear-gradient(#1f56b3, #163f86); color: #f2f6fd; font: 700 1.9em/1 "Instrument Sans", sans-serif; letter-spacing: .14em; text-shadow: 0 -1px 0 #0b2554, 0 1px 0 #ffffff40; box-shadow: inset 0 1px 0 #ffffff30, 0 3px 6px -2px #0f2c5e66 }
+  .tE span:nth-child(1) { rotate: -2.5deg } .tE span:nth-child(2) { rotate: 1.2deg; translate: 0 2px }
+  .tE span:nth-child(2) { background: linear-gradient(#f7a13d, #e5830f); color: #fff8ef; text-shadow: 0 -1px 0 #9a5200, 0 1px 0 #ffffff40 }
+
+  /* F. Stamp */
+  .tF { display: flex; align-items: center; gap: 1.2em }
+  .tF .st { display: inline-flex; flex-direction: column; align-items: center; padding: .35em .9em .4em; border: 2.5px solid #c2417a; border-radius: .45em; color: #c2417a; rotate: -8deg; opacity: .85; mix-blend-mode: multiply;
+    -webkit-mask: radial-gradient(circle at 30% 40%, #000 60%, #000c 70%, #0009 100%); box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px #c2417a }
+  .tF .st small { font-size: .62em; font-weight: 700; letter-spacing: .12em }
+  .tF .st b { font: 700 1.25em/1 var(--display); letter-spacing: .06em }
+
+  /* G. Typewriter */
+  .tG h2 { display: inline-block; font-family: var(--display) }
+  .tG h2::after { content: ""; display: inline-block; width: 2px; height: .85em; margin-left: .06em; vertical-align: -.05em; background: var(--orange); animation: blink 1s steps(1) infinite }
+  @keyframes blink { 50% { opacity: 0 } }
+  .tG button { margin-left: 1em; padding: .35em .8em; border: 0; border-radius: 999px; background: #eef2f8; color: var(--ink2); cursor: pointer; font-size: .8em; vertical-align: middle }
+
+  /* H. Ruled line */
+  .tH { display: flex; align-items: baseline; gap: 1em }
+  .tH h2 { flex: none }
+  .tH .rl { position: relative; flex: 1; height: 1em; align-self: center; border-bottom: 1.5px solid var(--ink); background: linear-gradient(90deg, #b9c5d6 1px, transparent 1px) 0 100% / 12px 6px repeat-x, linear-gradient(90deg, var(--ink) 1.5px, transparent 1.5px) 0 100% / 60px 11px repeat-x }
+  .tH b { flex: none; font: 600 1.3em var(--display); letter-spacing: .05em }
+  .tH b small { margin-right: .4em; font: 500 .55em "Instrument Sans", sans-serif; color: var(--ink3); letter-spacing: 0 }
+
+  /* I. Marker sweep */
+  .tI h2 { display: inline; padding: 0 .12em; background: linear-gradient(100deg, #f6932033 0, #f6932055 50%, #f6932033) 0 85% / 0 .42em no-repeat; animation: sweep 1.1s .4s cubic-bezier(.6, 0, .2, 1) forwards }
+  @keyframes sweep { to { background-size: 100% .42em } }
+
+  /* J. Plastic sleeve */
+  .tJ { display: inline-flex; align-items: center; gap: .9em; padding: .45em 1.4em .5em .7em; border-radius: .8em; background: linear-gradient(160deg, #ffffffcc, #eef3fa99); box-shadow: inset 0 0 0 1px #ffffff, 0 0 0 1px #cfd9e7, 0 10px 20px -14px #0f2c5e66; backdrop-filter: blur(6px) }
+  .tJ i { width: 2.4em; height: .7em; border-radius: 999px; background: #e3e9f2; box-shadow: inset 0 1px 2px #0f2c5e40 }
+  .tJ h2 { font-size: 2.1em }
+  .tJ::after { content: ""; position: absolute }
+
+  /* K. Seal ring */
+  .tK { display: flex; align-items: center; gap: 1em }
+  .tK .seal { position: relative; width: 5.2em; height: 5.2em; flex: none }
+  .tK .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 40s linear infinite }
+  .tK .seal svg text { font: 700 9.6px "Instrument Sans", sans-serif; letter-spacing: 1px; fill: var(--ink2) }
+  .tK .seal b { position: absolute; inset: 1.15em; display: grid; place-items: center; border-radius: 50%; background: var(--blue); color: #fff; font: 600 1.35em var(--display); box-shadow: 0 0 0 3px #fff, 0 0 0 4px #dce3ed }
+  @keyframes spin { to { rotate: 360deg } }
+
+  /* L. Time of day */
+  .tL p { margin: 0 0 .25em; font-size: .95em; color: var(--ink2); display: flex; align-items: center; gap: .5em }
+  .tL p svg { width: 1.2em; height: 1.2em; fill: none; stroke: var(--orange); stroke-width: 1.8; stroke-linecap: round }
+  .tL h2 b { font-weight: 600 } .tL h2 span { color: var(--ink3); font-weight: 400 }
+  @media (prefers-reduced-motion: reduce) { .tK .seal svg, .tG h2::after { animation: none } .tI h2 { animation: none; background-size: 100% .42em } }
+
+  /* M. Barcode */
+  .tM { display: inline-flex; flex-direction: column; gap: .3em }
+  .tM .bc { height: 1.1em; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 13px, var(--ink) 13px 14px, transparent 14px 17px); opacity: .85 }
+  .tM small { display: flex; justify-content: space-between; font: 600 .74em "Instrument Sans", sans-serif; letter-spacing: .5em; color: var(--ink2) }
+
+  /* N. Split-flap */
+  .tN { display: flex; gap: .18em }
+  .tN span { position: relative; display: grid; place-items: center; width: 1.25em; height: 1.6em; border-radius: .18em; background: linear-gradient(#1d4f9f 50%, #19489a 50%); color: #fff; font: 600 1.7em/1 var(--display); box-shadow: 0 2px 4px -1px #0f2c5e66 }
+  .tN span::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #0f2c5e99 }
+  .tN span.sp { width: .5em; background: none; box-shadow: none } .tN span.sp::after { display: none }
+  .tN span.f { animation: flap .12s ease-in }
+  @keyframes flap { from { transform: perspective(200px) rotateX(-70deg) } }
+
+  /* O. Hook */
+  .tO { position: relative; display: inline-flex; align-items: center; gap: .55em }
+  .tO .hk { width: 1em; height: 1em; border-radius: 50%; border: 3px solid #aeb6c3; background: #f3f6fa; box-shadow: 0 2px 3px #0f2c5e33 }
+  .optO svg.cord { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible }
+  .optO .stub::before { display: none }
+
+  /* P. Embossed */
+  .tP h2 { color: #e8edf4; text-shadow: -1px -1px 0 #ffffff, 1.5px 1.5px 1px #9fadc2, 0 0 1px #aebbcd; font-size: 3em }
+
+  /* Q. Vertical */
+  .optQ { padding-left: 5em }
+  .tQ { position: absolute; left: 1.4em; top: 1.4em; bottom: 1.4em; display: flex; flex-direction: column; align-items: center; gap: .8em }
+  .tQ h2 { writing-mode: vertical-rl; rotate: 180deg; font-size: 1.7em; letter-spacing: .02em }
+  .tQ i { flex: 1; width: 1.5px; background: linear-gradient(var(--ink), #c9d3e1) }
+  .tQ b { width: .5em; height: .5em; border-radius: 50%; background: var(--orange) }
+
+  /* R. Complete ring */
+  .tR { display: flex; align-items: center; gap: 1.1em }
+  .tR .rg { position: relative; width: 3.6em; height: 3.6em; flex: none }
+  .tR .rg svg { width: 100%; height: 100%; rotate: -90deg }
+  .tR .rg circle { fill: none; stroke-width: 4; stroke-linecap: round }
+  .tR .rg .bg { stroke: #e3e9f2 } .tR .rg .fg { stroke: var(--orange); stroke-dasharray: 0 100; animation: fill 1.2s .3s var(--ease) forwards }
+  @keyframes fill { to { stroke-dasharray: var(--p) 100 } }
+  .tR .rg b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 .95em var(--display) }
+  .tR p { margin: .2em 0 0; font-size: .85em; color: var(--ink2) } .tR p b { color: var(--ink); font-weight: 600 }
+
+  /* S. Clipboard clip */
+  .tS { position: relative; display: inline-block; padding: 1.1em 1.6em .7em; border-radius: .6em; background: #fff; box-shadow: 0 0 0 1px #dce3ed, 0 12px 22px -16px #0f2c5e66 }
+  .tS::before { content: ""; position: absolute; left: 50%; top: -.75em; width: 5.5em; height: 1.4em; translate: -50% 0; border-radius: .45em .45em .3em .3em; background: linear-gradient(#e1e6ee, #aeb7c5); box-shadow: inset 0 1px 0 #fff, 0 2px 4px #0f2c5e40 }
+  .tS::after { content: ""; position: absolute; left: 50%; top: -.45em; width: 1.6em; height: .5em; translate: -50% 0; border-radius: 999px; background: #8f9aab; box-shadow: inset 0 1px 2px #0006 }
+
+  /* T. Odometer */
+  .tT { display: flex; align-items: center; gap: .8em }
+  .tT .od { display: inline-flex; gap: 2px; padding: 3px; border-radius: .45em; background: var(--ink) }
+  .tT .od span { display: block; width: .9em; height: 1.35em; overflow: hidden; border-radius: .25em; background: linear-gradient(#fff, #e9eef5); font: 600 1.9em/1.35em var(--display); text-align: center; color: var(--ink) }
+  .tT .od span i { display: block; font-style: normal; transition: translate 1.6s cubic-bezier(.3, 1.1, .4, 1) }
+
+  /* U. Signature */
+  .tU { display: flex; align-items: flex-end; gap: 1.4em }
+  .tU .sg { position: relative; width: 13em; padding-bottom: .2em; border-bottom: 1.5px solid #9fadc2 }
+  .tU .sg small { position: absolute; left: 0; bottom: -1.5em; font-size: .72em; color: var(--ink3) }
+  .tU .sg svg { display: block; width: 100%; height: 3.2em }
+  .tU .sg path { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink 2.2s .4s cubic-bezier(.5, 0, .3, 1) forwards }
+  @keyframes ink { to { stroke-dashoffset: 0 } }
+
+  /* V. Folder tab */
+  .optV { padding-top: 2.4em }
+  .tV { position: relative }
+  .tV h2 { display: inline-block; padding: .25em .9em .2em; border-radius: .45em .45em 0 0; background: #fff; box-shadow: 0 0 0 1px #dce3ed; font-size: 1.9em; position: relative; z-index: 1 }
+  .tV h2::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: #fff }
+  .tV i { display: block; height: 2.6em; margin-top: -1px; border-radius: 0 .9em 0 0; background: #fff; box-shadow: 0 0 0 1px #dce3ed; max-width: 32em }
+
+  /* W. Laminate shine */
+  .tW h2 { display: inline-block; font-size: 2.9em; background: linear-gradient(105deg, var(--ink) 40%, #7aa2e3 48%, #fff 50%, #7aa2e3 52%, var(--ink) 60%) 120% 0 / 300% 100% no-repeat, var(--ink); -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 4.5s 1s ease-in-out infinite }
+  @keyframes shine { 0% { background-position: 120% 0 } 45%, 100% { background-position: -20% 0 } }
+
+  /* X. Dot matrix */
+  .tX h2 { display: inline-block; font: 800 3.4em/1 "Instrument Sans", sans-serif; letter-spacing: .02em; background: radial-gradient(circle, var(--ink) 1.6px, transparent 2px) 0 0 / 5px 5px; -webkit-background-clip: text; background-clip: text; color: transparent }
+  .tX small { display: block; margin-top: .4em; font-size: .78em; color: var(--ink3) }
+  @media (prefers-reduced-motion: reduce) { .tW h2, .tU .sg path { animation: none; stroke-dashoffset: 0 } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>The My profile title</h1>
+    <p>Six ideas, each above the top of the pass as on the real page.</p>
+    <section class="opt"><small>A. Your name's profile</small>
+      <div class="tA"><b id="aN">Admin's</b><span>profile</span><input id="aI" value="Admin" aria-label="Try a name"></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>B. Outline</small>
+      <div class="tB"><i aria-hidden="true">Profile</i><b>My profile</b></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt optC"><small>C. Lanyard</small>
+      <div class="tC"><h2 class="t">My profile</h2><div class="ly"><span id="ly"></span></div></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>D. Callout balloon</small>
+      <div class="tD"><h2 class="t">My profile</h2><i class="ld"></i><span class="bl"><small>Staff</small><b>E001</b></span></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>E. Label tape</small>
+      <div class="tE" role="heading" aria-level="2"><span>MY</span><span>PROFILE</span></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>F. Stamp</small>
+      <div class="tF"><h2 class="t">My profile</h2><span class="st"><small>STAFF</small><b>E001</b></span></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>G. Typewriter</small>
+      <div class="tG"><h2 class="t" id="tw">My profile</h2><button type="button" id="twA">Play again</button></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>H. Ruled line</small>
+      <div class="tH"><h2 class="t">My profile</h2><i class="rl"></i><b><small>Staff</small>E001</b></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>I. Marker sweep</small>
+      <div class="tI"><h2 class="t" id="mk">My profile</h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>J. Plastic sleeve</small>
+      <div class="tJ"><i></i><h2 class="t">My profile</h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>K. Seal</small>
+      <div class="tK"><span class="seal"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="ring" d="M50 50m-41 0a41 41 0 1 1 82 0a41 41 0 1 1-82 0"/></defs><text><textPath href="#ring" textLength="252" lengthAdjust="spacing">NSW AUTOMATION &#8226; STAFF PASS &#8226; E001 &#8226;</textPath></text></svg><b>A</b></span><h2 class="t">My profile</h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>L. Time of day</small>
+      <div class="tL"><p id="tod"></p><h2 class="t"><b>Admin</b><span>, your profile</span></h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>M. Barcode</small>
+      <div class="tM"><h2 class="t">My profile</h2><i class="bc"></i><small><span>E</span><span>0</span><span>0</span><span>1</span></small></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>N. Split-flap</small>
+      <div class="tN" id="fl" role="heading" aria-level="2" aria-label="My profile"></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt optO" id="oO"><small>O. Hook</small>
+      <div class="tO"><h2 class="t">My profile</h2><i class="hk" id="hk"></i></div><svg class="cord" id="cord" aria-hidden="true"></svg><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>P. Embossed</small>
+      <div class="tP"><h2 class="t">My profile</h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt optQ"><small>Q. Vertical</small>
+      <div class="tQ"><b></b><i></i><h2 class="t">My profile</h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>R. How complete</small>
+      <div class="tR"><span class="rg"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="15.9" pathLength="100"/><circle class="fg" cx="20" cy="20" r="15.9" pathLength="100" style="--p:33"/></svg><b>1/3</b></span><div><h2 class="t">My profile</h2><p><b>Name</b> done. Add a <b>photo</b> and <b>email</b> to finish it.</p></div></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>S. Clipboard clip</small>
+      <div class="tS"><h2 class="t">My profile</h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>T. Number counter</small>
+      <div class="tT"><h2 class="t">My profile</h2><span class="od" id="od" aria-label="E001"></span></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>U. Signature</small>
+      <div class="tU"><h2 class="t">My profile</h2><span class="sg"><svg viewBox="0 0 260 64" aria-hidden="true"><path pathLength="1" d="M8 46C20 20 30 8 36 12S26 52 22 54 40 26 52 22 50 48 56 46 66 30 72 30 70 46 78 44 90 28 96 30 90 46 98 46 112 32 118 34 112 48 122 46 150 36 170 40 210 42 250 34"/></svg><small>Signed, Admin</small></span></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt optV"><small>V. Folder tab</small>
+      <div class="tV"><h2 class="t">My profile</h2><i></i></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>W. Laminate shine</small>
+      <div class="tW"><h2 class="t">My profile</h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+    <section class="opt"><small>X. Dot matrix</small>
+      <div class="tX"><h2 class="t">My profile</h2></div><div class="stub"><img src="../../images/nsw-logo-bar.png" alt=""></div></section>
+  </div>
+<script>
+  const aI = document.getElementById('aI'), aN = document.getElementById('aN');
+  aI.oninput = () => { const n = aI.value.trim() || 'Admin'; aN.textContent = n + (/s$/i.test(n) ? '\u2019' : '\u2019s'); };
+  aI.oninput();
+  // G: types the title out
+  const tw = document.getElementById('tw'), TW = 'My profile';
+  const type = () => { let i = 0; tw.textContent = ''; const go = () => { tw.textContent = TW.slice(0, ++i); if (i < TW.length) setTimeout(go, 70 + Math.random() * 60); }; setTimeout(go, 300); };
+  type(); document.getElementById('twA').onclick = type;
+  // L: the time of day, with a sun or moon
+  const h = new Date().getHours(), [w, ic] = h < 12 ? ['Good morning', 'sun'] : h < 18 ? ['Good afternoon', 'sun'] : ['Good evening', 'moon'];
+  const SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>', MOON = '<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>';
+  document.getElementById('tod').innerHTML = (ic === 'sun' ? SUN : MOON) + w;
+  const one = '<b>NSW AUTOMATION</b><em>&#9679;</em>';
+  document.getElementById('ly').innerHTML = Array(24).fill(one).join('');
+  // N: each letter flips through a few others before it lands
+  const fl = document.getElementById('fl'), FL = 'MY PROFILE', AZ = 'ABCDEFGHIJKLMNOPRSTUVWXYZ';
+  fl.innerHTML = [...FL].map(c => c === ' ' ? '<span class="sp"></span>' : '<span aria-hidden="true"> </span>').join('');
+  [...fl.children].forEach((t, i) => { if (FL[i] === ' ') return; let n = 4 + i;
+    const tick = () => { t.classList.remove('f'); t.offsetWidth; t.classList.add('f'); t.textContent = --n > 0 ? AZ[Math.random() * AZ.length | 0] : FL[i]; if (n > 0) setTimeout(tick, 110); };
+    setTimeout(tick, 300); });
+  // O: the cord, from the ring after the title down to the pass
+  const cord = () => { const o = document.getElementById('oO').getBoundingClientRect(), h = document.getElementById('hk').getBoundingClientRect(), st = document.querySelector('#oO .stub').getBoundingClientRect();
+    const x1 = h.left + h.width / 2 - o.left, y1 = h.bottom - o.top - 2, x2 = st.left + st.width / 2 - o.left, y2 = st.top - o.top + 4;
+    document.getElementById('cord').innerHTML = `<path d="M${x1} ${y1}C${x1} ${y1 + 70} ${x2} ${y2 - 70} ${x2} ${y2}" fill="none" stroke="#19499d" stroke-width="7" stroke-linecap="round"/><path d="M${x1} ${y1}C${x1} ${y1 + 70} ${x2} ${y2 - 70} ${x2} ${y2}" fill="none" stroke="#1d52ad" stroke-width="7" stroke-dasharray="6 6"/>`; };
+  cord(); addEventListener('resize', cord); document.fonts.ready.then(cord);
+  // T: the number rolls in, each place from a few turns away
+  const od = document.getElementById('od'), ID = 'E001', SET = '0123456789';
+  od.innerHTML = [...ID].map((c, i) => { const col = c === 'E' ? 'ABCDE' : SET + SET.slice(0, +c + 1); return `<span><i style="transition-delay:${i * 120}ms">${[...col].join('<br>')}</i></span>`; }).join('');
+  requestAnimationFrame(() => setTimeout(() => od.querySelectorAll('i').forEach(i => { const n = i.innerHTML.split('<br>').length; i.style.translate = `0 calc(${-(n - 1)} * 1.35em)`; }), 400));
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: cards that stand off the page</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<style>
+  /* Edges for the white cards on Projects, My page, My profile and Admin, shown on the real page in a frame.
+     A. Now.  B. Hairline and lift: a thin border and a deeper soft shadow.  C. Offset plate: a pale plate behind, offset down-right.
+     D. Cut line: a dashed line round the card, like a cutting line.  E. Brand top edge: a navy and orange strip along the top.
+     F. Mat frame: a fine inner line, like a mounted print.  G. Corner marks: drawing corner marks inside the card.
+     H. Raised tile: a solid edge underneath, like a tile sitting on the grid. */
+  html, body { margin: 0; height: 100% }
+  body { display: flex; flex-direction: column; font: 14px "Instrument Sans", "Segoe UI", system-ui, sans-serif; color: #0f2c5e; background: #e9eef5 }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1em; padding: .6em 1em; background: #fff; box-shadow: 0 1px 0 #dfe5ee }
+  .bar b { font-weight: 650 }
+  .bar .g { display: inline-flex; flex-wrap: wrap; gap: .3em }
+  .bar button { border: 0; padding: .45em .9em; border-radius: 999px; background: #eef2f8; font: inherit; color: #55637d; cursor: pointer }
+  .bar button[aria-pressed="true"] { background: #0f2c5e; color: #fff; font-weight: 600 }
+  iframe { flex: 1; width: 100%; border: 0 }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <b>Card edge</b><span class="g" id="looks"></span>
+    <b>Page</b><span class="g" id="pages"></span>
+  </div>
+  <iframe id="f" title="The page with the chosen card edge"></iframe>
+<script>
+  const LOOKS = {
+    "A": [
+      "Now",
+      ""
+    ],
+    "B": [
+      "Hairline and lift",
+      ".card, .pr-sec, .pr-line, .pr-rc, .pf-pass { box-shadow: 0 0 0 1px #dce3ed, 0 2px 4px #0f2c5e0a, 0 22px 40px -26px #0f2c5e59 }"
+    ],
+    "C": [
+      "Offset plate",
+      ".card, .pr-sec, .pr-line, .pr-rc, .pf-pass { box-shadow: 0 0 0 1px #d6deea, 7px 7px 0 0 #e4eaf3, 7px 7px 0 1px #d6deea }"
+    ],
+    "D": [
+      "Cut line",
+      ".card, .pr-sec, .pr-line, .pr-rc, .pf-pass { box-shadow: 0 0 0 1px #dfe5ee, 0 14px 30px -24px #0f2c5e55; outline: 1.5px dashed #c6d0de; outline-offset: 5px }"
+    ],
+    "E": [
+      "Brand top edge",
+      ".card, .pr-sec, .pr-line, .pr-rc { box-shadow: 0 0 0 1px #dfe5ee, 0 18px 36px -28px #0f2c5e66; background: linear-gradient(90deg, #19499d 0 78%, #f69320 78%) top / 100% 4px no-repeat, #fff } .pf-pass { box-shadow: 0 0 0 1px #d6deea, 0 2px 4px #0f2c5e0a, 0 40px 60px -36px #0f2c5e80 }"
+    ],
+    "F": [
+      "Mat frame",
+      ".card, .pr-sec, .pr-line, .pr-rc { box-shadow: 0 0 0 1px #d9e1ec, inset 0 0 0 6px #fff, inset 0 0 0 7px #edf1f7, 0 16px 34px -26px #0f2c5e59 } .pf-pass { box-shadow: 0 0 0 1px #d6deea, 0 2px 4px #0f2c5e0a, 0 40px 60px -36px #0f2c5e80 }"
+    ],
+    "G": [
+      "Corner marks",
+      ".card, .pr-sec, .pr-line, .pr-rc { box-shadow: 0 0 0 1px #e1e7f0, 0 16px 34px -28px #0f2c5e55; background: url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%2712%27%3E%3Cpath%20d%3D%27M1%2011V1H11%27%20stroke%3D%27%23b9c5d6%27%20stroke-width%3D%271.5%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E\") left 10px top 10px / 12px no-repeat, url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%2712%27%3E%3Cpath%20d%3D%27M1%201H11V11%27%20stroke%3D%27%23b9c5d6%27%20stroke-width%3D%271.5%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E\") right 10px top 10px / 12px no-repeat, url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%2712%27%3E%3Cpath%20d%3D%27M1%201V11H11%27%20stroke%3D%27%23b9c5d6%27%20stroke-width%3D%271.5%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E\") left 10px bottom 10px / 12px no-repeat, url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%2712%27%3E%3Cpath%20d%3D%27M11%201V11H1%27%20stroke%3D%27%23b9c5d6%27%20stroke-width%3D%271.5%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E\") right 10px bottom 10px / 12px no-repeat, #fff } .pf-pass { box-shadow: 0 0 0 1px #d6deea, 0 2px 4px #0f2c5e0a, 0 40px 60px -36px #0f2c5e80 }"
+    ],
+    "H": [
+      "Raised tile",
+      ".card, .pr-sec, .pr-line, .pr-rc, .pf-pass { box-shadow: 0 0 0 1px #d8e0eb, 0 5px 0 -1px #e3e9f2, 0 5px 0 0 #d3dbe7, 0 22px 30px -24px #0f2c5e4d }"
+    ]
+  };
+  const PAGES = { 'My profile': '../../profile.html', X2605: '../../projects.html?id=X2605', 'Projects list': '../../projects.html', 'My page': '../../me.html', Admin: '../../admin.html' };
+  let look = sessionStorage.getItem('pc-look') || 'A', page = sessionStorage.getItem('pc-page') || 'My profile';
+  if (!PAGES[page]) page = 'My profile';
+  const f = document.getElementById('f');
+  const btns = (el, list, cur, on) => { el.innerHTML = list.map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${n}</button>`).join('');
+    el.querySelectorAll('button').forEach(b => b.onclick = () => on(b.dataset.k)); };
+  function paint() {
+    const d = f.contentDocument; if (!d || !d.head) return;
+    let s = d.getElementById('pcard'); if (!s) { s = d.createElement('style'); s.id = 'pcard'; d.head.appendChild(s); }
+    if (s.textContent !== LOOKS[look][1]) s.textContent = LOOKS[look][1];
+  }
+  function draw() {
+    btns(document.getElementById('looks'), Object.entries(LOOKS).map(([k, [n]]) => [k, `${k}. ${n}`]), look, k => { look = k; sessionStorage.setItem('pc-look', k); draw(); paint(); });
+    btns(document.getElementById('pages'), Object.keys(PAGES).map(k => [k, k]), page, k => { page = k; sessionStorage.setItem('pc-page', k); draw(); f.src = PAGES[k]; });
+  }
+  f.onload = () => { paint(); setTimeout(paint, 400); };
+  draw(); f.src = PAGES[page];
+</script>
+</body>
+</html>

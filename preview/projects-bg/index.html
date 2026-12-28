@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: page background</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<style>
+  /* Page backgrounds for Projects, My page and Admin (they share one), shown on the real page in a frame.
+     A. Now: the two soft corner glows.            B. Blueprint grid: faint engineering squares.
+     C. Dot paper: a fine grid of dots.            D. Status glow: the project's status colour, faint, in the top corner.
+     E. Header band: a pale band behind the title. F. Drawing sheet: millimetre paper, fine and bold lines.
+     G. Isometric: a fine diamond lattice.          H. Contour waves: soft wavy lines.
+     I. Pinstripe: faint diagonal hairlines.        J. Plus marks: small drawing crosses on a grid.
+     K. Brand wave: the logo's wave, huge and faint, bottom right.  L. Paper grain: a fine paper texture.
+     M. Rings: faint circles from the top corner.  N. Diagonal split: two soft tones with a slanted edge.
+     O. Route line: a dotted route with stations across the page.  P. Gantt columns: faint week-like columns.
+     Q. Soft dusk: pale blue at the top to warm white at the bottom.  R. Rulers: ruler ticks along the top and left edges. */
+  html, body { margin: 0; height: 100% }
+  body { display: flex; flex-direction: column; font: 14px "Instrument Sans", "Segoe UI", system-ui, sans-serif; color: #0f2c5e; background: #e9eef5 }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1em; padding: .6em 1em; background: #fff; box-shadow: 0 1px 0 #dfe5ee }
+  .bar b { font-weight: 650 }
+  .bar .g { display: inline-flex; flex-wrap: wrap; gap: .3em }
+  .bar button { border: 0; padding: .45em .9em; border-radius: 999px; background: #eef2f8; font: inherit; color: #55637d; cursor: pointer }
+  .bar button[aria-pressed="true"] { background: #0f2c5e; color: #fff; font-weight: 600 }
+  iframe { flex: 1; width: 100%; border: 0 }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <b>Background</b><span class="g" id="looks"></span>
+    <b>Page</b><span class="g" id="pages"></span>
+  </div>
+  <iframe id="f" title="The page with the chosen background"></iframe>
+<script>
+  const LOOKS = {
+    A: ['Now', ''],
+    B: ['Blueprint grid', `body { background:
+        linear-gradient(#dfe6f0 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, #dfe6f0 1px, transparent 1px) 0 0 / 28px 28px, #f5f7fb; background-attachment: fixed }`],
+    C: ['Dot paper', `body { background: radial-gradient(circle, #c9d3e1 1px, transparent 1.4px) 0 0 / 18px 18px, #f6f8fb; background-attachment: fixed }`],
+    D: ['Status glow', `body { background: radial-gradient(70% 55% at 100% 0%, color-mix(in srgb, var(--pc, #19499d) 22%, transparent), transparent 72%),
+        radial-gradient(50% 40% at 0% 0%, #e6edf9, transparent 70%), #f4f6fa; background-attachment: fixed }`],
+    E: ['Header band', `body { background: linear-gradient(#e4ecf7, #edf2f9) 0 0 / 100% 330px no-repeat, #f8f9fb }`],
+    F: ['Drawing sheet', `body { background:
+        linear-gradient(#d5deea 1px, transparent 1px) 0 0 / 50px 50px,
+        linear-gradient(90deg, #d5deea 1px, transparent 1px) 0 0 / 50px 50px,
+        linear-gradient(#ebeff5 1px, transparent 1px) 0 0 / 10px 10px,
+        linear-gradient(90deg, #ebeff5 1px, transparent 1px) 0 0 / 10px 10px, #f8fafc; background-attachment: fixed }`],
+    G: ['Isometric', `body { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2740%27%20height%3D%2723.094%27%3E%3Cpath%20d%3D%27M0%200L40%2023.094M0%2023.094L40%200%27%20stroke%3D%27%23e0e6ef%27%20stroke-width%3D%271%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") 0 0 / 40px 23.094px, #f7f9fc; background-attachment: fixed }`],
+    H: ['Contour waves', `body { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%2756%27%3E%3Cpath%20d%3D%27M0%2014C40%202%2080%2026%20120%2014S200%202%20240%2014M0%2042C40%2030%2080%2054%20120%2042S200%2030%20240%2042%27%20stroke%3D%27%23dfe6f0%27%20stroke-width%3D%271.2%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") 0 0 / 240px 56px, #f6f8fb; background-attachment: fixed }`],
+    I: ['Pinstripe', `body { background: repeating-linear-gradient(135deg, #e7ecf3 0 1px, transparent 1px 14px), #f7f9fc; background-attachment: fixed }`],
+    J: ['Plus marks', `body { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2748%27%20height%3D%2748%27%3E%3Cpath%20d%3D%27M24%2020v8M20%2024h8%27%20stroke%3D%27%23c3cddb%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") 0 0 / 48px 48px, #f6f8fb; background-attachment: fixed }`],
+    K: ['Brand wave', `body { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%20200%27%3E%3Cpath%20d%3D%27M20%2090L90%20160L160%2090L230%20160L300%2090%27%20stroke%3D%27%23e2e9f4%27%20stroke-width%3D%2734%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M300%2090L340%2050L380%2090%27%20stroke%3D%27%23fbe9d6%27%20stroke-width%3D%2734%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") right -12vw bottom -10vw / 80vw auto no-repeat, radial-gradient(55% 45% at 0% 0%, #e6edf9, transparent 70%), #f5f7fa; background-attachment: fixed }`],
+    L: ['Paper grain', `body { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.06%200%200%200%200%20.17%200%200%200%200%20.37%200%200%200%20.09%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%2F%3E%3C%2Fsvg%3E") 0 0 / 220px 220px, radial-gradient(60% 50% at 100% 0%, #fdf1e4, transparent 70%), #f4f6f9; background-attachment: fixed }`],
+    M: ['Rings', `body { background: linear-gradient(225deg, transparent 20%, #f6f8fb 68%), repeating-radial-gradient(circle at 100% 0%, transparent 0 56px, #e1e8f1 56px 57px), #f6f8fb; background-attachment: fixed }`],
+    N: ['Diagonal split', `body { background: linear-gradient(160deg, #f9fafc 0 42%, #edf2f8 42%); background-attachment: fixed }`],
+    O: ['Route line', `body { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201600%20900%27%20preserveAspectRatio%3D%27xMidYMid%20slice%27%3E%3Cpath%20d%3D%27M-40%20820C260%20780%20360%20610%20620%20560S1080%20520%201240%20300S1500%2080%201660%2060%27%20stroke%3D%27%23dbe3ee%27%20stroke-width%3D%273%27%20stroke-dasharray%3D%272%2012%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3Cg%20fill%3D%27%23fff%27%20stroke%3D%27%23d3dce8%27%20stroke-width%3D%273%27%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%27760%27%20r%3D%2711%27%2F%3E%3Ccircle%20cx%3D%27620%27%20cy%3D%27560%27%20r%3D%2711%27%2F%3E%3Ccircle%20cx%3D%271000%27%20cy%3D%27480%27%20r%3D%2711%27%2F%3E%3Ccircle%20cx%3D%271240%27%20cy%3D%27300%27%20r%3D%2711%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%271470%27%20cy%3D%27110%27%20r%3D%2713%27%20fill%3D%27%23fbe3c8%27%2F%3E%3C%2Fsvg%3E") center / cover no-repeat, #f6f8fb; background-attachment: fixed }`],
+    P: ['Gantt columns', `body { background: linear-gradient(90deg, #e4e9f1 1px, transparent 1px) 0 0 / 160px 100%, repeating-linear-gradient(90deg, #f7f9fc 0 160px, #f1f4f9 160px 320px); background-attachment: fixed }`],
+    Q: ['Soft dusk', `body { background: linear-gradient(180deg, #e2e9f5 0%, #f3f5f9 45%, #fbf4ec 100%); background-attachment: fixed }`],
+    R: ['Rulers', `body { background: linear-gradient(90deg, #c9d2df 1px, transparent 1px) 0 0 / 10px 6px repeat-x, linear-gradient(90deg, #aab6c7 1px, transparent 1px) 0 0 / 50px 13px repeat-x, linear-gradient(#c9d2df 1px, transparent 1px) 0 0 / 6px 10px repeat-y, linear-gradient(#aab6c7 1px, transparent 1px) 0 0 / 13px 50px repeat-y, #f6f8fb; background-attachment: fixed }`],
+  };
+  const PAGES = { X2605: '../../projects.html?id=X2605', X2614: '../../projects.html?id=X2614', 'Projects list': '../../projects.html', 'My page': '../../me.html' };
+  let look = sessionStorage.getItem('pbg-look') || 'A', page = sessionStorage.getItem('pbg-page') || 'X2605';
+  const f = document.getElementById('f');
+  const btns = (el, list, cur, on) => { el.innerHTML = list.map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${n}</button>`).join('');
+    el.querySelectorAll('button').forEach(b => b.onclick = () => on(b.dataset.k)); };
+  function paint() {
+    const d = f.contentDocument; if (!d || !d.head) return;
+    let s = d.getElementById('pbg'); if (!s) { s = d.createElement('style'); s.id = 'pbg'; d.head.appendChild(s); }
+    s.textContent = LOOKS[look][1];
+    // the status glow follows the project's status colour (the tabs carry it)
+    const t = d.querySelector('.pr-tabs'), c = t && t.style.getPropertyValue('--c');
+    d.body && d.body.style.setProperty('--pc', c || '#19499d');
+  }
+  function draw() {
+    btns(document.getElementById('looks'), Object.entries(LOOKS).map(([k, [n]]) => [k, `${k}. ${n}`]), look, k => { look = k; sessionStorage.setItem('pbg-look', k); draw(); paint(); });
+    btns(document.getElementById('pages'), Object.keys(PAGES).map(k => [k, k]), page, k => { page = k; sessionStorage.setItem('pbg-page', k); draw(); f.src = PAGES[k]; });
+  }
+  f.onload = () => { paint(); setTimeout(paint, 400); new MutationObserver(paint).observe(f.contentDocument.body, { childList: true, subtree: true }); };
+  draw(); f.src = PAGES[page];
+</script>
+</body>
+</html>

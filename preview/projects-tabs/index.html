@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: project page tabs</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<style>
+  /* Four ways to switch between Details, Schedule and Tasks on a project's page. Nothing here is saved.
+     A. Tickets: each tab a shop ticket; the one you pick gets punched.
+     B. Rail: the tabs as stops on a rail, a carriage slides to the one you pick (like the station line above it).
+     C. Contents: the three words set large, the chosen one underlined by hand.
+     D. Dividers: binder divider tabs; the one you pick comes to the front.
+     E. Selector: a selector knob like on a machine panel; it turns to the one you pick.
+     F. Highlighter: plain words, the chosen one marked over with a highlighter.
+     G. Push buttons: three buttons in a panel; the one pressed stays in, its light on.
+     H. Summaries: each tab says what is in it (the customer, where the schedule is, the open tasks).
+     I. Ribbons: bookmark ribbons hanging over the sheet's top edge; the chosen one drops longer.
+     J. Stamp: the chosen tab is stamped in ink, like the finished phases on the route cards.
+     K. Label tape: label-maker tape; the chosen strip is dark tape with raised letters.
+     L. Hang tags: tags on a cord; the chosen one drops and swings.
+     M. Flip letters: each letter a small tile; the chosen word flips over letter by letter, like a departures board.
+     N. Paper clip: a paper clip slides along and clips the chosen tab to the sheet.
+     O. Drawers: filing-cabinet drawer fronts; the chosen one is pulled out.
+     P. Sticky notes: notes stuck on the sheet's top edge; the chosen one is pressed flat and taped. */
+  body { margin: 0; min-height: 100vh; background: linear-gradient(160deg, #eef3fa, #f6f8fb 55%, #fbf6ef) }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 3em 2em 9em }
+  .hd { display: flex; align-items: baseline; gap: .6em; margin-bottom: 1.6em }
+  .hd h1 { margin: 0; font: 600 2.2em/1 var(--display); color: var(--ink) } .hd span { color: var(--ink2) }
+  .sheet { position: relative; padding: 1.6em 2em 1.8em; border-radius: 1.2em; background: #fff; box-shadow: 0 1px 2px #0f2c5e10, 0 30px 60px -40px #0f2c5e50 }
+  .body { animation: bIn .35s cubic-bezier(.2, .8, .2, 1) }
+  @keyframes bIn { from { opacity: 0; translate: 0 6px } }
+  /* sample content */
+  .fm { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #dfe5ee; border-radius: .8em; overflow: hidden }
+  .fm div { padding: .7em 1em; border-left: 1px solid #e6ebf2 } .fm div:first-child { border: 0 }
+  .fm small { display: block; font-size: .74em; color: var(--ink3); font-weight: 600 } .fm b { font-weight: 500 }
+  .rows div { display: grid; grid-template-columns: 3em 1fr 15em 4em; gap: 1em; padding: .8em .4em; border-top: 1px solid #eef2f6 } .rows div:first-child { border: 0 }
+  .rows i { font-style: normal; color: #97a3b4 } .rows em { font-style: normal; color: var(--over); font-weight: 650; text-align: right }
+  .note { margin: 4em 0 0; font-size: .86em; color: var(--ink3) }
+
+  /* the look switcher */
+  .vsw { position: fixed; z-index: 99; left: 1em; right: 1em; bottom: 1em; display: flex; flex-wrap: wrap; justify-content: center; gap: .25em; padding: .3em; border-radius: 1.3em; background: rgba(15, 44, 94, .92); box-shadow: 0 10px 30px -10px #0f2c5e99 }
+  .vsw button { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; color: #c9d5ea; font-size: .86em; white-space: nowrap }
+  .vsw button:hover { color: #fff } .vsw button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600 }
+
+  .tb button { font: inherit; cursor: pointer; border: 0; background: none; color: var(--ink2) }
+  .tb button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+  .cnt { font-variant-numeric: tabular-nums }
+
+  /* A. Tickets: notched like a shop ticket, a dashed tear line before the count; the chosen one is punched */
+  .tA { display: flex; gap: .7em; margin-bottom: .9em }
+  .tA button { position: relative; display: flex; align-items: center; gap: .9em; padding: .75em 1.4em .75em 1.6em; border-radius: .5em; background: #e7edf5; color: var(--ink2);
+    -webkit-mask: radial-gradient(circle .5em at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle .5em at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle .5em at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle .5em at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+    transition: background-color .25s, color .25s, translate .35s cubic-bezier(.3, 1.4, .5, 1) }
+  .tA button:hover { background: #dfe7f1; color: var(--ink) }
+  .tA button .cnt { padding-left: .9em; border-left: 1.5px dashed #b9c5d6; font: 600 1.1em/1 var(--display) }
+  .tA button::after { content: ""; position: absolute; left: .55em; top: 50%; width: .5em; height: .5em; margin-top: -.25em; border-radius: 50%; background: #f1f5fa; box-shadow: inset 0 1px 2px #0f2c5e40; scale: 0 }
+  .tA button[aria-selected="true"] { background: #fff; color: var(--ink); font-weight: 600; translate: 0 -2px; box-shadow: 0 8px 18px -12px #0f2c5e66 }
+  .tA button[aria-selected="true"]::after { scale: 1; animation: punch .4s cubic-bezier(.3, 1.6, .5, 1) }
+  @keyframes punch { 0% { scale: 0 } 60% { scale: 1.35 } }
+
+  /* B. Rail: a thin rail under the stops; a carriage slides along it to the chosen one */
+  .tB { position: relative; display: inline-flex; gap: .4em; margin: 0 0 1.1em .4em; padding-bottom: .85em }
+  .tB::before { content: ""; position: absolute; left: .6em; right: .6em; bottom: .3em; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, #c8d2e0 0 6px, transparent 6px 11px) }
+  .tB button { position: relative; z-index: 1; padding: .55em 1.25em; border-radius: 999px; transition: color .3s }
+  .tB button::after { content: ""; position: absolute; left: 50%; bottom: -.72em; width: .55em; height: .55em; margin-left: -.275em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #c8d2e0; transition: box-shadow .3s, background-color .3s }
+  .tB button:hover { color: var(--ink) }
+  .tB button[aria-selected="true"] { color: #fff; font-weight: 600 }
+  .tB button[aria-selected="true"]::after { background: var(--ink); box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px #0f2c5e1a }
+  .tB button .cnt { margin-left: .35em; padding: 0 .45em; border-radius: 999px; background: #e3e9f2; font-size: .82em; transition: background-color .3s }
+  .tB button[aria-selected="true"] .cnt { background: #ffffff2e }
+  .tB .car { position: absolute; z-index: 0; top: 0; left: 0; height: 2.55em; width: var(--w, 6em); translate: var(--x, 0) 0; border-radius: 999px; background: var(--ink); box-shadow: 0 8px 18px -10px #0f2c5e99;
+    transition: translate .55s cubic-bezier(.3, 1.3, .5, 1), width .55s cubic-bezier(.3, 1.3, .5, 1) }
+
+  /* C. Contents: the three words large, the chosen one in ink with a hand-drawn line under it */
+  .tC { display: flex; align-items: baseline; gap: 1.6em; margin: 0 0 1em .2em }
+  .tC button { position: relative; padding: 0 0 .35em; font: 500 1.75em/1.1 var(--display); color: #b3bfcf; transition: color .3s }
+  .tC button:hover { color: var(--ink2) }
+  .tC button[aria-selected="true"] { color: var(--ink) }
+  .tC button .cnt { position: relative; top: -.85em; margin-left: .12em; font: 600 .42em "Instrument Sans", sans-serif; color: var(--ink3) }
+  .tC svg { position: absolute; left: -2%; bottom: -.05em; width: 104%; height: .4em; overflow: visible; fill: none; stroke: var(--orange); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0 }
+  .tC button[aria-selected="true"] svg { opacity: 1; animation: draw .55s cubic-bezier(.5, 0, .2, 1) .05s forwards }
+  @keyframes draw { to { stroke-dashoffset: 0 } }
+
+  /* D. Dividers: binder divider tabs, each a little different in colour and height; the chosen one comes to the front */
+  .tD { display: flex; align-items: flex-end; padding-left: 1.2em; height: 3.3em }
+  .tD button { position: relative; display: flex; align-items: center; gap: .55em; margin-right: -.5em; padding: .55em 1.5em .7em 1.2em; border-radius: .7em .9em 0 0; background: var(--bg); color: var(--ink2);
+    box-shadow: inset 0 3px 0 var(--edge), 0 -4px 10px -8px #0f2c5e55; translate: 0 .35em; transition: translate .4s cubic-bezier(.3, 1.4, .5, 1), background-color .3s, color .3s }
+  .tD button:nth-child(1) { --bg: #e4ebf6; --edge: #7d9bd1; z-index: 3 } .tD button:nth-child(2) { --bg: #e2efe8; --edge: #6db08b; z-index: 2 } .tD button:nth-child(3) { --bg: #f3e8dc; --edge: #e2a25f; z-index: 1 }
+  .tD button:hover { translate: 0 .15em; color: var(--ink) }
+  .tD button svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+  .tD button .cnt { font-size: .82em; color: var(--ink3) }
+  .tD button[aria-selected="true"] { z-index: 5; --bg: #fff; color: var(--ink); font-weight: 600; translate: 0 0; box-shadow: inset 0 3px 0 var(--edge), 0 -8px 16px -10px #0f2c5e55 }
+  .tD + .sheet { border-top-left-radius: .3em }
+
+  /* E. Selector: the labels round a knob; the knob turns to the chosen one */
+  .tE { position: relative; width: 17em; height: 6.2em; margin: 0 0 .6em }
+  .tE .knob { position: absolute; left: 50%; bottom: .3em; width: 3.2em; height: 3.2em; margin-left: -1.6em; border: 0; border-radius: 50%; padding: 0;
+    background: radial-gradient(circle at 35% 30%, #fff, #e6ecf4 70%); box-shadow: 0 0 0 1px #d3dbe6, 0 6px 12px -6px #0f2c5e66, inset 0 -2px 3px #0f2c5e14; cursor: pointer }
+  .tE .knob::before { content: ""; position: absolute; inset: .35em; border-radius: 50%; background: repeating-conic-gradient(#0f2c5e0d 0 4deg, transparent 4deg 12deg) }
+  .tE .knob i { position: absolute; left: 50%; top: .3em; width: .28em; height: 1.25em; margin-left: -.14em; border-radius: 999px; background: var(--ink); transform-origin: 50% 1.3em; rotate: var(--a, 0deg); transition: rotate .55s cubic-bezier(.3, 1.5, .5, 1) }
+  .tE .knob::after { content: ""; position: absolute; left: 50%; top: 50%; width: .5em; height: .5em; margin: -.25em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #d3dbe6 }
+  .tE [data-t] { position: absolute; bottom: 1.9em; left: 50%; padding: .2em .5em; border-radius: .4em; translate: -50% 0; white-space: nowrap; font-size: .95em; transition: color .3s }
+  .tE [data-t]:nth-of-type(1) { left: 18% } .tE [data-t]:nth-of-type(2) { bottom: 4.1em } .tE [data-t]:nth-of-type(3) { left: 82% }
+  .tE [data-t]::before { content: ""; position: absolute; left: 50%; bottom: -.55em; width: .3em; height: .3em; margin-left: -.15em; border-radius: 50%; background: #c8d2e0; transition: background-color .3s, box-shadow .3s }
+  .tE [data-t]:nth-of-type(1)::before { left: 88%; bottom: -.35em } .tE [data-t]:nth-of-type(3)::before { left: 12%; bottom: -.35em }
+  .tE [data-t]:hover { color: var(--ink) }
+  .tE [data-t][aria-selected="true"] { color: var(--ink); font-weight: 600 } .tE [data-t][aria-selected="true"]::before { background: var(--orange); box-shadow: 0 0 0 3px #f6932033 }
+  .tE .cnt { margin-left: .3em; color: var(--ink3); font-weight: 500 }
+
+  /* F. Highlighter: the chosen word marked over, the stroke sweeping left to right */
+  .tF { display: flex; gap: 1.4em; margin: 0 0 1.1em .3em }
+  .tF button { position: relative; padding: .15em .25em; font-size: 1.12em; font-weight: 500; color: var(--ink3); transition: color .3s }
+  .tF button:hover { color: var(--ink2) }
+  .tF button::before { content: ""; position: absolute; z-index: -1; left: -.2em; right: -.2em; bottom: .1em; height: .62em; border-radius: .3em .5em .35em .6em; background: #fbd9a6; rotate: -1.2deg; transform-origin: left; scale: 0 1; transition: scale .25s }
+  .tF button[aria-selected="true"] { color: var(--ink); font-weight: 650 } .tF button[aria-selected="true"]::before { scale: 1 1; transition: scale .45s cubic-bezier(.6, 0, .2, 1) .05s }
+  .tF .cnt { margin-left: .25em; font-size: .75em; color: var(--ink3) }
+  .tF { position: relative; z-index: 0 }
+
+  /* G. Push buttons: set in a panel; the chosen one pressed in, its light on */
+  .tG { display: inline-flex; gap: .45em; margin: 0 0 1em; padding: .4em; border-radius: .9em; background: #e7edf5; box-shadow: inset 0 1px 3px #0f2c5e1f }
+  .tG button { display: flex; align-items: center; gap: .6em; padding: .6em 1.2em .6em .95em; border-radius: .6em; background: linear-gradient(#fff, #f5f8fb); color: var(--ink2);
+    box-shadow: 0 2px 0 #cbd5e2, 0 3px 6px -2px #0f2c5e33; translate: 0 -1px; transition: translate .12s, box-shadow .12s, color .2s }
+  .tG button:hover { color: var(--ink) }
+  .tG button::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: #c6cfdb; box-shadow: inset 0 1px 1px #0f2c5e33; transition: background-color .25s, box-shadow .25s }
+  .tG button[aria-selected="true"] { color: var(--ink); font-weight: 600; translate: 0 1px; background: #f7f9fc; box-shadow: 0 0 0 #cbd5e2, inset 0 1px 2px #0f2c5e1f }
+  .tG button[aria-selected="true"]::before { background: #39b36b; box-shadow: 0 0 0 2px #39b36b26, 0 0 8px #39b36baa }
+  .tG .cnt { color: var(--ink3); font-weight: 500 }
+
+  /* H. Summaries: each tab says what is in it; the chosen one joins the sheet */
+  .tH { display: grid; grid-template-columns: repeat(3, minmax(0, 15em)); gap: .5em; padding-left: 1em }
+  .tH button { display: block; padding: .75em 1.1em .85em; border-radius: .9em .9em 0 0; background: #e9eef5; text-align: left; transition: background-color .25s, translate .3s cubic-bezier(.3, 1.4, .5, 1); translate: 0 .3em }
+  .tH button:hover { background: #f1f4f9; translate: 0 .1em }
+  .tH button small { display: block; font-size: .78em; font-weight: 600; color: var(--ink3) }
+  .tH button b { display: block; margin-top: .15em; font-weight: 500; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .tH button b em { font-style: normal; color: var(--over); font-weight: 650 }
+  .tH button[aria-selected="true"] { background: #fff; translate: 0 0; box-shadow: 0 -6px 14px -10px #0f2c5e40 } .tH button[aria-selected="true"] b { color: var(--ink) }
+  .tH button[aria-selected="true"] small { color: var(--orange) }
+
+  /* I. Ribbons: hang over the sheet's top edge at the right; the chosen one hangs longer and sways */
+  .tI { position: relative; z-index: 2; display: flex; justify-content: flex-end; gap: .55em; height: 0; padding-right: 2.2em }
+  .tI button { position: relative; top: -.5em; width: 7.2em; height: 3em; padding: 0 0 .9em; display: flex; align-items: flex-end; justify-content: center; color: #fff; font-size: .9em; font-weight: 500;
+    background: linear-gradient(#0000002a, #0000 .55em), var(--rc); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .75em), 0 100%); transform-origin: 50% 0;
+    transition: height .45s cubic-bezier(.3, 1.4, .5, 1), filter .25s; filter: saturate(.55) brightness(1.12) }
+  .tI button:nth-child(1) { --rc: #3f63b5 } .tI button:nth-child(2) { --rc: #2f8f66 } .tI button:nth-child(3) { --rc: #d9823a }
+  .tI button:hover { filter: saturate(.8) brightness(1.05) }
+  .tI button[aria-selected="true"] { height: 4.2em; filter: none; font-weight: 650; animation: sway 1.4s cubic-bezier(.3, .7, .4, 1) }
+  .tI .cnt { margin-left: .3em; opacity: .8 }
+  @keyframes sway { 0% { rotate: 0deg } 20% { rotate: 4deg } 45% { rotate: -2.5deg } 70% { rotate: 1deg } 100% { rotate: 0deg } }
+  .tI + .sheet { padding-top: 4.4em }
+
+  /* J. Stamp: the chosen one stamped in ink, a double frame turned a little; the others just printed */
+  .tJ { display: flex; align-items: center; gap: 1.1em; margin: 0 0 1em .3em; height: 3em }
+  .tJ button { position: relative; padding: .35em .9em; border-radius: .35em; font: 600 1.15em var(--display); color: var(--ink3); transition: color .3s }
+  .tJ button:hover { color: var(--ink2) }
+  .tJ button[aria-selected="true"] { color: #3a5fae; rotate: -3deg; box-shadow: 0 0 0 2px #3a5faecc, 0 0 0 4px #fff, 0 0 0 5.5px #3a5fae99; background: #3a5fae0d; animation: stamp .45s cubic-bezier(.3, 1.4, .5, 1) }
+  .tJ .cnt { margin-left: .3em; font-size: .78em }
+  @keyframes stamp { 0% { scale: 1.45; opacity: 0 } 55% { scale: .94; opacity: 1 } 100% { scale: 1 } }
+
+  /* K. Label tape: strips from a label maker; the chosen one dark tape with raised white letters */
+  .tK { display: flex; gap: .7em; margin: 0 0 1em; align-items: center }
+  .tK button { padding: .5em 1.1em; font-weight: 650; letter-spacing: .07em; color: #5f6d86; background: #dfe5ee; text-shadow: 0 1px 0 #ffffffb0;
+    clip-path: polygon(0 4%, 3% 0, 97% 6%, 100% 0, 99% 96%, 96% 100%, 2% 94%, 0 100%); transition: background-color .25s, color .25s, rotate .3s }
+  .tK button:hover { background: #d4dce8 }
+  .tK button[aria-selected="true"] { background: #1d3f80; color: #fff; text-shadow: 0 -1px 0 #0006, 0 1px 0 #ffffff30; rotate: -1.2deg; animation: tape .35s cubic-bezier(.3, 1.4, .5, 1) }
+  .tK .cnt { margin-left: .45em; opacity: .7 }
+  @keyframes tape { from { scale: 1.08; translate: 0 -3px } }
+
+  /* L. Hang tags: tags on a cord over the sheet; the chosen one drops lower and swings */
+  .tL { position: relative; display: flex; gap: 1.3em; height: 4.4em; margin: 0 0 .4em; padding-left: 1.5em }
+  .tL::before { content: ""; position: absolute; left: 0; right: 40%; top: .4em; height: 1.5px; background: linear-gradient(90deg, #c8d2e0, #c8d2e0 80%, #c8d2e000) }
+  .tL button { position: relative; top: 1.3em; align-self: flex-start; display: flex; align-items: center; gap: .5em; padding: .45em .95em .45em 1.6em; border-radius: .35em .6em .6em .35em; background: #eef2f8; color: var(--ink2);
+    box-shadow: 0 0 0 1px #dbe2ec, 0 6px 12px -10px #0f2c5e80; transform-origin: .75em -.9em; rotate: var(--r, 2deg); transition: top .45s cubic-bezier(.3, 1.4, .5, 1), background-color .3s, color .3s }
+  .tL button:nth-child(2) { --r: -2deg } .tL button:nth-child(3) { --r: 1.5deg }
+  .tL button::before { content: ""; position: absolute; left: .55em; top: 50%; width: .4em; height: .4em; margin-top: -.2em; border-radius: 50%; background: #f6f8fb; box-shadow: inset 0 0 0 1.5px #c3cddb }
+  .tL button::after { content: ""; position: absolute; left: .73em; bottom: 50%; width: 1.5px; height: 2.05em; background: #c3cddb; transform-origin: bottom; }
+  .tL button:hover { color: var(--ink) }
+  .tL button[aria-selected="true"] { top: 2em; background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px #d3dbe6, 0 10px 18px -12px #0f2c5e99; animation: swing 1.5s cubic-bezier(.3, .7, .4, 1) }
+  .tL button[aria-selected="true"]::after { height: 2.75em }
+  .tL .cnt { color: var(--ink3); font-weight: 500 }
+  @keyframes swing { 0% { rotate: var(--r) } 18% { rotate: 9deg } 40% { rotate: -6deg } 62% { rotate: 3deg } 82% { rotate: -1deg } 100% { rotate: var(--r) } }
+
+  /* M. Flip letters: letter tiles with a split line; the chosen word dark, flipping in letter by letter */
+  .tM { display: flex; gap: 1.2em; margin: 0 0 1em }
+  .tM button { display: flex; gap: 2px; padding: .2em; border-radius: .4em }
+  .tM button span { position: relative; display: grid; place-items: center; width: 1.12em; height: 1.65em; border-radius: .22em; background: #e8edf4; color: var(--ink2); font-weight: 600; font-size: 1.05em; transition: background-color .2s, color .2s }
+  .tM button span::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #0f2c5e14 }
+  .tM button span.sp { width: .5em; background: none } .tM button span.sp::after { display: none }
+  .tM button:hover span:not(.sp) { background: #dfe6ef; color: var(--ink) }
+  .tM button[aria-selected="true"] span:not(.sp) { background: var(--ink); color: #fff; animation: flip .42s cubic-bezier(.3, 1.3, .5, 1) backwards; animation-delay: calc(var(--i) * 38ms) }
+  .tM button[aria-selected="true"] span::after { background: #ffffff1f }
+  @keyframes flip { 0% { transform: perspective(10em) rotateX(-95deg); background: #e8edf4; color: var(--ink2) } 50% { background: #e8edf4 } }
+
+  /* N. Paper clip: the tabs as words on the sheet's edge; a clip slides along and clips the chosen one on */
+  .tN { position: relative; z-index: 2; display: flex; gap: .4em; height: 2.8em; padding-left: 1em }
+  .tN button { padding: .6em 1.1em .6em 1.9em; color: var(--ink3); font-weight: 500; transition: color .3s }
+  .tN button:hover { color: var(--ink2) } .tN button[aria-selected="true"] { color: var(--ink); font-weight: 650 }
+  .tN .cnt { margin-left: .35em; color: var(--ink3) }
+  .tN .clip { position: absolute; top: .9em; left: 0; width: 1.3em; height: 3.4em; translate: var(--x, 0) 0; rotate: 4deg; pointer-events: none;
+    transition: translate .6s cubic-bezier(.3, 1.3, .5, 1); filter: drop-shadow(0 2px 2px #0f2c5e33) }
+  .tN .clip.go { animation: clip .6s cubic-bezier(.3, 1.3, .5, 1) }
+  .tN .clip svg { width: 100%; height: 100%; fill: none; stroke: #8f9db3; stroke-width: 1.6; stroke-linecap: round }
+  @keyframes clip { 0% { rotate: 4deg } 35% { rotate: -9deg; translate: var(--x) -.4em } 70% { rotate: 7deg } }
+  .tN + .sheet { padding-top: 2.4em }
+
+  /* O. Drawers: drawer fronts with a handle; the chosen one is pulled out towards you */
+  .tO { display: flex; gap: .6em; margin: 0 0 1.1em }
+  .tO button { display: flex; flex-direction: column; align-items: center; gap: .4em; width: 8.5em; padding: .6em 0 .7em; border-radius: .6em; background: linear-gradient(#f1f4f9, #e6ecf4); color: var(--ink2);
+    box-shadow: inset 0 0 0 1px #d6dee9, 0 1px 0 #fff; transition: translate .4s cubic-bezier(.3, 1.4, .5, 1), box-shadow .3s, background-color .3s, color .3s }
+  .tO button i { width: 2.6em; height: .38em; border-radius: 999px; background: #c3cddb; box-shadow: inset 0 1px 1px #0f2c5e2a; transition: background-color .3s }
+  .tO button:hover { color: var(--ink) }
+  .tO button[aria-selected="true"] { background: #fff; color: var(--ink); font-weight: 600; translate: 0 .35em; scale: 1.03; box-shadow: inset 0 0 0 1px #d6dee9, 0 14px 22px -14px #0f2c5e8c }
+  .tO button[aria-selected="true"] i { background: var(--ink) }
+  .tO .cnt { margin-left: .3em; color: var(--ink3); font-weight: 500 }
+
+  /* P. Sticky notes: on the sheet's top edge, a little crooked; the chosen one pressed flat with tape */
+  .tP { position: relative; z-index: 2; display: flex; gap: .9em; height: 2.4em; padding-left: 1.6em }
+  .tP button { position: relative; align-self: flex-start; padding: .75em 1.2em .9em; background: var(--nc); color: var(--ink2); rotate: var(--r); box-shadow: 0 6px 10px -8px #0f2c5e66;
+    border-radius: .15em .15em .9em .15em / .15em .15em .5em .15em; transition: rotate .4s cubic-bezier(.3, 1.4, .5, 1), scale .4s cubic-bezier(.3, 1.4, .5, 1) }
+  .tP button:nth-child(1) { --nc: #fdf1c5; --r: -3deg } .tP button:nth-child(2) { --nc: #dcefe4; --r: 2.5deg } .tP button:nth-child(3) { --nc: #e1e9f8; --r: -1.5deg }
+  .tP button:hover { --r: 0deg }
+  .tP button::before { content: ""; position: absolute; left: 50%; top: -.45em; width: 3em; height: .9em; margin-left: -1.5em; background: #ffffffa6; box-shadow: 0 0 0 1px #0f2c5e0f; rotate: -4deg; opacity: 0; scale: 1.3; transition: opacity .2s, scale .3s }
+  .tP button[aria-selected="true"] { --r: 0deg; scale: 1.06; color: var(--ink); font-weight: 650 } .tP button[aria-selected="true"]::before { opacity: 1; scale: 1 }
+  .tP .cnt { margin-left: .3em; color: var(--ink3); font-weight: 500 }
+  .tP + .sheet { padding-top: 3em }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hd"><h1>X2605</h1><span>Inline Underfill Dispenser</span></div>
+    <div id="demo"></div>
+    <p class="note">Click the tabs to try each one. The station line stays above the tabs as it is now.</p>
+  </div>
+  <nav class="vsw" id="vsw" aria-label="Looks"><button data-v="A">A. Tickets</button><button data-v="B">B. Rail</button><button data-v="C">C. Contents</button><button data-v="D">D. Dividers</button><button data-v="E">E. Selector</button><button data-v="F">F. Highlighter</button><button data-v="G">G. Push buttons</button><button data-v="H">H. Summaries</button><button data-v="I">I. Ribbons</button><button data-v="J">J. Stamp</button><button data-v="K">K. Label tape</button><button data-v="L">L. Hang tags</button><button data-v="M">M. Flip letters</button><button data-v="N">N. Paper clip</button><button data-v="O">O. Drawers</button><button data-v="P">P. Sticky notes</button></nav>
+
+<script>
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const TABS = [['details', 'Details'], ['sched', 'Schedule'], ['tasks', 'Tasks', 5]];
+  const ICON = {
+    details: '<svg viewBox="0 0 20 20"><rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3.5"/></svg>',
+    sched: '<svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>',
+    tasks: '<svg viewBox="0 0 20 20"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M10.5 6.5H16M10.5 12.5H16"/></svg>' };
+  const BODY = {
+    details: '<div class="fm"><div><small>Project number</small><b>X2605</b></div><div><small>Customer</small><b>Customer A</b></div><div><small>Project manager</small><b>Aiman</b></div><div><small>PO date</small><b>28 Aug 2026</b></div></div>',
+    sched: '<div class="rows"><div><i>030</i><b>EBOM to MBOM</b><span>25 Oct to 8 Nov 2026</span><em>+16d</em></div><div><i>040</i><b>Purchasing</b><span>5 Nov to 16 Dec 2026</span><em>+15d</em></div><div><i>050</i><b>Assembly</b><span>16 Dec 2026 to 14 Jan 2027</span><em>+16d</em></div></div>',
+    tasks: '<div class="rows"><div><i>○</i><b>Plan the assembly sequence</b><span>Jason, Manufacturing</span><em>24 Dec</em></div><div><i>○</i><b>Finish the base frame assembly</b><span>Kumar, Base structure</span><em>24 Dec</em></div><div><i>○</i><b>Start the 48-hour burn-run</b><span>Ahmad, Burn-run</span><em>27 Dec</em></div></div>' };
+  let v = sessionStorage.getItem('pt-look') || 'A', tab = 'details';
+
+  function label(k, l, n) {
+    if (v === 'C') return `${l}${n ? `<span class="cnt">${n}</span>` : ''}<svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1 5.5C22 2.5 45 6.8 70 4.2S92 3 99 4.8"/></svg>`;
+    if (v === 'D') return `${ICON[k]}${l}${n ? `<span class="cnt">${n}</span>` : ''}`;
+    if (v === 'M') return [...l, ...(n ? [' ', String(n)] : [])].map((ch, i) => `<span class="${ch === ' ' ? 'sp' : ''}" style="--i:${i}">${ch === ' ' ? '' : ch}</span>`).join('');
+    if (v === 'O') return `<span>${l}${n ? `<span class="cnt">${n}</span>` : ''}</span><i aria-hidden="true"></i>`;
+    if (v === 'H') return `<small>${l}</small><b>${SUM[k]}</b>`;
+    return `${l}${n ? `<span class="cnt">${n}</span>` : ''}`;
+  }
+  const SUM = { details: 'Customer A, PM Aiman', sched: 'In Assembly, <em>+16 days</em>', tasks: '5 open, none done' };
+  const ANG = { details: '-62deg', sched: '0deg', tasks: '62deg' };
+  function draw() {
+    $('#demo').innerHTML = `<div class="tb t${v}" role="tablist">${TABS.map(([k, l, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${label(k, l, n)}</button>`).join('')}${v === 'B' ? '<i class="car" aria-hidden="true"></i>' : ''}${v === 'N' ? '<i class="clip" aria-hidden="true"><svg viewBox="0 0 20 52"><path d="M7 14V40a5 5 0 0 0 10 0V8a6.5 6.5 0 0 0-13 0v34a8 8 0 0 0 16 0" transform="translate(-2 0)"/></svg></i>' : ''}${v === 'E' ? `<button type="button" class="knob" aria-label="Next tab" style="--a:${ANG[tab]}"><i></i></button>` : ''}</div>
+      ${v === 'H' ? '' : ''}
+      <section class="sheet"><div class="body">${BODY[tab]}</div></section>`;
+    if (v === 'B') rail(false);
+    if (v === 'N') clip(false);
+    $$('#vsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  }
+  // B: move the carriage under the chosen stop
+  function rail(anim) {
+    const b = $('.tB [aria-selected="true"]'), car = $('.tB .car');
+    if (!anim) car.style.transition = 'none';
+    car.style.setProperty('--x', b.offsetLeft + 'px'); car.style.setProperty('--w', b.offsetWidth + 'px');
+    if (!anim) { car.offsetWidth; car.style.transition = ''; }
+  }
+  // N: slide the clip to the chosen tab
+  function clip(anim) {
+    const b = $('.tN [aria-selected="true"]'), c = $('.tN .clip');
+    if (!anim) c.style.transition = 'none';
+    c.style.setProperty('--x', (b.offsetLeft + 3) + 'px');
+    if (!anim) { c.offsetWidth; c.style.transition = ''; } else { c.classList.remove('go'); c.offsetWidth; c.classList.add('go'); }
+  }
+  $('#demo').addEventListener('click', ev => {
+    let b = ev.target.closest('[data-t]');
+    if (ev.target.closest('.knob')) { const ks = TABS.map(t => t[0]); b = $(`[data-t="${ks[(ks.indexOf(tab) + 1) % 3]}"]`); }
+    if (!b || b.dataset.t === tab) return;
+    tab = b.dataset.t;
+    $$('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b));
+    if (v === 'B') rail(true);
+    if (v === 'N') clip(true);
+    if (v === 'E') $('.knob').style.setProperty('--a', ANG[tab]);
+    const s = $('.sheet');
+    s.innerHTML = `<div class="body">${BODY[tab]}</div>`;
+  });
+  $$('#vsw button').forEach(b => b.onclick = () => { v = b.dataset.v; sessionStorage.setItem('pt-look', v); draw(); });
+  draw();
+</script>
+</body>
+</html>

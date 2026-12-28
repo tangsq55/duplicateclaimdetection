@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: the way back to all projects</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<style>
+  /* Twelve ways back from a project to the list, each shown above the project's title as on the real page. Point at them.
+     A. Card stack: a tiny stack of route cards that fans out.
+     B. Rail: the arrow rides a short rail back, like the tabs' carriage.
+     C. Breadcrumb: Projects, then this project; the way back is a pill.
+     D. Round button: an arrow in a circle; the words slide out from behind it.
+     E. Page corner: the page's corner folds back, the list underneath.
+     F. Mini board: the list's projects as dots in their status colours, and how many.
+     G. Pager: the next and previous projects either side of the way back.
+     H. Mini route: this project's phase dot runs back to the start.
+     I. Esc key: a keycap that presses down; Esc goes back too.
+     J. Rolling words: the words roll over to show what is waiting in the list.
+     K. Peek: a thumbnail of the list that grows when pointed at.
+     L. Ticket stub: a perforated stub that tears a little. */
+  body { margin: 0; min-height: 100vh; background: linear-gradient(160deg, #eef3fa, #f6f8fb 55%, #fbf6ef) }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 3em 2em 5em }
+  .wrap > h1 { margin: 0 0 .3em; font: 600 1.8em var(--display) } .wrap > p { margin: 0 0 2em; color: var(--ink2) }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.2em }
+  .opt { position: relative; padding: 1.4em 1.6em 1.6em; border-radius: 1.1em; background: #f7f9fc; box-shadow: inset 0 0 0 1px #e3e9f1; overflow: hidden }
+  .opt > small { position: absolute; right: 1.2em; top: 1em; font-size: .78em; font-weight: 650; color: var(--ink3) }
+  .ttl { margin: .5em 0 0; font: 600 2em/1 var(--display); color: var(--ink) } .ttl span { margin-left: .3em; font: 400 .5em "Instrument Sans", sans-serif; color: var(--ink2) }
+  .sub { margin: .35em 0 0; font-size: .9em; color: var(--ink2) }
+  a { color: inherit; text-decoration: none }
+  a:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: .4em }
+  :root { --ez: cubic-bezier(.3, 1.4, .5, 1) }
+
+  /* A. Card stack */
+  .bA { display: inline-flex; align-items: center; gap: .75em; font-weight: 600; font-size: .9em; color: var(--ink) }
+  .bA .stk { position: relative; width: 1.7em; height: 1.3em }
+  .bA .stk i { position: absolute; inset: 0; border-radius: .25em; background: #fff; box-shadow: 0 0 0 1.5px #b9c5d6; transition: rotate .4s var(--ez), translate .4s var(--ez) }
+  .bA .stk i::before { content: ""; position: absolute; left: .25em; right: .25em; top: .35em; height: 2px; border-radius: 2px; background: #d3dbe6; box-shadow: 0 .3em 0 #d3dbe6 }
+  .bA .stk i:nth-child(1) { rotate: -8deg; translate: -2px 1px } .bA .stk i:nth-child(2) { rotate: 6deg; translate: 2px 0 }
+  .bA .stk i:nth-child(3) { box-shadow: 0 0 0 1.5px var(--ink) } .bA .stk i:nth-child(3)::before { background: var(--orange); box-shadow: 0 .3em 0 #d3dbe6 }
+  .bA:hover .stk i:nth-child(1) { rotate: -22deg; translate: -6px 2px } .bA:hover .stk i:nth-child(2) { rotate: 16deg; translate: 6px 1px }
+  .bA:hover .stk i:nth-child(3) { translate: 0 -2px }
+  .bA b { font-weight: 600; background: linear-gradient(var(--orange), var(--orange)) 0 100% / 0 2px no-repeat; transition: background-size .35s }
+  .bA:hover b { background-size: 100% 2px }
+
+  /* B. Rail */
+  .bB { position: relative; display: inline-flex; align-items: center; gap: .6em; padding: .1em 0 .55em 2.6em; font-weight: 600; font-size: .9em; color: var(--ink2); transition: color .3s }
+  .bB::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: repeating-linear-gradient(90deg, #c8d2e0 0 5px, transparent 5px 9px) }
+  .bB .car { position: absolute; left: 1.15em; top: 50%; display: grid; place-items: center; width: 1.9em; height: 1.4em; margin-top: -.95em; border-radius: 999px; background: var(--ink); color: #fff; transition: left .5s var(--ez) }
+  .bB .car svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+  .bB .car::after { content: ""; position: absolute; left: 50%; bottom: -.62em; width: .4em; height: .4em; margin-left: -.2em; border-radius: 50%; background: var(--ink) }
+  .bB { padding-left: 3.4em } .bB:hover { color: var(--ink) } .bB:hover .car { left: -.1em }
+
+  /* C. Breadcrumb */
+  .bC { display: inline-flex; align-items: center; gap: .5em; font-size: .9em }
+  .bC a { display: inline-flex; align-items: center; gap: .4em; padding: .3em .8em .3em .55em; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #dfe5ee; font-weight: 600; color: var(--ink); transition: box-shadow .25s, background-color .25s }
+  .bC a svg { width: .95em; height: .95em; fill: none; stroke: var(--ink2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+  .bC a b { font-weight: 400; color: var(--ink3) }
+  .bC a:hover { box-shadow: 0 0 0 1px #c3cddb, 0 6px 14px -10px #0f2c5e66 }
+  .bC .sep { width: .45em; height: .45em; border-top: 1.5px solid #b9c5d6; border-right: 1.5px solid #b9c5d6; rotate: 45deg }
+  .bC span { color: var(--ink2) }
+
+  /* D. Round button, the words slide out */
+  .bD { display: inline-flex; align-items: center; height: 2.3em; padding-right: .2em; border-radius: 999px; font-size: .9em; font-weight: 600; color: var(--ink); background: #fff; box-shadow: 0 0 0 1px #dfe5ee, 0 6px 14px -12px #0f2c5e66 }
+  .bD i { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; background: var(--ink); color: #fff; transition: rotate .45s var(--ez) }
+  .bD i svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: translate .35s var(--ez) }
+  .bD span { display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .45s var(--ez), opacity .25s, padding .45s var(--ez) }
+  .bD:hover span, .bD:focus-visible span { max-width: 9em; opacity: 1; padding: 0 .9em 0 .7em }
+  .bD:hover i svg { translate: -2px 0 }
+  .bD.open span { max-width: 9em; opacity: 1; padding: 0 .9em 0 .7em }
+
+  /* E. Page corner: the corner folds back and shows the list under it */
+  .optE { padding-top: 1.4em; border-top-left-radius: 0 }
+  .bE { position: absolute; left: 0; top: 0; width: 7.5em; height: 4.2em; z-index: 2 }
+  .bE .fold { position: absolute; left: 0; top: 0; width: 2.8em; height: 2.8em; background: linear-gradient(135deg, #dfe6f0 50%, #fff 50%); box-shadow: 3px 3px 6px -3px #0f2c5e55; border-bottom-right-radius: .3em; transition: width .45s var(--ez), height .45s var(--ez) }
+  .bE .under { position: absolute; left: 0; top: 0; width: 2.8em; height: 2.8em; background: repeating-linear-gradient(0deg, #e8edf4 0 6px, #f1f4f9 6px 12px); clip-path: polygon(0 0, 100% 0, 0 100%); transition: width .45s var(--ez), height .45s var(--ez) }
+  .bE .lb { position: absolute; left: .7em; top: .55em; font-size: .78em; font-weight: 650; color: var(--ink2); white-space: nowrap; opacity: 0; translate: -4px 0; transition: opacity .25s, translate .35s var(--ez) }
+  .bE:hover .fold, .bE:hover .under { width: 5.6em; height: 5.6em } .bE:hover .lb { opacity: 1; translate: 0 0; transition-delay: .12s }
+  .bE em { position: absolute; left: .4em; top: .25em; z-index: 1; font-style: normal; font-size: .9em; color: var(--ink3); transition: opacity .2s } .bE:hover em { opacity: 0 }
+
+  /* F. Mini board: the projects as status dots, how many */
+  .bF { display: inline-flex; align-items: center; gap: .7em; padding: .35em .8em .35em .5em; border-radius: .7em; font-size: .9em; font-weight: 600; color: var(--ink); transition: background-color .25s }
+  .bF:hover { background: #fff; box-shadow: 0 0 0 1px #dfe5ee }
+  .bF .dots { display: grid; grid-template-columns: repeat(4, .42em); gap: 2px }
+  .bF .dots i { width: .42em; height: .42em; border-radius: 2px; background: var(--c); transition: scale .3s var(--ez); transition-delay: calc(var(--k) * 25ms) }
+  .bF:hover .dots i { scale: 1.25 }
+  .bF svg { width: .9em; height: .9em; fill: none; stroke: var(--ink2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s var(--ez) }
+  .bF:hover svg { translate: -3px 0 }
+  .bF small { font-weight: 500; color: var(--ink3) }
+
+  /* G. Pager: previous, all, next */
+  .bG { display: inline-flex; align-items: stretch; height: 2.1em; margin-top: 1.1em; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #dfe5ee, 0 6px 14px -12px #0f2c5e66; font-size: .9em; overflow: hidden }
+  .bG a { display: inline-flex; align-items: center; gap: .4em; padding: 0 .85em; color: var(--ink2); font-weight: 500; transition: background-color .25s, color .25s }
+  .bG a + a { box-shadow: -1px 0 0 #e6ebf2 }
+  .bG a:hover { background: #f2f5fa; color: var(--ink) }
+  .bG a.all { color: var(--ink); font-weight: 600 }
+  .bG svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s var(--ez) }
+  .bG a.pv:hover svg { translate: -3px 0 } .bG a.nx:hover svg { translate: 3px 0 }
+
+  /* H. Mini route: the phase dot runs back to the start */
+  .bH { --c: #d9413f; display: inline-flex; align-items: center; gap: .8em; font-size: .9em; font-weight: 600; color: var(--ink) }
+  .bH .ln { position: relative; display: flex; justify-content: space-between; align-items: center; width: 4.6em; height: 1em }
+  .bH .ln::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #d3dbe6 }
+  .bH .ln::after { content: ""; position: absolute; left: 0; top: 50%; width: calc(var(--p) * 100%); height: 2px; margin-top: -1px; background: var(--c); transition: width .55s var(--ez) }
+  .bH .ln i { position: relative; z-index: 1; width: .4em; height: .4em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #c3cddb }
+  .bH .ln b { position: absolute; z-index: 2; left: calc(var(--p) * 100%); top: 50%; width: .75em; height: .75em; margin: -.375em 0 0 -.375em; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); transition: left .55s var(--ez) }
+  .bH:hover .ln b { left: 0 } .bH:hover .ln::after { width: 0 }
+  .bH span { background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1.5px no-repeat; transition: background-size .35s } .bH:hover span { background-size: 100% 1.5px }
+
+  /* I. Esc keycap */
+  .bI { display: inline-flex; align-items: center; gap: .7em; font-size: .9em; font-weight: 600; color: var(--ink) }
+  .bI kbd { display: inline-grid; place-items: center; min-width: 2.6em; height: 1.85em; padding: 0 .5em; border-radius: .45em; background: linear-gradient(#fff, #f3f6fa); box-shadow: 0 0 0 1px #cfd8e4, 0 3px 0 #cfd8e4, 0 5px 8px -4px #0f2c5e44; font: 600 .78em "Instrument Sans", sans-serif; color: var(--ink2); transition: translate .15s, box-shadow .15s }
+  .bI:hover kbd { translate: 0 2px; box-shadow: 0 0 0 1px #c3cddb, 0 1px 0 #c3cddb, 0 2px 4px -3px #0f2c5e44 }
+  .bI:active kbd { translate: 0 3px; box-shadow: 0 0 0 1px #c3cddb }
+  .bI small { font-weight: 400; color: var(--ink3) }
+
+  /* J. Rolling words */
+  .bJ { display: inline-flex; align-items: center; gap: .55em; font-size: .9em; font-weight: 600; color: var(--ink) }
+  .bJ svg { width: .9em; height: .9em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s var(--ez) }
+  .bJ:hover svg { translate: -3px 0 }
+  .bJ .roll { display: inline-block; height: 1.35em; overflow: hidden; line-height: 1.35em }
+  .bJ .roll > span { display: block; transition: translate .45s var(--ez) }
+  .bJ .roll em { display: block; font-style: normal }
+  .bJ .roll em + em { color: var(--ink2); font-weight: 500 } .bJ .roll em + em b { color: #d9413f; font-weight: 650 }
+  .bJ:hover .roll > span { translate: 0 -1.35em }
+
+  /* K. Peek: a thumbnail of the list */
+  .bK { display: inline-flex; align-items: center; gap: .75em; font-size: .9em; font-weight: 600; color: var(--ink) }
+  .bK .th { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 2.4em; padding: 3px; border-radius: .3em; background: #fff; box-shadow: 0 0 0 1px #cfd8e4; transform-origin: 0 0; transition: scale .4s var(--ez), box-shadow .3s }
+  .bK .th i { height: .5em; border-radius: 1.5px; background: #eef2f7; box-shadow: inset 0 2px 0 var(--c) }
+  .bK:hover .th { scale: 2; box-shadow: 0 0 0 .5px #cfd8e4, 0 6px 12px -6px #0f2c5e55 }
+  .bK .lbl { transition: translate .4s var(--ez) } .bK:hover .lbl { translate: 2.4em 0 }
+
+  /* L. Ticket stub */
+  .bL { display: inline-flex; align-items: stretch; height: 2.2em; font-size: .9em; font-weight: 600; color: var(--ink); filter: drop-shadow(0 3px 5px #0f2c5e1f) }
+  .bL .stub, .bL .body { position: relative; display: inline-flex; align-items: center; background: #fff; box-shadow: inset 0 0 0 1px #dfe5ee }
+  .bL .stub { padding: 0 .75em; border-radius: .5em 0 0 .5em; background: var(--ink); color: #fff; box-shadow: none; transform-origin: 100% 100%; transition: rotate .4s var(--ez), translate .4s var(--ez) }
+  .bL .stub svg { width: .9em; height: .9em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+  .bL .body { padding: 0 .95em; border-radius: 0 .5em .5em 0; -webkit-mask: radial-gradient(circle .32em at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle .32em at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; mask: radial-gradient(circle .32em at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle .32em at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat }
+  .bL .body::before { content: ""; position: absolute; left: 0; top: .45em; bottom: .45em; border-left: 1.5px dashed #c3cddb }
+  .bL:hover .stub { rotate: -7deg; translate: -3px 0 }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>The way back to all projects</h1>
+    <p>Point at each one (they move on hover). Each sits above the project's title, as on the real page.</p>
+    <div class="grid">
+      <section class="opt"><small>A. Card stack</small>
+        <a class="bA" href="#"><span class="stk"><i></i><i></i><i></i></span><b>All projects</b></a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>B. Rail</small>
+        <a class="bB" href="#"><span class="car"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></span>All projects</a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>C. Breadcrumb</small>
+        <nav class="bC" aria-label="Breadcrumb"><a href="#"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>Projects <b>12</b></a><i class="sep"></i><span>X2605</span></nav>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>D. Round button</small>
+        <a class="bD" href="#"><i><svg viewBox="0 0 16 16"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg></i><span>All projects</span></a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt optE"><small>E. Page corner</small>
+        <a class="bE" href="#" aria-label="All projects"><span class="under"></span><span class="fold"></span><em>&larr;</em><span class="lb">All projects</span></a>
+        <p class="ttl" style="margin-top:1.4em">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>F. Mini board</small>
+        <a class="bF" href="#"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg><span class="dots" id="dots"></span>All projects <small>12</small></a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>G. Pager</small>
+        <nav class="bG" aria-label="Projects"><a class="pv" href="#"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>X2604</a><a class="all" href="#">All projects</a><a class="nx" href="#">X2606<svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a></nav>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>H. Mini route</small>
+        <a class="bH" href="#"><span class="ln" style="--p:.5"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span>All projects</span></a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>I. Esc key</small>
+        <a class="bI" href="#"><kbd>Esc</kbd>All projects</a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>J. Rolling words</small>
+        <a class="bJ" href="#"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg><span class="roll"><span><em>All projects</em><em>12 projects, <b>3 late</b></em></span></span></a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>K. Peek</small>
+        <a class="bK" href="#"><span class="th" id="th"></span><span class="lbl">All projects</span></a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+      <section class="opt"><small>L. Ticket stub</small>
+        <a class="bL" href="#"><span class="stub"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></span><span class="body">All projects</span></a>
+        <p class="ttl">X2605<span>Inline Underfill Dispenser</span></p><p class="sub">Customer A, PM Aiman.</p></section>
+    </div>
+  </div>
+<script>
+  // F: one dot per project in its status colour (the real page would use PIPELINE)
+  const C = { d: '#d9413f', r: '#f29c4b', o: '#2a9d5c', s: '#a8b6ca' };
+  document.getElementById('dots').innerHTML = 'dddrrrrooss'.split('').concat('s').map((k, i) => `<i style="--c:${C[k]};--k:${i}"></i>`).join('');
+  document.getElementById('th').innerHTML = 'drroos'.split('').map(k => `<i style="--c:${C[k]}"></i>`).join('');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('.bI kbd').animate([{ translate: '0 3px' }, { translate: '0 0' }], 250) });
+  document.querySelectorAll('a[href="#"]').forEach(a => a.onclick = e => e.preventDefault());
+</script>
+</body>
+</html>

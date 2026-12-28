@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: Projects page looks</title>
+<link rel="icon" href="../../images/favicon-32.png">
+<link rel="stylesheet" href="../../css/pages.css">
+<link rel="stylesheet" href="../../css/topbar.css">
+<style>
+  /* Three looks for the Projects page, each from how a machine moves through the shop. Real data; nothing is saved.
+     A. The line: the seven phases as a production line, each project a tag at its station.
+     B. Route cards: each project as the card that travels with the job; finished phases are stamped.
+     C. Delivery runway: every project on one time line, planned and forecast delivery, the gap is the slip.
+     D. Departure board: deliveries like a departures board, the days to go on flip tiles.
+     E. Dials: each project a ring of its seven phases, the days to delivery in the middle.
+     F. Shop floor: the floor seen from above, a bay for each phase, each machine standing in its bay.
+     Pick one with the bar at the bottom; click a project to see its page in that look. */
+  .vsw { position: fixed; z-index: 99; left: 1em; bottom: 1em; display: flex; gap: .25em; padding: .3em; border-radius: 999px; background: rgba(15, 44, 94, .92); box-shadow: 0 10px 30px -10px #0f2c5e99 }
+  .vsw button { all: unset; cursor: pointer; padding: .45em 1em; border-radius: 999px; color: #c9d5ea; font-size: .86em; white-space: nowrap }
+  .vsw button:hover { color: #fff } .vsw button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600 }
+  .pg { padding-bottom: 7em }
+  .g { color: var(--done) }
+  .tools { display: flex; align-items: center; gap: .6em }
+  .tools .ad-search { width: 15em }
+  .pg-hd p b { color: var(--ink) }
+  [data-open] { cursor: pointer }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+  .dt-in { height: 2.4em; padding: 0 .6em; border: 1px solid #dfe5ee; border-radius: .6em; background: #fff; font: inherit; font-size: .92em; color: var(--ink) }
+  .dt-in:focus { outline: none; border-color: #3f6fc0; box-shadow: 0 0 0 3px #3f6fc022 }
+
+  /* the tasks table, shared by A and C */
+  .tk-t { width: 100%; border-collapse: collapse; font-size: .92em }
+  .tk-t th { padding: .5em .6em; text-align: left; font-size: .76em; font-weight: 600; color: var(--ink3); border-bottom: 1px solid var(--line) }
+  .tk-t td { padding: .55em .6em; border-bottom: 1px solid #eef2f6 }
+  .tk-t tr:last-child td { border-bottom: 0 }
+  .tk-t .dot { display: inline-block; width: .55em; height: .55em; margin-right: .45em; border-radius: 50%; background: var(--c) }
+  .tk-t .ok td:nth-child(2) { color: var(--ink3); text-decoration: line-through }
+  .tk-ck { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #c3cddb }
+  .tk-ck.on { background: var(--done); box-shadow: none } .tk-ck.on::after { content: ""; width: .35em; height: .6em; margin-top: -.15em; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg }
+  .tk-hi { font-size: .78em; font-weight: 650; color: var(--over) }
+
+  /* ===================== A. The line ===================== */
+  .la-floor { position: relative; padding: 1.5em 1.2em 1.2em; border-radius: 1.6em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d, 0 30px 60px -40px #0f2c5e40; overflow: hidden }
+  .la-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: .7em }
+  .la-track { position: relative }
+  .la-track::before { content: ""; position: absolute; left: .8em; right: 0; top: .4em; height: 2px; translate: 0 -50%; background: repeating-linear-gradient(90deg, #d3dbe6 0 12px, transparent 12px 18px) }
+  .la-st { position: relative; display: flex; flex-direction: column; gap: .15em; padding: 0 .4em 1em }
+  .la-st i { position: relative; width: .8em; height: .8em; margin-bottom: .6em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #fff, inset 0 0 0 2px #c3cddb }
+  .la-st.has i { background: var(--ink); box-shadow: 0 0 0 4px #fff }
+  .la-st b { font-size: .86em; font-weight: 600; line-height: 1.25 }
+  .la-st span { font-size: .76em; color: var(--ink3) }
+  .la-col { display: flex; flex-direction: column; gap: .55em; min-width: 0; min-height: 17em; padding: .5em .4em; border-radius: 1em; background: #f5f7fb }
+  .la-tag { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; gap: .2em; padding: .7em .8em .85em; border-radius: .8em; background: #fff; box-shadow: 0 0 0 1px #e3e9f1, 0 8px 16px -14px #0f2c5e66; overflow: hidden;
+    transition: box-shadow .3s, translate .35s var(--hover); animation: laRun calc(.75s + var(--s) * .12s) cubic-bezier(.25, .8, .25, 1) backwards; animation-delay: calc(.15s + var(--k) * 60ms) }
+  @keyframes laRun { from { translate: calc(var(--s) * (-100% - 1.5em)) 0; opacity: 0 } 30% { opacity: 1 } }
+  .la-tag:hover { translate: 0 -2px; box-shadow: 0 0 0 1px #cfd8e5, 0 14px 22px -16px #0f2c5e77 }
+  .la-tag .t1 { display: flex; align-items: baseline; justify-content: space-between; gap: .4em }
+  .la-tag .id { font: 600 1.2em var(--display) }
+  .la-tag .lt { font-size: .74em; font-weight: 650; color: var(--c) }
+  .la-tag .cu { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .84em; color: var(--ink2) }
+  .la-tag .sh { font-size: .74em; color: var(--ink3) }
+  .la-tag .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #eef2f7 }
+  .la-tag .bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--c); opacity: .85 }
+  .la-tag.late::before { content: ""; position: absolute; left: 0; top: .8em; bottom: 1em; width: 3px; border-radius: 0 3px 3px 0; background: var(--c) }
+  .la-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin-top: 1em; font-size: .86em; color: var(--ink2) }
+  .la-foot > b { margin-right: .4em; color: var(--ink) }
+  .la-sh { all: unset; cursor: pointer; padding: .35em .8em; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #e3e9f1; transition: box-shadow .2s }
+  .la-sh:hover { box-shadow: 0 0 0 1px #b9c5d6 }
+  .la-note { margin-left: auto; font-size: .92em; color: var(--ink3) }
+  /* one project: its own line, the phases as stations; pick one to change its dates */
+  .la-run { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: .4em 0 1.6em; padding: 1.4em .6em 1.1em; border-radius: 1.6em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d, 0 30px 60px -40px #0f2c5e40 }
+  .la-run::before, .la-run::after { content: ""; position: absolute; top: calc(1.4em + .7em); left: calc(.6em + (100% - 1.2em) / 14); height: 2px; translate: 0 -50% }
+  .la-run::before { right: calc(.6em + (100% - 1.2em) / 14); background: repeating-linear-gradient(90deg, #d3dbe6 0 12px, transparent 12px 18px) }
+  .la-run::after { width: calc((100% - 1.2em) * 6 / 7 * var(--f)); background: linear-gradient(90deg, #a8b6ca, var(--c)); transform-origin: left; animation: laFill 1.1s .2s var(--ease) backwards }
+  @keyframes laFill { from { scale: 0 1 } }
+  .la-sn { all: unset; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .15em; padding: 0 .3em .6em; border-radius: 1em; text-align: center; cursor: pointer; transition: background-color .25s }
+  .la-sn:hover { background: #f5f7fb } .la-sn[aria-pressed="true"] { background: #eef3fb }
+  .la-sn i { width: 1.4em; height: 1.4em; margin-bottom: .55em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #fff, inset 0 0 0 2px #c3cddb }
+  .la-sn.d i { background: #a8b6ca; box-shadow: 0 0 0 5px #fff }
+  .la-sn.c i { background: var(--c); box-shadow: 0 0 0 5px #fff, 0 0 0 7px color-mix(in srgb, var(--c) 30%, #fff); animation: laNow 2.4s 1.2s ease-in-out infinite }
+  .la-sn[aria-pressed="true"] i { box-shadow: 0 0 0 5px #eef3fb, inset 0 0 0 2px #c3cddb } .la-sn.d[aria-pressed="true"] i { box-shadow: 0 0 0 5px #eef3fb }
+  .la-sn.c[aria-pressed="true"] i { box-shadow: 0 0 0 5px #eef3fb, 0 0 0 7px color-mix(in srgb, var(--c) 30%, #fff) }
+  @keyframes laNow { 50% { box-shadow: 0 0 0 5px #fff, 0 0 0 11px color-mix(in srgb, var(--c) 0%, #fff) } }
+  .la-sn b { font-size: .88em; font-weight: 600; line-height: 1.25 }
+  .la-sn.f b { color: var(--ink2); font-weight: 500 }
+  .la-sn small { font-size: .74em; color: var(--ink3) }
+  .la-sn em { margin-top: .15em; font-style: normal; font-size: .76em; font-weight: 650 }
+  .la-ed { display: grid; grid-template-columns: 13em 1fr; gap: 2em; align-items: start }
+  .la-ed h3 { margin: 0 0 .3em; font: 600 1.4em var(--display) }
+  .la-ed p { margin: 0; font-size: .86em; color: var(--ink2); line-height: 1.5 }
+  .la-dates { display: grid; grid-template-columns: repeat(2, auto) 1fr; gap: .7em 1em; align-items: end }
+  .la-dates label { display: flex; flex-direction: column; gap: .3em; font-size: .8em; font-weight: 600; color: var(--ink2) }
+  .la-dates .dt-in { font-size: 1.15em; font-weight: 400 }
+  .la-dates .lt { padding-bottom: .6em; font-size: .9em; font-weight: 600 }
+  .la-now { display: flex; align-items: center; gap: .7em; margin-top: 1.4em; padding-top: 1.2em; border-top: 1px solid var(--line); font-size: .9em; color: var(--ink2) }
+
+  /* ===================== B. Route cards ===================== */
+  .rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(22.5em, 1fr)); gap: 1.1em }
+  .rc { position: relative; padding: 1.1em 1.2em 1em; border-radius: .9em; background: #fff; box-shadow: 0 0 0 1px #e1e7f0, 0 18px 30px -26px #0f2c5e55; transition: translate .35s var(--hover), box-shadow .35s; animation: pgIn .45s var(--ease) backwards; animation-delay: calc(var(--k) * 35ms) }
+  .rc:hover { translate: 0 -3px; box-shadow: 0 0 0 1px #cfd8e5, 0 24px 36px -24px #0f2c5e66 }
+  .rc::before { content: ""; position: absolute; top: .7em; left: 50%; width: 2.6em; height: .45em; translate: -50% 0; border-radius: 999px; background: #eef2f7; box-shadow: inset 0 1px 2px #0f2c5e24 }
+  .rc > header { display: flex; align-items: baseline; gap: .6em; margin-top: .3em }
+  .rc-id { font: 600 1.65em/1 var(--display) }
+  .rc-cu { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88em; color: var(--ink2) }
+  .rc-st { margin-left: auto; font-size: .78em; font-weight: 650; color: color-mix(in srgb, var(--c) 85%, #0f2c5e); white-space: nowrap }
+  .rc-route { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: .9em 0 .85em; padding: 0; list-style: none; border: 1px solid #dfe5ee; border-radius: .55em; overflow: hidden }
+  .rc-route li { position: relative; height: 6.4em; padding: .35em .35em; border-left: 1px solid #e6ebf2; font-size: .7em; color: var(--ink3); line-height: 1.2 }
+  .rc-route li:first-child { border-left: 0 }
+  .rc-route small { display: block; font-size: .9em; font-variant-numeric: tabular-nums; color: #b6c0cd }
+  .rc-route span { display: block; font-weight: 600; color: var(--ink2) }
+  .rc-route li.c { background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: inset 0 -2px 0 var(--c) }
+  .rc-route li.c span { color: var(--ink) }
+  .rc-route .due { position: absolute; left: .35em; bottom: .45em; font-style: normal; font-size: .92em; color: var(--ink2); white-space: nowrap }
+  .rc-route .due.r { color: var(--over); font-weight: 650 }
+  /* a stamp in blue ink: two rings, the day it was done, turned a little as a hand would */
+  .stamp { position: absolute; left: 50%; bottom: .45em; display: grid; place-items: center; align-content: center; width: 3.1em; height: 3.1em; margin-left: -1.55em; border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--ink-b, #2d5bb0), inset 0 0 0 3.5px #fff0, inset 0 0 0 4.5px var(--ink-b, #2d5bb0); color: var(--ink-b, #2d5bb0); font-size: .95em; line-height: 1; rotate: var(--r); opacity: .78; mix-blend-mode: multiply;
+    animation: rcPress .42s cubic-bezier(.3, 1.45, .5, 1) backwards; animation-delay: calc(.25s + var(--k) * 35ms + var(--j) * 70ms) }
+  .stamp b { font-size: 1.25em; font-weight: 700 } .stamp i { font-style: normal; font-size: .78em; font-weight: 600 }
+  @keyframes rcPress { from { scale: 1.7; opacity: 0 } 60% { opacity: .9 } }
+  .rc > footer { display: flex; align-items: center; gap: .55em; font-size: .86em; color: var(--ink2) }
+  .rc-pm { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--pc); color: #fff; font-size: .78em; font-weight: 650 }
+  .rc-dl { margin-left: auto } .rc-dl b { color: var(--ink) } .rc-dl em { font-style: normal; font-weight: 650; color: var(--over) }
+  .rc.shipped { background: #fbfcfe } .rc.shipped .rc-id { color: var(--ink2) }
+  /* one project: one big route card in a folder */
+  .rc-back { display: inline-block; margin-bottom: 1em }
+  .rc-tabs { display: flex; gap: .3em; padding-left: 1.4em }
+  .rc-tabs button { all: unset; position: relative; padding: .6em 1.3em .7em; border-radius: .8em .8em 0 0; background: #e9eef5; color: var(--ink2); font-size: .92em; cursor: pointer; transition: background-color .2s, color .2s }
+  .rc-tabs button:hover { background: #f1f4f9; color: var(--ink) }
+  .rc-tabs button[aria-selected="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 -6px 14px -10px #0f2c5e40 }
+  .rc-tabs .n { margin-left: .4em; font-size: .8em; color: var(--ink3) }
+  .rc-sheet { position: relative; padding: 1.8em 2em 2em; border-radius: 1.2em; background: #fff; box-shadow: 0 1px 2px #0f2c5e10, 0 30px 60px -40px #0f2c5e50 }
+  .rc-tabs:has(button:first-child[aria-selected="true"]) + .rc-sheet { border-top-left-radius: 0 }
+  .rc-sh { display: flex; align-items: center; gap: 2em; padding-bottom: 1.4em; margin-bottom: 1.4em; border-bottom: 1px dashed #d3dbe6 }
+  .rc-sh h1 { margin: 0; font: 600 3em/1 var(--display) }
+  .rc-sh p { margin: .35em 0 0; color: var(--ink2) }
+  .rc-big { margin-left: auto; display: grid; place-items: center; align-content: center; width: 7.4em; height: 7.4em; border-radius: 50%; rotate: -8deg; color: var(--sc); mix-blend-mode: multiply; opacity: .85;
+    box-shadow: inset 0 0 0 2px var(--sc), inset 0 0 0 5px #fff0, inset 0 0 0 6.5px var(--sc); text-align: center; animation: rcPress .5s .2s cubic-bezier(.3, 1.45, .5, 1) backwards }
+  .rc-big b { font: 600 1.35em/1.1 var(--display) } .rc-big span { margin-top: .2em; font-size: .78em; font-weight: 600 }
+  .rc-dlv { display: flex; flex-direction: column; font-size: .84em; color: var(--ink2) } .rc-dlv b { font: 600 1.7em var(--display); color: var(--ink) }
+  .rc-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #dfe5ee; border-radius: .8em; overflow: hidden }
+  .rc-c { display: flex; flex-direction: column; gap: .2em; min-width: 0; padding: .65em .9em .55em; border-right: 1px solid #e6ebf2; border-bottom: 1px solid #e6ebf2; transition: background-color .2s }
+  .rc-c:focus-within { background: #f7f9fd }
+  .rc-c small { font-size: .74em; font-weight: 600; color: var(--ink3) }
+  .rc-c input, .rc-c select { width: 100%; min-width: 0; padding: .1em 0; border: 0; background: none; font: inherit; font-size: 1.02em; color: var(--ink); outline: none }
+  .rc-c .dp { display: grid; grid-template-columns: auto 1fr 3em; gap: .5em 1em; align-items: center; margin-top: .3em; font-size: .9em; color: var(--ink2) }
+  .rc-c .dp input[type="range"] { accent-color: var(--blue) }
+  .rc-rt { width: 100%; border-collapse: collapse }
+  .rc-rt th { padding: .5em .7em; text-align: left; font-size: .76em; font-weight: 600; color: var(--ink3); border-bottom: 1px solid #dfe5ee }
+  .rc-rt td { position: relative; height: 4.2em; padding: .4em .7em; border-bottom: 1px solid #eef2f6 }
+  .rc-rt .op { width: 3em; font-variant-numeric: tabular-nums; color: #a9b4c3 }
+  .rc-rt .nm { font-weight: 600 } .rc-rt tr.f .nm { font-weight: 500; color: var(--ink2) }
+  .rc-rt tr.c td { background: color-mix(in srgb, var(--c) 6%, #fff) } .rc-rt tr.c td:first-child { box-shadow: inset 3px 0 0 var(--c) }
+  .rc-rt .two { display: flex; align-items: center; gap: .35em; color: var(--ink3) }
+  .rc-rt .two .dt-in { width: 9.4em; border-color: transparent; background: transparent } .rc-rt .two .dt-in:hover { border-color: #dfe5ee; background: #fff }
+  .rc-rt .sg { width: 5em } .rc-rt .sg .stamp { position: relative; left: auto; bottom: auto; margin: 0; font-size: .7em; animation-delay: calc(.2s + var(--j) * 80ms) }
+  .rc-rt .now { font-size: .8em; font-weight: 650; color: var(--c) }
+  .rc-wo { display: flex; flex-direction: column }
+  .rc-wo > div { display: grid; grid-template-columns: 2em 3em minmax(0, 1fr) 9em 10em 6em; align-items: center; gap: .8em; padding: .75em .4em; border-bottom: 1px dashed #e1e7f0; font-size: .92em }
+  .rc-wo > div:last-child { border-bottom: 0 }
+  .rc-wo .op { font-variant-numeric: tabular-nums; color: #a9b4c3; font-size: .86em }
+  .rc-wo .who { display: flex; align-items: center; gap: .45em; color: var(--ink2) } .rc-wo .who i { width: .55em; height: .55em; border-radius: 50%; background: var(--c) }
+  .rc-wo .ar, .rc-wo .du { color: var(--ink2); font-size: .92em }
+  .rc-wo .ok .tx { color: var(--ink3); text-decoration: line-through }
+
+  /* ===================== C. Delivery runway ===================== */
+  .rw { --lw: 15em; position: relative; padding: 1.2em 1.4em 1.4em; border-radius: 1.6em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d, 0 30px 60px -40px #0f2c5e40 }
+  .rw-ax { position: relative; height: 2em; margin-top: 1.7em; margin-left: var(--lw); font-size: .76em; color: var(--ink3) }
+  .rw-ax span { position: absolute; top: .3em; translate: .4em 0; white-space: nowrap }
+  .rw-body { position: relative }
+  .rw-ml { position: absolute; top: -2em; bottom: 0; width: 1px; background: #eef2f7 }
+  .rw-ml, .rw-td { left: calc(var(--lw) + (100% - var(--lw)) * var(--t)) }
+  .rw-td { position: absolute; z-index: 2; top: -2.2em; bottom: -.4em; width: 2px; translate: -1px 0; background: var(--blue); opacity: .55; pointer-events: none }
+  .rw-td::before { content: "Today"; position: absolute; top: -1.3em; font-style: normal; left: .5em; font-size: .74em; font-weight: 650; color: var(--blue) }
+  .rw-row { position: relative; display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); align-items: center; min-height: 3.3em; border-radius: .8em; transition: background-color .2s }
+  .rw-row:hover { background: #f5f7fb }
+  .rw-lb { display: flex; flex-direction: column; padding-left: .7em; line-height: 1.25 }
+  .rw-lb b { font: 600 1.1em var(--display) } .rw-lb small { font-size: .78em; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .rw-tr { position: relative; height: 3.3em }
+  .rw-bars { position: absolute; inset: 0; animation: rwDraw 1.1s var(--ease) backwards; animation-delay: calc(.1s + var(--k) * 55ms) }
+  @keyframes rwDraw { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+  .rw-sg { position: absolute; top: calc(50% - 3px); height: 6px; border-radius: 3px; background: #e1e7ef; box-shadow: 0 0 0 1px #fff }
+  .rw-sg.d { background: #b3c0d1 } .rw-sg.c { background: var(--c) }
+  .rw-pl, .rw-fc { position: absolute; top: 50%; z-index: 1; translate: -50% -50%; border-radius: 50%; animation: rwPop .35s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(.9s + var(--k) * 55ms) }
+  @keyframes rwPop { from { scale: 0 } }
+  .rw-pl { width: .75em; height: .75em; background: #fff; box-shadow: inset 0 0 0 2px #8b97aa }
+  .rw-fc { width: .95em; height: .95em; background: var(--ink); box-shadow: 0 0 0 3px #fff }
+  .rw-sl { position: absolute; top: calc(50% - 1px); height: 2px; background: repeating-linear-gradient(90deg, var(--over) 0 4px, transparent 4px 7px); animation: rwDraw .5s var(--ease) backwards; animation-delay: calc(1.05s + var(--k) * 55ms) }
+  .rw-sl span { font-style: normal; position: absolute; bottom: .45em; left: 50%; translate: -50% 0; font-size: .72em; font-weight: 700; color: var(--over); white-space: nowrap }
+  .rw-dl { position: absolute; top: 50%; translate: .9em -50%; font-size: .8em; font-weight: 600; white-space: nowrap }
+  .rw-key { display: flex; flex-wrap: wrap; gap: 1.4em; margin: 1em 0 0 var(--lw); font-size: .78em; color: var(--ink3) }
+  .rw-key span { display: inline-flex; align-items: center; gap: .5em }
+  .rw-key i { position: static; translate: none; animation: none }
+  .rw-key .ln { width: 1.6em; height: 2px; background: repeating-linear-gradient(90deg, var(--over) 0 4px, transparent 4px 7px) }
+  .rw-gap { height: 1.2em }
+  .rw-row.shp { opacity: .55 } .rw-row.shp:hover { opacity: 1 }
+  .rw-h2 { margin: 0 0 .2em; padding-left: .7em; font-size: .8em; font-weight: 600; color: var(--ink3) }
+  /* one project: the delivery date first, then its phases on a time line */
+  .rw-hero { display: flex; align-items: flex-end; gap: 2em; margin-bottom: 1.4em }
+  .rw-hero h1 { margin: .15em 0 0; font: 600 2.4em/1.05 var(--display) } .rw-hero h1 small { margin-left: .4em; font: 400 .45em "Instrument Sans", system-ui, sans-serif; color: var(--ink2) }
+  .rw-hero p { margin: .4em 0 0; color: var(--ink2) }
+  .rw-big { margin-left: auto; text-align: right }
+  .rw-big small { display: block; font-size: .84em; color: var(--ink2) }
+  .rw-big b { display: block; font: 500 3.4em/1 var(--display); letter-spacing: -.01em }
+  .rw-big span { font-size: .9em; font-weight: 600 }
+  .rw-gt { --lw: 13em; position: relative }
+  .rw-g { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr) 4em; align-items: center; min-height: 2.9em; border-radius: .7em; cursor: pointer; transition: background-color .2s }
+  .rw-g:hover { background: #f5f7fb } .rw-g[aria-expanded="true"] { background: #eef3fb }
+  .rw-g .nm { display: flex; align-items: center; gap: .55em; padding-left: .7em; font-size: .92em }
+  .rw-g .nm i { width: .65em; height: .65em; border-radius: 50%; box-shadow: inset 0 0 0 2px #c3cddb }
+  .rw-g.d .nm i { background: #a8b6ca; box-shadow: none } .rw-g.c .nm i { background: var(--c); box-shadow: none } .rw-g.c .nm { font-weight: 650 }
+  .rw-g .tr { position: relative; height: 2.9em }
+  .rw-g .pl { position: absolute; top: calc(50% - .55em); height: 1.1em; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #c3cddb }
+  .rw-g .fc { position: absolute; top: calc(50% - .3em); height: .6em; border-radius: 3px; background: #d6dee9; animation: rwDraw .9s var(--ease) backwards; animation-delay: calc(.1s + var(--k) * 70ms) }
+  .rw-g.d .fc { background: #a8b6ca } .rw-g.c .fc { background: var(--c) }
+  .rw-g .lt { font-size: .8em; font-weight: 650; text-align: right; padding-right: .7em }
+  .rw-gt .rw-ax { margin-right: 4em } .rw-gt .rw-ml, .rw-gt .rw-td { left: calc(var(--lw) + (100% - var(--lw) - 4em) * var(--t)) }
+  .rw-ed { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .8em 1em; margin: .2em 0 .6em var(--lw); padding: .9em 1em; border-radius: .8em; background: #f7f9fd; animation: pgIn .3s var(--ease) }
+  .rw-ed label { display: flex; flex-direction: column; gap: .3em; font-size: .78em; font-weight: 600; color: var(--ink2) }
+  .rw-ed label .dt-in { font-size: 1.15em; font-weight: 400 }
+
+
+  /* ===================== D. Departure board ===================== */
+  .db { padding: .6em 1.2em 1em; border-radius: 1.6em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d, 0 30px 60px -40px #0f2c5e40 }
+  .db-r { display: grid; grid-template-columns: 6.5em 9.5em minmax(0, 1.3fr) minmax(0, 1.2fr) 10em; align-items: center; gap: 1.2em; padding: .85em .8em; border-bottom: 1px solid #eef2f6; border-radius: .8em; transition: background-color .2s }
+  .db-r:last-child { border-bottom: 0 }
+  .db-r:not(.hd):hover { background: #f6f8fb }
+  .db-r.hd { padding-top: 1em; padding-bottom: .6em; font-size: .76em; font-weight: 600; color: var(--ink3); border-bottom-color: var(--line) }
+  .db-dl { font: 600 1.15em var(--display) } .db-dl small { display: block; font: .66em "Instrument Sans", system-ui, sans-serif; color: var(--ink3) }
+  .fl { display: inline-flex; align-items: baseline; gap: 3px }
+  .fl b { position: relative; display: inline-grid; place-items: center; width: 1.55em; height: 2em; border-radius: .3em; background: linear-gradient(#f4f6fa 50%, #eceff5 50%); box-shadow: inset 0 0 0 1px #e2e7ef; font: 600 1.15em/1 "Instrument Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--ink) }
+  .fl b { isolation: isolate } .fl b::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: 1px; background: #dfe4ec } .fl.done b::after { display: none }
+  .fl b.z { color: #c3cddb }
+  .fl small { margin-left: .4em; font-size: .78em; color: var(--ink3) }
+  .fl.done b { width: auto; padding: 0 .55em; font-size: .9em; color: var(--ink2) }
+  .db-p b { font: 600 1.2em var(--display) } .db-p small { display: block; font-size: .8em; color: var(--ink3) }
+  .db-now { display: flex; flex-direction: column; gap: .35em; font-size: .9em }
+  .db-dots { display: flex; gap: 3px } .db-dots i { width: 1.05em; height: 4px; border-radius: 2px; background: #e1e7ef } .db-dots i.d { background: #a8b6ca } .db-dots i.c { background: var(--c) }
+  .db-st { font-size: .9em; font-weight: 650; color: color-mix(in srgb, var(--c) 85%, #0f2c5e) }
+  .db-st small { display: block; font-size: .82em; font-weight: 500; color: var(--ink3) }
+  .db-r.shp { opacity: .55 }
+  /* one project: the countdown, then its phases as a timetable */
+  .db-hero { display: flex; align-items: flex-end; gap: 2em; margin-bottom: 1.4em }
+  .db-hero h1 { margin: .15em 0 0; font: 600 2.4em/1.05 var(--display) }
+  .db-hero p { margin: .4em 0 0; color: var(--ink2) }
+  .db-cd { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: .45em }
+  .db-cd .fl b { width: 1.6em; height: 2.1em; font-size: 2em }
+  .db-cd > small { font-size: .86em; color: var(--ink2) } .db-cd > small b { color: var(--ink) }
+  .db-tt { width: 100%; border-collapse: collapse }
+  .db-tt th { padding: .5em .8em; text-align: left; font-size: .76em; font-weight: 600; color: var(--ink3); border-bottom: 1px solid var(--line) }
+  .db-tt td { padding: .8em; border-bottom: 1px solid #eef2f6 }
+  .db-tt tr[data-st] { cursor: pointer; transition: background-color .2s } .db-tt tr[data-st]:hover { background: #f6f8fb } .db-tt tr[aria-expanded="true"] { background: #eef3fb }
+  .db-tt .nm { font-weight: 600 } .db-tt tr.f .nm { font-weight: 500; color: var(--ink2) }
+  .db-tt .tm { font-variant-numeric: tabular-nums; color: var(--ink2) } .db-tt .tm b { color: var(--ink); font-weight: 600 }
+  .db-chip { display: inline-block; padding: .2em .7em; border-radius: 999px; font-size: .8em; font-weight: 650; background: #eef2f7; color: var(--ink2) }
+  .db-chip.now { background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 80%, #0f2c5e) }
+  .db-chip.late { background: #fdeeed; color: #b8322f } .db-chip.ok { background: #e9f6ef; color: #1f7a47 }
+  .db-ed td { padding: 0 .8em .9em; background: #eef3fb }
+  .db-ed .rw-ed { margin: 0; background: #fff }
+
+  /* ===================== E. Dials ===================== */
+  .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5em, 1fr)); gap: 1.1em }
+  .dl { display: flex; flex-direction: column; align-items: center; padding: 1.3em 1em 1.1em; border-radius: 1.4em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d, 0 24px 40px -34px #0f2c5e55; text-align: center; transition: translate .35s var(--hover), box-shadow .35s }
+  .dl:hover { translate: 0 -3px; box-shadow: 0 1px 2px #0f2c5e10, 0 28px 44px -30px #0f2c5e66 }
+  .dial { position: relative; width: 10.5em; aspect-ratio: 1 }
+  .dial svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible }
+  .dial circle { fill: none; stroke-width: 7; stroke-linecap: round }
+  .dial .s { stroke: #e6ebf2 } .dial .s.d { stroke: #b3c0d1 } .dial .s.c { stroke: color-mix(in srgb, var(--c) 25%, #fff) }
+  .dial .pr { stroke: var(--c) }
+  .dial circle.a { animation: dlDraw .7s var(--ease) backwards; animation-delay: calc(.1s + var(--k) * 60ms + var(--i) * 70ms) }
+  @keyframes dlDraw { from { stroke-dasharray: 0 999 } }
+  .dial .mid { position: absolute; inset: 0; display: grid; place-content: center; line-height: 1.05 }
+  .dial .mid b { font: 500 2.5em/1 var(--display); font-variant-numeric: lining-nums }
+  .dial .mid small { margin-top: .2em; font-size: .74em; color: var(--ink3) }
+  .dial .mid em { margin-top: .25em; font-style: normal; font-size: .74em; font-weight: 650; color: var(--over) }
+  .dl h3 { margin: .7em 0 0; font: 600 1.25em var(--display) }
+  .dl p { margin: .15em 0 0; font-size: .84em; color: var(--ink2) }
+  .dl p.ph { font-size: .8em; color: var(--ink3) }
+  .dl.shp { opacity: .6 }
+  /* one project: the big dial beside its tabs */
+  .dl-page { display: grid; grid-template-columns: 19em minmax(0, 1fr); gap: 2em; align-items: start }
+  .dl-side { position: sticky; top: 1.5em; display: flex; flex-direction: column; align-items: center; padding: 1.6em 1.2em; border-radius: 1.6em; background: #fff; box-shadow: 0 1px 2px #0f2c5e0d, 0 30px 60px -40px #0f2c5e40; text-align: center }
+  .dl-side .dial { width: 15em } .dl-side .dial .mid b { font-size: 3.6em }
+  .dl-side h1 { margin: .5em 0 0; font: 600 2em var(--display) } .dl-side p { margin: .3em 0 0; font-size: .9em; color: var(--ink2) }
+  .dl-side .dial circle.hl { stroke-width: 10 }
+  .dl-ph { list-style: none; margin: 0; padding: 0 }
+  .dl-ph li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) 8em 8em 4.5em; align-items: center; gap: .8em; padding: .7em .6em; border-bottom: 1px solid #eef2f6; border-radius: .6em; cursor: pointer; transition: background-color .2s }
+  .dl-ph li:hover, .dl-ph li[aria-expanded="true"] { background: #f3f6fb }
+  .dl-ph li.hd { cursor: default; font-size: .76em; font-weight: 600; color: var(--ink3); background: none }
+  .dl-ph li > i { width: .8em; height: .8em; border-radius: 50%; background: #e6ebf2 } .dl-ph li.d > i { background: #b3c0d1 } .dl-ph li.c > i { background: var(--c) }
+  .dl-ph li.c .nm { font-weight: 650 } .dl-ph .tm { font-size: .9em; color: var(--ink2) } .dl-ph .lt { text-align: right; font-size: .84em; font-weight: 650 }
+  .dl-ph .rw-ed { margin: .3em 0 .6em 2em }
+
+  /* ===================== F. Shop floor ===================== */
+  .fp { position: relative; padding: 1.4em; border-radius: 1.6em; box-shadow: 0 1px 2px #0f2c5e0d, 0 30px 60px -40px #0f2c5e40;
+    background: linear-gradient(#e9eff8 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, #e9eff8 1px, transparent 1px) 0 0 / 22px 22px, #fbfcfe }
+  .fp-floor { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "b0 b1 b2 b3" "b6 b5 b4 b4"; gap: 2.2em }
+  .bay { position: relative; display: flex; flex-direction: column; min-height: 14em; padding: .9em 1em 1em; border-radius: 1em; border: 1.5px dashed #c6d3e6; background: #ffffffb8 }
+  .bay > header { display: flex; align-items: center; gap: .55em; margin-bottom: .8em; font-size: .88em; font-weight: 600 }
+  .bay > header i { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #e8eef8; color: var(--ink2); font-size: .82em; font-style: normal }
+  .bay > header span { margin-left: auto; font-size: .86em; font-weight: 500; color: var(--ink3) }
+  .bay-in { display: flex; flex-wrap: wrap; align-content: flex-start; gap: .7em; flex: 1 }
+  /* the way the work goes: an arrow from each bay to the next */
+  .bay::after { content: ""; position: absolute; width: .7em; height: .7em; border: solid #9fb1ca; border-width: 2px 2px 0 0 }
+  .bay.go-r::after { right: -1.5em; top: 50%; rotate: 45deg; translate: 0 -50% }
+  .bay.go-d::after { bottom: -1.55em; left: 50%; rotate: 135deg; translate: -50% 0 }
+  .bay.go-l::after { left: -1.5em; top: 50%; rotate: -135deg; translate: 0 -50% }
+  .bay.dock { border-style: solid; border-color: #d5dde8; background: repeating-linear-gradient(135deg, #f3f6fa 0 8px, #fbfcfe 8px 16px) }
+  .bay.dock::after { display: none }
+  /* a machine seen from above */
+  .mc { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 7.4em; height: 5em; padding: .45em .55em; border-radius: .55em; background: #fff; box-shadow: 0 0 0 1.5px var(--c), 0 8px 14px -10px #0f2c5e55; cursor: pointer;
+    transition: translate .3s var(--hover), box-shadow .3s; animation: fpSet .5s cubic-bezier(.3, 1.3, .5, 1) backwards; animation-delay: calc(.15s + var(--k) * 60ms) }
+  @keyframes fpSet { from { scale: .85; opacity: 0 } }
+  .mc:hover { translate: 0 -2px; box-shadow: 0 0 0 2px var(--c), 0 12px 18px -10px #0f2c5e66 }
+  .mc::before { content: ""; position: absolute; left: .55em; right: 2.2em; top: .5em; height: 1.4em; border-radius: .3em; background: #eef2f7; box-shadow: inset 0 0 0 1px #e1e7ef }
+  .mc::after { content: ""; position: absolute; right: .6em; top: .65em; width: 1.05em; height: 1.05em; border-radius: 50%; box-shadow: inset 0 0 0 2px #d5dde8 }
+  .mc b { font: 600 1.05em/1.1 var(--display) } .mc small { font-size: .7em; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .mc em { position: absolute; right: .45em; bottom: .45em; font-style: normal; font-size: .68em; font-weight: 700; color: var(--c) }
+  .mc.shp { --c: #c3cddb; opacity: .75 }
+  .fp-key { display: flex; flex-wrap: wrap; gap: 1.4em; margin-top: 1em; font-size: .78em; color: var(--ink3) }
+  .fp-key span { display: inline-flex; align-items: center; gap: .45em } .fp-key i { width: 1.1em; height: .8em; border-radius: .2em; box-shadow: 0 0 0 1.5px var(--c) }
+  /* one project: the floor, its bay lit up and the bays done shaded; click a bay to change its dates */
+  .fp.sm { padding: 1em; margin-bottom: 1.4em } .fp.sm .fp-floor { gap: 1.5em } .fp.sm .bay { min-height: 5.6em; cursor: pointer; transition: background-color .2s, border-color .2s }
+  .fp.sm .bay:hover { border-color: #9fb1ca } .fp.sm .bay[aria-pressed="true"] { border-style: solid; border-color: var(--blue) }
+  .fp.sm .bay.d { background: #eef2f7 } .fp.sm .bay.d > header { color: var(--ink2) }
+  .fp.sm .bay small { font-size: .76em; color: var(--ink3) } .fp.sm .bay small b { color: var(--ink2) }
+  .fp.sm .bay .mc { width: 9em; margin-top: .7em; animation-delay: .3s }
+  .fp.sm .bay .lt { margin-top: .2em; font-size: .78em; font-weight: 650 }
+
+  @media (max-width: 1000px) {
+    .la-floor, .rw { overflow-x: auto } .la-floor > *, .rw > * { min-width: 56em }
+    .la-ed { grid-template-columns: 1fr } .rc-form { grid-template-columns: 1fr 1fr } .rc-wo > div { grid-template-columns: 2em minmax(0, 1fr) 7em }
+    .rc-wo .op, .rc-wo .ar { display: none }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important } }
+</style>
+</head>
+<body data-page="projects">
+  <header class="cv-top cv-bar">
+    <div class="cv-brand"><img src="../../images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <nav class="cv-links" aria-label="Pages"><a href="#">Dashboard</a><a href="#" aria-current="page">Projects</a><a href="#">My page</a><a href="#">Admin</a></nav>
+    <div class="cv-acts"><span class="cv-loginbtn in" style="display:inline-flex;border:0"><i class="cv-me" style="--c:#19499d">A</i><span>Admin</span></span></div>
+  </header>
+  <main class="pg" id="pg"></main>
+  <nav class="vsw" id="vsw" aria-label="Looks"><button data-v="A">A. The line</button><button data-v="B">B. Route cards</button><button data-v="C">C. Delivery runway</button><button data-v="D">D. Departure board</button><button data-v="E">E. Dials</button><button data-v="F">F. Shop floor</button></nav>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/edit-load.js"></script>
+  <script src="../../js/directory.js"></script>
+<script>
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const n0 = new Date(), T0 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
+  const dt = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const ok = s => /^\d{4}-\d\d-\d\d$/.test(s || '');
+  const fmt = s => { if (!ok(s)) return 'not set'; const x = dt(s); return x.getDate() + ' ' + MON[x.getMonth()] + (x.getFullYear() !== T0.getFullYear() ? ' ' + x.getFullYear() : ''); };
+  const short = s => { if (!ok(s)) return '–'; const x = dt(s); return x.getDate() + ' ' + MON[x.getMonth()]; };
+  const between = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const N = PHASES.length;
+  const ST = { ontrack: ['On track', '#2a9d5c'], risk: ['At risk', '#e08a2e'], delayed: ['Delayed', '#d9413f'], shipped: ['Shipped', '#8b97aa'] };
+  const stOf = p => ST[p.done >= N ? 'shipped' : p.status] || ST.ontrack;
+  const FIND = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+  const PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
+  const blank = () => PHASES.map(() => ['', '']);
+  PIPELINE.forEach(p => { p.plan = p.plan || blank(); p.fc = p.fc || blank(); });
+  const act = PIPELINE.filter(p => p.done < N), shp = PIPELINE.filter(p => p.done >= N);
+  const lateN = act.filter(p => p.slip > 0).length;
+  const order = (a, b) => (b.slip - a.slip) || a.id.localeCompare(b.id);
+  const lateTxt = p => p.slip > 0 ? `<span class="r">${plural(p.slip, 'day')} later than planned</span>` : p.slip < 0 ? `<span class="g">${plural(-p.slip, 'day')} early</span>` : '<span class="g">On plan</span>';
+  // how far a project is through the phase it is in (0 to 1), and whether that phase should have ended by now
+  const prog = p => { if (p.done >= N || !ok(p.fc[p.done][0])) return 1; const [a, b] = p.fc[p.done]; return Math.max(0, Math.min(1, (T0 - dt(a)) / Math.max(1, dt(b) - dt(a)))); };
+  const overdue = p => p.done < N && ok(p.fc[p.done][1]) && T0 > dt(p.fc[p.done][1]);
+  const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
+  const tilt = (id, i) => (Math.abs(hash(id + ':' + i)) % 15) - 7;
+  const ini = n => String(n).split(' ').map(w => w[0]).join('').slice(0, 2);
+  const pc = name => ((TEAMS.find(t => t.k === (DIR.data.staff.find(s => s.name === name) || {}).team)) || { c: '#8b97aa' }).c;
+  const taskOf = id => TASKS.filter(r => r[3] === id).map(r => ({ team: r[0], pic: r[1], area: r[2], phase: r[4], due: r[5], h: !!r[6], ok: !!r[7], t: r[8] }));
+  const opNo = i => String((i + 1) * 10).padStart(3, '0');
+
+  let V = { v: sessionStorage.getItem('pl-look') || 'A', id: null, tab: 'sched', st: null };
+
+  const head = sub => `<div class="pg-hd"><div><h1>Projects</h1><p>${sub}</p></div>
+    <div class="tools"><label class="ad-search">${FIND}<input type="search" placeholder="Search projects" aria-label="Search projects"></label><button type="button" class="btn pr-new">${PLUS}New project</button></div></div>`;
+  const summary = `<b>${act.length}</b> machines being built, <b class="r">${lateN}</b> running late, ${shp.length} shipped.`;
+  const tabList = p => [['details', 'Details'], ['sched', 'Schedule'], ['tasks', 'Tasks', taskOf(p.id).length]];
+
+  /* shared tab contents (A and C) */
+  function details(p) {
+    const row = (l, h, c) => `<div class="sv-row"><div><b>${l}</b>${h ? `<small>${h}</small>` : ''}</div><div>${c}</div></div>`;
+    const inp = (v, w) => `<input class="pr-in box" value="${e(v)}" style="max-width:${w}">`;
+    return row('Project number', '', inp(p.id, '10em')) + row('Machine', 'Its name, model and the sector it is for.', `<div class="pr-two"><label class="wide">Machine name${inp(p.name || '', '100%')}</label><label>Model${inp(p.model || '', '100%')}</label><label>Sector${inp(p.sector || '', '100%')}</label></div>`)
+      + row('Customer', '', inp(p.cust, '20em')) + row('Project manager', 'They can change this project and its tasks.', inp(p.pm, '20em')) + row('PO date', '', `<input type="date" class="pr-in box" value="${e(p.po || '')}" style="width:12em">`);
+  }
+  function tasks(p) {
+    const L = taskOf(p.id);
+    return `<table class="tk-t"><thead><tr><th style="width:2.4em"></th><th>Task</th><th>Phase</th><th>Person</th><th>Work area</th><th>Due</th><th></th></tr></thead><tbody>
+      ${L.map(t => `<tr class="${t.ok ? 'ok' : ''}"><td><span class="tk-ck${t.ok ? ' on' : ''}"></span></td><td>${e(t.t)}</td><td>${e((PHASES.find(x => x.name === t.phase) || {}).short || t.phase)}</td>
+        <td><i class="dot" style="--c:${(TEAMS.find(x => x.k === t.team) || {}).c}"></i>${e(t.pic)}</td><td>${e(t.area)}</td><td>${short(t.due)}</td><td>${t.h ? '<span class="tk-hi">High</span>' : ''}</td></tr>`).join('')}
+      </tbody></table>`;
+  }
+  const tabsBar = p => `<div class="pr-tabs" role="tablist">${tabList(p).map(([k, l, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${V.tab === k}">${l}${n != null ? `<span class="pr-cnt">${n}</span>` : ''}</button>`).join('')}</div>`;
+  const prHead = p => { const [l, c] = stOf(p); return `<div class="pr-hd"><div><a class="lnk pr-back" href="#" data-back>&larr; All projects</a>
+      <h1><span>${e(p.id)}</span><small>${e(p.name || '')}</small></h1><p>${e(p.cust)}, PM ${e(p.pm)}. <span class="pr-st" style="--c:${c}">${l}</span></p></div>
+      <div class="pr-dl">${p.done >= N ? 'Shipped' : 'Delivery'} <b>${fmt(p.forecast)}</b><br>${lateTxt(p)}</div></div>`; };
+
+  /* ===================== A. The line ===================== */
+  function listA() {
+    const cols = PHASES.map((x, i) => act.filter(p => p.done === i).sort(order));
+    return head(summary + ' Each sits at the phase it is in.') + `<section class="la-floor">
+      <div class="la-grid la-track">${PHASES.map((x, i) => `<div class="la-st${cols[i].length ? ' has' : ''}"><i></i><b>${e(x.name)}</b><span>${cols[i].length ? plural(cols[i].length, 'project') : 'None'}</span></div>`).join('')}</div>
+      <div class="la-grid">${cols.map((L, i) => `<div class="la-col">${L.map((p, k) => { const [l, c] = stOf(p);
+        return `<button type="button" class="la-tag${p.slip > 0 ? ' late' : ''}" data-open="${p.id}" style="--s:${i};--k:${k};--c:${c};--p:${Math.round(prog(p) * 100)}%" title="${l}. ${Math.round(prog(p) * 100)}% through ${e(PHASES[i].name)}">
+          <span class="t1"><span class="id">${p.id}</span>${p.slip > 0 ? `<span class="lt">+${p.slip}d</span>` : ''}</span><span class="cu">${e(p.cust)}</span><span class="sh">Ships ${fmt(p.forecast)}</span><span class="bar"></span></button>`; }).join('')}</div>`).join('')}</div></section>
+      <div class="la-foot"><b>Shipped</b>${shp.map(p => `<button type="button" class="la-sh" data-open="${p.id}"><b>${p.id}</b> ${e(p.cust)}, ${short(p.forecast)}</button>`).join('')}
+        <span class="la-note">The line under a project is how far it is through its phase.</span></div>`;
+  }
+  function pageA(p) {
+    const [l, c] = stOf(p), cur = Math.min(p.done, N - 1), sel = V.st == null ? cur : V.st;
+    const f = p.done >= N ? 1 : p.done / (N - 1);
+    const run = `<section class="la-run" style="--c:${c};--f:${f}">${PHASES.map((x, i) => { const d = ok(p.plan[i][1]) && ok(p.fc[i][1]) ? between(p.plan[i][1], p.fc[i][1]) : 0;
+      return `<button type="button" class="la-sn ${i < p.done ? 'd' : i === p.done ? 'c' : 'f'}" data-st="${i}" aria-pressed="${V.tab === 'sched' && i === sel}"><i></i><b>${e(x.name)}</b>
+        <small>Plan ${short(p.plan[i][1])}</small><small>Forecast ${short(p.fc[i][1])}</small>${d > 0 ? `<em class="r">+${d} days</em>` : d < 0 ? `<em class="g">${d} days</em>` : '<em class="g" style="opacity:.6">On plan</em>'}</button>`; }).join('')}</section>`;
+    const x = PHASES[sel], d = ok(p.plan[sel][1]) && ok(p.fc[sel][1]) ? between(p.plan[sel][1], p.fc[sel][1]) : 0;
+    const sched = `<div class="la-ed"><div><h3>${e(x.name)}</h3><p>${sel < p.done ? 'Done.' : sel === p.done ? 'The phase it is in now.' : 'Still to come.'} Pick another phase on the line above to change its dates.</p></div>
+      <div class="la-dates"><label>Planned start<input type="date" class="dt-in" value="${p.plan[sel][0]}"></label><label>Planned end<input type="date" class="dt-in" value="${p.plan[sel][1]}"></label><span></span>
+        <label>Forecast start<input type="date" class="dt-in" value="${p.fc[sel][0]}"></label><label>Forecast end<input type="date" class="dt-in" value="${p.fc[sel][1]}"></label>
+        <span class="lt ${d > 0 ? 'r' : 'g'}">${d > 0 ? plural(d, 'day') + ' later than planned' : d < 0 ? plural(-d, 'day') + ' early' : 'On plan'}</span></div></div>
+      <div class="la-now">Now at <select class="pr-in box" style="width:auto">${PHASES.map((y, i) => `<option${i === p.done ? ' selected' : ''}>${e(y.name)}</option>`).join('')}<option${p.done >= N ? ' selected' : ''}>Shipped, all done</option></select></div>`;
+    return prHead(p) + run + tabsBar(p) + `<section class="card pr-sec">${V.tab === 'details' ? details(p) : V.tab === 'tasks' ? tasks(p) : sched}</section>`;
+  }
+
+  /* ===================== B. Route cards ===================== */
+  const stamp = (s, r, j, k = 0) => { const x = dt(s); return `<em class="stamp" style="--r:${r}deg;--j:${j};--k:${k}"><b>${x.getDate()}</b><i>${MON[x.getMonth()]}</i></em>`; };
+  function listB() {
+    const L = [...act.sort(order), ...shp];
+    return head(summary + ' Each card stamps a phase when it is done.') + `<div class="rc-grid">${L.map((p, k) => { const [l, c] = stOf(p);
+      return `<article class="rc${p.done >= N ? ' shipped' : ''}" data-open="${p.id}" tabindex="0" style="--c:${c};--k:${k}">
+        <header><b class="rc-id">${p.id}</b><span class="rc-cu">${e(p.cust)}</span><span class="rc-st">${l}</span></header>
+        <ol class="rc-route">${PHASES.map((x, i) => `<li class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}"><small>${opNo(i)}</small><span>${e(x.short)}</span>
+          ${i < p.done && ok(p.fc[i][1]) ? stamp(p.fc[i][1], tilt(p.id, i), i, k) : i === p.done ? `<em class="due${overdue(p) ? ' r' : ''}">by ${short(p.fc[i][1])}</em>` : ''}</li>`).join('')}</ol>
+        <footer><i class="rc-pm" style="--pc:${pc(p.pm)}">${e(ini(p.pm))}</i>${e(p.pm)}<span class="rc-dl">${p.done >= N ? 'Shipped' : 'Delivery'} <b>${fmt(p.forecast)}</b>${p.slip > 0 && p.done < N ? ` <em>+${p.slip}d</em>` : ''}</span></footer></article>`; }).join('')}</div>`;
+  }
+  function pageB(p) {
+    const [l, c] = stOf(p), L = taskOf(p.id);
+    const cell = (lab, ctl, span = 1) => `<label class="rc-c" style="grid-column:span ${span}"><small>${lab}</small>${ctl}</label>`;
+    const inp = v => `<input value="${e(v)}">`;
+    const det = `<div class="rc-form">${cell('Project number', inp(p.id))}${cell('Customer', inp(p.cust))}${cell('Project manager', inp(p.pm))}${cell('PO date', `<input type="date" value="${e(p.po || '')}">`)}
+      ${cell('Machine name', inp(p.name || ''), 2)}${cell('Model', inp(p.model || ''))}${cell('Sector', inp(p.sector || ''))}
+      ${cell('Design progress', `<div class="dp">${(p.disc || [['Mechanical', 0], ['Electrical', 0], ['Software', 0]]).map(([n, v]) => `<span>${e(n)}</span><input type="range" value="${v}"><b>${v}%</b>`).join('')}</div>`, 4)}</div>`;
+    const sch = `<table class="rc-rt" style="--c:${c}"><thead><tr><th>Op</th><th>Phase</th><th>Planned</th><th>Forecast</th><th>Late</th><th>Done</th></tr></thead><tbody>
+      ${PHASES.map((x, i) => { const d = ok(p.plan[i][1]) && ok(p.fc[i][1]) ? between(p.plan[i][1], p.fc[i][1]) : 0;
+        return `<tr class="${i < p.done ? 'd' : i === p.done ? 'c' : 'f'}"><td class="op">${opNo(i)}</td><td class="nm">${e(x.name)}</td>
+        <td><span class="two"><input type="date" class="dt-in" value="${p.plan[i][0]}">to<input type="date" class="dt-in" value="${p.plan[i][1]}"></span></td>
+        <td><span class="two"><input type="date" class="dt-in" value="${p.fc[i][0]}">to<input type="date" class="dt-in" value="${p.fc[i][1]}"></span></td>
+        <td>${d > 0 ? `<b class="r">+${d}d</b>` : d < 0 ? `<b class="g">${d}d</b>` : ''}</td>
+        <td class="sg">${i < p.done ? stamp(p.fc[i][1], tilt(p.id, i), i) : i === p.done ? '<span class="now">Now</span>' : ''}</td></tr>`; }).join('')}</tbody></table>`;
+    const wo = `<div class="rc-wo">${L.map(t => { const ph = PHASES.findIndex(x => x.name === t.phase);
+      return `<div class="${t.ok ? 'ok' : ''}"><span class="tk-ck${t.ok ? ' on' : ''}"></span><span class="op">${ph < 0 ? '' : opNo(ph)}</span><span class="tx">${e(t.t)}${t.h ? ' <span class="tk-hi">High</span>' : ''}</span>
+        <span class="who"><i style="--c:${(TEAMS.find(x => x.k === t.team) || {}).c}"></i>${e(t.pic)}</span><span class="ar">${e(t.area)}</span><span class="du">Due ${short(t.due)}</span></div>`; }).join('')}</div>`;
+    const big = p.done >= N ? 'Shipped' : l, sub = p.done >= N ? short(p.forecast) : p.slip > 0 ? `+${plural(p.slip, 'day')}` : 'on plan';
+    return `<a class="lnk rc-back" href="#" data-back>&larr; All projects</a>
+      <div class="rc-tabs" role="tablist">${tabList(p).map(([k, lab, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${V.tab === k}">${lab}${n != null ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div>
+      <section class="rc-sheet" style="--c:${c}"><header class="rc-sh"><div><h1>${e(p.id)}</h1><p>${p.name ? e(p.name) + ' for ' : 'For '}${e(p.cust)}, PM ${e(p.pm)}</p></div>
+        <div class="rc-dlv">${p.done >= N ? 'Shipped' : 'Delivery'}<b>${fmt(p.forecast)}</b></div>
+        <div class="rc-big" style="--sc:${c}"><b>${big}</b><span>${sub}</span></div></header>
+        ${V.tab === 'details' ? det : V.tab === 'tasks' ? wo : sch}</section>`;
+  }
+
+  /* ===================== C. Delivery runway ===================== */
+  const monthsOf = (a, b) => { const L = []; for (let d = new Date(a.getFullYear(), a.getMonth(), 1); d <= b; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) L.push(d); return L; };
+  function axis(R0, R1) {
+    const pos = d => (d - R0) / (R1 - R0), M = monthsOf(R0, R1).filter(d => d >= R0);
+    return { pos, ax: `<div class="rw-ax">${M.map(d => `<span style="left:${pos(d) * 100}%">${MON[d.getMonth()]}${d.getMonth() === 0 ? ' ' + d.getFullYear() : ''}</span>`).join('')}</div>`,
+      lines: M.map(d => `<i class="rw-ml" style="--t:${pos(d)}"></i>`).join('') + (T0 > R0 && T0 < R1 ? `<i class="rw-td" style="--t:${pos(T0)}"></i>` : '') };
+  }
+  function listC() {
+    const L = [...act].sort((a, b) => dt(a.forecast) - dt(b.forecast));
+    const all = [...L, ...shp].flatMap(p => [...p.plan.flat(), ...p.fc.flat()]).filter(ok).map(dt);
+    const R0 = new Date(Math.min(...all)), R1x = new Date(Math.max(...all)), R1 = new Date(R1x.getFullYear(), R1x.getMonth() + 1, 1);
+    R0.setDate(1);
+    const { pos, ax, lines } = axis(R0, R1), pc_ = d => (pos(dt(d)) * 100).toFixed(2) + '%';
+    const row = (p, k, cls = '') => { const [l, c] = stOf(p), pe = p.plan[N - 1][1], fe = p.forecast;
+      const segs = PHASES.map((x, i) => ok(p.fc[i][0]) && ok(p.fc[i][1]) ? `<i class="rw-sg ${i < p.done ? 'd' : i === p.done ? 'c' : ''}" style="left:${pc_(p.fc[i][0])};width:calc(${pc_(p.fc[i][1])} - ${pc_(p.fc[i][0])})"></i>` : '').join('');
+      const slip = p.slip > 0 && ok(pe) ? `<i class="rw-sl" style="left:${pc_(pe)};width:calc(${pc_(fe)} - ${pc_(pe)})"><span>+${p.slip}d</span></i>` : '';
+      return `<div class="rw-row ${cls}" data-open="${p.id}" tabindex="0" style="--c:${c};--k:${k}" title="${l}. Now in ${p.done < N ? e(PHASES[p.done].name) : 'nothing, shipped'}">
+        <div class="rw-lb"><b>${p.id}</b><small>${e(p.cust)}, ${p.done < N ? e(PHASES[p.done].name) : 'shipped'}</small></div>
+        <div class="rw-tr"><div class="rw-bars">${segs}</div>${slip}${ok(pe) ? `<i class="rw-pl" style="left:${pc_(pe)};--k:${k}"></i>` : ''}<i class="rw-fc" style="left:${pc_(fe)};--k:${k}"></i><span class="rw-dl" style="left:${pc_(fe)}">${short(fe)}</span></div></div>`; };
+    return head(summary + ' Sorted by delivery date.') + `<section class="rw">${ax}<div class="rw-body">${lines}
+        ${L.map((p, k) => row(p, k)).join('')}<div class="rw-gap"></div><p class="rw-h2">Shipped</p>${shp.map((p, k) => row(p, L.length + k, 'shp')).join('')}</div>
+      <div class="rw-key"><span><i class="rw-sg d" style="position:static;display:inline-block;width:1.6em"></i>Phases done</span><span><i class="rw-sg c" style="position:static;display:inline-block;width:1.6em;--c:#2a9d5c"></i>The phase it is in</span>
+        <span><i class="rw-pl" style="position:static"></i>Planned delivery</span><span><i class="rw-fc" style="position:static"></i>Forecast delivery</span><span><i class="ln"></i>Days late</span></div></section>`;
+  }
+  function pageC(p) {
+    const [l, c] = stOf(p), all = [...p.plan.flat(), ...p.fc.flat()].filter(ok).map(dt);
+    const R0 = new Date(Math.min(...all)); R0.setDate(1); const R1x = new Date(Math.max(...all)), R1 = new Date(R1x.getFullYear(), R1x.getMonth() + 1, 1);
+    const { pos, ax, lines } = axis(R0, R1), pc_ = d => (pos(dt(d)) * 100).toFixed(2) + '%';
+    const sel = V.st == null ? Math.min(p.done, N - 1) : V.st;
+    const g = PHASES.map((x, i) => { const d = ok(p.plan[i][1]) && ok(p.fc[i][1]) ? between(p.plan[i][1], p.fc[i][1]) : 0;
+      const r = `<div class="rw-g ${i < p.done ? 'd' : i === p.done ? 'c' : ''}" data-st="${i}" aria-expanded="${i === sel}" style="--k:${i}"><span class="nm"><i></i>${e(x.name)}</span>
+        <div class="tr">${ok(p.plan[i][0]) ? `<i class="pl" style="left:${pc_(p.plan[i][0])};width:calc(${pc_(p.plan[i][1])} - ${pc_(p.plan[i][0])})"></i>` : ''}${ok(p.fc[i][0]) ? `<i class="fc" style="left:${pc_(p.fc[i][0])};width:calc(${pc_(p.fc[i][1])} - ${pc_(p.fc[i][0])})"></i>` : ''}</div>
+        <span class="lt ${d > 0 ? 'r' : 'g'}">${d > 0 ? '+' + d + 'd' : d < 0 ? d + 'd' : ''}</span></div>`;
+      return r + (i === sel ? `<div class="rw-ed"><label>Planned start<input type="date" class="dt-in" value="${p.plan[i][0]}"></label><label>Planned end<input type="date" class="dt-in" value="${p.plan[i][1]}"></label>
+        <label>Forecast start<input type="date" class="dt-in" value="${p.fc[i][0]}"></label><label>Forecast end<input type="date" class="dt-in" value="${p.fc[i][1]}"></label></div>` : ''); }).join('');
+    const sched = `<div class="rw-gt" style="--c:${c}">${ax}<div class="rw-body">${lines}${g}</div>
+      <div class="rw-key" style="margin-left:13em"><span><i class="rw-g-k" style="display:inline-block;width:1.6em;height:1em;border-radius:4px;box-shadow:inset 0 0 0 1.5px #c3cddb"></i>Planned</span><span><i style="display:inline-block;width:1.6em;height:.6em;border-radius:3px;background:${c}"></i>Forecast</span><span>Click a phase to change its dates.</span></div></div>`;
+    return `<div class="rw-hero"><div><a class="lnk pr-back" href="#" data-back>&larr; All projects</a><h1>${e(p.id)}<small>${e(p.name || '')}</small></h1>
+        <p>${e(p.cust)}, PM ${e(p.pm)}, ${p.done < N ? 'now in ' + e(PHASES[p.done].name) : 'shipped'}. <span class="pr-st" style="--c:${c}">${l}</span></p></div>
+      <div class="rw-big"><small>${p.done >= N ? 'Shipped' : 'Delivery'}</small><b>${fmt(p.forecast)}</b>${lateTxt(p)}</div></div>`
+      + tabsBar(p) + `<section class="card pr-sec">${V.tab === 'details' ? details(p) : V.tab === 'tasks' ? tasks(p) : sched}</section>`;
+  }
+
+
+  const pad2 = n => String(n).padStart(2, '0');
+  const TI = `${T0.getFullYear()}-${pad2(T0.getMonth() + 1)}-${pad2(T0.getDate())}`;
+  const daysTo = p => ok(p.forecast) ? between(TI, p.forecast) : 0;
+  const lateD = (p, i) => ok(p.plan[i][1]) && ok(p.fc[i][1]) ? between(p.plan[i][1], p.fc[i][1]) : 0;
+  const editor = (p, i) => `<div class="rw-ed"><label>Planned start<input type="date" class="dt-in" value="${p.plan[i][0]}"></label><label>Planned end<input type="date" class="dt-in" value="${p.plan[i][1]}"></label>
+    <label>Forecast start<input type="date" class="dt-in" value="${p.fc[i][0]}"></label><label>Forecast end<input type="date" class="dt-in" value="${p.fc[i][1]}"></label></div>`;
+  const selOf = p => V.st == null ? Math.min(p.done, N - 1) : V.st;
+  const tabPage = (p, sched) => tabsBar(p) + `<section class="card pr-sec">${V.tab === 'details' ? details(p) : V.tab === 'tasks' ? tasks(p) : sched}</section>`;
+
+  /* ===================== D. Departure board ===================== */
+  // the days on flip tiles; js shuffles them into place (flip() below)
+  const flap = (n, unit = 'days') => `<span class="fl">${String(Math.max(0, n)).padStart(3, '0').split('').map((d, i, a) => `<b data-d="${d}" class="${+a.slice(0, i + 1).join('') === 0 && i < a.length - 1 ? 'z' : ''}">${d}</b>`).join('')}${unit ? `<small>${unit}</small>` : ''}</span>`;
+  const remark = p => { const [l, c] = stOf(p);
+    return p.done >= N ? `<span class="db-st" style="--c:${c}">Shipped<small>${short(p.forecast)}</small></span>`
+      : `<span class="db-st" style="--c:${c}">${p.slip > 0 ? l + ', +' + p.slip + 'd' : p.slip < 0 ? 'Early, ' + p.slip + 'd' : 'On time'}<small>${p.slip > 0 ? 'later than planned' : 'as planned'}</small></span>`; };
+  function listD() {
+    const L = [...act].sort((a, b) => dt(a.forecast) - dt(b.forecast));
+    const row = (p, cls = '') => { const [l, c] = stOf(p), x = dt(p.forecast);
+      return `<div class="db-r ${cls}" data-open="${p.id}" tabindex="0" style="--c:${c}">
+        <span class="db-dl">${x.getDate()} ${MON[x.getMonth()]}<small>${x.getFullYear()}</small></span>
+        ${p.done >= N ? '<span class="fl done"><b>Shipped</b></span>' : flap(daysTo(p))}
+        <span class="db-p"><b>${p.id}</b><small>${e(p.cust)}${p.name ? ', ' + e(p.name) : ''}</small></span>
+        <span class="db-now">${p.done < N ? e(PHASES[p.done].name) : 'Delivered'}<span class="db-dots">${PHASES.map((y, i) => `<i class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}"></i>`).join('')}</span></span>
+        ${remark(p)}</div>`; };
+    return head(summary + ' Next to ship at the top.') + `<section class="db"><div class="db-r hd"><span>Delivery</span><span>Ships in</span><span>Project</span><span>Now at</span><span>Status</span></div>
+      ${L.map(p => row(p)).join('')}${shp.map(p => row(p, 'shp')).join('')}</section>`;
+  }
+  function pageD(p) {
+    const [l, c] = stOf(p), sel = selOf(p);
+    const rows = PHASES.map((x, i) => { const d = lateD(p, i), cls = i < p.done ? 'd' : i === p.done ? 'c' : 'f';
+      const chip = i < p.done ? '<span class="db-chip">Done</span>' : i === p.done ? `<span class="db-chip now">Now${d > 0 ? ', +' + d + 'd' : ''}</span>` : d > 0 ? `<span class="db-chip late">+${d}d</span>` : '<span class="db-chip ok">On time</span>';
+      return `<tr class="${cls}" data-st="${i}" aria-expanded="${i === sel}"><td class="nm">${e(x.name)}</td><td class="tm">${short(p.plan[i][0])} to <b>${short(p.plan[i][1])}</b></td><td class="tm">${short(p.fc[i][0])} to <b>${short(p.fc[i][1])}</b></td><td>${chip}</td></tr>`
+        + (i === sel ? `<tr class="db-ed"><td colspan="4">${editor(p, i)}</td></tr>` : ''); }).join('');
+    const sched = `<table class="db-tt" style="--c:${c}"><thead><tr><th>Phase</th><th>Planned</th><th>Forecast</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    return `<div class="db-hero"><div><a class="lnk pr-back" href="#" data-back>&larr; All projects</a><h1>${e(p.id)}</h1>
+        <p>${p.name ? e(p.name) + ' for ' : ''}${e(p.cust)}, PM ${e(p.pm)}. <span class="pr-st" style="--c:${c}">${l}</span></p></div>
+      <div class="db-cd">${p.done >= N ? '<span class="fl done"><b>Shipped</b></span>' : flap(daysTo(p), '')}<small>${p.done >= N ? 'on' : 'days to delivery,'} <b>${fmt(p.forecast)}</b></small>${lateTxt(p)}</div></div>` + tabPage(p, sched);
+  }
+  // the tiles shuffle through a few digits before they land, one after another
+  function flip() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    $$('.fl b[data-d]').forEach((b, k) => { let n = 6 + (k % 3) * 2 + Math.floor(k / 3) % 4; const end = b.dataset.d;
+      const t = setInterval(() => { if (--n <= 0) { b.textContent = end; clearInterval(t); } else b.textContent = Math.floor(Math.random() * 10); }, 55); });
+  }
+
+  /* ===================== E. Dials ===================== */
+  const R = 44, CIRC = 2 * Math.PI * R, GAP = 11, SEG = CIRC / N - GAP;
+  function dial(p, k = 0, hl = -1) {
+    const [l, c] = stOf(p), arc = (i, len, cls) => `<circle class="${cls}" cx="50" cy="50" r="${R}" stroke-dasharray="${Math.max(.01, len).toFixed(2)} ${CIRC.toFixed(2)}" stroke-dashoffset="${(-i * CIRC / N - GAP / 2).toFixed(2)}" style="--i:${i}"/>`;
+    const segs = PHASES.map((x, i) => arc(i, SEG, `s a ${i < p.done ? 'd' : i === p.done ? 'c' : ''}${i === hl ? ' hl' : ''}`)).join('') + (p.done < N ? arc(p.done, SEG * prog(p), 'pr a' + (p.done === hl ? ' hl' : '')) : '');
+    const n = daysTo(p);
+    return `<div class="dial" style="--c:${c};--k:${k}"><svg viewBox="0 0 100 100" aria-hidden="true">${segs}</svg>
+      <div class="mid">${p.done >= N ? `<b style="font-size:1.6em">Shipped</b><small>${short(p.forecast)}</small>` : `<b>${Math.max(0, n)}</b><small>days to go</small>${p.slip > 0 ? `<em>+${p.slip}d late</em>` : ''}`}</div></div>`;
+  }
+  function listE() {
+    const L = [...act].sort((a, b) => dt(a.forecast) - dt(b.forecast));
+    return head(summary + ' Each ring is the seven phases.') + `<div class="dl-grid">${[...L, ...shp].map((p, k) =>
+      `<article class="dl${p.done >= N ? ' shp' : ''}" data-open="${p.id}" tabindex="0">${dial(p, k)}<h3>${p.id}</h3><p>${e(p.cust)}</p><p class="ph">${p.done < N ? e(PHASES[p.done].name) : 'Delivered'}, ${fmt(p.forecast)}</p></article>`).join('')}</div>`;
+  }
+  function pageE(p) {
+    const [l, c] = stOf(p), sel = selOf(p);
+    const sched = `<ul class="dl-ph" style="--c:${c}"><li class="hd"><span></span><span>Phase</span><span>Planned end</span><span>Forecast end</span><span></span></li>
+      ${PHASES.map((x, i) => { const d = lateD(p, i);
+        return `<li class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}" data-st="${i}" aria-expanded="${i === sel}"><i></i><span class="nm">${e(x.name)}</span><span class="tm">${fmt(p.plan[i][1])}</span><span class="tm">${fmt(p.fc[i][1])}</span><span class="lt ${d > 0 ? 'r' : 'g'}">${d > 0 ? '+' + d + 'd' : d < 0 ? d + 'd' : ''}</span></li>`
+          + (i === sel ? `<li style="display:block;cursor:default;background:none;padding:0;border:0">${editor(p, i)}</li>` : ''); }).join('')}</ul>`;
+    return `<a class="lnk pr-back" href="#" data-back style="display:inline-block;margin-bottom:1em">&larr; All projects</a><div class="dl-page">
+      <aside class="dl-side">${dial(p, 0, V.tab === 'sched' ? sel : -1)}<h1>${e(p.id)}</h1><p>${p.name ? e(p.name) + '<br>' : ''}${e(p.cust)}, PM ${e(p.pm)}</p>
+        <p><span class="pr-st" style="--c:${c}">${l}</span></p><p>${p.done >= N ? 'Shipped' : 'Delivery'} <b>${fmt(p.forecast)}</b><br>${lateTxt(p)}</p></aside>
+      <div>${tabPage(p, sched)}</div></div>`;
+  }
+
+  /* ===================== F. Shop floor ===================== */
+  const GO = ['go-r', 'go-r', 'go-r', 'go-d', 'go-l', 'go-l', 'dock'];
+  const machine = (p, k) => { const [l, c] = stOf(p);
+    return `<button type="button" class="mc${p.done >= N ? ' shp' : ''}" data-open="${p.id}" style="--c:${c};--k:${k}" title="${p.id}, ${e(p.cust)}. ${l}"><b>${p.id}</b><small>${e(p.cust)}</small>${p.slip > 0 && p.done < N ? `<em>+${p.slip}d</em>` : ''}</button>`; };
+  function listF() {
+    let k = 0;
+    const bays = PHASES.map((x, i) => { const L = i === N - 1 ? [...act.filter(p => p.done === i), ...shp] : act.filter(p => p.done === i).sort(order);
+      return `<section class="bay ${GO[i]}" style="grid-area:b${i}"><header><i>${i + 1}</i>${e(x.name)}<span>${i === N - 1 ? 'dock' : L.length || ''}</span></header>
+        <div class="bay-in">${L.map(p => machine(p, k++)).join('')}</div></section>`; }).join('');
+    return head(summary + ' Each machine stands in the bay of the phase it is in.') + `<section class="fp"><div class="fp-floor">${bays}</div>
+      <div class="fp-key"><span><i style="--c:#2a9d5c"></i>On track</span><span><i style="--c:#e08a2e"></i>At risk</span><span><i style="--c:#d9413f"></i>Delayed</span><span><i style="--c:#c3cddb"></i>Shipped, on the dock</span><span>The work goes round from 1 to 7.</span></div></section>`;
+  }
+  function pageF(p) {
+    const [l, c] = stOf(p), sel = selOf(p), x = PHASES[sel], d = lateD(p, sel);
+    const bays = PHASES.map((y, i) => { const dd = lateD(p, i);
+      return `<section class="bay ${GO[i]} ${i < p.done ? 'd' : ''}" style="grid-area:b${i}" data-st="${i}" aria-pressed="${V.tab === 'sched' && i === sel}"><header><i>${i + 1}</i>${e(y.name)}</header>
+        <small>Forecast <b>${short(p.fc[i][0])} to ${short(p.fc[i][1])}</b></small><span class="lt ${dd > 0 ? 'r' : 'g'}">${dd > 0 ? '+' + dd + ' days' : dd < 0 ? dd + ' days' : 'On plan'}</span>
+        ${i === Math.min(p.done, N - 1) ? machine(p, 0) : ''}</section>`; }).join('');
+    const sched = `<div class="la-ed"><div><h3>${i18(sel)}</h3><p>${sel < p.done ? 'Done.' : sel === p.done ? 'The bay it is in now.' : 'Still to come.'} Click another bay on the floor to change its dates.</p></div>
+      <div class="la-dates"><label>Planned start<input type="date" class="dt-in" value="${p.plan[sel][0]}"></label><label>Planned end<input type="date" class="dt-in" value="${p.plan[sel][1]}"></label><span></span>
+        <label>Forecast start<input type="date" class="dt-in" value="${p.fc[sel][0]}"></label><label>Forecast end<input type="date" class="dt-in" value="${p.fc[sel][1]}"></label>
+        <span class="lt ${d > 0 ? 'r' : 'g'}">${d > 0 ? plural(d, 'day') + ' later than planned' : d < 0 ? plural(-d, 'day') + ' early' : 'On plan'}</span></div></div>`;
+    return prHead(p) + `<section class="fp sm"><div class="fp-floor">${bays}</div></section>` + tabPage(p, sched);
+  }
+  const i18 = i => e(PHASES[i].name);
+
+  /* ---------- drawing and clicks ---------- */
+  const pg = $('#pg');
+  function draw() {
+    const p = V.id && PIPELINE.find(x => x.id === V.id);
+    pg.innerHTML = p ? ({ A: pageA, B: pageB, C: pageC, D: pageD, E: pageE, F: pageF })[V.v](p) : ({ A: listA, B: listB, C: listC, D: listD, E: listE, F: listF })[V.v]();
+    if (V.v === "D") flip();
+    $$('#vsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === V.v));
+  }
+  pg.addEventListener('click', ev => {
+    const o = ev.target.closest('[data-open]'), bk = ev.target.closest('[data-back]'), tb = ev.target.closest('[data-tab]'), st = ev.target.closest('[data-st]');
+    if (o) { V.id = o.dataset.open; V.tab = 'sched'; V.st = null; draw(); scrollTo(0, 0); }
+    else if (bk) { ev.preventDefault(); V.id = null; draw(); scrollTo(0, 0); }
+    else if (tb) { V.tab = tb.dataset.tab; draw(); }
+    else if (st) { V.st = +st.dataset.st; V.tab = 'sched'; const y = scrollY; draw(); scrollTo(0, y); }
+  });
+  pg.addEventListener('keydown', ev => { const o = ev.target.closest('[data-open]'); if (o && ev.key === 'Enter') o.click(); });
+  $$('#vsw button').forEach(b => b.onclick = () => { V.v = b.dataset.v; sessionStorage.setItem('pl-look', V.v); V.st = null; draw(); });
+  draw();
+</script>
+</body>
+</html>
