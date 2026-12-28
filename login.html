@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in · Project Status Dashboard</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/login.css">
+</head>
+
+<!-- Sign in: the form is a staff pass hanging from a lanyard. It fills in your name and team as you type.
+     You sign in with a staff account (js/directory.js; admins manage them on admin.html). Passwords aren't checked yet. -->
+
+<body>
+  <a class="lg-back" href="project-dashboard.html"><svg viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M6.5 2 3.5 5 6.5 8" />
+    </svg>Back to the dashboard</a>
+
+  <div class="lg-strap" aria-hidden="true"></div>
+  <main class="lg-pass">
+    <div class="lg-top"><img src="images/nsw-logo-bar.png" alt="NSW Automation" width="969" height="200"></div>
+    <div class="lg-who"><span class="lg-ph" id="lgPh" aria-hidden="true"><svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8.5" r="4.2" />
+          <path d="M3.8 21c.9-4.2 4.2-6.6 8.2-6.6s7.3 2.4 8.2 6.6z" />
+        </svg></span>
+      <div><strong id="lgName">Your name</strong><small id="lgSub">Project status dashboard</small></div>
+    </div>
+
+    <form class="lf" id="lgForm" novalidate>
+      <div class="fd" style="--k:0"><label for="lgUser">Employee No.</label>
+        <div class="in"><input id="lgUser" name="u" autocomplete="username" placeholder="e.g. E123" spellcheck="false"
+            autofocus></div>
+        <em class="msg" aria-live="polite"></em>
+      </div>
+      <div class="fd pw" style="--k:1"><label for="lgPass">Password</label>
+        <div class="in"><input id="lgPass" name="p" type="password" autocomplete="current-password">
+          <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
+            <svg class="on" viewBox="0 0 24 24">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <svg class="off" viewBox="0 0 24 24">
+              <path
+                d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+            </svg>
+          </button>
+        </div>
+        <em class="msg" aria-live="polite"></em><em class="caps" hidden>Caps Lock is on</em>
+      </div>
+      <div class="row" style="--k:2"><label class="rm"><input type="checkbox" name="keep" checked> Keep me signed
+          in</label><button type="button" class="fg" aria-expanded="false" aria-controls="lgForgot">Forgot
+          password?</button></div>
+      <p class="fgn" id="lgForgot" hidden>Ask the PMO to reset it for you. They will send a new one to your work email.
+      </p>
+      <button class="go" type="submit" style="--k:3"><span class="t">Sign in</span><i class="sp"
+          aria-hidden="true"></i><svg class="tk" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg></button>
+      <p class="note" style="--k:4"><b>Test version: Any password works.</b></p>
+    </form>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="__shared.js"></script>
+  <script src="js/edit-load.js"></script>
+  <script src="__dir.js"></script>
+  <script src="js/directory.js"></script>
+  <script src="js/login.js"></script>
+</body>
+
+</html>
