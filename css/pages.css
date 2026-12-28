@@ -454,9 +454,27 @@ body[data-page="profile"] .pg { padding-bottom: 1.5em }
 /* Projects (projects.html). The list: each project as its route card, the card that goes with a machine through the
    shop: the seven phases numbered 010 to 070 like a routing's operations, and each phase done stamped with the day it
    ended. One project: its phases as a line of stations, then Details, Schedule and Tasks on a sheet with folder tabs. */
-.pr-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin: -.3em 0 1.2em }
+.pr-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin: -.3em 0 1.2em; font-size: .92em }   /* search, filters and New project shrink together */
 .pr-top .ad-search { max-width: 18em }
 .pr-top .sv-pills { padding: 0; margin-left: .4em }
+/* the filters: a white pill springs across to the chosen one; status filters carry their colour as a dot */
+.pr-fl { position: relative; flex-wrap: nowrap; align-items: stretch; gap: .15em; height: 2.6em; padding: .25em !important; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #dfe5ee }   /* as tall as the search box beside it */
+.pr-fl button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .4em; padding: 0 .9em; font-size: 1em;   /* same size as the search box and New project */ transition: color .3s, scale .2s }
+.pr-fl button:hover { background: none; color: var(--ink) }
+.pr-fl button[aria-pressed="true"] { background: none; box-shadow: none; color: color-mix(in oklch, var(--c) 92%, #000) }
+.pr-fl button:active { scale: .94 }
+.pr-fl .d { width: .5em; height: .5em; border-radius: 50%; background: var(--c); opacity: .55; transition: scale .35s cubic-bezier(.3, 1.8, .5, 1), opacity .3s }
+.pr-fl button:hover .d { scale: 1.3; opacity: 1 }
+.pr-fl button[aria-pressed="true"] .d { opacity: 1; animation: flDot .5s cubic-bezier(.3, 1.8, .5, 1) }
+@keyframes flDot { 0% { scale: .3 } 60% { scale: 1.5 } }
+.pr-fl small { min-width: 1.5em; padding: 0 .4em; border-radius: 999px; background: #eef2f7; color: var(--ink3); font-size: .82em; font-weight: 600; text-align: center; transition: background-color .3s, color .3s }
+.pr-fl button[aria-pressed="true"] small { background: #fff; color: inherit }
+.pr-flp { position: absolute; left: 0; top: .25em; bottom: .25em; width: var(--w, 0); translate: var(--x, 0) 0; border-radius: 999px; background: color-mix(in srgb, var(--c, #19499d) 13%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #19499d) 25%, #fff);
+  transition: translate .55s cubic-bezier(.3, 1.35, .5, 1), width .55s cubic-bezier(.3, 1.35, .5, 1), background-color .4s, box-shadow .4s }
+/* after a filter: the cards deal in again, quickly */
+.pr-cards.swap .pr-rc { animation: prSwap .4s var(--ease) backwards; animation-delay: calc(var(--k) * 28ms) }
+@keyframes prSwap { from { opacity: 0; transform: translateY(10px) scale(.98) } }
+@media (prefers-reduced-motion: reduce) { .pr-flp, .pr-fl .d { transition: none; animation: none } .pr-cards.swap .pr-rc { animation: none } }
 .pr-new { margin-left: auto } .pr-new svg, .pr-addt svg { stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }
 .pr-scroll { overflow-x: auto }
 .pr-muted { color: var(--ink3) } .pr-ok { color: var(--done) }

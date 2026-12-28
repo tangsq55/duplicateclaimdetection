@@ -79,20 +79,24 @@
         <span class="pr-rc-dl">${sh ? 'Shipped' : 'Delivery'} <b>${fmt(p.forecast)}</b>${p.slip > 0 && !sh ? ` <em>+${p.slip}d</em>` : ''}</span></footer></article>`;
   }
   function list(anim = true) {
-    const L = PIPELINE.filter(p => (fs === 'all' || (fs === 'mine' ? p.pm === me.name : fs === 'late' ? p.slip > 0 && p.done < N : p.done >= N))
+    const op = $('.pr-flp'), was = op && [op.style.getPropertyValue('--x'), op.style.getPropertyValue('--w')];   // where the filter pill was
+    // the filters follow the status: on track, at risk, delayed, shipped
+    const stK = p => p.done >= N ? 'shipped' : ST[p.status] ? p.status : 'ontrack';
+    const L = PIPELINE.filter(p => (fs === 'all' || (fs === 'mine' ? p.pm === me.name : stK(p) === fs))
       && (!q || [p.id, p.cust, p.name, p.pm, p.model].join(' ').toLowerCase().includes(q)))
       .sort((a, b) => ((a.done >= N) - (b.done >= N)) || (b.slip - a.slip) || String(a.id).localeCompare(b.id));
-    const F = [['all', 'All'], ...(isAdmin ? [] : [['mine', 'I\'m PM']]), ['late', 'Running late'], ['shipped', 'Shipped']];
+    const F = [['all', 'All'], ...(isAdmin ? [] : [['mine', 'I\'m PM']]), ['ontrack', 'On Track'], ['risk', 'At Risk'], ['delayed', 'Delayed'], ['shipped', 'Shipped']];
     const act = PIPELINE.filter(p => p.done < N), lateN = act.filter(p => p.slip > 0).length;
     pg.className = 'pg pr-wide';
     pg.innerHTML = `<div class="pg-hd"><div><h1>Projects</h1><p><b>${act.length}</b> being built, <b class="${lateN ? 'r' : ''}">${lateN}</b> running late, ${PIPELINE.length - act.length} shipped. ${isAdmin ? 'Open one to change it.' : 'Open one to see it, or to change it if you are its PM.'}</p></div></div>
       <div class="pr-top"><label class="ad-search">${FIND}<input type="search" id="q" placeholder="Search projects" value="${e(q)}" aria-label="Search projects"></label>
-        <div class="sv-pills" role="group" aria-label="Show">${F.map(([k, l]) => `<button type="button" data-fs="${k}" aria-pressed="${fs === k}">${l}</button>`).join('')}</div>
+        <div class="sv-pills pr-fl" role="group" aria-label="Show">${F.map(([k, l]) => `<button type="button" data-fs="${k}" aria-pressed="${fs === k}" style="--c:${ST[k] ? ST[k][1] : '#19499d'}">${ST[k] ? '<i class="d"></i>' : ''}${l}<small>${k === 'all' ? PIPELINE.length : k === 'mine' ? PIPELINE.filter(p => p.pm === me.name).length : PIPELINE.filter(p => stK(p) === k).length}</small></button>`).join('')}<i class="pr-flp" aria-hidden="true"></i></div>
         ${isAdmin ? `<button type="button" class="btn pr-new" id="new">${PLUS}New project</button>` : ''}</div>
-      <div class="pr-cards${anim ? ' anim' : ''}">${L.map(card).join('')}</div>${L.length ? '' : '<p class="sv-none">No projects match.</p>'}`;
+      <div class="pr-cards${anim === 'swap' ? ' swap' : anim ? ' anim' : ''}">${L.map(card).join('')}</div>${L.length ? '' : '<p class="sv-none">No projects match.</p>'}`;
     const qi = $('#q');
     qi.oninput = () => { q = qi.value.trim().toLowerCase(); list(false); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
-    $$('[data-fs]').forEach(b => b.onclick = () => { fs = b.dataset.fs; list(false); });
+    $$('[data-fs]').forEach(b => b.onclick = () => { if (fs === b.dataset.fs) return; fs = b.dataset.fs; list('swap'); });
+    flPill(was);
     $$('.pr-rc[data-id]').forEach(r => { r.onclick = () => go(r.dataset.id); r.onkeydown = ev => { if (ev.key === 'Enter') go(r.dataset.id); }; });
     if ($('#new')) $('#new').onclick = () => go('new');
     sync();
@@ -167,6 +171,16 @@
       </tbody></table></div>${W.t.length ? '' : '<p class="pr-muted" style="font-size:.9em">No tasks on this project yet.</p>'}
       <p class="pr-warn" id="fit"></p>
       <button type="button" class="btn ghost pr-addt" id="addT">${PLUS}Add task</button>`;
+  }
+  // the filters' pill: under the chosen one, sliding there from where it was
+  function flPill(was) {
+    const g = $('.pr-fl'), b = g && $('[aria-pressed="true"]', g), p = g && $('.pr-flp', g); if (!b) return;
+    const put = (x, w) => { p.style.setProperty('--x', x); p.style.setProperty('--w', w); p.style.setProperty('--c', b.style.getPropertyValue('--c')); };
+    p.style.transition = 'none';
+    if (was && was[0]) put(...was); else put(b.offsetLeft + 'px', b.offsetWidth + 'px');
+    p.offsetWidth; p.style.transition = '';
+    put(b.offsetLeft + 'px', b.offsetWidth + 'px');
+    if (!was || !was[0]) document.fonts.ready.then(() => p.isConnected && (p.style.transition = 'none', put(b.offsetLeft + 'px', b.offsetWidth + 'px'), p.offsetWidth, p.style.transition = ''));
   }
   // the tabs' carriage: under the chosen tab, sliding there from where it was (was: [x, w], or nothing on a project just opened)
   function rail(was) {
