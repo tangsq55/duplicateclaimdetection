@@ -50,7 +50,7 @@
       DIR.signIn(acc, f.keep.checked);
       f.classList.remove('busy'); f.classList.add('ok');
       const w = document.createElement('p'); w.className = 'welcome'; w.setAttribute('role', 'status');
-      w.textContent = 'Welcome, ' + acc.name.split(' ')[0] + '. Opening ' + (NEXT === 'admin.html' ? 'Admin' : NEXT === 'me.html' ? 'your page' : 'the dashboard') + '…'; f.append(w);
+      w.textContent = 'Welcome, ' + acc.name.split(' ')[0]; f.append(w);
       setTimeout(() => { location.href = NEXT; }, 1100);
     }, 900);
   });
