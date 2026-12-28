@@ -64,7 +64,7 @@ body.ed-open .ed-sheet { transform: none; visibility: visible; transition: trans
 .ed-teams button { all: unset; cursor: pointer; display: flex; align-items: center; gap: .35em; padding: .28em .65em; border-radius: 999px; font-size: .78em; color: var(--ink2); background: #f1f4f8; transition: background-color .25s, color .25s }
 .ed-teams button i { width: .5em; height: .5em; border-radius: 50%; background: var(--c) }
 .ed-teams button:hover { color: var(--ink) }
-.ed-teams button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 15%, #fff); color: color-mix(in srgb, var(--c) 80%, #0f2c5e); font-weight: 600 }
+.ed-teams button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 15%, #fff); color: color-mix(in oklch, var(--c) 92%, #000); font-weight: 600 }
 
 /* ---------- a row: its head, and its form when open ---------- */
 .ed-list { display: flex; flex-direction: column; gap: .15em }

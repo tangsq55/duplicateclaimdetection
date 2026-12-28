@@ -34,7 +34,7 @@ button, input, select { font: inherit; color: inherit }
 @keyframes pgIn { from { opacity: 0; transform: translateY(6px) } }
 
 .av { flex: none; display: inline-grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; font: 700 .9em var(--display); font-style: normal;
-  background: color-mix(in srgb, var(--c, #19499d) 16%, #fff); color: color-mix(in srgb, var(--c, #19499d) 75%, #0f2c5e) }
+  background: color-mix(in srgb, var(--c, #19499d) 16%, #fff); color: color-mix(in oklch, var(--c, #19499d) 92%, #000) }
 .dot { display: inline-block; flex: none; width: .6em; height: .6em; border-radius: 50%; background: var(--c) }
 
 /* buttons */
@@ -282,7 +282,7 @@ button, input, select { font: inherit; color: inherit }
 .pj { position: relative; display: flex; flex-direction: column; gap: .55em; margin: 0 .8em .7em; padding: .9em 1em; border-radius: 1em; background: color-mix(in srgb, var(--c) 6%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, #fff); animation: pgIn .4s var(--ease) backwards; animation-delay: calc(.1s + var(--k, 0) * 50ms) }
 .pj-top { display: flex; align-items: baseline; gap: .6em }
 .pj-top b { font: 600 1.15em var(--display) } .pj-top span { font-size: .84em; color: var(--ink2) }
-.pj-top .st { margin-left: auto; padding: .15em .65em; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, #fff); color: color-mix(in srgb, var(--c) 75%, #0f2c5e); font-size: .76em; font-weight: 650; white-space: nowrap }
+.pj-top .st { margin-left: auto; padding: .15em .65em; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, #fff); color: color-mix(in oklch, var(--c) 92%, #000); font-size: .76em; font-weight: 650; white-space: nowrap }
 .pj-steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px }
 .pj-steps i { height: .45em; border-radius: 999px; background: #e3e9f2 }
 .pj-steps i.d { background: #9fb0c8 } .pj-steps i.c { background: var(--c) }
@@ -299,8 +299,8 @@ button, input, select { font: inherit; color: inherit }
 .pj.go:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
 
 /* a project's details (the side panel) */
-.dr > header .pj-n { width: 3.2em; font-size: 1.05em; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 75%, #0f2c5e) }
-.dr > header .pj-st { align-self: center; margin-left: auto; padding: .2em .75em; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, #fff); color: color-mix(in srgb, var(--c) 75%, #0f2c5e); font-size: .78em; font-weight: 650; white-space: nowrap }
+.dr > header .pj-n { width: 3.2em; font-size: 1.05em; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in oklch, var(--c) 92%, #000) }
+.dr > header .pj-st { align-self: center; margin-left: auto; padding: .2em .75em; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, #fff); color: color-mix(in oklch, var(--c) 92%, #000); font-size: .78em; font-weight: 650; white-space: nowrap }
 .dr > header .pj-st + .dr-x { margin-left: 0 }
 .phs { list-style: none; margin: 0; padding: 0 }
 .phs li { display: grid; grid-template-columns: 1em minmax(0, 1fr) auto 2.6em; gap: .7em; align-items: center; padding: .5em 0; font-size: .9em }

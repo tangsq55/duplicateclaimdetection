@@ -450,7 +450,7 @@ body.presenting .pv-bar {
   padding: .15em .65em;
   border-radius: 999px;
   background: color-mix(in srgb, var(--c) 13%, #fff);
-  color: color-mix(in srgb, var(--c) 70%, #0f2c5e);
+  color: color-mix(in oklch, var(--c) 92%, #000);
   font-weight: 600
 }
 
