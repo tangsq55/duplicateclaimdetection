@@ -43,7 +43,7 @@ function moveInd(y) {
    (with the browser's own snapping, a wheel notch moved the page a little and then pulled it back) */
 const finePointer = matchMedia('(pointer: fine)').matches;
 const paged = () => finePointer && hts.length > 0 && hts.every(h => h <= innerHeight + 2);
-let turn = null, lastWheel = 0, wheelSum = 0, needQuiet = false, innerAt = 0;
+let turn = null, lastWheel = 0, wheelSum = 0, needQuiet = false;
 // a page's heavier opening (the rose growing, the dials sweeping) waits until a turn has landed, so it never competes with the slide
 let settled = [];
 window.whenSettled = f => { if (turn) settled.push(f); else f(); };
@@ -64,21 +64,25 @@ function turnTo(y) {
   turn.raf = requestAnimationFrame(step);
 }
 const nearest = () => { let b = 0; offs.forEach((o, i) => { if (Math.abs(o - scrollY) < Math.abs(offs[b] - scrollY)) b = i; }); return b; };
-// a wheel over something that scrolls by itself (a long card, a panel) scrolls that instead
+// a wheel over something that scrolls by itself (a long card, a panel, the RACI) scrolls only that, never the page:
+// 'more' while it can still go that way, 'end' once it has run out (the wheel then does nothing)
 function scrollsItself(el, dy) {
+  let end = false;
   for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
     if (el.scrollHeight > el.clientHeight + 1) {
       const oy = getComputedStyle(el).overflowY;
-      if ((oy === 'auto' || oy === 'scroll') && (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0)) return true;
+      if (oy !== 'auto' && oy !== 'scroll') continue;
+      if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return 'more';
+      end = true;
     }
   }
-  return false;
+  return end ? 'end' : false;
 }
 addEventListener('wheel', e => {
   if (!paged() || e.ctrlKey) return;
-  if (scrollsItself(e.target, e.deltaY)) { innerAt = performance.now(); return; }
-  // the same gesture ran a list to its end (trackpad momentum, a fast wheel): let it settle instead of turning the page
-  if (performance.now() - innerAt < 250) { if (e.cancelable) e.preventDefault(); innerAt = performance.now(); return; }
+  const inner = scrollsItself(e.target, e.deltaY);
+  if (inner === 'more') return;
+  if (inner === 'end') { if (e.cancelable) e.preventDefault(); return; }
   // over the scrollbar the browser scrolls by itself and won't let the page stop it; starting a turn
   // as well made the two fight, so the browser's scroll is left alone and finished by 'scrollend' below
   if (!e.cancelable) return;

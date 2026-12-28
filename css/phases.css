@@ -204,7 +204,7 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .pd-raci { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: .8em 1em 1em }
 .rc-key { display: flex; flex-wrap: wrap; gap: .4em 1.3em; font-size: .78em; color: var(--ink2); padding: 0 .2em .65em }
 .rc-key > span { display: inline-flex; align-items: center; gap: .45em }
-.rc-scr { flex: 1; min-height: 0; overflow-y: auto }
+.rc-scr { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain }
 .rc { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .8em }
 .rc col.rc-act { width: 13.5em }
 .rc thead th { position: sticky; top: 0; z-index: 2; background: #fff; padding: .2em .2em .6em; font-family: var(--display); font-weight: 600; font-size: .95em; line-height: 1.15; text-align: center; vertical-align: bottom; box-shadow: inset 0 -1px 0 #e5eaf1 }
@@ -356,7 +356,7 @@ body.presenting .slide.phases { padding-top: 4.5vh }
 .tk-top p b { color: var(--ink); font-variant-numeric: tabular-nums }
 .tk-top p b.r { color: #c8383c }
 .tk-top p span { margin-left: auto; color: var(--ink3); font-size: .95em }
-.tk-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .35em; padding: .1em .2em .2em }
+.tk-list { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: .35em; padding: .1em .2em .2em }
 .tk { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 10.5em; align-items: center; gap: .9em; padding: .6em .8em; border-radius: .8em; background: #f7f9fc; opacity: 0; animation: tkIn .45s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--k) * 35ms + 80ms); transition: background-color .2s, transform .2s }
 .tk:hover { background: #eef3fa; transform: translateX(3px) }
 .tk:focus-visible { outline: 2px solid #19499d; outline-offset: 2px }
