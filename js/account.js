@@ -1,4 +1,4 @@
-/* The account button on the top bar (the dashboard, admin.html and me.html). Signed out, it opens the sign-in page.
+/* The account button on the top bar (the dashboard, projects.html, admin.html and me.html). Signed out, it opens the sign-in page.
    Signed in (js/directory.js), it shows your initials and first name; a click opens a small card with your name,
    links to your page and, for admins, the admin page, and Sign out. */
 (function () {
@@ -24,7 +24,7 @@
     menu = document.createElement('div'); menu.className = 'cv-menu'; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Your account');
     menu.innerHTML = `<div class="cv-menu-me">${face(u, 'cv-me big')}
         <p><b>${e(u.name)}</b><small>${u.role === 'admin' ? 'Admin' : 'User'}${u.team ? ', ' + e(u.team) : ''}</small></p></div>
-      <nav>${link('project-dashboard.html', 'Dashboard', page === 'dashboard')}${link('me.html', 'My page', page === 'me')}${link('profile.html', 'My profile', page === 'profile')}${u.role === 'admin' ? link('admin.html', 'Admin', page === 'admin') : ''}</nav>
+      <nav>${link('project-dashboard.html', 'Dashboard', page === 'dashboard')}${link('projects.html', 'Projects', page === 'projects')}${link('me.html', 'My page', page === 'me')}${link('profile.html', 'My profile', page === 'profile')}${u.role === 'admin' ? link('admin.html', 'Admin', page === 'admin') : ''}</nav>
       <button type="button" data-out>Sign out</button>`;
     acts.append(menu); btn.setAttribute('aria-expanded', 'true');
     menu.tabIndex = -1; menu.focus({ preventScroll: true });   // Tab then reaches the links and Sign out
