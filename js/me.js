@@ -1,5 +1,5 @@
-/* My page: the signed-in person's tasks (overdue, due in 7 days, later, done) and the projects they run or have
-   tasks on. The tiles at the top filter the list. A task opens its details; the round button (or the details'
+/* My page: the signed-in person's week (overdue, today and the next 6 days, later; done tasks on request) and the
+   projects they run or have tasks on. A task opens its details; the round button (or the details'
    Mark as done) marks it done. That is saved like a dashboard edit (js/edit.js): on the server for everyone when
    served by preview-server.js, otherwise in this browser. So the dashboard counts it as done too.
    The photo in the greeting goes to My profile (profile.html). */
@@ -22,7 +22,8 @@
   const teamC = k => (TEAMS.find(t => t.k === k) || {}).c || '#19499d';
   const proj = id => PIPELINE.find(p => p.id === id) || {};
   const ST = { ontrack: ['On track', '#2a9d5c'], risk: ['At risk', '#f29c4b'], delayed: ['Delayed', '#d9413f'], shipped: ['Shipped', '#8b97aa'] };
-  const G = [['over', 'Overdue'], ['week', 'Due in 7 days'], ['later', 'Later'], ['done', 'Done']];
+  const G = [['over', 'Overdue'], ['week', 'Next 7 days'], ['later', 'Later'], ['done', 'Done']];
+  const GC = { over: 'var(--over)', week: 'var(--week)', later: 'var(--open)', done: 'var(--done)' };
   const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const X = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 
@@ -30,7 +31,7 @@
   let tasks = [];
   function build() {
     tasks = TASKS.filter(r => r[1] === me.name).map(r => {
-      const [team, , area, pid, phase, due, high, ok, task] = r, d = daysTo(due), g = ok ? 'done' : d < 0 ? 'over' : d <= 7 ? 'week' : 'later';
+      const [team, , area, pid, phase, due, high, ok, task] = r, d = daysTo(due), g = ok ? 'done' : d < 0 ? 'over' : d <= 6 ? 'week' : 'later';
       return { r, team, area, pid, phase, due, d, g, high: !!high, crit: !ok && proj(pid).status === 'delayed', task };
     }).sort((a, b) => a.g === 'done' ? b.d - a.d : a.d - b.d || b.high - a.high);
   }
@@ -44,87 +45,85 @@
       .sort((a, b) => (b.pm === me.name) - (a.pm === me.name) || (a.done >= 7) - (b.done >= 7) || (b.slip || 0) - (a.slip || 0));
   }
 
-  let only = null, showDone = false;
+  let showDone = false;
 
   function summary() {
     const o = by('over').length, w = by('week').length;
     if (!tasks.length) return me.role === 'admin' ? 'You look after the staff accounts and teams.' : 'No tasks are assigned to you.';
     if (o) return `${plural(o, 'task')} ${o === 1 ? 'is' : 'are'} overdue${w ? `, and ${w} more ${w === 1 ? 'is' : 'are'} due in the next 7 days` : ''}.`;
     if (w) return `Nothing overdue. ${plural(w, 'task')} due in the next 7 days.`;
-    return by('later').length ? 'Nothing overdue and nothing due this week.' : 'All your tasks are done.';
+    return by('later').length ? 'Nothing overdue and nothing due in the next 7 days.' : 'All your tasks are done.';
   }
+  const today = () => `${DAY[T0.getDay()]}, ${T0.getDate()} ${MON[T0.getMonth()]} ${T0.getFullYear()}`;
 
   function page() {
     build();
-    const P = projects();
-    pg.innerHTML = `<section class="me-hero" style="--c:${teamC(me.team)}">
+    pg.innerHTML = `<section class="me-hd" style="--c:${teamC(me.team)}">
         <a class="me-face" href="profile.html" aria-label="My profile" title="My profile">${face(me)}<span class="pen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.7l2.5 2.5L6 12.5l-3.2.7.7-3.2z"/></svg></span></a>
-        <div><h1>Hello, ${e(me.name.split(' ')[0])}.</h1><p id="sum">${summary()}</p></div>
-        <div class="when"><span>${DAY[T0.getDay()]}, ${T0.getDate()} ${MON[T0.getMonth()]} ${T0.getFullYear()}</span>${me.team ? `<span class="team" style="--c:${teamC(me.team)}"><i class="dot"></i>${e(me.team)}</span>` : ''}</div></section>
-      ${tasks.length ? `<div class="me-stats">${G.map(([k, l], i) => `<button type="button" class="me-st ${k}" data-g="${k}" style="--k:${i}" aria-pressed="false"><b>${by(k).length}</b><span>${l}</span></button>`).join('')}</div>` : ''}
-      <div class="me-cols">
-        <section class="card"><header><h2>My tasks</h2><span id="cnt"></span>${tasks.length ? '<button type="button" class="lnk" id="all" hidden>Show all</button>' : ''}</header>
-          <div class="me-list" id="list"></div></section>
-        <section class="card" style="animation-delay:.14s"><header><h2>My projects</h2><span>${P.length || ''}</span></header>
-          <div id="pjs">${P.map(pj).join('') || `<div class="me-empty"><b>No projects yet</b>Projects you run or have tasks on show here.</div>`}</div></section>
-      </div>`;
-    pg.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { only = only === b.dataset.g ? null : b.dataset.g; list(); });
-    const all = pg.querySelector('#all'); if (all) all.onclick = () => { only = null; list(); };
-    pg.querySelectorAll('#pjs .pj').forEach(el => openOn(el, () => pjDetail(proj(el.dataset.id), el)));
-    list();
+        <div><h1>Hello, ${e(me.name.split(' ')[0])}.</h1><p>${today()}<span id="sum"></span></p></div>
+        ${tasks.length ? '<div class="me-n" id="nums"></div>' : ''}</section>
+      <section class="card" id="wkCard"></section>
+      <div class="me-pjs" id="pjs"></div>`;
+    draw();
   }
   // a card that opens a panel: by click, Enter or Space
   function openOn(el, go) {
     el.onclick = ev => { if (!ev.target.closest('.ck')) go(); };
     el.onkeydown = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === el) { ev.preventDefault(); go(); } };
   }
-  // after a task is marked done or not done: the counts, the summary, the list and the projects, without redrawing the page
-  function refresh() {
-    build();
-    pg.querySelector('#sum').textContent = summary();
-    pg.querySelectorAll('[data-g]').forEach(b => { b.querySelector('b').textContent = by(b.dataset.g).length; });
-    pg.querySelectorAll('.pj').forEach(el => {
-      const n = tasks.filter(t => t.pid === el.dataset.id && t.g !== 'done').length, s = el.querySelector('.mine');
-      if (s) s.textContent = n ? plural(n, 'task') + ' of yours' : 'All your tasks done';
-    });
-    list(true);
+  // after a task is marked done or not done: everything below the greeting, without the entrance animations
+  function refresh() { build(); draw(true); }
+
+  function draw(quiet) {
+    pg.querySelector('#sum').textContent = tasks.length ? '' : '. ' + summary();   // with tasks, the counts say it
+    const nums = pg.querySelector('#nums');
+    if (nums) nums.innerHTML = G.map(([g, l]) => `<div class="${g}${by(g).length ? '' : ' z'}"><b>${by(g).length}</b>${l}</div>`).join('');
+    week(quiet);
+    const P = projects(), pjs = pg.querySelector('#pjs');
+    pjs.classList.toggle('quiet', !!quiet);
+    pjs.innerHTML = `<h2>My projects<span>${P.length || ''}</span></h2>` + (P.map(pj).join('') || '<div class="card me-empty"><b>No projects yet</b>Projects you run or have tasks on show here.</div>');
+    pjs.querySelectorAll('.pj').forEach(el => openOn(el, () => pjDetail(proj(el.dataset.id), el)));
   }
 
-  function list(quiet) {
-    pg.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === only));
-    const all = pg.querySelector('#all'); if (all) all.hidden = !only;
-    const box = pg.querySelector('#list');
+  // the week: overdue, then today and the next 6 days, then later
+  function week(quiet) {
+    const box = pg.querySelector('#wkCard');
+    box.classList.toggle('quiet', !!quiet);
     if (!tasks.length) {
       box.innerHTML = `<div class="me-empty"><b>Nothing on your list</b>${me.role === 'admin' ? 'Admins don\'t have tasks. <a class="lnk" href="admin.html">Go to Admin</a>' : 'Tasks given to you on the dashboard show here.'}</div>`;
       return;
     }
-    const open = tasks.filter(t => t.g !== 'done').length;
-    pg.querySelector('#cnt').textContent = only ? '' : open ? `${open} open` : 'all done';
+    const open = tasks.filter(t => t.g !== 'done'), over = by('over'), later = by('later'), done = by('done');
+    const days = [0, 1, 2, 3, 4, 5, 6].map(i => { const x = new Date(T0); x.setDate(x.getDate() + i); return { i, x, L: open.filter(t => t.d === i) }; });
+    const end = new Date(T0); end.setDate(end.getDate() + 7);
     let k = 0;
-    box.classList.toggle('quiet', !!quiet);
-    box.innerHTML = G.filter(([g]) => !only || only === g).map(([g, l]) => {
-      const L = by(g);
-      if (!L.length) return only ? `<div class="me-empty"><b>None</b>No task is ${g === 'done' ? 'done yet' : l.toLowerCase()}.</div>` : '';
-      const hide = g === 'done' && !only && !showDone;
-      return `<div class="grp ${g}"><b>${L.length}</b>${l}${g === 'done' && !only ? `<button type="button" class="lnk" id="tgDone" style="margin-left:auto;font-size:1em" aria-expanded="${!hide}">${hide ? 'Show' : 'Hide'}</button>` : ''}</div>`
-        + (hide ? '' : L.map(t => task(t, k++)).join(''));
-    }).join('');
-    const tg = box.querySelector('#tgDone'); if (tg) tg.onclick = () => { showDone = !showDone; list(true); };
-    box.querySelectorAll('.tk').forEach(el => {
+    box.innerHTML = `<div class="wk" style="grid-template-columns:${over.length ? 'minmax(10em, 1.5fr) ' : ''}repeat(7, minmax(7em, 1fr)) minmax(10em, 1.5fr)">
+        ${over.length ? `<div class="wk-col over"><header><b>Overdue</b>before today</header>${over.map(t => chip(t, k++)).join('')}</div>` : ''}
+        ${days.map(({ i, x, L }) => `<div class="wk-col${i === 0 ? ' today' : ''}${x.getDay() % 6 === 0 ? ' we' : ''}"><header>${i === 0 ? 'Today' : DAY[x.getDay()].slice(0, 3)}<b>${x.getDate()}</b></header>
+          ${L.map(t => chip(t, k++)).join('') || '<span class="none">Free</span>'}</div>`).join('')}
+        <div class="wk-col later"><header><b>Later</b>from ${end.getDate()} ${MON[end.getMonth()]}</header>${later.map(t => chip(t, k++)).join('') || '<span class="none">Nothing</span>'}</div></div>
+      <div class="wk-ft"><span>${open.length ? plural(open.length, 'open task') : 'Nothing open'}</span><span>${done.length} done</span>
+        ${done.length ? `<button type="button" class="lnk" id="tgDone" aria-expanded="${showDone}">${showDone ? 'Hide done tasks' : 'Show done tasks'}</button>` : ''}</div>
+      ${showDone && done.length ? `<div class="me-list">${done.map(t => doneRow(t, k++)).join('')}</div>` : ''}`;
+    const tg = box.querySelector('#tgDone'); if (tg) tg.onclick = () => { showDone = !showDone; week(true); };
+    box.querySelectorAll('[data-i]').forEach(el => {
       const t = tasks[+el.dataset.i];
-      el.onclick = ev => { if (!ev.target.closest('.ck')) detail(t, el); };
-      el.onkeydown = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === el) { ev.preventDefault(); detail(t, el); } };
+      openOn(el, () => detail(t, el));
       el.querySelector('.ck').onclick = () => mark(t, t.g !== 'done', el);
     });
   }
 
-  function task(t, k) {
-    const x = dt(t.due), p = proj(t.pid), done = t.g === 'done';
-    return `<div class="tk${done ? ' ok' : ''}" data-i="${tasks.indexOf(t)}" tabindex="0" role="button" aria-label="${e(t.task)}, ${statusOf(t)}. Open details" style="--k:${Math.min(k, 20)}">
-      <span class="tile ${t.g === 'later' ? '' : t.g}"><b>${x.getDate()}</b><small>${MON[x.getMonth()]}</small></span>
-      <div><p>${e(t.task)}</p><div class="mt"><span class="when ${t.g}">${statusOf(t)}</span><span>${e(t.pid)}${p.cust ? ', ' + e(p.cust) : ''}</span><span>${e(t.area)}</span>
-        ${t.high && !done ? '<span class="tag hi">High</span>' : ''}${t.crit ? '<span class="tag cr" title="Its project is delayed">Critical</span>' : ''}</div></div>
-      <button type="button" class="ck" aria-pressed="${done}" aria-label="${done ? 'Done. Mark as not done' : 'Mark as done'}" title="${done ? 'Mark as not done' : 'Mark as done'}">${TICK}</button></div>`;
+  const ckBtn = done => `<button type="button" class="ck" aria-pressed="${done}" aria-label="${done ? 'Done. Mark as not done' : 'Mark as done'}" title="${done ? 'Mark as not done' : 'Mark as done'}">${TICK}</button>`;
+  function chip(t, k) {
+    return `<div class="wk-chip" data-i="${tasks.indexOf(t)}" tabindex="0" role="button" aria-label="${e(t.task)}, ${statusOf(t)}. Open details" style="--g:${GC[t.g]};--k:${Math.min(k, 24)}">
+      <div class="top"><p>${e(t.task)}</p>${ckBtn(false)}</div>
+      <div class="ft"><span>${e(t.pid)}</span>${t.d < 0 || t.d > 6 ? `<span>${fmt(t.due)}</span>` : ''}${t.high ? '<span class="tag hi">High</span>' : ''}${t.crit ? '<span class="tag cr" title="Its project is delayed">Critical</span>' : ''}</div></div>`;
+  }
+  function doneRow(t, k) {
+    const x = dt(t.due), p = proj(t.pid);
+    return `<div class="tk ok" data-i="${tasks.indexOf(t)}" tabindex="0" role="button" aria-label="${e(t.task)}, done. Open details" style="--k:${Math.min(k, 24)}">
+      <span class="tile done"><b>${x.getDate()}</b><small>${MON[x.getMonth()]}</small></span>
+      <div><p>${e(t.task)}</p><div class="mt"><span class="when done">Done</span><span>${e(t.pid)}${p.cust ? ', ' + e(p.cust) : ''}</span><span>${e(t.area)}</span></div></div>${ckBtn(true)}</div>`;
   }
 
   function steps(p) { return PHASES.map((ph, i) => `<i class="${i < p.done ? 'd' : i === p.done ? 'c' : ''}" title="${e(ph.name)}"></i>`).join(''); }
@@ -175,9 +174,25 @@
     dr.querySelectorAll('.dr-b > *').forEach((el, k) => el.style.setProperty('--k', k));
     dr.querySelectorAll('[data-close]').forEach(b => b.onclick = closeDr);
     dr.scrollTop = 0; const b = dr.querySelector('.dr-b'); if (b) b.scrollTop = 0;
+    place();
     dr.classList.add('on'); scrim.classList.add('on'); document.body.style.overflow = 'hidden';
     dr.tabIndex = -1; setTimeout(() => dr.focus({ preventScroll: true }), 60);   // Tab then reaches the panel's buttons
   }
+
+  // the details card sits right of the task or project that opened it (left of it when there's no room), kept on screen
+  function place() {
+    if (!back || !back.isConnected) return;
+    const r = back.getBoundingClientRect(), W = innerWidth, H = innerHeight, w = Math.min(360, W - 30), gap = 12;
+    let x = r.right + gap, side = 'left', dx = '-8px';
+    if (x + w > W - 12) { x = r.left - gap - w; side = 'right'; dx = '8px'; }
+    if (x < 12) x = Math.max(12, Math.min(W - w - 12, r.left + r.width / 2 - w / 2));
+    const y = Math.max(12, Math.min(r.top - 8, H - 12 - Math.min(560, H - 24)));
+    const s = dr.style;
+    s.setProperty('--px', x + 'px'); s.setProperty('--py', y + 'px'); s.setProperty('--ph', (H - y - 12) + 'px');
+    s.setProperty('--dx', dx); s.setProperty('--tox', side);
+    if (!dr.classList.contains('on')) void dr.offsetWidth;   // so it opens from here, not from where it was last time
+  }
+  addEventListener('resize', () => { if (dr.classList.contains('on')) place(); });
 
   /* ---------- a project's details ---------- */
   const between = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
@@ -222,7 +237,7 @@
   function closeDr() {
     if (!dr.classList.contains('on')) return;
     dr.classList.remove('on'); scrim.classList.remove('on'); document.body.style.overflow = '';
-    const el = back && back.isConnected ? back : cur && pg.querySelector(`.tk[data-i="${tasks.indexOf(tasks.find(t => t.r === cur.r))}"]`);
+    const el = back && back.isConnected ? back : cur && pg.querySelector(`[data-i="${tasks.indexOf(tasks.find(t => t.r === cur.r))}"]`);
     if (el) el.focus({ preventScroll: true });
   }
   scrim.onclick = closeDr;
