@@ -115,3 +115,6 @@ html:not(.ready) *, html:not(.ready) *::before, html:not(.ready) *::after { anim
 @keyframes lgShake { 20% { transform: translateX(-6px) } 45% { transform: translateX(5px) } 70% { transform: translateX(-3px) } 90% { transform: translateX(1px) } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+/* the account's photo (set on My page) on the pass */
+.lg-ph.ph { background: var(--img) center / cover no-repeat; animation: lgPop .35s cubic-bezier(.3, 1.4, .5, 1) both }

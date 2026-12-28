@@ -18,6 +18,10 @@
     nm.textContent = n || 'Your name';
     sub.textContent = acc ? (acc.role === 'admin' ? 'Admin' : '') + (acc.role === 'admin' && acc.team ? ', ' : '') + (acc.team || (acc.role === 'admin' ? '' : 'No team yet')) : sub0;
     ph.style.setProperty('--c', acc && acc.team ? (TEAMS.find(t => t.k === acc.team) || {}).c || '' : '');
+    // their photo (set on My page) when the number matches an account that has one
+    const photo = DIR.photo(acc);
+    ph.classList.toggle('ph', !!photo); ph.style.setProperty('--img', photo || 'none');
+    if (photo) { ph.classList.add('has'); ph.innerHTML = ''; return; }
     if (!n) { ph.classList.remove('has'); ph.innerHTML = blank; return; }
     if (ph.textContent !== ini(n)) { ph.classList.add('has'); ph.innerHTML = '<b>' + ini(n) + '</b>'; }
   }

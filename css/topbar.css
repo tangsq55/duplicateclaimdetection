@@ -466,3 +466,6 @@ body:has(.slide.on.detail) > .cv-bar {
   min-height: 0;
   perspective: 1200px
 }
+
+/* a profile photo in place of the initials */
+.ph { background: var(--img) center / cover no-repeat !important; color: transparent !important }

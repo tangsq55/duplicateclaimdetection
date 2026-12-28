@@ -30,6 +30,8 @@
   };
   const teamWork = k => ({ people: D.staff.filter(s => s.team === k), tasks: TASKS.filter(r => r[0] === k) });
   const admins = () => D.staff.filter(s => s.role === 'admin');
+  // someone's photo (their profile) or initials; extra: more inline style
+  const face = (s, c, extra = '', attrs = '') => { const p = DIR.photo(s); return `<i class="av${p ? ' ph' : ''}" style="--c:${c}${p ? ';--img:' + p : ''}${extra}"${attrs}>${p ? '' : e(ini(s.name || '?'))}</i>`; };
 
   let tab = location.hash === '#teams' ? 'teams' : 'staff', q = '', fTeam = '', fRole = '';
 
@@ -84,7 +86,7 @@
     tb.innerHTML = L.map((s, k) => {
       const w = work(s.name);
       return `<tr tabindex="0" data-id="${e(s.id)}" style="--k:${Math.min(k, 30)}">
-        <td><div class="ad-who"><i class="av" style="--c:${colour(s.team)}">${e(ini(s.name))}</i><div><b>${e(s.name)}${s.id === me.id ? '<span class="chip me">You</span>' : ''}</b><small>${e(s.id)}${s.email ? ', ' + e(s.email) : ''}</small></div></div></td>
+        <td><div class="ad-who">${face(s, colour(s.team))}<div><b>${e(s.name)}${s.id === me.id ? '<span class="chip me">You</span>' : ''}</b><small>${e(s.id)}${s.email ? ', ' + e(s.email) : ''}</small></div></div></td>
         <td>${s.team ? `<span class="ad-team"><i class="dot" style="--c:${colour(s.team)}"></i>${e(s.team)}</span>` : '<span class="ad-team">No team</span>'}</td>
         <td><span class="chip${s.role === 'admin' ? ' admin' : ''}">${s.role === 'admin' ? 'Admin' : 'User'}</span></td>
         <td class="ad-n hide-s">${w.open ? w.open + ' open' : '<span style="color:var(--ink3)">None open</span>'}${w.over ? `<span class="r">${w.over} overdue</span>` : ''}</td></tr>`;
@@ -98,7 +100,7 @@
   function person(s, from) {
     const isNew = !s, self = s && s.id === me.id, w = s ? work(s.name) : { open: 0, over: 0, pm: 0 };
     s = s || { id: '', name: '', email: '', team: D.teams[0] ? D.teams[0].k : '', role: 'user', prev: [] };
-    openDr(from, `<header><i class="av" id="pAv" style="--c:${colour(s.team)};width:2.8em;height:2.8em">${e(ini(s.name || '?'))}</i>
+    openDr(from, `<header>${face(s, colour(s.team), ';width:2.8em;height:2.8em', ' id="pAv"')}
         <div><h2 id="drTitle">${isNew ? 'Add a person' : e(s.name)}</h2><p>${isNew ? 'They can sign in once you save.' : `${w.open} open task${w.open === 1 ? '' : 's'}${w.pm ? `, PM of ${w.pm} project${w.pm === 1 ? '' : 's'}` : ''}`}</p></div>
         <button type="button" class="dr-x" data-close aria-label="Close">${ICON.x}</button></header>
       <form class="dr-b" id="f" novalidate>
@@ -168,7 +170,7 @@
       return `<button type="button" class="ad-tm" data-k="${e(t.k)}" style="--c:${t.c};--k:${k}">
         <h3><i class="dot"></i>${e(t.k)}</h3>
         <span class="meta">${w.people.length} ${w.people.length === 1 ? 'person' : 'people'}, ${open} open task${open === 1 ? '' : 's'}</span>
-        <span class="ad-ppl">${w.people.map(s => `<i class="av" style="--c:${t.c}" title="${e(s.name)}">${e(ini(s.name))}</i>`).join('') || '<small class="meta">No one yet</small>'}</span>
+        <span class="ad-ppl">${w.people.map(s => face(s, t.c, '', ` title="${e(s.name)}"`)).join('') || '<small class="meta">No one yet</small>'}</span>
         <span class="ad-areas">${t.areas.map(a => `<span>${e(a)}</span>`).join('')}</span></button>`;
     }).join('')}<button type="button" class="ad-add" id="addT">${ICON.plus.replace('<svg', '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"')}Add team</button></div>`;
     box.querySelectorAll('.ad-tm').forEach(b => b.onclick = () => team(teamOf(b.dataset.k), b));
@@ -190,7 +192,7 @@
         <div class="fld" style="--k:2"><span>Work areas</span><div class="areas" id="areas"></div>
           <div class="addrow"><input id="newA" placeholder="Add a work area" autocomplete="off" style="height:2.5em;padding:0 .85em;border:1px solid #dfe5ee;border-radius:.7em"><button type="button" class="btn ghost" id="addA">Add</button></div>
           <em id="aErr"></em><small>An area with tasks can't be removed.</small></div>
-        ${w.people.length ? `<div class="fld" style="--k:3"><span>People</span><div class="ad-ppl">${w.people.map(s => `<i class="av" style="--c:${c}" title="${e(s.name)}">${e(ini(s.name))}</i>`).join('')}</div><small>Move people between teams on the Staff accounts tab.</small></div>` : ''}
+        ${w.people.length ? `<div class="fld" style="--k:3"><span>People</span><div class="ad-ppl">${w.people.map(s => face(s, c, '', ` title="${e(s.name)}"`)).join('')}</div><small>Move people between teams on the Staff accounts tab.</small></div>` : ''}
         <p class="dr-note bad" id="err" hidden></p>
         <button hidden></button>
       </form>

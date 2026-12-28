@@ -41,6 +41,9 @@
   window.DIR = {
     data: D, shared, EMP,
     nextId: () => nextId(D.staff),
+    // someone's photo (their profile, me.html) as a CSS url(), or '' when they have none; only a small image kept
+    // as data is used, so nothing saved can reach outside the page
+    photo: s => s && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s.photo || '') ? 'url(' + s.photo + ')' : '',
     // an account from what someone typed: employee number (any case) or work email
     find(q) {
       q = String(q || '').trim().toLowerCase(); if (!q) return null;
